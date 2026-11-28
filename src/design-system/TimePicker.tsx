@@ -160,14 +160,21 @@ export function TimePicker({ label, helperText, value, onChange, error }: TimePi
 
       {/* Dropdown */}
       {open && (
-        <div
-          role="dialog"
-          aria-label="Time picker"
-          className={cn(
-            'absolute left-0 z-50 mt-2 w-64 rounded-xl border border-border bg-surface shadow-lg',
-            'animate-in fade-in-0 zoom-in-95 duration-100'
-          )}
-        >
+        <>
+          {/* Mobile: fixed overlay backdrop */}
+          <div className="fixed inset-0 z-40 bg-black/30 sm:hidden" onClick={() => setOpen(false)} />
+          <div
+            role="dialog"
+            aria-label="Time picker"
+            className={cn(
+              // Mobile: fixed center modal
+              'fixed left-1/2 top-1/2 z-50 w-72 -translate-x-1/2 -translate-y-1/2',
+              // Desktop: absolute dropdown below trigger
+              'sm:absolute sm:left-0 sm:top-full sm:translate-x-0 sm:translate-y-0 sm:mt-2 sm:w-64',
+              'rounded-xl border border-border bg-surface shadow-lg',
+              'animate-in fade-in-0 zoom-in-95 duration-100'
+            )}
+          >
           <div className="flex items-stretch divide-x divide-border">
             {/* Hours */}
             <div className="flex-1 px-1 py-2">
@@ -228,7 +235,8 @@ export function TimePicker({ label, helperText, value, onChange, error }: TimePi
               Done
             </button>
           </div>
-        </div>
+          </div>
+        </>
       )}
 
       {error ? (

@@ -4,6 +4,7 @@ import { CheckCircle2, CreditCard, Plus, ShoppingBag, Truck, X } from 'lucide-re
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../design-system/Button'
+import { DatePicker } from '../design-system/DatePicker'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
@@ -388,13 +389,27 @@ export function PurchasesPage() {
 
       {/* ── Create purchase dialog ────────────────────────────────────────── */}
       <Dialog open={createOpen} onOpenChange={o => { if (!o && !submitting) setCreateOpen(false) }}
-        title={t('purchases.form.title')} closeLabel={t('common.cancel')}>
+        title={t('purchases.form.title')} closeLabel={t('common.cancel')}
+        footer={
+          <>
+            <div className="flex flex-1 items-center gap-2">
+              <span className="text-sm font-semibold text-secondary">{t('purchases.form.total')}</span>
+              <span className="text-figures font-semibold text-text">{fmtETB(grandTotal)}</span>
+            </div>
+            <Button variant="ghost" onClick={() => setCreateOpen(false)} disabled={submitting}>
+              {t('common.cancel')}
+            </Button>
+            <Button loading={submitting} onClick={() => void handleSubmit()}>
+              {t('purchases.form.submit')}
+            </Button>
+          </>
+        }>
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Select label={t('purchases.form.supplier')} options={supplierOptions}
               value={supplierId} onChange={e => setSupplierId(e.target.value)} />
-            <Input label={t('purchases.form.date')} type="date"
-              value={purchDate} onChange={e => setPurchDate(e.target.value)} />
+            <DatePicker label={t('purchases.form.date')}
+              value={purchDate} onChange={setPurchDate} />
           </div>
 
           <div>
@@ -447,19 +462,6 @@ export function PurchasesPage() {
           <Input label={t('purchases.form.notes')} value={notes}
             onChange={e => setNotes(e.target.value)} maxLength={1000} />
 
-          <div className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3">
-            <span className="text-sm font-semibold text-secondary">{t('purchases.form.total')}</span>
-            <span className="text-figures font-semibold text-text">{fmtETB(grandTotal)}</span>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => setCreateOpen(false)} disabled={submitting}>
-              {t('common.cancel')}
-            </Button>
-            <Button loading={submitting} onClick={() => void handleSubmit()}>
-              {t('purchases.form.submit')}
-            </Button>
-          </div>
         </div>
       </Dialog>
 
@@ -595,7 +597,17 @@ export function PurchasesPage() {
 
       {/* ── Record payment dialog ────────────────────────────────────────── */}
       <Dialog open={payOpen} onOpenChange={o => { if (!o && !paySubmitting) setPayOpen(false) }}
-        title={t('purchases.payment.dialogTitle')} closeLabel={t('common.cancel')}>
+        title={t('purchases.payment.dialogTitle')} closeLabel={t('common.cancel')}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setPayOpen(false)} disabled={paySubmitting}>
+              {t('common.cancel')}
+            </Button>
+            <Button loading={paySubmitting} onClick={() => void handleRecordPayment()}>
+              {t('purchases.payment.submit')}
+            </Button>
+          </>
+        }>
         <div className="flex flex-col gap-4">
           {detailData && (() => {
             const balance = detailData.total_cost - (detailData.amount_paid ?? 0)
@@ -613,11 +625,10 @@ export function PurchasesPage() {
               value={payAmount}
               onChange={e => setPayAmount(e.target.value)}
             />
-            <Input
+            <DatePicker
               label={t('purchases.payment.date')}
-              type="date"
               value={payDate}
-              onChange={e => setPayDate(e.target.value)}
+              onChange={setPayDate}
             />
           </div>
 
@@ -634,15 +645,6 @@ export function PurchasesPage() {
             onChange={e => setPayNote(e.target.value)}
             maxLength={1000}
           />
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => setPayOpen(false)} disabled={paySubmitting}>
-              {t('common.cancel')}
-            </Button>
-            <Button loading={paySubmitting} onClick={() => void handleRecordPayment()}>
-              {t('purchases.payment.submit')}
-            </Button>
-          </div>
         </div>
       </Dialog>
     </>

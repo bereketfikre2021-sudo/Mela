@@ -4,13 +4,13 @@ import { ArrowRight, CheckCircle2, Plus, Receipt } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../design-system/Button'
+import { DatePicker } from '../design-system/DatePicker'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
 import { Select } from '../design-system/Select'
 import { Skeleton } from '../design-system/LoadingState'
 import { StatusBadge } from '../design-system/StatusBadge'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useSales } from '../modules/retail/useSales'
 import { getSale, getSalePayments, recordSalePayment } from '../modules/retail/salesApi'
 import { useNotification } from '../design-system/Notification'
@@ -93,8 +93,10 @@ export function SalesPage() {
     setPayHistoryLoading(false)
   }
 
+  // Issue 1: pre-fill with remaining balance
   function openPayDialog() {
-    setPayAmount('')
+    const balance = selected ? selected.total - (selected.amount_paid ?? 0) : 0
+    setPayAmount(balance > 0 ? balance.toFixed(2) : '')
     setPayMethod('cash')
     setPayDate(todayISO())
     setPayNote('')
@@ -213,46 +215,28 @@ export function SalesPage() {
           <p className="text-sm text-secondary">{t('sales.count', { count: filtered.length })}</p>
         )}
 
+        {/* Issue 2: card-list layout */}
         {filtered.length === 0 ? (
           <EmptyState icon={Receipt} title={t('sales.empty.title')}
             description={period === 'today' ? t('sales.empty.todayDesc') : t('sales.empty.desc')}
             action={<Button size="sm" leadingIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/app/pos')}>{t('nav.newSale')}</Button>}
           />
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('sales.col.ref')}</TableHead>
-                  <TableHead className="hidden sm:table-cell">{t('sales.col.date')}</TableHead>
-                  <TableHead className="text-right">{t('sales.col.total')}</TableHead>
-                  <TableHead className="hidden md:table-cell">{t('sales.col.payment')}</TableHead>
-                  <TableHead>{t('sales.col.status')}</TableHead>
-                  <TableHead className="w-16" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map(s => (
-                  <TableRow key={s.id}>
-                    <TableCell className="font-medium">{s.sale_number}</TableCell>
-                    <TableCell className="hidden text-secondary sm:table-cell">{fmtDate(s.sold_at)}</TableCell>
-                    <TableCell className="text-right">{fmtPrice(s.total)}</TableCell>
-                    <TableCell className="hidden text-secondary md:table-cell">{t(`sales.payment.${s.payment_method}`)}</TableCell>
-                    <TableCell>
-                      <StatusBadge tone={statusTone(s.payment_status)} dot>
-                        {t(`sales.status.${s.payment_status}`)}
-                      </StatusBadge>
-                    </TableCell>
-                    <TableCell>
-                      <button type="button" onClick={() => void openDetail(s)}
-                        className="text-xs font-medium text-primary hover:underline">
-                        {t('sales.view')}
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+            {filtered.map(sale => (
+              <button key={sale.id} type="button" onClick={() => void openDetail(sale)}
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-background">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-text">{sale.sale_number}</p>
+                  <p className="text-xs text-secondary">{fmtDate(sale.sold_at)}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-bold text-success">{fmtPrice(sale.total)}</p>
+                  <StatusBadge tone={statusTone(sale.payment_status)}>{t(`sales.status.${sale.payment_status}`)}</StatusBadge>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted" />
+              </button>
+            ))}
           </div>
         )}
 
@@ -278,7 +262,8 @@ export function SalesPage() {
               </div>
               <div>
                 <dt className="text-secondary">{t('sales.col.payment')}</dt>
-                <dd className="font-medium">{t(`sales.payment.${selected.payment_method}`)}</dd>
+                {/* Issue 3: use pos.payment.* key */}
+                <dd className="font-medium">{t(`pos.payment.${selected.payment_method}`)}</dd>
               </div>
               <div>
                 <dt className="text-secondary">{t('sales.col.status')}</dt>
@@ -389,8 +374,19 @@ export function SalesPage() {
       </Dialog>
 
       {/* ── Record payment dialog ────────────────────────────────────────── */}
+      {/* Issue 1: submit button moved to footer prop */}
       <Dialog open={payOpen} onOpenChange={o => { if (!o && !paySubmitting) setPayOpen(false) }}
-        title={t('sales.recordPayment')} closeLabel={t('common.cancel')}>
+        title={t('sales.recordPayment')} closeLabel={t('common.cancel')}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setPayOpen(false)} disabled={paySubmitting}>
+              {t('common.cancel')}
+            </Button>
+            <Button loading={paySubmitting} onClick={() => void handleRecordPayment()}>
+              {t('sales.payment.submit')}
+            </Button>
+          </>
+        }>
         <div className="flex flex-col gap-4">
           {selected && (() => {
             const balance = selected.total - (selected.amount_paid ?? 0)
@@ -400,8 +396,9 @@ export function SalesPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input label={t('sales.payment.amount')} inputMode="decimal"
               value={payAmount} onChange={e => setPayAmount(e.target.value)} />
-            <Input label={t('sales.payment.date')} type="date"
-              value={payDate} onChange={e => setPayDate(e.target.value)} />
+            {/* Issue 5: use DatePicker instead of Input type="date" */}
+            <DatePicker label={t('sales.payment.date')}
+              value={payDate} onChange={setPayDate} />
           </div>
 
           <Select label={t('sales.payment.method')} options={paymentMethodOptions}
@@ -409,15 +406,6 @@ export function SalesPage() {
 
           <Input label={t('sales.payment.note')} value={payNote}
             onChange={e => setPayNote(e.target.value)} maxLength={1000} />
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => setPayOpen(false)} disabled={paySubmitting}>
-              {t('common.cancel')}
-            </Button>
-            <Button loading={paySubmitting} onClick={() => void handleRecordPayment()}>
-              {t('sales.payment.submit')}
-            </Button>
-          </div>
         </div>
       </Dialog>
     </>

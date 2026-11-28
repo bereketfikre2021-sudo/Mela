@@ -265,12 +265,12 @@
       "changeImage": "Change image",
       "imageHelper": "Optional. PNG, JPG up to 5MB.",
       "barcode": "Barcode",
-      "barcodeHelper": "Optional. Scan or type barcode.",
-      "scanBarcode": "Scan barcode",
-      "barcodeNotFound": "No barcode found in image. Try again with better lighting.",
-      "barcodeManual": "Scanner not supported on this browser. Please type the barcode.",
-      "barcodeError": "Could not scan barcode. Please type it manually.",
-      "barcodeHelperManual": "Type barcode manually."
+      "barcodeHelper": "Optional. Enter the barcode manually.",
+      "expirySection": "Expiry date",
+      "expiryDate": "Expiry date",
+      "expiryDateHelper": "Optional. When does this product expire?",
+      "expiryWarnDays": "Warn me how many days before expiry?",
+      "expiryWarnDaysHelper": "You will see a warning on the home screen this many days before the expiry date."
     },
     "delete": {
       "title": "Delete product",
@@ -983,7 +983,12 @@
     "manageSuppliers": "Manage suppliers →",
     "addService": "Add service",
     "emptyServices": "No services yet",
-    "editServicePrices": "Need to edit service details?"
+    "editServicePrices": "Need to edit service details?",
+    "select": "Select",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "selected": "selected",
+    "duplicate": "Duplicate"
   },
   "more": {
     "title": "More",

@@ -382,52 +382,68 @@ export function SubscriptionPage() {
           <h2 id="pricing-heading" className="text-lg font-semibold text-text">
             {t('subscription.pricing.heading')}
           </h2>
-          {/* Dynamic billing option tiles from DB */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+          {/* ── Billing option tabs — horizontal scroll, single row ── */}
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
             {billingOptions.map(opt => {
               const isSelected = opt.id === selectedOptionId
-              const monthlyEff = (opt.price_etb / opt.duration_months).toFixed(0)
-              const savings = baseMonthlyPrice > 0 && opt.duration_months > 1
-                ? Math.round(((baseMonthlyPrice * opt.duration_months - opt.price_etb) / (baseMonthlyPrice * opt.duration_months)) * 100)
-                : 0
               return (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setSelectedOptionId(opt.id)}
                   className={[
-                    'relative rounded-xl border p-4 text-left transition-all',
-                    isSelected ? 'border-primary bg-primary-soft shadow-sm' : 'border-border bg-surface hover:border-primary/50',
+                    'relative flex shrink-0 flex-col items-center rounded-xl border px-4 py-2.5 text-center transition-all',
+                    isSelected
+                      ? 'border-primary bg-primary text-white shadow-sm'
+                      : 'border-border bg-surface text-text hover:border-primary/50',
                   ].join(' ')}
                 >
                   {opt.is_featured && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-[10px] font-semibold text-white">
-                      {opt.badge_text ?? 'Featured'}
+                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-success px-2 py-0.5 text-[9px] font-bold text-white whitespace-nowrap">
+                      {opt.badge_text ?? '★'}
                     </span>
                   )}
-                  {!opt.is_featured && opt.badge_text && (
-                    <span className="mb-2 inline-block rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success">
-                      {opt.badge_text}
-                    </span>
-                  )}
-                  <p className={`text-sm font-semibold ${isSelected ? 'text-primary' : 'text-text'}`}>{opt.name}</p>
-                  <p className="mt-1 text-xl font-bold text-text">ETB {opt.price_etb.toLocaleString('en-ET')}</p>
-                  <p className="text-xs text-secondary">{opt.duration_months} month{opt.duration_months > 1 ? 's' : ''}</p>
-                  <p className="mt-1 text-xs text-secondary">≈ ETB {monthlyEff}/month</p>
-                  {savings > 0 && (
-                    <p className="mt-1 text-xs font-medium text-success">Save {savings}%</p>
-                  )}
-                  {isSelected && (
-                    <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                      <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </span>
-                  )}
+                  <span className={`text-xs font-semibold ${isSelected ? 'text-white' : 'text-text'}`}>
+                    {opt.name}
+                  </span>
+                  <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-text'}`}>
+                    ETB {opt.price_etb.toLocaleString('en-ET')}
+                  </span>
                 </button>
               )
             })}
           </div>
+
+          {/* ── Selected option detail card ── */}
+          {selectedOption && (() => {
+            const monthlyEff = (selectedOption.price_etb / selectedOption.duration_months).toFixed(0)
+            const savings = baseMonthlyPrice > 0 && selectedOption.duration_months > 1
+              ? Math.round(((baseMonthlyPrice * selectedOption.duration_months - selectedOption.price_etb) / (baseMonthlyPrice * selectedOption.duration_months)) * 100)
+              : 0
+            return (
+              <div className="rounded-xl border border-primary/30 bg-primary-soft px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-primary">{selectedOption.name}</p>
+                    <p className="text-2xl font-bold text-text">ETB {selectedOption.price_etb.toLocaleString('en-ET')}</p>
+                    <p className="text-xs text-secondary">
+                      {selectedOption.duration_months} month{selectedOption.duration_months > 1 ? 's' : ''}
+                      {' · '}≈ ETB {monthlyEff}/month
+                    </p>
+                  </div>
+                  {savings > 0 && (
+                    <span className="rounded-full bg-success px-3 py-1 text-sm font-bold text-white">
+                      Save {savings}%
+                    </span>
+                  )}
+                </div>
+                {selectedOption.badge_text && !selectedOption.is_featured && (
+                  <p className="mt-1 text-xs font-medium text-success">{selectedOption.badge_text}</p>
+                )}
+              </div>
+            )
+          })()}
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row">

@@ -262,13 +262,18 @@
                                   "uploadImage":  "ፎቶ ስቀል",
                                   "changeImage":  "ፎቶ ቀይር",
                                   "imageHelper":  "አማራጭ። PNG፣ JPG።",
-                                  "barcode":  "ባርኮድ",
-                                  "barcodeHelper":  "አማራጭ። ባርኮድ ያስገቡ።",
                                   "scanBarcode":  "ባርኮድ ቃኝ",
                                   "barcodeNotFound":  "ባርኮድ አልተገኘም። ዳግም ሞክር።",
                                   "barcodeManual":  "ቃኝት በዚህ መሣሪያ አይደገፍም። ባርኮዱን በእጅ ያስገቡ።",
                                   "barcodeError":  "ቃኝት አልተሳካም። ባርኮዱን በእጅ ያስገቡ።",
-                                  "barcodeHelperManual":  "ባርኮዱን በእጅ ያስገቡ።"
+                                  "barcodeHelperManual":  "ባርኮዱን በእጅ ያስገቡ።",
+                                  "expirySection":  "የጊዜ ማብቂያ",
+                                  "expiryDate":  "የጊዜ ማብቂያ ቀን",
+                                  "expiryDateHelper":  "አማራጭ። ምርቱ መቼ ያልቃል?",
+                                  "expiryWarnDays":  "ከማብቂያ ስንት ቀን ቀደም ብሎ ያሳውቀኝ?",
+                                  "expiryWarnDaysHelper":  "ከምርቱ ማብቂያ በፊት ማስጠንቀቂያ ይታያል።",
+                                  "barcode":  "ባርኮድ",
+                                  "barcodeHelper":  "አማራጭ። ባርኮዱን ያስገቡ።"
                               },
                      "delete":  {
                                     "title":  "ምርት ሰርዝ",

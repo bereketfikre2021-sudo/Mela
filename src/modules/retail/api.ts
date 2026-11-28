@@ -6,6 +6,23 @@ function noClient(): { data: null; error: { message: string } } {
   return { data: null, error: { message: 'Supabase is not configured.' } }
 }
 
+/** Upload a product image to Supabase Storage, return the permanent public URL. */
+export async function uploadProductImage(
+  file: File,
+  userId: string,
+  productId: string
+): Promise<{ url: string | null; error: { message: string } | null }> {
+  if (!supabase) return { url: null, error: { message: 'Supabase is not configured.' } }
+  const ext  = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
+  const path = `${userId}/${productId}.${ext}`
+  const { error: uploadError } = await supabase.storage
+    .from('product-images')
+    .upload(path, file, { upsert: true, contentType: file.type })
+  if (uploadError) return { url: null, error: { message: uploadError.message } }
+  const { data } = supabase.storage.from('product-images').getPublicUrl(path)
+  return { url: `${data.publicUrl}?t=${Date.now()}`, error: null }
+}
+
 export async function getProducts(businessId?: string): Result<Product[]> {
   if (!supabase) return noClient()
   const { data: { user } } = await supabase.auth.getUser()

@@ -78,13 +78,25 @@ export function PosPage() {
 
   // ── Filtered product list ──────────────────────────────────────────────────
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return products
-    return products.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      (p.sku && p.sku.toLowerCase().includes(q))
-    )
-  }, [products, search])
+    return products.filter(p => {
+      // Never show products with price = 0 (unconfigured templates)
+      if (p.selling_price <= 0) return false
+      // For product businesses, hide out-of-stock items unless they have
+      // something in the cart already (so cart items stay visible)
+      if (!bizConfig.isServiceBased && p.stock_quantity < 1) {
+        if (!cart.some(c => c.product.id === p.id)) return false
+      }
+      // Search filter
+      const q = search.trim().toLowerCase()
+      if (q) {
+        return (
+          p.name.toLowerCase().includes(q) ||
+          (p.sku?.toLowerCase().includes(q) ?? false)
+        )
+      }
+      return true
+    })
+  }, [products, search, bizConfig.isServiceBased, cart])
 
   // ── Cart helpers ───────────────────────────────────────────────────────────
   function cartQty(productId: string): number {

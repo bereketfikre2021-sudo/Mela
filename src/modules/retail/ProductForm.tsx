@@ -1,113 +1,26 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, ScanLine, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { useAuth } from '../auth/AuthContext'
+import { uploadProductImage } from './api'
 import type { Product, ProductInput } from './types'
 
-// ── Barcode scanner component ─────────────────────────────────────────────────
-
-/**
- * BarcodeField — text input with optional scan-from-camera button.
- *
- * Uses the BarcodeDetector Web API (Chrome 83+, Android WebView, Edge).
- * On unsupported browsers (iOS Safari < 17, Firefox) the scan button is hidden
- * and the user types the barcode manually — no library needed.
- *
- * Flow: tap Scan → native camera opens (capture="environment") → user photos
- * the barcode → JS decodes it and fills the input automatically.
- */
-declare global {
-  interface Window {
-    BarcodeDetector?: {
-      new(opts: { formats: string[] }): {
-        detect(img: ImageBitmap): Promise<Array<{ rawValue: string }>>
-      }
-      getSupportedFormats?(): Promise<string[]>
-    }
-  }
-}
-
-const BARCODE_FORMATS = [
-  'ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code',
-  'upc_a', 'upc_e', 'itf', 'data_matrix',
-]
-
+// ── Simple barcode input (no camera scanner — PWA camera causes UX issues) ────
 function BarcodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
-  const scanRef = useRef<HTMLInputElement>(null)
-  const [scanning, setScanning] = useState(false)
-  const [scanError, setScanError] = useState('')
-
-  // BarcodeDetector Web API — Chrome 83+, Android, Edge. Hidden on unsupported browsers.
-  const canDetect = typeof window !== 'undefined' && !!window.BarcodeDetector
-
-  async function handleScanCapture(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setScanError('')
-    setScanning(true)
-    try {
-      if (window.BarcodeDetector) {
-        const bitmap = await createImageBitmap(file)
-        const detector = new window.BarcodeDetector({ formats: BARCODE_FORMATS })
-        const results = await detector.detect(bitmap)
-        if (results.length > 0) {
-          onChange(results[0].rawValue)
-        } else {
-          setScanError(t('products.form.barcodeNotFound'))
-        }
-      } else {
-        // Fallback: file selected but no detector — prompt manual entry
-        setScanError(t('products.form.barcodeManual'))
-      }
-    } catch {
-      setScanError(t('products.form.barcodeError'))
-    } finally {
-      setScanning(false)
-      if (scanRef.current) scanRef.current.value = ''
-    }
-  }
-
   return (
-    <div>
-      <div className="flex items-end gap-2">
-        <div className="flex-1">
-          <Input
-            label={t('products.form.barcode')}
-            helperText={canDetect ? t('products.form.barcodeHelper') : t('products.form.barcodeHelperManual')}
-            value={value}
-            onChange={e => { onChange(e.target.value); setScanError('') }}
-            autoComplete="off"
-            inputMode="text"
-            maxLength={100}
-          />
-        </div>
-        {/* Scan button — always shown on mobile, hidden on desktop where there's no camera */}
-        <input
-          ref={scanRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          onChange={e => void handleScanCapture(e)}
-        />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="mb-0.5 shrink-0"
-          loading={scanning}
-          onClick={() => scanRef.current?.click()}
-          title={t('products.form.scanBarcode')}
-        >
-          <ScanLine className="h-4 w-4" />
-          <span className="ml-1.5 hidden sm:inline text-xs">{t('products.form.scanBarcode')}</span>
-        </Button>
-      </div>
-      {scanError && <p className="mt-1 text-xs text-danger">{scanError}</p>}
-    </div>
+    <Input
+      label={t('products.form.barcode')}
+      helperText={t('products.form.barcodeHelper')}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      autoComplete="off"
+      inputMode="text"
+      maxLength={100}
+    />
   )
 }
 
@@ -151,6 +64,7 @@ function validate(field: string, value: string, t: (k: string) => string): strin
 
 export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, onCancel, submitting }: ProductFormProps) {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const imgRef = useRef<HTMLInputElement>(null)
 
   const [name,         setName]        = useState(initial?.name ?? '')
@@ -164,6 +78,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
   const [barcode,      setBarcode]     = useState(initial?.barcode ?? '')
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
   const [imagePreview, setImagePreview]= useState<string | null>(initial?.image_url ?? null)
+  const [imageFile,    setImageFile]   = useState<File | null>(null)
   const [expiryDate,   setExpiryDate]  = useState(initial?.expiry_date ?? '')
   const [expiryWarn,   setExpiryWarn]  = useState(initial?.expiry_warning_days?.toString() ?? '30')
   const [errors,       setErrors]      = useState<Record<string, string>>({})
@@ -175,10 +90,10 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    // Create a local object URL for preview — in production, upload to Supabase Storage
-    const url = URL.createObjectURL(file)
-    setImagePreview(url)
-    setImageUrl(url)  // Replace with Storage URL after upload
+    // Store the file for upload on submit; use blob URL only for preview
+    setImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+    setImageUrl('') // will be set after upload
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -194,6 +109,19 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
 
+    // Upload image to Storage if a new file was selected
+    let finalImageUrl = imageUrl.trim() || null
+    if (imageFile && user) {
+      // Use a temp ID for new products, real ID for edits
+      const uploadId = initial?.id ?? `tmp_${Date.now()}`
+      const { url, error: uploadErr } = await uploadProductImage(imageFile, user.id, uploadId)
+      if (uploadErr) {
+        setErrors(prev => ({ ...prev, image: uploadErr.message }))
+        return
+      }
+      finalImageUrl = url
+    }
+
     const input: ProductInput = {
       name:                name.trim(),
       sku:                 null,
@@ -202,7 +130,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
       stock_quantity:      isServiceBased ? 999999 : parseFloat(stockQty),
       unit:                unit.trim(),
       low_stock_threshold: isServiceBased ? null : (threshold.trim() ? parseFloat(threshold) : null),
-      image_url:           isServiceBased ? null : (imageUrl.trim() || null),
+      image_url:           isServiceBased ? null : finalImageUrl,
       barcode:             isServiceBased ? null : (barcode.trim() || null),
       expiry_date:         expiryDate.trim() || null,
       expiry_warning_days: expiryWarn.trim() ? parseInt(expiryWarn) : 30,
@@ -223,14 +151,14 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
                 <>
                   <img src={imagePreview} alt="" className="h-full w-full object-cover" />
                   <button type="button"
-                    onClick={() => { setImagePreview(null); setImageUrl(''); if (imgRef.current) imgRef.current.value = '' }}
+                    onClick={() => { setImagePreview(null); setImageUrl(''); setImageFile(null); if (imgRef.current) imgRef.current.value = '' }}
                     className="absolute right-1 top-1 rounded-full bg-black/50 p-0.5 text-white hover:bg-black/70">
                     <X className="h-3 w-3" />
                   </button>
                 </>
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-muted">
-                  <Camera className="h-6 w-6" />
+                  <span className="text-xs text-muted">Photo</span>
                 </div>
               )}
             </div>

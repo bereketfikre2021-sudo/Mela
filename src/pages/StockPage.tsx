@@ -6,7 +6,7 @@
  * are accessible via action buttons — nothing is removed.
  */
 import { useState } from 'react'
-import { AlertTriangle, ArrowDownUp, ClipboardList, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -112,6 +112,10 @@ export function StockPage() {
   const [rstCost,     setRstCost]     = useState('')
   const [rstSubmit,   setRstSubmit]   = useState(false)
   const [rstKey]      = useState(() => crypto.randomUUID())
+
+  // Bulk selection state (Issue 6)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkMode,    setBulkMode]    = useState(false)
 
   const filtered = products.filter(p => {
     const q = debouncedSearch.trim().toLowerCase()
@@ -254,6 +258,42 @@ export function StockPage() {
     await reload()
   }
 
+  async function handleBulkDelete() {
+    if (!user || selectedIds.size === 0) return
+    for (const id of selectedIds) {
+      await deleteProduct(id, user.id)
+    }
+    notify({ tone: 'success', title: t('products.notifications.deleted') })
+    setSelectedIds(new Set())
+    setBulkMode(false)
+    await reload()
+  }
+
+  async function handleBulkDuplicate() {
+    if (!user || selectedIds.size === 0) return
+    const toDuplicate = products.filter(p => selectedIds.has(p.id))
+    for (const p of toDuplicate) {
+      const input: ProductInput = {
+        name:                 `${p.name} (copy)`,
+        sku:                  null,
+        selling_price:        p.selling_price,
+        cost_price:           p.cost_price,
+        stock_quantity:       p.stock_quantity,
+        unit:                 p.unit,
+        low_stock_threshold:  p.low_stock_threshold,
+        image_url:            p.image_url,
+        barcode:              null,
+        expiry_date:          p.expiry_date,
+        expiry_warning_days:  p.expiry_warning_days,
+      }
+      await createProduct(input, user.id, activeBusiness?.id)
+    }
+    notify({ tone: 'success', title: t('products.notifications.added') })
+    setSelectedIds(new Set())
+    setBulkMode(false)
+    await reload()
+  }
+
   const supplierOptions = [
     { value: '', label: t('purchases.form.noSupplier') },
     ...suppliers.map(s => ({ value: s.id, label: s.name })),
@@ -295,6 +335,12 @@ export function StockPage() {
                 leadingIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
                 onClick={() => setImportOpen(true)}>
                 {t('products.import.button')}
+              </Button>
+            )}
+            {products.length > 0 && (
+              <Button size="sm" variant="secondary"
+                onClick={() => { setBulkMode(v => !v); setSelectedIds(new Set()) }}>
+                {bulkMode ? t('common.cancel') : t('stock.select')}
               </Button>
             )}
             <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
@@ -372,12 +418,46 @@ export function StockPage() {
           <p className="text-center text-sm text-secondary py-8">{t('contacts.noResults')}</p>
         ) : (
           <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
+            {/* Bulk mode: select all / deselect all bar */}
+            {bulkMode && (
+              <div className="flex items-center gap-3 bg-background px-4 py-2 text-sm">
+                <button type="button"
+                  onClick={() => setSelectedIds(
+                    selectedIds.size === filtered.length
+                      ? new Set()
+                      : new Set(filtered.map(p => p.id))
+                  )}
+                  className="font-medium text-primary hover:underline">
+                  {selectedIds.size === filtered.length ? t('stock.deselectAll') : t('stock.selectAll')}
+                </button>
+                {selectedIds.size > 0 && (
+                  <span className="text-secondary">{selectedIds.size} {t('stock.selected')}</span>
+                )}
+              </div>
+            )}
             {filtered.map(p => {
               const st = bizConfig.isServiceBased ? 'ok' : stockStatus(p)
               return (
-                <div key={p.id} className="flex items-center gap-3 bg-surface px-4 py-3">
-                  {/* Status dot — always green for services */}
-                  <div className={`h-2.5 w-2.5 shrink-0 rounded-full ${st === 'out' ? 'bg-danger' : st === 'low' ? 'bg-warning' : 'bg-success'}`} aria-hidden="true" />
+                <div key={p.id} className="relative flex items-center gap-3 bg-surface px-4 py-3">
+                  {/* Bulk checkbox */}
+                  {bulkMode && (
+                    <input type="checkbox" checked={selectedIds.has(p.id)}
+                      onChange={() => setSelectedIds(prev => {
+                        const next = new Set(prev)
+                        next.has(p.id) ? next.delete(p.id) : next.add(p.id)
+                        return next
+                      })}
+                      className="h-4 w-4 rounded accent-primary"
+                    />
+                  )}
+
+                  {/* Product image avatar */}
+                  {p.image_url ? (
+                    <img src={p.image_url} alt={p.name}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover border border-border" />
+                  ) : (
+                    <div className={`h-2.5 w-2.5 shrink-0 rounded-full ${st === 'out' ? 'bg-danger' : st === 'low' ? 'bg-warning' : 'bg-success'}`} aria-hidden="true" />
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-text truncate">{p.name}</p>
@@ -394,8 +474,8 @@ export function StockPage() {
                     </div>
                   </div>
 
-                  {/* Action buttons — edit/delete for service businesses */}
-                  {bizConfig.isServiceBased && (
+                  {/* Action buttons — only show when not in bulk mode */}
+                  {!bulkMode && bizConfig.isServiceBased && (
                     <div className="flex shrink-0 items-center gap-1">
                       <button type="button"
                         onClick={() => setEditProduct(p)}
@@ -412,8 +492,7 @@ export function StockPage() {
                     </div>
                   )}
 
-                  {/* Action buttons — only restock + adjust for physical-stock businesses */}
-                  {!bizConfig.isServiceBased && (
+                  {!bulkMode && !bizConfig.isServiceBased && (
                     <div className="flex shrink-0 items-center gap-1">
                       <button type="button"
                         onClick={() => {
@@ -454,6 +533,24 @@ export function StockPage() {
         )}
 
         {/* [products management link removed — edit/delete now inline] */}
+
+        {/* Bulk action bar — shown when items are selected */}
+        {bulkMode && selectedIds.size > 0 && (
+          <div className="sticky bottom-4 flex items-center justify-center gap-2">
+            <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-lg">
+              <Button size="sm" variant="secondary"
+                leadingIcon={<Copy className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => void handleBulkDuplicate()}>
+                {t('stock.duplicate')} ({selectedIds.size})
+              </Button>
+              <Button size="sm" variant="danger"
+                leadingIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => void handleBulkDelete()}>
+                {t('common.delete')} ({selectedIds.size})
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ── Add product dialog ─────────────────────────────────────────────── */}
@@ -471,7 +568,15 @@ export function StockPage() {
 
       {/* ── Adjust stock dialog ────────────────────────────────────────────── */}
       <Dialog open={adjProduct !== null} onOpenChange={o => { if (!o) setAdjProduct(null) }}
-        title={t('inventory.adjust.title')} closeLabel={t('common.cancel')}>
+        title={t('inventory.adjust.title')} closeLabel={t('common.cancel')}
+        footer={
+          adjProduct ? (
+            <>
+              <Button variant="ghost" onClick={() => setAdjProduct(null)} disabled={adjSubmit}>{t('common.cancel')}</Button>
+              <Button loading={adjSubmit} onClick={() => void handleAdjust()}>{t('inventory.adjust.confirm')}</Button>
+            </>
+          ) : undefined
+        }>
         {adjProduct && (
           <div className="flex flex-col gap-4">
             <div className="rounded-xl border border-border bg-background p-3 text-sm">
@@ -489,17 +594,21 @@ export function StockPage() {
               onChange={e => { setAdjQty(e.target.value); setAdjError('') }} error={adjError} />
             <Input label={t('inventory.adjust.reason')} helperText={t('inventory.adjust.reasonHelper')}
               value={adjReason} onChange={e => setAdjReason(e.target.value)} maxLength={500} />
-            <div className="flex justify-end gap-2 pt-1">
-              <Button variant="ghost" onClick={() => setAdjProduct(null)} disabled={adjSubmit}>{t('common.cancel')}</Button>
-              <Button loading={adjSubmit} onClick={() => void handleAdjust()}>{t('inventory.adjust.confirm')}</Button>
-            </div>
           </div>
         )}
       </Dialog>
 
       {/* ── Quick restock dialog ───────────────────────────────────────────── */}
       <Dialog open={rstProduct !== null} onOpenChange={o => { if (!o && !rstSubmit) setRstProduct(null) }}
-        title={t('inventory.restock.title')} closeLabel={t('common.cancel')}>
+        title={t('inventory.restock.title')} closeLabel={t('common.cancel')}
+        footer={
+          rstProduct ? (
+            <>
+              <Button variant="ghost" onClick={() => setRstProduct(null)} disabled={rstSubmit}>{t('common.cancel')}</Button>
+              <Button loading={rstSubmit} onClick={() => void handleRestock()}>{t('inventory.restock.confirm')}</Button>
+            </>
+          ) : undefined
+        }>
         {rstProduct && (
           <div className="flex flex-col gap-4">
             <div className="rounded-xl border border-border bg-background p-3 text-sm">
@@ -522,10 +631,6 @@ export function StockPage() {
                 value={rstQty} onChange={e => setRstQty(e.target.value)} />
               <Input label={t('inventory.restock.unitCost')} helperText="ETB"
                 inputMode="decimal" value={rstCost} onChange={e => setRstCost(e.target.value)} />
-            </div>
-            <div className="flex justify-end gap-2 pt-1">
-              <Button variant="ghost" onClick={() => setRstProduct(null)} disabled={rstSubmit}>{t('common.cancel')}</Button>
-              <Button loading={rstSubmit} onClick={() => void handleRestock()}>{t('inventory.restock.confirm')}</Button>
             </div>
           </div>
         )}

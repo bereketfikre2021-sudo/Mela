@@ -63,13 +63,15 @@ export function Dialog({
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    // Focus first input, not close button — avoids keyboard popping open
-    // unexpectedly on mobile when a button gets focus
+    // Do NOT auto-focus on mobile — opening the keyboard immediately
+    // causes the dialog to resize and inputs to jump position.
+    // Users tap the field they want to fill.
+    const isDesktop = window.matchMedia('(min-width: 640px)').matches
     const focusTimer = window.setTimeout(() => {
+      if (!isDesktop) return   // skip auto-focus on mobile
       const target =
         containerRef.current?.querySelector<HTMLElement>('[autofocus]') ??
         containerRef.current?.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea')
-      // Only auto-focus non-button elements to avoid keyboard issues on mobile
       if (target) target.focus()
     }, 50)
 
@@ -110,7 +112,8 @@ export function Dialog({
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descId : undefined}
         className={cn(
-          'relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-2xl bg-surface shadow-layer',
+          'relative z-10 flex w-full max-w-lg flex-col rounded-t-2xl bg-surface shadow-layer',
+          'max-h-[92dvh] sm:max-h-[90vh]',
           'transition-transform duration-200 sm:rounded-2xl',
           open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
           className
@@ -146,7 +149,7 @@ export function Dialog({
 
         {/* Footer */}
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-4">
             {footer}
           </div>
         )}
