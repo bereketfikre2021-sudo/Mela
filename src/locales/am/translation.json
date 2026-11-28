@@ -281,7 +281,30 @@
                                   "barcodeHelper":  "አማራጭ። ባርኮዱን ያስገቡ።",
                                   "category":  "ምድብ",
                                   "categoryNone":  "ምድብ የለም",
-                                  "categoryHelper":  "አማራጭ። ምርቶችን ለማደራጀት።"
+                                  "categoryHelper":  "አማራጭ። ምርቶችን ለማደራጀት።",
+                                  "unitCustomPlaceholder":  "ብጁ ዩኒት ይፃፉ...",
+                                  "units":  {
+                                                "pcs":  "ቁርጥ (pcs)",
+                                                "kg":  "ኪሎግራም (kg)",
+                                                "g":  "ግራም (g)",
+                                                "L":  "ሊትር (L)",
+                                                "ml":  "ሚሊሊትር (ml)",
+                                                "box":  "ሳጥን",
+                                                "pack":  "ፓኬት",
+                                                "pair":  "ጥንድ",
+                                                "bottle":  "ጠርሙስ",
+                                                "bag":  "ቦርሳ",
+                                                "roll":  "ሮሎ",
+                                                "sheet":  "ሉህ",
+                                                "cup":  "ኩባያ",
+                                                "glass":  "ብርጭቆ",
+                                                "plate":  "ሳህን",
+                                                "bowl":  "ጎድጓዳ",
+                                                "session":  "ሴሽን",
+                                                "job":  "ስራ",
+                                                "month":  "ወር",
+                                                "other":  "ሌላ (ብጁ)..."
+                                            }
                               },
                      "delete":  {
                                     "title":  "ምርት ሰርዝ",

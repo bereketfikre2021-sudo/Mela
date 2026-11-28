@@ -229,15 +229,59 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
             onBlur={e => blur('stock_quantity', e.target.value)}
             error={errors.stock_quantity}
           />
-          <Input
-            label={t('products.form.unit')}
-            helperText={t('products.form.unitHelper')}
-            value={unit}
-            onChange={e => setUnit(e.target.value)}
-            onBlur={e => blur('unit', e.target.value)}
-            error={errors.unit}
-            maxLength={30}
-          />
+          {/* Unit — dropdown with common options + custom fallback */}
+          {(() => {
+            const unitOptions = [
+              { value: 'pcs',     label: t('products.form.units.pcs') },
+              { value: 'kg',      label: t('products.form.units.kg') },
+              { value: 'g',       label: t('products.form.units.g') },
+              { value: 'L',       label: t('products.form.units.L') },
+              { value: 'ml',      label: t('products.form.units.ml') },
+              { value: 'box',     label: t('products.form.units.box') },
+              { value: 'pack',    label: t('products.form.units.pack') },
+              { value: 'pair',    label: t('products.form.units.pair') },
+              { value: 'bottle',  label: t('products.form.units.bottle') },
+              { value: 'bag',     label: t('products.form.units.bag') },
+              { value: 'roll',    label: t('products.form.units.roll') },
+              { value: 'sheet',   label: t('products.form.units.sheet') },
+              { value: 'cup',     label: t('products.form.units.cup') },
+              { value: 'glass',   label: t('products.form.units.glass') },
+              { value: 'plate',   label: t('products.form.units.plate') },
+              { value: 'bowl',    label: t('products.form.units.bowl') },
+              { value: 'session', label: t('products.form.units.session') },
+              { value: 'job',     label: t('products.form.units.job') },
+              { value: 'month',   label: t('products.form.units.month') },
+              { value: 'other',   label: t('products.form.units.other') },
+            ]
+            const knownValues = unitOptions.map(o => o.value)
+            const isCustom = unit && !knownValues.includes(unit)
+            return (
+              <div>
+                <Select
+                  label={t('products.form.unit')}
+                  options={unitOptions}
+                  value={isCustom ? 'other' : (unit || 'pcs')}
+                  onChange={e => {
+                    if (e.target.value === 'other') setUnit('')
+                    else setUnit(e.target.value)
+                  }}
+                  error={errors.unit}
+                />
+                {(isCustom || unit === '') && (
+                  <Input
+                    className="mt-2"
+                    placeholder={t('products.form.unitCustomPlaceholder')}
+                    value={unit}
+                    onChange={e => setUnit(e.target.value)}
+                    onBlur={e => blur('unit', e.target.value)}
+                    error={isCustom ? undefined : errors.unit}
+                    maxLength={30}
+                    autoFocus
+                  />
+                )}
+              </div>
+            )
+          })()}
         </div>
       )}
 

@@ -194,25 +194,35 @@ export function ReportsPage() {
   const maxExpenseCat  = r.expensesByCategory[0]?.totalAmount      ?? 1
 
   return (
-    <div className="py-6 md:py-10 space-y-4">
+    <div className="py-4 md:py-8 space-y-4">
 
-      {/* ── Header + period ─────────────────────────────────────────────────── */}
+      {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div>
         <Breadcrumb items={[{ label: t('reports.title') }]} />
         <h1 className="heading text-2xl">{t('reports.title')}</h1>
       </div>
 
-      {/* Period tabs */}
-      <div className="space-y-2">
-        <div className="flex gap-1 rounded-lg border border-border bg-background p-1 w-fit flex-wrap">
+      {/* ── Period pills ────────────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
           {PRESET_PERIODS.map(({ id, labelKey }) => (
-            <button key={id} type="button" onClick={() => setPeriod(id)} aria-pressed={period === id}
-              className={['rounded-md px-3 py-1.5 text-sm font-medium transition-colors', period === id ? 'bg-surface text-text border border-border' : 'text-secondary hover:text-text'].join(' ')}>
+            <button key={id} type="button" onClick={() => setPeriod(id)}
+              className={[
+                'shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-all',
+                period === id
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'bg-surface border border-border text-secondary hover:border-primary/50 hover:text-text',
+              ].join(' ')}>
               {t(labelKey)}
             </button>
           ))}
-          <button type="button" onClick={() => setPeriod('custom')} aria-pressed={period === 'custom'}
-            className={['rounded-md px-3 py-1.5 text-sm font-medium transition-colors', period === 'custom' ? 'bg-surface text-text border border-border' : 'text-secondary hover:text-text'].join(' ')}>
+          <button type="button" onClick={() => setPeriod('custom')}
+            className={[
+              'shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-all',
+              period === 'custom'
+                ? 'bg-primary text-white shadow-sm'
+                : 'bg-surface border border-border text-secondary hover:border-primary/50 hover:text-text',
+            ].join(' ')}>
             {t('reports.period.custom')}
           </button>
         </div>
@@ -226,7 +236,7 @@ export function ReportsPage() {
         )}
       </div>
 
-      {/* COGS notice — product businesses only */}
+      {/* COGS notice */}
       {!isService && r.cogsIncomplete && (
         <div className="flex items-start gap-2 rounded-xl border border-warning-soft bg-warning-soft px-4 py-3 text-sm text-warning">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -235,61 +245,70 @@ export function ReportsPage() {
       )}
 
       {/* ── Section tabs ────────────────────────────────────────────────────── */}
-      <div className="flex gap-1 border-b border-border overflow-x-auto">
+      <div className="flex gap-1 overflow-x-auto border-b border-border scrollbar-none">
         {tabs.map(tab => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
+          <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
             className={[
-              'shrink-0 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px',
+              'shrink-0 px-4 py-2.5 text-sm font-semibold transition-colors border-b-2 -mb-px',
               activeTab === tab.id
                 ? 'border-primary text-primary'
                 : 'border-transparent text-secondary hover:text-text',
-            ].join(' ')}
-          >
+            ].join(' ')}>
             {tab.label}
           </button>
         ))}
       </div>
-
       {/* ── Tab content ─────────────────────────────────────────────────────── */}
 
       {/* SUMMARY tab */}
       {activeTab === 'summary' && (
         <div className="space-y-4">
-          <div className="divide-y divide-border rounded-xl border border-border bg-surface">
-            <SummaryRow
-              label={isPersonal ? t('reports.metric.totalIncome') : isService ? t('reports.metric.serviceRevenue') : t('overview.metric.revenue')}
-              value={fmtETB(r.paidRevenue)}
-            />
-            {r.pendingRevenue > 0 && (
-              <SummaryRow label={t('overview.metric.pending')} value={fmtETB(r.pendingRevenue)} muted sub={t('overview.metric.pendingSub')} />
-            )}
-            {!isService && (
-              <>
-                <SummaryRow
-                  label={t('overview.metric.cogs')}
-                  value={r.cogs !== null ? fmtETB(r.cogs) : t('overview.metric.unknown')}
-                  muted={r.cogs === null}
-                  sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
-                />
-                <SummaryRow
-                  label={t('overview.metric.grossProfit')}
-                  value={r.grossProfit !== null ? fmtETB(r.grossProfit) : t('overview.metric.unknown')}
-                  danger={r.grossProfit !== null && r.grossProfit < 0}
-                  muted={r.grossProfit === null}
-                  sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
-                />
-              </>
-            )}
-            <SummaryRow label={t('overview.metric.expenses')} value={fmtETB(r.totalExpenses)} />
-            <SummaryRow
-              label={t('overview.metric.netProfit')}
-              value={fmtETB(r.netProfit)}
-              danger={r.netProfit < 0}
-            />
+          {/* Stat tiles */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-primary p-4 text-white">
+              <p className="text-xs font-semibold uppercase tracking-wide opacity-75">
+                {isPersonal ? t('reports.metric.totalIncome') : isService ? t('reports.metric.serviceRevenue') : t('overview.metric.revenue')}
+              </p>
+              <p className="mt-1 text-2xl font-bold">{fmtETB(r.paidRevenue)}</p>
+              {r.pendingRevenue > 0 && (
+                <p className="mt-0.5 text-xs opacity-70">+{fmtETB(r.pendingRevenue)} {t('overview.metric.pending')}</p>
+              )}
+            </div>
+            <div className="rounded-2xl bg-danger-soft border border-danger/20 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-danger/70">{t('overview.metric.expenses')}</p>
+              <p className="mt-1 text-2xl font-bold text-danger">{fmtETB(r.totalExpenses)}</p>
+            </div>
+            <div className={[
+              'col-span-2 rounded-2xl p-4 border',
+              r.netProfit >= 0
+                ? 'bg-success-soft border-success/20'
+                : 'bg-danger-soft border-danger/20',
+            ].join(' ')}>
+              <p className={`text-xs font-semibold uppercase tracking-wide ${r.netProfit >= 0 ? 'text-success/70' : 'text-danger/70'}`}>
+                {t('overview.metric.netProfit')}
+              </p>
+              <p className={`mt-1 text-3xl font-bold ${r.netProfit >= 0 ? 'text-success' : 'text-danger'}`}>
+                {fmtETB(r.netProfit)}
+              </p>
+            </div>
           </div>
+
+          {/* COGS detail for product businesses */}
+          {!isService && (r.cogs !== null || r.grossProfit !== null) && (
+            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+              <SummaryRow label={t('overview.metric.cogs')}
+                value={r.cogs !== null ? fmtETB(r.cogs) : t('overview.metric.unknown')}
+                muted={r.cogs === null}
+                sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
+              />
+              <SummaryRow label={t('overview.metric.grossProfit')}
+                value={r.grossProfit !== null ? fmtETB(r.grossProfit) : t('overview.metric.unknown')}
+                danger={r.grossProfit !== null && r.grossProfit < 0}
+                muted={r.grossProfit === null}
+                sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
+              />
+            </div>
+          )}
 
           {r.totalSaleTransactions === 0 && r.totalExpenses === 0 && (isPersonal ? r.incomeEntries.length === 0 : true) && (
             <div className="rounded-xl border border-border px-6 py-10 text-center">
@@ -389,7 +408,7 @@ export function ReportsPage() {
                 <ReportTable head={<><Th>{t('reports.sales.paymentMethod')}</Th><Th right>{t('reports.sales.transactions')}</Th><Th right>{t('reports.sales.revenue')}</Th></>}>
                   {r.salesByPaymentMethod.map(pm => (
                     <tr key={pm.method}>
-                      <Td>{t(`sales.payment.${pm.method}`)}</Td>
+                      <Td>{t(`pos.payment.${pm.method}`)}</Td>
                       <Td right figures>{pm.transactionCount}</Td>
                       <Td right figures>{fmtETB(pm.revenue)}</Td>
                     </tr>
