@@ -191,7 +191,12 @@
                                   "changeAvatar":  "ፎቶ ቀይር",
                                   "removeAvatar":  "ፎቶ አስወግድ",
                                   "avatarSizeError":  "ፎቶው ከ2 MB ማለፍ የለበትም።"
-                              }
+                              },
+                     "settings":  {
+                                      "title":  "የማሳያ ቅንጅቶች",
+                                      "showProductImages":  "የምርት ምስሎችን አሳይ",
+                                      "showProductImagesHelper":  "በምርት ካርዶች ላይ ምስሎችን ያሳያሉ።"
+                                  }
                  },
     "products":  {
                      "title":  "ምርቶች",
@@ -273,7 +278,10 @@
                                   "expiryWarnDays":  "ከማብቂያ ስንት ቀን ቀደም ብሎ ያሳውቀኝ?",
                                   "expiryWarnDaysHelper":  "ከምርቱ ማብቂያ በፊት ማስጠንቀቂያ ይታያል።",
                                   "barcode":  "ባርኮድ",
-                                  "barcodeHelper":  "አማራጭ። ባርኮዱን ያስገቡ።"
+                                  "barcodeHelper":  "አማራጭ። ባርኮዱን ያስገቡ።",
+                                  "category":  "ምድብ",
+                                  "categoryNone":  "ምድብ የለም",
+                                  "categoryHelper":  "አማራጭ። ምርቶችን ለማደራጀት።"
                               },
                      "delete":  {
                                     "title":  "ምርት ሰርዝ",

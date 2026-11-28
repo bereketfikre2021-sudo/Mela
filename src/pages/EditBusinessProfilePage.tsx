@@ -147,6 +147,38 @@ export function EditBusinessProfilePage() {
         </div>
       </div>
 
+      {/* ── Display settings ────────────────────────────────────────────────── */}
+      <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-text">{t('business.settings.title')}</h2>
+
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-text">{t('business.settings.showProductImages')}</p>
+            <p className="text-xs text-secondary">{t('business.settings.showProductImagesHelper')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void (async () => {
+              if (!user || !profile) return
+              const next = !profile.show_product_images
+              await updateBusiness(profile.id, { show_product_images: next }, user.id)
+              await refreshProfile()
+            })()}
+            className={[
+              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200',
+              profile.show_product_images ? 'bg-primary' : 'bg-border',
+            ].join(' ')}
+            role="switch"
+            aria-checked={profile.show_product_images}
+          >
+            <span className={[
+              'inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200',
+              profile.show_product_images ? 'translate-x-5' : 'translate-x-0',
+            ].join(' ')} />
+          </button>
+        </div>
+      </div>
+
       {/* ── Danger zone ─────────────────────────────────────────────────────── */}
       <div className="rounded-xl border border-danger/30 bg-danger-soft/20 p-5">
         <div className="flex items-start gap-3">

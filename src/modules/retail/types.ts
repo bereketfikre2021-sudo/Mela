@@ -17,6 +17,8 @@ export interface Product {
   barcode: string | null
   expiry_date: string | null
   expiry_warning_days: number | null
+  category: string | null
+  sort_order: number
   created_at: string
   updated_at: string
 }
@@ -34,10 +36,11 @@ export interface ProductInput {
   barcode: string | null
   expiry_date?: string | null
   expiry_warning_days?: number | null
+  category?: string | null
+  sort_order?: number
 }
 
 // ── Sales ─────────────────────────────────────────────────────────────────────
-
 export type PaymentMethod = 'cash' | 'telebirr' | 'cbe_birr' | 'bank_transfer'
 export type PaymentStatus = 'paid' | 'partial' | 'pending' | 'cancelled'
 
@@ -47,7 +50,7 @@ export interface Sale {
   sale_number: string
   subtotal: number
   total: number
-  amount_paid: number      // F3: cumulative payments received (0 for unpaid)
+  amount_paid: number
   payment_method: PaymentMethod
   payment_status: PaymentStatus
   customer_name: string | null
@@ -64,7 +67,7 @@ export interface SaleItem {
   product_id: string | null
   product_name: string
   unit_price: number
-  unit_cost: number | null   // NULL for sales before migration 0006 or when cost was unknown
+  unit_cost: number | null
   quantity: number
   line_total: number
   created_at: string
@@ -74,13 +77,11 @@ export interface SaleWithItems extends Sale {
   sale_items: SaleItem[]
 }
 
-/** One line in the POS cart. */
 export interface CartItem {
   product: Product
   quantity: number
 }
 
-/** Payload sent to the complete_sale() RPC. */
 export interface CheckoutPayload {
   owner_id: string
   business_id?: string | null
@@ -94,8 +95,6 @@ export interface CheckoutPayload {
 }
 
 // ── Sale payments (F3) ────────────────────────────────────────────────────────
-
-/** A single payment record in the sale_payments ledger. */
 export interface SalePayment {
   id: string
   owner_id: string
@@ -104,7 +103,7 @@ export interface SalePayment {
   customer_name: string | null
   amount: number
   payment_method: PaymentMethod
-  payment_date: string   // YYYY-MM-DD
+  payment_date: string
   note: string | null
   idempotency_key: string
   created_at: string
@@ -129,8 +128,6 @@ export interface RecordSalePaymentResult {
   already_exists: boolean
 }
 
-/** Derive payment status from totals. Used when the DB field is unavailable
- *  (e.g. pre-migration rows). Falls back to 'pending' for zero-paid. */
 export function salePaymentStatus(total: number, amountPaid: number): PaymentStatus {
   const paid = amountPaid ?? 0
   if (paid >= total) return 'paid'

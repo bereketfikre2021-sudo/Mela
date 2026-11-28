@@ -4,8 +4,10 @@ import { X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { Select, type SelectOption } from '../../design-system/Select'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
+import { getCategoriesForType } from './productCategories'
 import type { Product, ProductInput } from './types'
 
 // ── Simple barcode input (no camera scanner — PWA camera causes UX issues) ────
@@ -28,6 +30,8 @@ interface ProductFormProps {
   mode: 'add' | 'edit'
   initial?: Product
   isServiceBased?: boolean
+  businessType?: string
+  showImages?: boolean
   onSubmit: (input: ProductInput) => Promise<void>
   onCancel: () => void
   submitting: boolean
@@ -62,10 +66,15 @@ function validate(field: string, value: string, t: (k: string) => string): strin
   }
 }
 
-export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, onCancel, submitting }: ProductFormProps) {
+export function ProductForm({ mode, initial, isServiceBased = false, businessType = 'retail', showImages = false, onSubmit, onCancel, submitting }: ProductFormProps) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const imgRef = useRef<HTMLInputElement>(null)
+
+  const categoryOptions: SelectOption[] = [
+    { value: '', label: t('products.form.categoryNone') },
+    ...getCategoriesForType(businessType).map(c => ({ value: c, label: c })),
+  ]
 
   const [name,         setName]        = useState(initial?.name ?? '')
   const [sellingPrice, setSellingPrice]= useState(initial?.selling_price.toString() ?? '')
@@ -75,6 +84,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
   )
   const [unit,         setUnit]        = useState(initial?.unit ?? (isServiceBased ? 'session' : 'pcs'))
   const [threshold,    setThreshold]   = useState(initial?.low_stock_threshold?.toString() ?? '')
+  const [category,     setCategory]    = useState(initial?.category ?? '')
   const [barcode,      setBarcode]     = useState(initial?.barcode ?? '')
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
   const [imagePreview, setImagePreview]= useState<string | null>(initial?.image_url ?? null)
@@ -130,18 +140,19 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
       stock_quantity:      isServiceBased ? 999999 : parseFloat(stockQty),
       unit:                unit.trim(),
       low_stock_threshold: isServiceBased ? null : (threshold.trim() ? parseFloat(threshold) : null),
-      image_url:           isServiceBased ? null : finalImageUrl,
+      image_url:           (!isServiceBased && showImages) ? finalImageUrl : (initial?.image_url ?? null),
       barcode:             isServiceBased ? null : (barcode.trim() || null),
       expiry_date:         expiryDate.trim() || null,
       expiry_warning_days: expiryWarn.trim() ? parseInt(expiryWarn) : 30,
+      category:            category.trim() || null,
     }
     await onSubmit(input)
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      {/* Product image — optional, product businesses only */}
-      {!isServiceBased && (
+      {/* Product image — only shown when showImages is enabled in business settings */}
+      {!isServiceBased && showImages && (
         <div>
           <p className="mb-1.5 text-sm font-medium text-text">{t('products.form.image')}</p>
           <div className="flex items-center gap-3">
@@ -246,6 +257,15 @@ export function ProductForm({ mode, initial, isServiceBased = false, onSubmit, o
       {!isServiceBased && (
         <BarcodeField value={barcode} onChange={setBarcode} />
       )}
+
+      {/* Category — optional, all business types */}
+      <Select
+        label={t('products.form.category')}
+        helperText={t('products.form.categoryHelper')}
+        options={categoryOptions}
+        value={category}
+        onChange={e => setCategory(e.target.value)}
+      />
 
       {/* Expiry date — optional for all business types */}
       <div className="rounded-xl border border-border bg-background p-4 space-y-3">

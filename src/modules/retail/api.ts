@@ -27,7 +27,7 @@ export async function getProducts(businessId?: string): Result<Product[]> {
   if (!supabase) return noClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { data: [], error: null }
-  let q = supabase.from('products').select('*').eq('owner_id', user.id).order('created_at', { ascending: false }).limit(10000)
+  let q = supabase.from('products').select('*').eq('owner_id', user.id).order('sort_order', { ascending: true }).order('created_at', { ascending: false }).limit(10000)
   if (businessId) q = q.eq('business_id', businessId)
   const { data, error } = await q
   if (error) return { data: null, error: { message: error.message } }

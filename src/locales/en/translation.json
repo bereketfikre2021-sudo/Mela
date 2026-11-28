@@ -149,6 +149,11 @@
       "confirmButton": "Delete permanently",
       "success": "Business deleted"
     },
+    "settings": {
+      "title": "Display settings",
+      "showProductImages": "Show product images",
+      "showProductImagesHelper": "Show image thumbnails on product cards. When enabled, image upload is available when adding products."
+    },
     "createSuccess": {
       "title": "Business created",
       "desc": "Your business profile is ready."
@@ -266,6 +271,9 @@
       "imageHelper": "Optional. PNG, JPG up to 5MB.",
       "barcode": "Barcode",
       "barcodeHelper": "Optional. Enter the barcode manually.",
+      "category": "Category",
+      "categoryNone": "No category",
+      "categoryHelper": "Optional. Helps filter and organise products.",
       "expirySection": "Expiry date",
       "expiryDate": "Expiry date",
       "expiryDateHelper": "Optional. When does this product expire?",

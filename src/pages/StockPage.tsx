@@ -6,7 +6,7 @@
  * are accessible via action buttons — nothing is removed.
  */
 import { useState } from 'react'
-import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, GripVertical, History, PackageX, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -88,6 +88,9 @@ export function StockPage() {
 
   // Import dialog
   const [importOpen,  setImportOpen]  = useState(false)
+
+  // Drag-to-reorder
+  const [dragId, setDragId] = useState<string | null>(null)
 
   // Edit product dialog
   const [editProduct,  setEditProduct]  = useState<Product | null>(null)
@@ -438,7 +441,33 @@ export function StockPage() {
             {filtered.map(p => {
               const st = bizConfig.isServiceBased ? 'ok' : stockStatus(p)
               return (
-                <div key={p.id} className="relative flex items-center gap-3 bg-surface px-4 py-3">
+                <div
+                  key={p.id}
+                  draggable
+                  onDragStart={() => setDragId(p.id)}
+                  onDragOver={e => { e.preventDefault() }}
+                  onDrop={async () => {
+                    if (!dragId || dragId === p.id || !user) return
+                    // Swap sort_order between dragged and target
+                    const dragProduct = products.find(x => x.id === dragId)
+                    if (!dragProduct) return
+                    await updateProduct(dragId, { sort_order: p.sort_order }, user.id)
+                    await updateProduct(p.id, { sort_order: dragProduct.sort_order }, user.id)
+                    setDragId(null)
+                    await reload()
+                  }}
+                  onDragEnd={() => setDragId(null)}
+                  className={[
+                    'relative flex items-center gap-3 bg-surface px-4 py-3 transition-opacity',
+                    dragId === p.id ? 'opacity-50' : '',
+                  ].join(' ')}
+                >
+                  {/* Drag handle */}
+                  {!bulkMode && (
+                    <span className="cursor-grab text-muted active:cursor-grabbing">
+                      <GripVertical className="h-4 w-4" />
+                    </span>
+                  )}
                   {/* Bulk checkbox */}
                   {bulkMode && (
                     <input type="checkbox" checked={selectedIds.has(p.id)}
@@ -560,6 +589,8 @@ export function StockPage() {
         <ProductForm
           mode="add"
           isServiceBased={bizConfig.isServiceBased}
+          businessType={profile?.type ?? 'retail'}
+          showImages={profile?.show_product_images ?? false}
           onSubmit={handleAdd}
           onCancel={() => setAddOpen(false)}
           submitting={addSubmit}
@@ -645,6 +676,8 @@ export function StockPage() {
             mode="edit"
             initial={editProduct}
             isServiceBased={bizConfig.isServiceBased}
+            businessType={profile?.type ?? 'retail'}
+            showImages={profile?.show_product_images ?? false}
             onSubmit={handleEdit}
             onCancel={() => setEditProduct(null)}
             submitting={editSubmit}
