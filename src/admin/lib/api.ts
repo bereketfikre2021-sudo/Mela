@@ -239,3 +239,66 @@ export async function getDashboardStats() {
     error: null,
   }
 }
+
+// ── Products (admin management) ──────────────────────────────────────────────
+
+export interface AdminProduct {
+  id: string; owner_id: string; name: string; sku: string | null
+  selling_price: number; cost_price: number | null; stock_quantity: number
+  unit: string; category: string | null; image_url: string | null
+  barcode: string | null; created_at: string; updated_at: string
+}
+
+export async function getProductsForOwner(ownerId: string): Result<AdminProduct[]> {
+  if (!db) return noClient()
+  const { data, error } = await db
+    .from('products').select('*').eq('owner_id', ownerId)
+    .order('sort_order', { ascending: true }).order('created_at', { ascending: false }).limit(500)
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AdminProduct[], error: null }
+}
+
+export async function adminUpdateProduct(id: string, patch: Partial<AdminProduct>): Result<AdminProduct> {
+  if (!db) return noClient()
+  const { data, error } = await db.from('products').update(patch).eq('id', id).select('*').single()
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AdminProduct, error: null }
+}
+
+export async function adminDeleteProduct(id: string): Promise<{ error: { message: string } | null }> {
+  if (!db) return { error: { message: 'Not configured' } }
+  const { error } = await db.from('products').delete().eq('id', id)
+  return { error: error ? { message: error.message } : null }
+}
+
+// ── Subscription: grant / extend ─────────────────────────────────────────────
+
+export async function grantSubscription(
+  businessId: string,
+  durationDays: number,
+): Promise<{ error: { message: string } | null }> {
+  if (!db) return { error: { message: 'Not configured' } }
+  // Upsert subscription: set premium active from now + durationDays
+  const periodEnd = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString()
+  // Get owner_id from business
+  const { data: biz, error: bizErr } = await db.from('businesses').select('owner_id').eq('id', businessId).single()
+  if (bizErr || !biz) return { error: { message: bizErr?.message ?? 'Business not found' } }
+  const { error } = await db.from('subscriptions').upsert({
+    business_id:          businessId,
+    owner_id:             biz.owner_id,
+    plan:                 'premium',
+    status:               'active',
+    current_period_start: new Date().toISOString(),
+    current_period_end:   periodEnd,
+    grace_ends_at:        null,
+    updated_at:           new Date().toISOString(),
+  }, { onConflict: 'business_id' })
+  return { error: error ? { message: error.message } : null }
+}
+
+export async function getBusinessesForOwner(ownerId: string): Result<AdminBusiness[]> {
+  if (!db) return noClient()
+  const { data, error } = await db.from('businesses').select('*').eq('owner_id', ownerId).order('created_at', { ascending: true })
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AdminBusiness[], error: null }
+}

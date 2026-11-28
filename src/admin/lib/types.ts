@@ -29,6 +29,7 @@ export interface AdminSubscription {
   current_period_end: string | null
   grace_ends_at: string | null
   cancelled_at: string | null
+  trial_ends_at: string | null
   created_at: string
   updated_at: string
 }
@@ -108,4 +109,11 @@ export interface AdminActivityLogEntry {
   reference_id: string | null
   details: Record<string, unknown> | null
   created_at: string
+}
+
+export interface AdminProduct {
+  id: string; owner_id: string; name: string; sku: string | null
+  selling_price: number; cost_price: number | null; stock_quantity: number
+  unit: string; category: string | null; image_url: string | null
+  barcode: string | null; sort_order: number; created_at: string; updated_at: string
 }
