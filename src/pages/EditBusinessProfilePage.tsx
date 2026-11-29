@@ -36,10 +36,19 @@ export function EditBusinessProfilePage() {
   const [confirmName,   setConfirmName]   = useState('')
   const [deleting,      setDeleting]      = useState(false)
   const [dataSummary,   setDataSummary]   = useState<DataSummary | null>(null)
+
+  // Settings toggle — local state to avoid depending on DB column existence
+  const [showImages,    setShowImages]    = useState(false)
+  const [toggleSaving,  setToggleSaving]  = useState(false)
   const [summaryLoading, setSummaryLoading] = useState(false)
 
   const isLastBusiness = businesses.length <= 1
   const nameMatches    = confirmName.trim() === (profile?.name ?? '')
+
+  // Sync showImages from profile when it loads
+  useEffect(() => {
+    if (profile) setShowImages(profile.show_product_images ?? false)
+  }, [profile?.id]) // only on profile change, not every render
 
   // Check if owner has products (to lock business type)
   useEffect(() => {
@@ -75,7 +84,9 @@ export function EditBusinessProfilePage() {
       avatarUrl = url
     }
 
-    const { error } = await updateBusiness(profile.id, { ...input, avatar_url: avatarUrl }, user.id)
+    // Strip show_product_images from the main form patch — it's managed by the toggle separately
+    const { show_product_images: _spi, ...inputPatch } = { ...input, avatar_url: avatarUrl }
+    const { error } = await updateBusiness(profile.id, inputPatch, user.id)
     setSubmitting(false)
     if (error) {
       notify({ tone: 'danger', title: t('auth.errors.generic'), description: error.message })
@@ -158,22 +169,30 @@ export function EditBusinessProfilePage() {
           </div>
           <button
             type="button"
-            onClick={() => void (async () => {
+            disabled={toggleSaving}
+            onClick={async () => {
               if (!user || !profile) return
-              const next = !profile.show_product_images
-              await updateBusiness(profile.id, { show_product_images: next }, user.id)
-              await refreshProfile()
-            })()}
+              const next = !showImages
+              setShowImages(next)
+              setToggleSaving(true)
+              const { error } = await updateBusiness(profile.id, { show_product_images: next }, user.id)
+              setToggleSaving(false)
+              if (error) {
+                // Revert on error (column may not exist yet — run migration 0041)
+                setShowImages(!next)
+                notify({ tone: 'danger', title: 'Run migration 0041 first', description: error.message })
+              }
+            }}
             className={[
-              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200',
-              profile.show_product_images ? 'bg-primary' : 'bg-border',
+              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 disabled:opacity-50',
+              showImages ? 'bg-primary' : 'bg-border',
             ].join(' ')}
             role="switch"
-            aria-checked={profile.show_product_images}
+            aria-checked={showImages}
           >
             <span className={[
               'inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200',
-              profile.show_product_images ? 'translate-x-5' : 'translate-x-0',
+              showImages ? 'translate-x-5' : 'translate-x-0',
             ].join(' ')} />
           </button>
         </div>
