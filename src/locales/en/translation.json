@@ -983,6 +983,8 @@
     "quickReceiveStock": "Receive stock",
     "pendingBanner": "{{amount}} in pending payments",
     "lowStockBanner": "{{count}} product(s) running low",
+    "expiredBanner": "{{count}} product(s) have expired — remove or update them",
+    "expiringBanner": "{{count}} product(s) expiring soon",
     "moreDetails": "Detailed analytics in",
     "viewFullReport": "View full report",
     "recentServices": "Recent sales",

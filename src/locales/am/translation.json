@@ -978,7 +978,9 @@
                  "customersOweHint":  "ጠቅላላ ያልተከፈለ የደንበኛ ሒሳብ",
                  "youOweSuppliers":  "ለአቅራቢዎች ዕዳ አለ",
                  "youOweSuppliersHint":  "ጠቅላላ ያልተከፈለ የአቅራቢ ሒሳብ",
-                 "noneOutstanding":  "ምንም ያልተከፈለ የለም"
+                 "noneOutstanding":  "ምንም ያልተከፈለ የለም",
+                 "expiredBanner":  "{{count}} ምርት ጊዜው አልፏል — ያስወግዱ ወይም ያዘምኑ",
+                 "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው"
              },
     "stock":  {
                   "title":  "ክምችት",

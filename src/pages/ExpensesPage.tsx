@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Pencil, Plus, Receipt, Trash2 } from 'lucide-react'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
+import { DatePicker } from '../design-system/DatePicker'
 
 import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
@@ -183,18 +184,14 @@ export function ExpensesPage() {
             onChange={e => setFilterCat(e.target.value as ExpenseCategory | '')}
             aria-label={t('expenses.filter.category')}
           />
-          <Input
-            type="date"
-            placeholder={t('expenses.filter.from')}
+          <DatePicker
             value={filterFrom}
-            onChange={e => setFilterFrom(e.target.value)}
+            onChange={setFilterFrom}
             aria-label={t('expenses.filter.from')}
           />
-          <Input
-            type="date"
-            placeholder={t('expenses.filter.to')}
+          <DatePicker
             value={filterTo}
-            onChange={e => setFilterTo(e.target.value)}
+            onChange={setFilterTo}
             aria-label={t('expenses.filter.to')}
           />
         </div>

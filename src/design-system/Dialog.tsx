@@ -60,8 +60,12 @@ export function Dialog({
     }
 
     document.addEventListener('keydown', onKeyDown)
+    // Only lock body scroll on desktop — on mobile it causes layout shift
+    // when the keyboard opens, making inputs jump
     const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    if (window.matchMedia('(min-width: 640px)').matches) {
+      document.body.style.overflow = 'hidden'
+    }
 
     // Do NOT auto-focus on mobile — opening the keyboard immediately
     // causes the dialog to resize and inputs to jump position.

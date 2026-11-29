@@ -271,7 +271,6 @@ export function EditBusinessProfilePage() {
               onChange={e => setConfirmName(e.target.value)}
               placeholder={profile.name}
               autoComplete="off"
-              autoFocus
             />
             {confirmName.length > 0 && !nameMatches && (
               <p className="mt-1.5 text-xs text-danger">{t('business.delete.nameMismatch')}</p>

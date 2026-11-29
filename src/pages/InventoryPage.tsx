@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, History, PackageX, ShoppingBag } from 'lucide-react'
+import { DatePicker } from '../design-system/DatePicker'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../design-system/Button'
@@ -275,9 +276,9 @@ export function InventoryPage() {
                 onChange={e => setFilterProduct(e.target.value)} aria-label={t('inventory.filter.product')} />
               <Select options={typeOptions} value={filterType}
                 onChange={e => setFilterType(e.target.value)} aria-label={t('inventory.filter.type')} />
-              <Input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)}
+              <DatePicker value={filterFrom} onChange={setFilterFrom}
                 aria-label={t('expenses.filter.from')} />
-              <Input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)}
+              <DatePicker value={filterTo} onChange={setFilterTo}
                 aria-label={t('expenses.filter.to')} />
             </div>
           )}

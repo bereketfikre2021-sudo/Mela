@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Mail, Pencil, Phone, Plus, ShoppingBag, Trash2, Users, Wallet } from 'lucide-react'
 import { useDebounce } from '../lib/useDebounce'
+import { DatePicker } from '../design-system/DatePicker'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../design-system/Button'
@@ -70,9 +71,10 @@ export function CustomersPage() {
 
   function openPayDialog(sale: SaleWithItems) {
     setPayDialogSale(sale)
-    setPayAmount('')
+    const balance = sale.total - (sale.amount_paid ?? 0)
+    setPayAmount(balance > 0 ? balance.toFixed(2) : '')
     setPayMethod('cash')
-    setPayDate(new Date().toISOString().slice(0, 10))
+    setPayDate((d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()))
     setPayNote('')
   }
 
@@ -413,8 +415,8 @@ export function CustomersPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input label={t('sales.payment.amount')} inputMode="decimal"
               value={payAmount} onChange={e => setPayAmount(e.target.value)} />
-            <Input label={t('sales.payment.date')} type="date"
-              value={payDate} onChange={e => setPayDate(e.target.value)} />
+            <DatePicker label={t('sales.payment.date')}
+              value={payDate} onChange={setPayDate} />
           </div>
           <Select label={t('sales.payment.method')}
             options={[

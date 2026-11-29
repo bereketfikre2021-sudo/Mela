@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
+import { DatePicker } from '../design-system/DatePicker'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
 import { EmptyState } from '../design-system/EmptyState'
-import { Input } from '../design-system/Input'
 import { Skeleton } from '../design-system/LoadingState'
 import { type Period, periodRange } from '../modules/overview/dateRange'
 import { type ReportData, getReportData } from '../modules/reports/reportData'
@@ -229,8 +229,8 @@ export function ReportsPage() {
 
         {period === 'custom' && (
           <div className="flex flex-wrap items-end gap-2">
-            <Input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} className="w-44" />
-            <Input type="date" value={customTo}   onChange={e => setCustomTo(e.target.value)}   className="w-44" />
+            <DatePicker value={customFrom} onChange={setCustomFrom} />
+            <DatePicker value={customTo} onChange={setCustomTo} />
             <Button size="sm" onClick={applyCustom} disabled={!customFrom || !customTo}>{t('reports.apply')}</Button>
           </div>
         )}

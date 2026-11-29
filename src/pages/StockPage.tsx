@@ -480,8 +480,8 @@ export function StockPage() {
                     />
                   )}
 
-                  {/* Product image avatar */}
-                  {p.image_url ? (
+                  {/* Product image avatar — only when show_product_images is enabled */}
+                  {profile?.show_product_images && p.image_url ? (
                     <img src={p.image_url} alt={p.name}
                       className="h-9 w-9 shrink-0 rounded-full object-cover border border-border" />
                   ) : (
