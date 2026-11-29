@@ -980,7 +980,8 @@
                  "youOweSuppliersHint":  "ጠቅላላ ያልተከፈለ የአቅራቢ ሒሳብ",
                  "noneOutstanding":  "ምንም ያልተከፈለ የለም",
                  "expiredBanner":  "{{count}} ምርት ጊዜው አልፏል — ያስወግዱ ወይም ያዘምኑ",
-                 "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው"
+                 "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው",
+                 "grossProfitHint":  "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)"
              },
     "stock":  {
                   "title":  "ክምችት",

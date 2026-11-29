@@ -975,6 +975,7 @@
     "todayExpenses": "Today's expenses",
     "profit": "Est. net profit",
     "netProfitHint": "Revenue minus cost of goods sold and operating expenses",
+    "grossProfitHint": "Revenue minus cost of goods sold (before operating expenses)",
     "newSale": "New sale",
     "quickExpense": "Add expense",
     "quickSales": "Sales history",

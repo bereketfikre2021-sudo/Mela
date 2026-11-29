@@ -31,6 +31,7 @@ import {
   Truck,
   Users,
   Wallet,
+  Package,
 } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
@@ -283,7 +284,7 @@ export function OverviewPage() {
         </p>
       </div>
 
-      {/* ── 2×2 primary stat cards ─────────────────────────────────────────── */}
+      {/* ── Stat cards ──────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
         {/* 1. Revenue / Income */}
         <StatCard
@@ -294,19 +295,7 @@ export function OverviewPage() {
           value={fmtETBCompact(displayRevenue)}
         />
 
-        {/* 2. Est. Net Profit (F1) */}
-        <StatCard
-          icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-          iconBg={isLoss ? 'bg-danger-soft' : 'bg-success-soft'}
-          iconColor={isLoss ? 'text-danger' : 'text-success'}
-          label={t('home.profit')}
-          value={fmtETBCompact(displayNetProfit)}
-          hint={t('home.netProfitHint')}
-          sub={!isPersonal && !bizConfig.isServiceBased && s.cogsIncomplete ? t('overview.metric.partial') : undefined}
-          subTone="warning"
-        />
-
-        {/* 3. Expenses */}
+        {/* 2. Expenses */}
         <StatCard
           icon={<TrendingDown className="h-4 w-4" aria-hidden="true" />}
           iconBg="bg-danger-soft"
@@ -315,7 +304,33 @@ export function OverviewPage() {
           value={fmtETBCompact(s.totalExpenses)}
         />
 
-        {/* 4. Inventory Cost Value (F4) — null for service businesses */}
+        {/* 3. Gross Profit — only for product businesses with COGS */}
+        {!isPersonal && !bizConfig.isServiceBased && s.grossProfit !== null ? (
+          <StatCard
+            icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+            iconBg={s.grossProfit < 0 ? 'bg-danger-soft' : 'bg-success-soft'}
+            iconColor={s.grossProfit < 0 ? 'text-danger' : 'text-success'}
+            label={t('overview.metric.grossProfit')}
+            value={fmtETBCompact(s.grossProfit)}
+            hint={t('home.grossProfitHint')}
+            sub={s.cogsIncomplete ? t('overview.metric.partial') : undefined}
+            subTone="warning"
+          />
+        ) : null}
+
+        {/* 4. Net Profit */}
+        <StatCard
+          icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+          iconBg={isLoss ? 'bg-danger-soft' : 'bg-success-soft'}
+          iconColor={isLoss ? 'text-danger' : 'text-success'}
+          label={t('overview.metric.netProfit')}
+          value={fmtETBCompact(displayNetProfit)}
+          hint={t('home.netProfitHint')}
+          sub={!isPersonal && !bizConfig.isServiceBased && s.cogsIncomplete && s.grossProfit === null ? t('overview.metric.partial') : undefined}
+          subTone="warning"
+        />
+
+        {/* 5. Inventory Cost Value (F4) — product businesses only */}
         {showInventory ? (
           <StatCard
             icon={<PackageSearch className="h-4 w-4" aria-hidden="true" />}
@@ -328,7 +343,6 @@ export function OverviewPage() {
             subTone="warning"
           />
         ) : (
-          /* Service businesses: show pending receivables in the 4th slot */
           <StatCard
             icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
             iconBg="bg-warning-soft"
@@ -498,24 +512,26 @@ export function OverviewPage() {
         <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">{t('home.quickActions')}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
+            // Expenses (all) or Receive Stock (product businesses)
             ...(!bizConfig.isServiceBased
-              ? [{ icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases', primary: false }]
-              : [{ icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses', primary: false }]
+              ? [{ icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' }]
+              : [{ icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' }]
             ),
-            { icon: <Receipt className="h-5 w-5" aria-hidden="true" />,   label: t('home.quickSales'),     route: '/app/sales',     primary: false },
-            { icon: <BarChart2 className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReport'),    route: '/app/reports',   primary: false },
+            // Customers
+            { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.customers'), route: '/app/customers' },
+            // Stock / Services
             ...(!bizConfig.isServiceBased
-              ? [{ icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers', primary: false }]
-              : [{ icon: <ShoppingCart className="h-5 w-5" aria-hidden="true" />, label: bizConfig.newSaleLabel, route: '/app/pos', primary: false }]
+              ? [{ icon: <Package className="h-5 w-5" aria-hidden="true" />, label: t(bizConfig.stockLabelKey), route: '/app/stock' }]
+              : [{ icon: <ShoppingCart className="h-5 w-5" aria-hidden="true" />, label: bizConfig.newSaleLabel, route: '/app/pos' }]
+            ),
+            // Suppliers (product) or Expenses (service)
+            ...(!bizConfig.isServiceBased
+              ? [{ icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' }]
+              : [{ icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' }]
             ),
           ].map(a => (
             <button key={a.route} type="button" onClick={() => navigate(a.route)}
-              className={[
-                'flex flex-col items-center gap-2 rounded-xl border py-4 text-center transition-colors',
-                a.primary
-                  ? 'border-primary bg-primary text-white hover:bg-primary-interactive'
-                  : 'border-border bg-surface text-secondary hover:bg-background hover:text-text',
-              ].join(' ')}>
+              className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface py-4 text-center text-secondary transition-colors hover:bg-background hover:text-text">
               {a.icon}
               <span className="text-xs font-medium leading-tight">{a.label}</span>
             </button>
