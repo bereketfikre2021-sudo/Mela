@@ -128,35 +128,39 @@ export function TimePicker({ label, helperText, value, onChange, error }: TimePi
         <label className="mb-1.5 block text-sm font-medium text-text">{label}</label>
       )}
 
-      {/* Trigger */}
-      <button
-        type="button"
-        onClick={() => setOpen(v => !v)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-describedby={error ? errorId : helperText ? helperId : undefined}
-        className={cn(
-          'flex h-10 w-full items-center gap-2 rounded-md border bg-surface px-3 text-sm transition-colors',
-          'text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-          open  ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/50',
-          error ? 'border-danger' : ''
-        )}
-      >
-        <Clock className="h-4 w-4 shrink-0 text-muted" />
-        <span className={cn('flex-1', hasValue ? 'text-text' : 'text-muted')}>
-          {hasValue ? displayValue : 'Select time…'}
-        </span>
+      {/* Trigger row — div wraps both the open button and the clear button */}
+      <div className="relative flex w-full items-center">
+        <button
+          type="button"
+          onClick={() => setOpen(v => !v)}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-describedby={error ? errorId : helperText ? helperId : undefined}
+          className={cn(
+            'flex h-10 w-full items-center gap-2 rounded-md border bg-surface px-3 text-sm transition-colors',
+            'text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+            open  ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/50',
+            error ? 'border-danger' : '',
+            hasValue ? 'pr-8' : ''
+          )}
+        >
+          <Clock className="h-4 w-4 shrink-0 text-muted" />
+          <span className={cn('flex-1 truncate', hasValue ? 'text-text' : 'text-muted')}>
+            {hasValue ? displayValue : 'Select time…'}
+          </span>
+        </button>
+        {/* Clear button — sibling of trigger, absolutely positioned inside the row */}
         {hasValue && (
           <button
             type="button"
-            onClick={e => { e.stopPropagation(); onChange('') }}
-            className="ml-auto text-xs text-secondary hover:text-danger"
+            onClick={() => onChange('')}
+            className="absolute right-2 flex h-5 w-5 items-center justify-center rounded text-secondary hover:text-danger transition-colors"
             aria-label="Clear time"
           >
             ✕
           </button>
         )}
-      </button>
+      </div>
 
       {/* Dropdown */}
       {open && (
