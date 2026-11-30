@@ -1360,6 +1360,7 @@
                                       "screenshot":  "የክፍያ ስክሪንሾት አያይዝ",
                                       "screenshotHelper":  "ስክሪንሾቱን ወስደው እዚህ ይጫኑ።",
                                       "screenshotRequired":  "እባክዎ የክፍያ ስክሪንሾት ያያይዙ።",
+                                      "screenshotUploadFailed":  "ስክሪንሾቱ ሊጫን አልቻለም። የ Supabase 0043 migration ያስኬዱ ከዚያ እንደገና ይሞክሩ።",
                                       "uploadScreenshot":  "ስክሪንሾት ለመጫን ጠቅ ያድርጉ"
                                   },
                          "usage":  {

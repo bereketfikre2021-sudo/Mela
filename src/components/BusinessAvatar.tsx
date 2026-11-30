@@ -4,9 +4,10 @@
  * Shows the business avatar image if set, otherwise falls back to
  * the business type icon on a coloured background.
  *
- * Always renders a fixed-size, overflow-hidden container so the image
- * never bleeds out regardless of the source dimensions or parent layout.
+ * Uses onError + naturalWidth check to handle both 404s and cases
+ * where the server returns an HTML error page instead of a real image.
  */
+import { useState } from 'react'
 import { getBusinessConfig } from '../modules/auth/businessConfig'
 import type { Business } from '../modules/auth/types'
 
@@ -17,30 +18,34 @@ interface BusinessAvatarProps {
 }
 
 const SIZE_MAP = {
-  sm: { outer: 'h-8 w-8',   icon: 'h-4 w-4',   text: 'text-xs'  },
-  md: { outer: 'h-10 w-10', icon: 'h-5 w-5',   text: 'text-sm'  },
-  lg: { outer: 'h-14 w-14', icon: 'h-7 w-7',   text: 'text-base'},
-  xl: { outer: 'h-20 w-20', icon: 'h-9 w-9',   text: 'text-lg'  },
+  sm: { outer: 'h-8 w-8',   icon: 'h-4 w-4'  },
+  md: { outer: 'h-10 w-10', icon: 'h-5 w-5'  },
+  lg: { outer: 'h-14 w-14', icon: 'h-7 w-7'  },
+  xl: { outer: 'h-20 w-20', icon: 'h-9 w-9'  },
 }
 
 export function BusinessAvatar({ business, size = 'md', className = '' }: BusinessAvatarProps) {
-  const config = getBusinessConfig(business.type)
-  const s      = SIZE_MAP[size]
-  const Icon   = config.icon
+  const config  = getBusinessConfig(business.type)
+  const s       = SIZE_MAP[size]
+  const Icon    = config.icon
+  const [failed, setFailed] = useState(false)
 
-  // Shared container classes — always fixed size, never flex-shrink, overflow hidden
-  const containerBase = `${s.outer} shrink-0 overflow-hidden rounded-xl ${className}`
+  const base      = `${s.outer} shrink-0 overflow-hidden rounded-xl ${className}`
+  const showImage = !!business.avatar_url && !failed
 
-  if (business.avatar_url) {
+  if (showImage) {
     return (
-      <div className={`${containerBase} bg-border`}>
+      <div className={`${base} bg-border`}>
         <img
-          src={business.avatar_url}
+          src={business.avatar_url!}
           alt={business.name}
           className="h-full w-full object-cover"
-          onError={e => {
-            // If image fails to load, hide it and let the div show the fallback bg
-            ;(e.currentTarget as HTMLImageElement).style.display = 'none'
+          onError={() => setFailed(true)}
+          onLoad={e => {
+            // Supabase sometimes returns a 1×1 transparent pixel or 0-size image
+            // when the bucket/object doesn't exist — treat that as a failure too
+            const img = e.currentTarget
+            if (img.naturalWidth < 2) setFailed(true)
           }}
         />
       </div>
@@ -48,7 +53,7 @@ export function BusinessAvatar({ business, size = 'md', className = '' }: Busine
   }
 
   return (
-    <div className={`${containerBase} flex items-center justify-center bg-primary text-white`}>
+    <div className={`${base} flex items-center justify-center bg-primary text-white`}>
       <Icon className={s.icon} aria-hidden="true" />
     </div>
   )

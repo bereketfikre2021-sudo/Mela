@@ -1380,6 +1380,7 @@
       "screenshot": "Attach payment screenshot",
       "screenshotHelper": "Take a screenshot of your payment confirmation and upload it here.",
       "screenshotRequired": "Please attach a screenshot of your payment.",
+      "screenshotUploadFailed": "Screenshot could not be uploaded. Please run migration 0043 in your Supabase dashboard to create the payment-screenshots storage bucket, then try again.",
       "uploadScreenshot": "Tap to upload screenshot"
     },
     "usage": {

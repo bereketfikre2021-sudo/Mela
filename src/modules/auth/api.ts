@@ -170,15 +170,16 @@ export async function uploadBusinessAvatar(
   businessId: string
 ): Promise<{ url: string | null; error: { message: string } | null }> {
   if (!supabase) return { url: null, error: { message: clientUnavailableError().error.message } }
+
+  const BUCKET = 'business-avatars'
   const ext  = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
   const path = `${userId}/${businessId}.${ext}`
   const { error: uploadError } = await supabase.storage
-    .from('business-avatars')
+    .from(BUCKET)
     .upload(path, file, { upsert: true, contentType: file.type })
   if (uploadError) return { url: null, error: { message: uploadError.message } }
-  const { data } = supabase.storage.from('business-avatars').getPublicUrl(path)
-  // Cache-bust so the new image shows immediately
-  return { url: `${data.publicUrl}?t=${Date.now()}`, error: null }
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
+  return { url: data.publicUrl, error: null }
 }
 
 export function mapAuthError(t: (key: string) => string, message: string): string {

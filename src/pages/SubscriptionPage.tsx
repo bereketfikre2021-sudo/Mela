@@ -166,14 +166,21 @@ export function SubscriptionPage() {
         const { error: uploadError } = await supabase.storage
           .from('payment-screenshots')
           .upload(path, screenshot, { upsert: true, contentType: screenshot.type })
-        if (!uploadError) {
-          const { data: urlData } = supabase.storage
-            .from('payment-screenshots')
-            .getPublicUrl(path)
-          screenshotUrl = urlData.publicUrl
+        if (uploadError) {
+          setScreenshotError(t('subscription.form.screenshotUploadFailed'))
+          setSubmitting(false)
+          return
         }
+        const { data: urlData } = supabase.storage
+          .from('payment-screenshots')
+          .getPublicUrl(path)
+        screenshotUrl = urlData.publicUrl
       }
-    } catch { /* non-fatal — submit without screenshot URL */ }
+    } catch {
+      setScreenshotError(t('subscription.form.screenshotUploadFailed'))
+      setSubmitting(false)
+      return
+    }
 
     const amount = selectedOption?.price_etb ?? baseMonthlyPrice
     const txReference = `${screenshot.name}_${Date.now()}`
