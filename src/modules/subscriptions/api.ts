@@ -50,15 +50,15 @@ export async function getPlanLimits(plan: SubscriptionPlan): Result<PlanLimits> 
 }
 
 /**
- * Fetch payment_submissions for the given business_id,
+ * Fetch payment_submissions for the current user (owner_id = auth.uid()),
  * ordered by submitted_at DESC, limited to 50 rows.
+ * Uses owner_id not business_id — business_id doesn't exist on this table.
  */
-export async function getPaymentHistory(businessId: string): Result<PaymentSubmission[]> {
+export async function getPaymentHistory(_businessId: string): Result<PaymentSubmission[]> {
   if (!supabase) return noClient()
   const { data, error } = await supabase
     .from('payment_submissions')
-    .select('*')
-    .eq('business_id', businessId)
+    .select('id, plan, billing_cycle, amount_etb, payment_method, transaction_reference, status, submitted_at, reviewed_at, reviewer_notes, screenshot_url, created_at, updated_at')
     .order('submitted_at', { ascending: false })
     .limit(50)
   if (error) return { data: null, error: { message: error.message } }
@@ -67,15 +67,34 @@ export async function getPaymentHistory(businessId: string): Result<PaymentSubmi
 
 /** Insert a new payment_submissions row. */
 export async function submitPayment(
-  businessId: string,
+  _businessId: string,
   ownerId: string,
   input: PaymentSubmissionInput
 ): Result<PaymentSubmission> {
   if (!supabase) return noClient()
+  // Build only the columns that exist on the table.
+  // business_id does NOT exist on payment_submissions — owner_id + RLS is enough.
+  const row: Record<string, unknown> = {
+    owner_id:              ownerId,
+    plan:                  input.plan,
+    amount_etb:            input.amount_etb,
+    payment_method:        input.payment_method,
+    transaction_reference: input.transaction_reference,
+    screenshot_url:        input.screenshot_url ?? null,
+  }
+  // Send billing_option_id when provided (new flow); fall back to billing_cycle for old admin compat
+  if (input.billing_option_id) {
+    row.billing_option_id = input.billing_option_id
+    row.quoted_price_etb  = input.amount_etb
+  } else {
+    // Normalise legacy billing_cycle to one of the two allowed values
+    const cycle = (input.billing_cycle ?? 'monthly').toLowerCase()
+    row.billing_cycle = cycle.startsWith('year') ? 'yearly' : 'monthly'
+  }
   const { data, error } = await supabase
     .from('payment_submissions')
-    .insert({ ...input, business_id: businessId, owner_id: ownerId })
-    .select('*')
+    .insert(row)
+    .select('id, plan, billing_cycle, amount_etb, payment_method, transaction_reference, status, submitted_at, reviewed_at, reviewer_notes, screenshot_url, created_at, updated_at')
     .single()
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as PaymentSubmission, error: null }

@@ -176,11 +176,10 @@ export function SubscriptionPage() {
     } catch { /* non-fatal — submit without screenshot URL */ }
 
     const amount = selectedOption?.price_etb ?? baseMonthlyPrice
-    const billingCycleName = selectedOption?.name ?? 'monthly'
     const txReference = `${screenshot.name}_${Date.now()}`
     const { error } = await submitPayment(activeBusiness?.id ?? '', user?.id ?? '', {
       plan: 'premium',
-      billing_cycle: billingCycleName,
+      billing_option_id: selectedOption?.id,
       amount_etb: amount,
       payment_method: paymentMethod,
       transaction_reference: txReference,

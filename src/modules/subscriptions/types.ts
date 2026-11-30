@@ -70,7 +70,8 @@ export interface PaymentSubmission {
 
 export interface PaymentSubmissionInput {
   plan: 'premium'
-  billing_cycle: string
+  billing_cycle?: string
+  billing_option_id?: string
   amount_etb: number
   payment_method: string
   transaction_reference: string
