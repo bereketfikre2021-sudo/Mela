@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { useAuth } from '../modules/auth/AuthContext'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { createExpense, deleteExpense, updateExpense } from '../modules/expenses/api'
+import { friendlyError } from '../lib/errorMessage'
 import { enqueueExpense } from '../lib/offlineQueue'
 import { useSyncContext } from '../context/SyncContext'
 import { ExpenseForm } from '../modules/expenses/ExpenseForm'
@@ -89,7 +90,7 @@ export function ExpensesPage() {
     }
     const { error } = await createExpense(input, user.id, activeBusiness?.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('expenses.notifications.added') })
     closeDialog(); await reload()
   }
@@ -99,7 +100,7 @@ export function ExpensesPage() {
     setSubmitting(true)
     const { error } = await updateExpense(selected.id, input, user.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('expenses.notifications.updated') })
     closeDialog(); await reload()
   }
@@ -109,7 +110,7 @@ export function ExpensesPage() {
     setSubmitting(true)
     const { error } = await deleteExpense(selected.id, user.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('expenses.notifications.deleted') })
     closeDialog(); await reload()
   }

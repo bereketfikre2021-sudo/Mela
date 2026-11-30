@@ -12,6 +12,7 @@ import { useNotification } from '../design-system/Notification'
 import { useAuth } from '../modules/auth/AuthContext'
 import { SupplierForm } from '../modules/suppliers/SupplierForm'
 import { createSupplier, deleteSupplier, getSupplierOutstanding, updateSupplier } from '../modules/suppliers/api'
+import { friendlyError } from '../lib/errorMessage'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import type { Supplier, SupplierInput } from '../modules/suppliers/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
@@ -75,7 +76,7 @@ export function SuppliersPage() {
     setSubmitting(true)
     const { error } = await createSupplier(input, user.id, activeBusiness?.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('suppliers.notifications.added') })
     closeDialog(); await reload()
   }
@@ -85,7 +86,7 @@ export function SuppliersPage() {
     setSubmitting(true)
     const { error } = await updateSupplier(selected.id, input, user.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('suppliers.notifications.updated') })
     closeDialog(); await reload()
   }
@@ -95,7 +96,7 @@ export function SuppliersPage() {
     setSubmitting(true)
     const { error } = await deleteSupplier(selected.id, user.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('suppliers.notifications.deleted') })
     closeDialog(); await reload()
   }

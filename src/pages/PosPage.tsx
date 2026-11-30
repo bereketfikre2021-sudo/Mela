@@ -14,6 +14,7 @@ import { completeSale } from '../modules/retail/salesApi'
 import { enqueueSale } from '../lib/offlineQueue'
 import { useSyncContext } from '../context/SyncContext'
 import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { friendlyError } from '../lib/errorMessage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useCustomers } from '../modules/customers/useCustomers'
 import type { CartItem, PaymentMethod } from '../modules/retail/types'
@@ -195,7 +196,7 @@ export function PosPage() {
         setCheckoutOpen(false)
         return
       }
-      notify({ tone: 'danger', title: t('pos.checkoutResult.error'), description: error.message })
+      notify({ tone: 'danger', title: t('pos.checkoutResult.error'), description: friendlyError(error) })
       return
     }
     const isPending = data?.payment_status === 'pending'

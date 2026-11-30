@@ -24,6 +24,7 @@ import { receivePurchase } from '../modules/purchases/api'
 import { enqueueStockAdjust, enqueuePurchase } from '../lib/offlineQueue'
 import { useSyncContext } from '../context/SyncContext'
 import { createProduct, updateProduct, deleteProduct } from '../modules/retail/api'
+import { friendlyError } from '../lib/errorMessage'
 import { ProductForm } from '../modules/retail/ProductForm'
 import { ProductImport } from '../modules/retail/ProductImport'
 import { MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
@@ -139,7 +140,7 @@ export function StockPage() {
     setAddSubmit(true)
     const { error } = await createProduct(input, user.id, activeBusiness?.id)
     setAddSubmit(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('products.notifications.added') })
     setAddOpen(false)
     await reload()
@@ -150,7 +151,7 @@ export function StockPage() {
     setEditSubmit(true)
     const { error } = await updateProduct(editProduct.id, input, user.id)
     setEditSubmit(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('products.notifications.updated') })
     setEditProduct(null)
     await reload()
@@ -161,7 +162,7 @@ export function StockPage() {
     setDeleteSubmit(true)
     const { error } = await deleteProduct(deleteProductState.id, user.id)
     setDeleteSubmit(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('products.notifications.deleted') })
     setDeleteProductState(null)
     await reload()
@@ -207,7 +208,7 @@ export function StockPage() {
         setAdjProduct(null)
         return
       }
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('inventory.adjust.success') })
@@ -253,7 +254,7 @@ export function StockPage() {
         setRstProduct(null)
         return
       }
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('inventory.restock.success') })

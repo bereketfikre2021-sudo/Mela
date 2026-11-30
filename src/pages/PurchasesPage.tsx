@@ -14,6 +14,7 @@ import { Select } from '../design-system/Select'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
+import { friendlyError } from '../lib/errorMessage'
 import {
   getPurchase,
   getSupplierPayments,
@@ -180,7 +181,7 @@ export function PurchasesPage() {
         resetForm()
         return
       }
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('purchases.notifications.received') })
@@ -200,7 +201,7 @@ export function PurchasesPage() {
     ])
     setDetailLoading(false)
     if (detailRes.error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: detailRes.error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(detailRes.error) })
       return
     }
     setDetailData(detailRes.data)
@@ -254,7 +255,7 @@ export function PurchasesPage() {
     setPaySubmitting(false)
 
     if (error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('purchases.payment.success') })

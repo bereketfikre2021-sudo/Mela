@@ -12,6 +12,7 @@ import { Select } from '../design-system/Select'
 import { Skeleton } from '../design-system/LoadingState'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { useSales } from '../modules/retail/useSales'
+import { friendlyError } from '../lib/errorMessage'
 import { getSale, getSalePayments, recordSalePayment } from '../modules/retail/salesApi'
 import { useNotification } from '../design-system/Notification'
 import { useAuth } from '../modules/auth/AuthContext'
@@ -129,7 +130,7 @@ export function SalesPage() {
     })
     setPaySubmitting(false)
     if (error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('sales.paymentRecorded') })

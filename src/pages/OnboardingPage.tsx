@@ -11,6 +11,7 @@ import { useNotification } from '../design-system/Notification'
 import { Spinner } from '../design-system/LoadingState'
 import { useAuth } from '../modules/auth/AuthContext'
 import { createBusiness } from '../modules/auth/api'
+import { friendlyError } from '../lib/errorMessage'
 import { createProduct, getProducts } from '../modules/retail/api'
 import { ALL_BUSINESS_TYPES, getBusinessConfig, type BusinessType } from '../modules/auth/businessConfig'
 import {
@@ -177,7 +178,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     }
 
     if (error) {
-      notify({ tone: 'danger', title: t('auth.errors.generic'), description: error.message })
+      notify({ tone: 'danger', title: t('auth.errors.generic'), description: friendlyError(error) })
       setSubmitting(false)
       return
     }

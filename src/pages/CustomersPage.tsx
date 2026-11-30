@@ -19,6 +19,7 @@ import { useCustomers } from '../modules/customers/useCustomers'
 import type { Customer, CustomerInput } from '../modules/customers/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { friendlyError } from '../lib/errorMessage'
 import { getOutstandingBalances, getSalesByCustomer, recordSalePayment } from '../modules/retail/salesApi'
 import { Breadcrumb } from '../components/Breadcrumb'
 import type { PaymentMethod, SaleWithItems } from '../modules/retail/types'
@@ -102,7 +103,7 @@ export function CustomersPage() {
     })
     setPaySubmitting(false)
     if (error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('sales.paymentRecorded') })
@@ -159,7 +160,7 @@ export function CustomersPage() {
     setSubmitting(true)
     const { error } = await createCustomer(input, user.id, activeBusiness?.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('customers.notifications.added') })
     closeDialog(); await reload()
   }
@@ -169,7 +170,7 @@ export function CustomersPage() {
     setSubmitting(true)
     const { error } = await updateCustomer(selected.id, input, user.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('customers.notifications.updated') })
     closeDialog(); await reload()
   }
@@ -179,7 +180,7 @@ export function CustomersPage() {
     setSubmitting(true)
     const { error } = await deleteCustomer(selected.id, user.id)
     setSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('customers.notifications.deleted') })
     closeDialog(); await reload()
   }

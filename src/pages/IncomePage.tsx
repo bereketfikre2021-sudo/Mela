@@ -28,6 +28,7 @@ import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { useAuth } from '../modules/auth/AuthContext'
 import { createIncomeEntry, deleteIncomeEntry } from '../modules/income/api'
+import { friendlyError } from '../lib/errorMessage'
 import { useIncome } from '../modules/income/useIncome'
 import { INCOME_SOURCES, type IncomeEntry, type IncomeSource } from '../modules/income/types'
 import { Input } from '../design-system/Input'
@@ -127,7 +128,7 @@ export function IncomePage() {
     )
     setSubmitting(false)
     if (error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('income.notifications.added') })
@@ -141,7 +142,7 @@ export function IncomePage() {
     const { error } = await deleteIncomeEntry(selected.id, user.id)
     setSubmitting(false)
     if (error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('income.notifications.deleted') })

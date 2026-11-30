@@ -10,6 +10,7 @@ import { Dialog } from '../design-system/Dialog'
 import { Input } from '../design-system/Input'
 import { useAuth } from '../modules/auth/AuthContext'
 import { updateBusiness, getBusinessDataSummary, uploadBusinessAvatar } from '../modules/auth/api'
+import { friendlyError } from '../lib/errorMessage'
 import { BusinessForm } from '../modules/auth/BusinessForm'
 import { getProducts } from '../modules/retail/api'
 import { getBusinessConfig } from '../modules/auth/businessConfig'
@@ -109,29 +110,37 @@ export function EditBusinessProfilePage() {
     if (avatarFile) {
       const { url, error: uploadError } = await uploadBusinessAvatar(avatarFile, user.id, profile.id)
       if (uploadError) {
-        notify({ tone: 'danger', title: t('auth.errors.generic'), description: uploadError.message })
+        notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(uploadError) })
         setSubmitting(false)
         return
       }
       avatarUrl = url
     }
 
-    // Build a clean patch — only columns that exist in the DB.
-    // Avoids 400s when BusinessInput contains extra fields like show_product_images.
-    const patch: Partial<BusinessInput> = {
+    // Build a clean patch with only known columns.
+    // Try with avatar_url first; if the column doesn't exist yet (migration pending)
+    // fall back silently to a patch without it so the rest of the form still saves.
+    const basePatch: Partial<BusinessInput> = {
       name:         input.name,
       type:         input.type,
       owner_name:   input.owner_name,
       phone:        input.phone,
       language:     input.language,
       closing_time: input.closing_time,
-      avatar_url:   avatarUrl,
     }
 
-    const { error } = await updateBusiness(profile.id, patch, user.id)
+    const patchWithAvatar = { ...basePatch, avatar_url: avatarUrl }
+    let { error } = await updateBusiness(profile.id, patchWithAvatar, user.id)
+
+    // If avatar_url column missing (migration not yet applied), retry without it
+    if (error?.message?.toLowerCase().includes('avatar_url')) {
+      const result = await updateBusiness(profile.id, basePatch, user.id)
+      error = result.error
+    }
+
     setSubmitting(false)
     if (error) {
-      notify({ tone: 'danger', title: t('auth.errors.generic'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('business.edit.success'), description: t('business.edit.successDesc') })
@@ -145,7 +154,7 @@ export function EditBusinessProfilePage() {
     const { error } = await deleteBusiness(profile.id)
     setDeleting(false)
     if (error) {
-      notify({ tone: 'danger', title: t('auth.errors.generic'), description: error.message })
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
     notify({ tone: 'success', title: t('business.delete.success') })

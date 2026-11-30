@@ -27,6 +27,7 @@ import { Select }          from '../design-system/Select'
 import { StatusBadge }     from '../design-system/StatusBadge'
 
 import { useAuth }         from '../modules/auth/AuthContext'
+import { friendlyError }   from '../lib/errorMessage'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useStaff }        from '../modules/staff/StaffContext'
 import {
@@ -195,7 +196,7 @@ export function StaffPage() {
     setSubmitting(false)
 
     if (error) {
-      notify({ title: t('notification.error.title'), description: error.message, tone: 'danger' })
+      notify({ title: t('notification.error.title'), description: friendlyError(error), tone: 'danger' })
       return
     }
 
@@ -210,7 +211,7 @@ export function StaffPage() {
     const { error } = await updateStaffPermissions(user.id, selected.id, editPerms)
     setSubmitting(false)
     if (error) {
-      notify({ title: t('notification.error.title'), description: error.message, tone: 'danger' })
+      notify({ title: t('notification.error.title'), description: friendlyError(error), tone: 'danger' })
       return
     }
     notify({ title: t('staff.notifications.updated'), tone: 'success' })
@@ -222,11 +223,11 @@ export function StaffPage() {
     if (!user) return
     if (member.status === 'active') {
       const { error } = await deactivateStaff(user.id, member.id)
-      if (error) { notify({ title: t('notification.error.title'), description: error.message, tone: 'danger' }); return }
+      if (error) { notify({ title: t('notification.error.title'), description: friendlyError(error), tone: 'danger' }); return }
       notify({ title: t('staff.notifications.deactivated'), tone: 'success' })
     } else {
       const { error } = await reactivateStaff(user.id, member.id)
-      if (error) { notify({ title: t('notification.error.title'), description: error.message, tone: 'danger' }); return }
+      if (error) { notify({ title: t('notification.error.title'), description: friendlyError(error), tone: 'danger' }); return }
       notify({ title: t('staff.notifications.reactivated'), tone: 'success' })
     }
     void load()
@@ -238,7 +239,7 @@ export function StaffPage() {
     const { error } = await deleteStaff(user.id, selected.id)
     setSubmitting(false)
     if (error) {
-      notify({ title: t('notification.error.title'), description: error.message, tone: 'danger' })
+      notify({ title: t('notification.error.title'), description: friendlyError(error), tone: 'danger' })
       return
     }
     notify({ title: t('staff.notifications.deleted'), tone: 'success' })

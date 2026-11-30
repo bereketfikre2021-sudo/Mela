@@ -13,6 +13,7 @@ import { Select } from '../design-system/Select'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
+import { friendlyError } from '../lib/errorMessage'
 import { receivePurchase } from '../modules/purchases/api'
 import { useMovements } from '../modules/retail/useMovements'
 import { useProducts } from '../modules/retail/useProducts'
@@ -90,7 +91,7 @@ export function InventoryPage() {
       items: [{ product_id: restockProduct.id, quantity: qty, unit_cost: cost }],
     })
     setRestockSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: error.message }); return }
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('inventory.restock.success') })
     setRestockProduct(null)
     await Promise.all([reloadProducts(), reloadMov()])
