@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowRight, BarChart2, ClipboardList, History, Trash2, Truck, Users, Users2 } from 'lucide-react'
 import { EmptyState } from '../design-system/EmptyState'
 import { useNotification } from '../design-system/Notification'
 import { Spinner } from '../design-system/LoadingState'
@@ -12,6 +12,8 @@ import { useAuth } from '../modules/auth/AuthContext'
 import { updateBusiness, getBusinessDataSummary, uploadBusinessAvatar } from '../modules/auth/api'
 import { BusinessForm } from '../modules/auth/BusinessForm'
 import { getProducts } from '../modules/retail/api'
+import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import type { BusinessInput } from '../modules/auth/types'
 
 interface DataSummary {
@@ -19,6 +21,41 @@ interface DataSummary {
   sales:     number
   expenses:  number
   customers: number
+}
+
+function AdvancedLink({
+  icon, label, desc, onClick, premiumOnly = false, isPremium = false,
+}: {
+  icon: React.ReactNode
+  label: string
+  desc: string
+  onClick: () => void
+  premiumOnly?: boolean
+  isPremium?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-3 bg-surface px-4 py-3.5 text-left transition-colors hover:bg-background"
+    >
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-text flex items-center gap-2">
+          {label}
+          {premiumOnly && !isPremium && (
+            <span className="rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-warning uppercase tracking-wide">
+              Premium
+            </span>
+          )}
+        </p>
+        <p className="mt-0.5 text-xs text-secondary truncate">{desc}</p>
+      </div>
+      <ArrowRight className="h-4 w-4 shrink-0 text-muted" />
+    </button>
+  )
 }
 
 /** Edit the existing business profile, with a danger-zone delete section. */
@@ -36,19 +73,14 @@ export function EditBusinessProfilePage() {
   const [confirmName,   setConfirmName]   = useState('')
   const [deleting,      setDeleting]      = useState(false)
   const [dataSummary,   setDataSummary]   = useState<DataSummary | null>(null)
-
-  // Settings toggle — local state to avoid depending on DB column existence
-  const [showImages,    setShowImages]    = useState(false)
-  const [toggleSaving,  setToggleSaving]  = useState(false)
   const [summaryLoading, setSummaryLoading] = useState(false)
 
   const isLastBusiness = businesses.length <= 1
   const nameMatches    = confirmName.trim() === (profile?.name ?? '')
 
-  // Sync showImages from profile when it loads
-  useEffect(() => {
-    if (profile) setShowImages(profile.show_product_images ?? false)
-  }, [profile?.id]) // only on profile change, not every render
+  const bizConfig      = getBusinessConfig(profile?.type ?? 'retail')
+  const isServiceBased = bizConfig.isServiceBased
+  const { isActive }   = useSubscription()
 
   // Check if owner has products (to lock business type)
   useEffect(() => {
@@ -84,9 +116,7 @@ export function EditBusinessProfilePage() {
       avatarUrl = url
     }
 
-    // Strip show_product_images from the main form patch — it's managed by the toggle separately
-    const { show_product_images: _spi, ...inputPatch } = { ...input, avatar_url: avatarUrl }
-    const { error } = await updateBusiness(profile.id, inputPatch, user.id)
+    const { error } = await updateBusiness(profile.id, { ...input, avatar_url: avatarUrl }, user.id)
     setSubmitting(false)
     if (error) {
       notify({ tone: 'danger', title: t('auth.errors.generic'), description: error.message })
@@ -158,43 +188,56 @@ export function EditBusinessProfilePage() {
         </div>
       </div>
 
-      {/* ── Display settings ────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-text">{t('business.settings.title')}</h2>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-text">{t('business.settings.showProductImages')}</p>
-            <p className="text-xs text-secondary">{t('business.settings.showProductImagesHelper')}</p>
-          </div>
-          <button
-            type="button"
-            disabled={toggleSaving}
-            onClick={async () => {
-              if (!user || !profile) return
-              const next = !showImages
-              setShowImages(next)
-              setToggleSaving(true)
-              const { error } = await updateBusiness(profile.id, { show_product_images: next }, user.id)
-              setToggleSaving(false)
-              if (error) {
-                // Revert on error (column may not exist yet — run migration 0041)
-                setShowImages(!next)
-                notify({ tone: 'danger', title: 'Run migration 0041 first', description: error.message })
-              }
-            }}
-            className={[
-              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 disabled:opacity-50',
-              showImages ? 'bg-primary' : 'bg-border',
-            ].join(' ')}
-            role="switch"
-            aria-checked={showImages}
-          >
-            <span className={[
-              'inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200',
-              showImages ? 'translate-x-5' : 'translate-x-0',
-            ].join(' ')} />
-          </button>
+      {/* ── Advanced tools ──────────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary">{t('advanced.title')}</h2>
+        <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
+          {!bizConfig.isServiceBased && (
+            <AdvancedLink
+              icon={<ClipboardList className="h-4 w-4" />}
+              label={t('nav.purchases')}
+              desc={t('more.desc.purchases')}
+              onClick={() => navigate('/app/purchases')}
+            />
+          )}
+          {!bizConfig.isServiceBased && (
+            <AdvancedLink
+              icon={<Truck className="h-4 w-4" />}
+              label={t('nav.suppliers')}
+              desc={t('more.desc.suppliers')}
+              onClick={() => navigate('/app/suppliers')}
+            />
+          )}
+          {!bizConfig.isServiceBased && (
+            <AdvancedLink
+              icon={<History className="h-4 w-4" />}
+              label={t('nav.inventory')}
+              desc={t('more.desc.inventory')}
+              onClick={() => navigate('/app/inventory')}
+            />
+          )}
+          {isServiceBased && (
+            <AdvancedLink
+              icon={<Users className="h-4 w-4" />}
+              label={t('nav.clients')}
+              desc={t('more.desc.clients')}
+              onClick={() => navigate('/app/customers')}
+            />
+          )}
+          <AdvancedLink
+            icon={<BarChart2 className="h-4 w-4" />}
+            label={t('nav.reports')}
+            desc={t('more.desc.reports')}
+            onClick={() => navigate('/app/reports')}
+          />
+          <AdvancedLink
+            icon={<Users2 className="h-4 w-4" />}
+            label={t('nav.staff')}
+            desc={t('more.desc.staff')}
+            onClick={() => navigate('/app/staff')}
+            premiumOnly
+            isPremium={isActive}
+          />
         </div>
       </div>
 

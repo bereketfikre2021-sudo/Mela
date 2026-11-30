@@ -35,7 +35,7 @@ function fmtShortDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-function todayISO() { return new Date().toISOString().slice(0, 10) }
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` }
 
 function statusTone(s: PaymentStatus): 'success' | 'warning' | 'danger' | 'neutral' {
   if (s === 'paid')      return 'success'
@@ -72,6 +72,7 @@ export function SalesPage() {
   const [payDate,       setPayDate]       = useState(todayISO())
   const [payNote,       setPayNote]       = useState('')
   const [paySubmitting, setPaySubmitting] = useState(false)
+  const [payBalance,    setPayBalance]    = useState(0)
 
   const loadPayHistory = useCallback(async (saleId: string) => {
     setPayHistoryLoading(true)
@@ -96,6 +97,7 @@ export function SalesPage() {
   // Issue 1: pre-fill with remaining balance
   function openPayDialog() {
     const balance = selected ? selected.total - (selected.amount_paid ?? 0) : 0
+    setPayBalance(balance)
     setPayAmount(balance > 0 ? balance.toFixed(2) : '')
     setPayMethod('cash')
     setPayDate(todayISO())
@@ -110,7 +112,7 @@ export function SalesPage() {
       notify({ tone: 'danger', title: t('expenses.form.errors.invalidAmount') })
       return
     }
-    const balance = selected.total - (selected.amount_paid ?? 0)
+    const balance = payBalance
     if (amt > balance + 0.001) {
       notify({ tone: 'danger', title: t('sales.payment.overpay') })
       return
@@ -388,15 +390,14 @@ export function SalesPage() {
           </>
         }>
         <div className="flex flex-col gap-4">
-          {selected && (() => {
-            const balance = selected.total - (selected.amount_paid ?? 0)
-            return <p className="text-sm text-secondary">{t('sales.balanceDue', { amount: fmtPrice(balance) })}</p>
-          })()}
+          {/* Balance summary — captured at open time, stable during typing */}
+          <div className="rounded-xl border border-border bg-background px-4 py-3 text-sm">
+            <p className="text-secondary">{t('sales.balanceDue', { amount: fmtPrice(payBalance) })}</p>
+          </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input label={t('sales.payment.amount')} inputMode="decimal"
               value={payAmount} onChange={e => setPayAmount(e.target.value)} />
-            {/* Issue 5: use DatePicker instead of Input type="date" */}
             <DatePicker label={t('sales.payment.date')}
               value={payDate} onChange={setPayDate} />
           </div>

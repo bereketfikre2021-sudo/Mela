@@ -10,13 +10,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Building2, Check, ChevronDown, CreditCard, LogOut, Plus, Settings, UserCog, Users2 } from 'lucide-react'
+import { Building2, Check, ChevronDown, CreditCard, HelpCircle, LogOut, Plus, Settings, UserCog, Users2 } from 'lucide-react'
 import { useAuth } from '../modules/auth/AuthContext'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useStaff } from '../modules/staff/StaffContext'
 import { listStaff } from '../modules/staff/api'
 import { StaffSwitcher } from './StaffSwitcher'
 import { BusinessAvatar } from './BusinessAvatar'
+import { resetTour } from './TourOverlay'
 import type { StaffMember } from '../modules/staff/types'
 
 function initials(name: string): string {
@@ -230,6 +231,11 @@ export function ProfileMenu() {
             </div>
 
             <div className="border-t border-border py-1">
+              <MenuItem
+                icon={<HelpCircle className="h-4 w-4" />}
+                label={t('tour.retake')}
+                onClick={() => { setOpen(false); resetTour(); window.location.reload() }}
+              />
               <MenuItem
                 icon={<LogOut className="h-4 w-4" />}
                 label={t('profileMenu.signOut')}

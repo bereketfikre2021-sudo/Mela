@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { X } from 'lucide-react'
+import { Camera, X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
@@ -10,7 +10,7 @@ import { uploadProductImage } from './api'
 import { getCategoriesForType } from './productCategories'
 import type { Product, ProductInput } from './types'
 
-// ── Simple barcode input (no camera scanner — PWA camera causes UX issues) ────
+// ── Simple barcode input ───────────────────────────────────────────────────────
 function BarcodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
   return (
@@ -26,12 +26,26 @@ function BarcodeField({ value, onChange }: { value: string; onChange: (v: string
   )
 }
 
+/** Initials thumbnail — shown when no image is set */
+function InitialsThumbnail({ name, className = '' }: { name: string; className?: string }) {
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0].toUpperCase())
+    .join('')
+  return (
+    <div className={`flex items-center justify-center rounded-xl bg-primary/10 text-primary font-semibold ${className}`}>
+      {initials || '?'}
+    </div>
+  )
+}
+
 interface ProductFormProps {
   mode: 'add' | 'edit'
   initial?: Product
   isServiceBased?: boolean
   businessType?: string
-  showImages?: boolean
   onSubmit: (input: ProductInput) => Promise<void>
   onCancel: () => void
   submitting: boolean
@@ -66,14 +80,22 @@ function validate(field: string, value: string, t: (k: string) => string): strin
   }
 }
 
-export function ProductForm({ mode, initial, isServiceBased = false, businessType = 'retail', showImages = false, onSubmit, onCancel, submitting }: ProductFormProps) {
-  const { t } = useTranslation()
+export function ProductForm({
+  mode,
+  initial,
+  isServiceBased = false,
+  businessType = 'retail',
+  onSubmit,
+  onCancel,
+  submitting,
+}: ProductFormProps) {
+  const { t }    = useTranslation()
   const { user } = useAuth()
-  const imgRef = useRef<HTMLInputElement>(null)
+  const imgRef   = useRef<HTMLInputElement>(null)
 
   const categoryOptions: SelectOption[] = [
     { value: '', label: t('products.form.categoryNone') },
-    ...getCategoriesForType(businessType).map(c => ({ value: c, label: c })),
+    ...getCategoriesForType(businessType).map(c => ({ value: c, label: t(`products.categories.${c}`) })),
   ]
 
   const [name,         setName]        = useState(initial?.name ?? '')
@@ -89,6 +111,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
   const [imagePreview, setImagePreview]= useState<string | null>(initial?.image_url ?? null)
   const [imageFile,    setImageFile]   = useState<File | null>(null)
+  const [imageUploading, setImageUploading] = useState(false)
   const [expiryDate,   setExpiryDate]  = useState(initial?.expiry_date ?? '')
   const [expiryWarn,   setExpiryWarn]  = useState(initial?.expiry_warning_days?.toString() ?? '30')
   const [errors,       setErrors]      = useState<Record<string, string>>({})
@@ -100,10 +123,17 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    // Store the file for upload on submit; use blob URL only for preview
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
-    setImageUrl('') // will be set after upload
+    setImageUrl('')
+    setErrors(prev => ({ ...prev, image: '' }))
+  }
+
+  function clearImage() {
+    setImageFile(null)
+    setImagePreview(null)
+    setImageUrl('')
+    if (imgRef.current) imgRef.current.value = ''
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -119,12 +149,13 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
 
-    // Upload image to Storage if a new file was selected
-    let finalImageUrl = imageUrl.trim() || null
+    // Upload image if a new file was selected
+    let finalImageUrl: string | null = imageUrl.trim() || null
     if (imageFile && user) {
-      // Use a temp ID for new products, real ID for edits
+      setImageUploading(true)
       const uploadId = initial?.id ?? `tmp_${Date.now()}`
       const { url, error: uploadErr } = await uploadProductImage(imageFile, user.id, uploadId)
+      setImageUploading(false)
       if (uploadErr) {
         setErrors(prev => ({ ...prev, image: uploadErr.message }))
         return
@@ -140,10 +171,10 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
       stock_quantity:      isServiceBased ? 999999 : parseFloat(stockQty),
       unit:                unit.trim(),
       low_stock_threshold: isServiceBased ? null : (threshold.trim() ? parseFloat(threshold) : null),
-      image_url:           (!isServiceBased && showImages) ? finalImageUrl : (initial?.image_url ?? null),
+      image_url:           finalImageUrl,
       barcode:             isServiceBased ? null : (barcode.trim() || null),
-      expiry_date:         expiryDate.trim() || null,
-      expiry_warning_days: expiryWarn.trim() ? parseInt(expiryWarn) : 30,
+      expiry_date:         isServiceBased ? null : (expiryDate.trim() || null),
+      expiry_warning_days: isServiceBased ? null : (expiryWarn.trim() ? parseInt(expiryWarn) : 30),
       category:            category.trim() || null,
     }
     await onSubmit(input)
@@ -151,39 +182,53 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      {/* Product image — only shown when showImages is enabled in business settings */}
-      {!isServiceBased && showImages && (
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-text">{t('products.form.image')}</p>
-          <div className="flex items-center gap-3">
-            {/* Preview */}
-            <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-background">
-              {imagePreview ? (
-                <>
-                  <img src={imagePreview} alt="" className="h-full w-full object-cover" />
-                  <button type="button"
-                    onClick={() => { setImagePreview(null); setImageUrl(''); setImageFile(null); if (imgRef.current) imgRef.current.value = '' }}
-                    className="absolute right-1 top-1 rounded-full bg-black/50 p-0.5 text-white hover:bg-black/70">
-                    <X className="h-3 w-3" />
-                  </button>
-                </>
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-muted">
-                  <span className="text-xs text-muted">Photo</span>
-                </div>
-              )}
-            </div>
-            <div>
-              <input ref={imgRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-              <Button type="button" variant="secondary" size="sm" onClick={() => imgRef.current?.click()}>
-                {imagePreview ? t('products.form.changeImage') : t('products.form.uploadImage')}
-              </Button>
-              <p className="mt-1 text-xs text-secondary">{t('products.form.imageHelper')}</p>
-            </div>
-          </div>
-        </div>
-      )}
 
+      {/* ── Image upload — always shown, optional ──────────────────────────── */}
+      <div className="flex items-center gap-4">
+        {/* Thumbnail: image if set, initials if not */}
+        <div className="relative h-16 w-16 shrink-0">
+          {imagePreview ? (
+            <>
+              <img src={imagePreview} alt="" className="h-full w-full rounded-xl object-cover border border-border" />
+              <button
+                type="button"
+                onClick={clearImage}
+                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-white shadow-sm hover:bg-danger/90"
+                aria-label={t('common.delete')}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </>
+          ) : (
+            <InitialsThumbnail name={name || (isServiceBased ? 'S' : 'P')} className="h-full w-full text-sm" />
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium text-text">{t('products.form.image')}</p>
+          <p className="text-xs text-secondary">{t('products.form.imageHelper')}</p>
+          <button
+            type="button"
+            onClick={() => imgRef.current?.click()}
+            disabled={imageUploading}
+            className="flex w-fit items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-surface disabled:opacity-50"
+          >
+            <Camera className="h-3.5 w-3.5" />
+            {imagePreview ? t('products.form.changeImage') : t('products.form.uploadImage')}
+          </button>
+          {errors.image && <p className="text-xs text-danger">{errors.image}</p>}
+        </div>
+
+        <input
+          ref={imgRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={handleImageChange}
+        />
+      </div>
+
+      {/* ── Name ──────────────────────────────────────────────────────────── */}
       <Input
         label={isServiceBased ? t('products.form.serviceName') : t('products.form.name')}
         value={name}
@@ -195,6 +240,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
         autoFocus
       />
 
+      {/* ── Price ─────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
         <Input
           label={isServiceBased ? t('products.form.servicePrice') : t('products.form.sellingPrice')}
@@ -218,6 +264,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
         )}
       </div>
 
+      {/* ── Stock & Unit — product only ───────────────────────────────────── */}
       {!isServiceBased && (
         <div className="grid grid-cols-2 gap-3">
           <Input
@@ -229,32 +276,17 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
             onBlur={e => blur('stock_quantity', e.target.value)}
             error={errors.stock_quantity}
           />
-          {/* Unit — dropdown with common options + custom fallback */}
           {(() => {
             const unitOptions = [
-              { value: 'pcs',     label: t('products.form.units.pcs') },
-              { value: 'kg',      label: t('products.form.units.kg') },
-              { value: 'g',       label: t('products.form.units.g') },
-              { value: 'L',       label: t('products.form.units.L') },
-              { value: 'ml',      label: t('products.form.units.ml') },
-              { value: 'box',     label: t('products.form.units.box') },
-              { value: 'pack',    label: t('products.form.units.pack') },
-              { value: 'pair',    label: t('products.form.units.pair') },
-              { value: 'bottle',  label: t('products.form.units.bottle') },
-              { value: 'bag',     label: t('products.form.units.bag') },
-              { value: 'roll',    label: t('products.form.units.roll') },
-              { value: 'sheet',   label: t('products.form.units.sheet') },
-              { value: 'cup',     label: t('products.form.units.cup') },
-              { value: 'glass',   label: t('products.form.units.glass') },
-              { value: 'plate',   label: t('products.form.units.plate') },
-              { value: 'bowl',    label: t('products.form.units.bowl') },
-              { value: 'session', label: t('products.form.units.session') },
-              { value: 'job',     label: t('products.form.units.job') },
-              { value: 'month',   label: t('products.form.units.month') },
-              { value: 'other',   label: t('products.form.units.other') },
+              { value: 'pcs',  label: t('products.form.units.pcs')  },
+              { value: 'kg',   label: t('products.form.units.kg')   },
+              { value: 'L',    label: t('products.form.units.L')    },
+              { value: 'pack', label: t('products.form.units.pack') },
+              { value: 'box',  label: t('products.form.units.box')  },
+              { value: 'other',label: t('products.form.units.other')},
             ]
             const knownValues = unitOptions.map(o => o.value)
-            const isCustom = unit && !knownValues.includes(unit)
+            const isCustom = !!unit && !knownValues.includes(unit)
             return (
               <div>
                 <Select
@@ -285,6 +317,7 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
         </div>
       )}
 
+      {/* ── Low-stock threshold — product only ───────────────────────────── */}
       {!isServiceBased && (
         <Input
           label={t('products.form.lowStockThreshold')}
@@ -297,12 +330,12 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
         />
       )}
 
-      {/* Barcode — optional, product businesses only */}
+      {/* ── Barcode — product only ────────────────────────────────────────── */}
       {!isServiceBased && (
         <BarcodeField value={barcode} onChange={setBarcode} />
       )}
 
-      {/* Category — optional, all business types */}
+      {/* ── Category ─────────────────────────────────────────────────────── */}
       <Select
         label={t('products.form.category')}
         helperText={t('products.form.categoryHelper')}
@@ -311,36 +344,41 @@ export function ProductForm({ mode, initial, isServiceBased = false, businessTyp
         onChange={e => setCategory(e.target.value)}
       />
 
-      {/* Expiry date — optional for all business types */}
-      <div className="rounded-xl border border-border bg-background p-4 space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-          {t('products.form.expirySection')}
-        </p>
-        <Input
-          label={t('products.form.expiryDate')}
-          helperText={t('products.form.expiryDateHelper')}
-          type="date"
-          value={expiryDate}
-          onChange={e => setExpiryDate(e.target.value)}
-        />
-        {expiryDate && (
+      {/* ── Expiry — product only ─────────────────────────────────────────── */}
+      {!isServiceBased && (
+        <div className="rounded-xl border border-border bg-background p-4 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
+            {t('products.form.expirySection')}
+          </p>
           <Input
-            label={t('products.form.expiryWarnDays')}
-            helperText={t('products.form.expiryWarnDaysHelper')}
-            inputMode="numeric"
-            value={expiryWarn}
-            onChange={e => setExpiryWarn(e.target.value)}
-            placeholder="30"
+            label={t('products.form.expiryDate')}
+            helperText={t('products.form.expiryDateHelper')}
+            type="date"
+            value={expiryDate}
+            onChange={e => setExpiryDate(e.target.value)}
           />
-        )}
-      </div>
+          {expiryDate && (
+            <Input
+              label={t('products.form.expiryWarnDays')}
+              helperText={t('products.form.expiryWarnDaysHelper')}
+              inputMode="numeric"
+              value={expiryWarn}
+              onChange={e => setExpiryWarn(e.target.value)}
+              placeholder="30"
+            />
+          )}
+        </div>
+      )}
 
+      {/* ── Submit ───────────────────────────────────────────────────────── */}
       <div className="flex justify-end gap-2 pt-2">
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={submitting}>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={submitting || imageUploading}>
           {t('common.cancel')}
         </Button>
-        <Button type="submit" loading={submitting}>
-          {mode === 'add' ? t('products.form.submitAdd') : t('products.form.submitEdit')}
+        <Button type="submit" loading={submitting || imageUploading}>
+          {mode === 'add'
+            ? (isServiceBased ? t('products.form.titleAddService') : t('products.form.submitAdd'))
+            : t('products.form.submitEdit')}
         </Button>
       </div>
     </form>

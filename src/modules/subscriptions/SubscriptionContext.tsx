@@ -101,29 +101,28 @@ function endOfCurrentMonth(): string {
 }
 
 /** Fetch a simple count for a table. Returns 0 on error (optimistic). */
-async function fetchTableCount(table: string): Promise<number> {
+async function fetchTableCount(table: string, businessId?: string): Promise<number> {
   if (!supabase) return 0
-  const { count } = await supabase
-    .from(table)
-    .select('id', { count: 'exact', head: true })
+  let q = supabase.from(table).select('id', { count: 'exact', head: true })
+  if (businessId) q = q.eq('business_id', businessId)
+  const { count } = await q
   return count ?? 0
 }
 
-/**
- * Fetch a count for rows in a table filtered to the current calendar month.
- * Returns 0 on error (optimistic).
- */
 async function fetchMonthlyCount(
   table: string,
   startOfMonth: string,
-  endOfMonth: string
+  endOfMonth: string,
+  businessId?: string
 ): Promise<number> {
   if (!supabase) return 0
-  const { count } = await supabase
+  let q = supabase
     .from(table)
     .select('id', { count: 'exact', head: true })
     .gte('created_at', startOfMonth)
     .lt('created_at', endOfMonth)
+  if (businessId) q = q.eq('business_id', businessId)
+  const { count } = await q
   return count ?? 0
 }
 
@@ -148,11 +147,11 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const load = useCallback(async (userId: string) => {
+  const load = useCallback(async (businessId: string) => {
     setLoading(true)
     try {
-      // 1. Fetch subscription row (may be null for free users)
-      const { data: sub, error: subErr } = await getSubscription(userId)
+      // 1. Fetch subscription row for this specific business
+      const { data: sub, error: subErr } = await getSubscription(businessId)
       if (subErr) {
         // Failed to fetch — fall back to free defaults
         setPlan('free')
@@ -179,11 +178,11 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
       const [products, customers, suppliers, salesThisMonth, purchasesThisMonth] =
         await Promise.all([
-          fetchTableCount('products'),
-          fetchTableCount('customers'),
-          fetchTableCount('suppliers'),
-          fetchMonthlyCount('sales', startOfMonth, endOfMonth),
-          fetchMonthlyCount('purchases', startOfMonth, endOfMonth),
+          fetchTableCount('products', businessId),
+          fetchTableCount('customers', businessId),
+          fetchTableCount('suppliers', businessId),
+          fetchMonthlyCount('sales', startOfMonth, endOfMonth, businessId),
+          fetchMonthlyCount('purchases', startOfMonth, endOfMonth, businessId),
         ])
 
       setUsage({ products, customers, suppliers, salesThisMonth, purchasesThisMonth })

@@ -27,6 +27,8 @@ import type { AppNotification } from './types'
 import { useAuth } from '../auth/AuthContext'
 import { getFinancialSummary } from '../overview/financials'
 import { periodRange } from '../overview/dateRange'
+import { getProducts } from '../retail/api'
+import { getOutstandingBalances } from '../retail/salesApi'
 
 // ── Context value ─────────────────────────────────────────────────────────────
 
@@ -60,6 +62,14 @@ export function useAppNotifications(): AppNotificationContextValue {
 
 function todayKey(): string {
   return `daily_summary_${new Date().toISOString().slice(0, 10)}`
+}
+
+function todayLowStockKey(): string {
+  return `low_stock_${new Date().toISOString().slice(0, 10)}`
+}
+
+function todayPendingKey(): string {
+  return `pending_payment_${new Date().toISOString().slice(0, 10)}`
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
@@ -105,6 +115,59 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     await refresh()
   }, [refresh])
 
+  // Check for low-stock products — once per day, on first load
+  const checkLowStock = useCallback(async () => {
+    const key = todayLowStockKey()
+    const existing = await notifGetAll()
+    if (existing.some(n => n.id === key)) return
+    const { data: products } = await getProducts()
+    if (!products) return
+    const low = products.filter(p =>
+      p.low_stock_threshold && p.low_stock_threshold > 0 &&
+      p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
+    )
+    const out = products.filter(p => p.stock_quantity === 0 && p.low_stock_threshold && p.low_stock_threshold > 0)
+    if (low.length === 0 && out.length === 0) return
+    const parts: string[] = []
+    if (out.length > 0) parts.push(`${out.length} out of stock`)
+    if (low.length > 0) parts.push(`${low.length} running low`)
+    const item: AppNotification = {
+      id:         key,
+      kind:       'low_stock',
+      title:      'Stock alert',
+      body:       parts.join(' · ') + '. Check your stock page.',
+      read:       false,
+      created_at: Date.now(),
+      data:       { lowCount: low.length, outCount: out.length },
+    }
+    await notifAdd(item)
+    await refresh()
+  }, [refresh])
+
+  // Check for pending payments — once per day, on first load
+  const checkPendingPayments = useCallback(async () => {
+    const key = todayPendingKey()
+    const existing = await notifGetAll()
+    if (existing.some(n => n.id === key)) return
+    const { data: balances } = await getOutstandingBalances()
+    if (!balances || balances.length === 0) return
+    const total = balances.reduce((s, r) => s + r.amount, 0)
+    if (total <= 0) return
+    const fmtETB = (n: number) =>
+      `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    const item: AppNotification = {
+      id:         key,
+      kind:       'pending_payment',
+      title:      'Pending payments',
+      body:       `${balances.length} customer${balances.length !== 1 ? 's' : ''} owe you ${fmtETB(total)} total.`,
+      read:       false,
+      created_at: Date.now(),
+      data:       { count: balances.length, total },
+    }
+    await notifAdd(item)
+    await refresh()
+  }, [refresh])
+
   // Generate daily summary — always at end of day (22:00) regardless of closing time,
   // OR at the user's closing time if set. Summary is generated once per day.
   const checkDailySummary = useCallback(async () => {
@@ -146,14 +209,16 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     await refresh()
   }, [profile?.closing_time, refresh])
 
-  // Load notifications on auth
+  // Load notifications on auth — also run stock and pending checks once
   useEffect(() => {
     if (status === 'authenticated') {
       void refresh()
+      void checkLowStock()
+      void checkPendingPayments()
     } else if (status === 'unauthenticated') {
       setNotifications([])
     }
-  }, [status, refresh])
+  }, [status, refresh, checkLowStock, checkPendingPayments])
 
   // Poll every minute to check if it's time for the daily summary
   useEffect(() => {

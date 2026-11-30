@@ -44,7 +44,7 @@ function fmtDate(iso: string) {
     .toLocaleDateString('en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-function todayISO() { return new Date().toISOString().slice(0, 10) }
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` }
 
 /** Purchases page — Phase 6.3 + F2. */
 export function PurchasesPage() {

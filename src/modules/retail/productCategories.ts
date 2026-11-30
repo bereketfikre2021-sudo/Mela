@@ -1,57 +1,20 @@
 /**
  * Product categories per business type.
- * Predefined for fast selection — "Other" always available as escape hatch.
+ * Values are i18n keys under products.categories.*
  */
 
 export const PRODUCT_CATEGORIES: Record<string, string[]> = {
-  // Retail — general merchandise
-  retail: [
-    'Beverages', 'Food & Snacks', 'Household', 'Clothing',
-    'Electronics', 'Stationery', 'Medicine', 'Cosmetics & Beauty',
-    'Baby & Kids', 'Other',
-  ],
-  // Cosmetics shop
-  cosmetics: [
-    'Skincare', 'Makeup', 'Hair Care', 'Body Care',
-    'Fragrance', 'Nail Care', 'Supplements', 'Accessories', 'Other',
-  ],
-  // Café / coffee house
-  fnb: [
-    'Hot Drinks', 'Cold Drinks', 'Juices', 'Food',
-    'Snacks', 'Combos', 'Seasonal', 'Other',
-  ],
-  // Fast food / restaurant
-  fastfood: [
-    'Main Dishes', 'Sides', 'Drinks', 'Sandwiches & Wraps',
-    'Salads', 'Desserts', 'Combos', 'Other',
-  ],
-  // Bakery
-  bakery: [
-    'Bread', 'Pastry', 'Cake', 'Cookie & Biscuit',
-    'Savory', 'Seasonal', 'Drinks', 'Other',
-  ],
-  // Service / repair
-  service: [
-    'Repair', 'Consultation', 'Installation', 'Maintenance',
-    'Subscription', 'Package', 'Other',
-  ],
-  // Salon & spa
-  salon: [
-    'Hair', 'Nails', 'Skin', 'Massage',
-    'Waxing', 'Makeup', 'Packages', 'Products', 'Other',
-  ],
-  // Baltina / spice shop
-  baltina: [
-    'Berbere & Spices', 'Mitmita', 'Shiro', 'Legumes & Grains',
-    'Oil & Butter', 'Herbs', 'Ready Mixes', 'Other',
-  ],
-  // Personal finance
-  personal: [
-    'Income', 'Savings', 'Investment', 'Other',
-  ],
+  retail:   ['beverages','food_snacks','household','clothing','electronics','stationery','medicine','cosmetics_beauty','baby_kids','other'],
+  cosmetics:['skincare','makeup','hair_care','body_care','fragrance','nail_care','supplements','accessories','other'],
+  fnb:      ['hot_drinks','cold_drinks','juices','food','snacks','combos','seasonal','other'],
+  fastfood: ['main_dishes','sides','drinks','sandwiches_wraps','salads','desserts','combos','other'],
+  bakery:   ['bread','pastry','cake','cookie_biscuit','savory','seasonal','drinks','other'],
+  service:  ['repair','consultation','installation','maintenance','subscription','package','other'],
+  salon:    ['hair','nails','skin','massage','waxing','makeup','packages','products','other'],
+  baltina:  ['berbere_spices','mitmita','shiro','legumes_grains','oil_butter','herbs','ready_mixes','other'],
+  personal: ['income','savings','investment','other'],
 }
 
-/** Returns the category list for a given business type, falls back to retail. */
 export function getCategoriesForType(type: string): string[] {
   return PRODUCT_CATEGORIES[type] ?? PRODUCT_CATEGORIES.retail
 }

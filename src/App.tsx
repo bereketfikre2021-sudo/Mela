@@ -19,6 +19,7 @@ import { SubscriptionProvider } from './modules/subscriptions/SubscriptionContex
 import { StaffProvider } from './modules/staff/StaffContext'
 import { AppNotificationProvider } from './modules/notifications/NotificationContext'
 import { getBusinessConfig } from './modules/auth/businessConfig'
+import { TourOverlay } from './components/TourOverlay'
 
 import { lazy, Suspense } from 'react'
 import { Spinner } from './design-system/LoadingState'
@@ -83,6 +84,7 @@ export function App() {
                       <AppRoutes />
                     </Suspense>
                   </PaywallGate>
+                  <TourOverlay />
                   <PWAInstallBanner />
                 </AppNotificationProvider>
               </StaffProvider>
@@ -122,7 +124,6 @@ function AppRoutes() {
     { id: '/app/sales',     label: t('nav.sales'),    icon: Receipt },
     { id: '/app/expenses',  label: t('nav.expenses'), icon: Wallet },
     { id: '/app/products',  label: t('nav.services'), icon: PackageSearch },
-    { id: '/app/customers', label: t('nav.clients'),  icon: Users },
     { id: '/app/reports',   label: t('nav.reports'),  icon: BarChart2 },
   ] : isFnbOrBakery ? [
     { id: '/app',           label: t('nav.home'),                    icon: Home },
@@ -194,9 +195,9 @@ function AppRoutes() {
       <Route path="/app/reports"
         element={appShell(<RequireBusiness><ReportsPage /></RequireBusiness>, isService ? '/app/reports' : '/app')} />
 
-      {/* ── /app/more — redirect to home (no longer in nav) ────────────── */}
+      {/* ── /app/more — redirect to profile/settings ───────────────────── */}
       <Route path="/app/more"
-        element={<Navigate to="/app" replace />} />
+        element={<Navigate to="/app/profile" replace />} />
       <Route path="/app/products"
         element={isService
           ? appShell(<RequireBusiness><StockPage /></RequireBusiness>, '/app/products')

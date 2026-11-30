@@ -84,7 +84,7 @@ export function InventoryPage() {
       owner_id:        user.id,
       business_id:     activeBusiness?.id,
       supplier_id:     restockSupplierId || null,
-      purchase_date:   new Date().toISOString().slice(0, 10),
+      purchase_date:   (d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()),
       notes:           `Restock: ${restockProduct.name}`,
       idempotency_key: idempotencyKey,
       items: [{ product_id: restockProduct.id, quantity: qty, unit_cost: cost }],

@@ -43,71 +43,6 @@ const DEFAULT_PRICES: Record<string, number> = {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-/** A single plan card in the pricing table. */
-function PlanCard({
-  name,
-  price,
-  priceLabel,
-  features,
-  isCurrent,
-  currentPlanLabel,
-  isHighlighted,
-  onSelect,
-  selectLabel,
-  disabled,
-}: {
-  name: string
-  price: string
-  priceLabel: string
-  features: string[]
-  isCurrent: boolean
-  currentPlanLabel: string
-  isHighlighted: boolean
-  onSelect?: () => void
-  selectLabel: string
-  disabled?: boolean
-}) {
-  return (
-    <div
-      className={`flex flex-1 flex-col rounded-xl border p-5 ${
-        isHighlighted
-          ? 'border-primary bg-primary-soft shadow-sm'
-          : 'border-border bg-surface'
-      }`}
-    >
-      <div className="mb-4 flex items-start justify-between gap-2">
-        <h3 className="text-base font-semibold text-text">{name}</h3>
-        {isCurrent && (
-          <StatusBadge tone="success" dot>
-            {currentPlanLabel}
-          </StatusBadge>
-        )}
-      </div>
-      <p className="mb-1 text-3xl font-bold text-text">{price}</p>
-      <p className="mb-5 text-sm text-secondary">{priceLabel}</p>
-      <ul className="mb-6 flex flex-col gap-2 text-sm text-text">
-        {features.map((f) => (
-          <li key={f} className="flex items-start gap-2">
-            <span className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true">
-              ✓
-            </span>
-            {f}
-          </li>
-        ))}
-      </ul>
-      {!isCurrent && onSelect && (
-        <Button
-          variant={isHighlighted ? 'primary' : 'secondary'}
-          className="mt-auto w-full"
-          onClick={onSelect}
-          disabled={disabled}
-        >
-          {selectLabel}
-        </Button>
-      )}
-    </div>
-  )
-}
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -309,15 +244,39 @@ export function SubscriptionPage() {
 
   // freeFeatures removed — Free plan removed (trial methodology)
 
-  const premiumFeatures = [
-    t('subscription.features.unlimitedProducts'),
-    t('subscription.features.unlimitedSales'),
-    t('subscription.features.unlimitedCustomers'),
-    t('subscription.features.unlimitedSuppliers'),
-    t('subscription.features.unlimitedPurchases'),
-    t('subscription.features.advancedReports'),
-    t('subscription.features.fullHistory'),
+  // Premium benefits grouped into 3 buckets for the upgrade card
+  const premiumBuckets: { heading: string; items: string[] }[] = [
+    {
+      heading: t('subscription.buckets.scale'),
+      items: [
+        t('subscription.features.unlimitedProducts'),
+        t('subscription.features.unlimitedSales'),
+        t('subscription.features.unlimitedCustomers'),
+        t('subscription.features.unlimitedSuppliers'),
+        t('subscription.features.unlimitedPurchases'),
+      ],
+    },
+    {
+      heading: t('subscription.buckets.insight'),
+      items: [
+        t('subscription.features.customDateReports'),
+        t('subscription.features.paymentBreakdown'),
+        t('subscription.features.fullHistory'),
+        t('subscription.features.advancedReports'),
+      ],
+    },
+    {
+      heading: t('subscription.buckets.team'),
+      items: [
+        t('subscription.features.staffAccounts'),
+        t('subscription.features.activityLog'),
+        t('subscription.features.staffPin'),
+      ],
+    },
   ]
+
+  // Flat list kept for backward compat — not currently rendered
+  // const premiumFeatures = premiumBuckets.flatMap(b => b.items)
 
   const isCurrentFree = plan === 'free'
   const isCurrentSelected = isActive && selectedOption !== null
@@ -447,20 +406,46 @@ export function SubscriptionPage() {
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row">
-          <PlanCard
-            name={t('subscription.plan.premium')}
-            price={`ETB ${premiumPrice.toLocaleString('en-ET')}`}
-            priceLabel={selectedOption
-              ? `${selectedOption.duration_months} month${selectedOption.duration_months > 1 ? 's' : ''}`
-              : t('subscription.pricing.perMonth')}
-            features={premiumFeatures}
-            isCurrent={isCurrentSelected}
-            currentPlanLabel={t('subscription.pricing.currentPlanLabel')}
-            isHighlighted
-            onSelect={handleSelectPremium}
-            selectLabel={t('subscription.pricing.upgrade')}
-            disabled={isActive}
-          />
+          <div className={`flex flex-1 flex-col rounded-xl border p-5 border-primary bg-primary-soft shadow-sm`}>
+            {/* Plan header */}
+            <div className="mb-4 flex items-start justify-between gap-2">
+              <h3 className="text-base font-semibold text-text">{t('subscription.plan.premium')}</h3>
+              {isCurrentSelected && (
+                <StatusBadge tone="success" dot>{t('subscription.pricing.currentPlanLabel')}</StatusBadge>
+              )}
+            </div>
+            <p className="mb-1 text-3xl font-bold text-text">ETB {premiumPrice.toLocaleString('en-ET')}</p>
+            <p className="mb-5 text-sm text-secondary">
+              {selectedOption
+                ? `${selectedOption.duration_months} month${selectedOption.duration_months > 1 ? 's' : ''}`
+                : t('subscription.pricing.perMonth')}
+            </p>
+
+            {/* Benefit buckets */}
+            <div className="mb-6 flex flex-col gap-4">
+              {premiumBuckets.map(bucket => (
+                <div key={bucket.heading}>
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-primary">
+                    {bucket.heading}
+                  </p>
+                  <ul className="flex flex-col gap-1.5">
+                    {bucket.items.map(item => (
+                      <li key={item} className="flex items-start gap-2 text-sm text-text">
+                        <span className="mt-0.5 shrink-0 text-primary" aria-hidden="true">✓</span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {!isCurrentSelected && (
+              <Button variant="primary" className="mt-auto w-full" onClick={handleSelectPremium} disabled={isActive}>
+                {t('subscription.pricing.upgrade')}
+              </Button>
+            )}
+          </div>
         </div>
       </section>
 

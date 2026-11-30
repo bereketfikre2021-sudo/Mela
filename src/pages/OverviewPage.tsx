@@ -179,7 +179,9 @@ export function OverviewPage() {
   const { notifications } = useAppNotifications()
 
   // Most recent daily summary notification — shown as a card on the dashboard
-  const latestSummary = notifications.find(n => n.kind === 'daily_summary')
+  const latestSummary    = notifications.find(n => n.kind === 'daily_summary')
+  const lowStockNotif    = notifications.find(n => n.kind === 'low_stock'       && !n.read)
+  const pendingPayNotif  = notifications.find(n => n.kind === 'pending_payment' && !n.read)
 
   const loadFinancials = useCallback(async () => {
     const range = periodRange('today')
@@ -330,19 +332,8 @@ export function OverviewPage() {
           subTone="warning"
         />
 
-        {/* 5. Inventory Cost Value (F4) — product businesses only */}
-        {showInventory ? (
-          <StatCard
-            icon={<PackageSearch className="h-4 w-4" aria-hidden="true" />}
-            iconBg="bg-primary-soft"
-            iconColor="text-primary"
-            label={t('home.inventoryCostValue')}
-            value={costValueStr ?? '—'}
-            hint={t('home.inventoryCostHint')}
-            sub={s.inventoryCostIncomplete ? t('home.inventoryPartial') : undefined}
-            subTone="warning"
-          />
-        ) : (
+        {/* 5. Customers owe — service businesses; product businesses see inventory section below */}
+        {bizConfig.isServiceBased && (
           <StatCard
             icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
             iconBg="bg-warning-soft"
@@ -354,7 +345,9 @@ export function OverviewPage() {
         )}
       </div>
 
-      {/* ── Daily summary card (shown after closing time) ───────────────────── */}
+      {/* ── In-app notification cards ────────────────────────────────────────── */}
+
+      {/* Daily summary card (shown after closing time) */}
       {latestSummary && (
         <button
           type="button"
@@ -369,6 +362,36 @@ export function OverviewPage() {
             </div>
           </div>
           <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Low-stock notification */}
+      {lowStockNotif && (
+        <button type="button" onClick={() => navigate('/app/stock')}
+          className="w-full flex items-center justify-between rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-left">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-text">{lowStockNotif.title}</p>
+              <p className="text-xs text-secondary">{lowStockNotif.body}</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Pending payment notification */}
+      {pendingPayNotif && (
+        <button type="button" onClick={() => navigate('/app/sales')}
+          className="w-full flex items-center justify-between rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-left">
+          <div className="flex items-center gap-2">
+            <Receipt className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-text">{pendingPayNotif.title}</p>
+              <p className="text-xs text-secondary">{pendingPayNotif.body}</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
         </button>
       )}
 
@@ -504,10 +527,8 @@ export function OverviewPage() {
       <Button fullWidth size="lg"
         leadingIcon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
         onClick={() => navigate('/app/pos')}>
-        {bizConfig.newSaleLabel}
+        {t(`businessTypes.newSaleLabel.${profile?.type ?? 'retail'}`)}
       </Button>
-
-      {/* ── Quick actions ─────────────────────────────────────────────────────── */}
       <div className="space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">{t('home.quickActions')}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -517,42 +538,23 @@ export function OverviewPage() {
               ? [{ icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' }]
               : [{ icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' }]
             ),
-            // Customers
-            { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.customers'), route: '/app/customers' },
-            // Stock / Services
+            // Customers / Clients
+            { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: bizConfig.isServiceBased ? t('nav.clients') : t('nav.customers'), route: '/app/customers' },
+            // Stock / Services (no duplicate of primary action)
             ...(!bizConfig.isServiceBased
               ? [{ icon: <Package className="h-5 w-5" aria-hidden="true" />, label: t(bizConfig.stockLabelKey), route: '/app/stock' }]
-              : [{ icon: <ShoppingCart className="h-5 w-5" aria-hidden="true" />, label: bizConfig.newSaleLabel, route: '/app/pos' }]
+              : [{ icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.services'), route: '/app/products' }]
             ),
-            // Suppliers (product) or Expenses (service)
+            // Suppliers (product) or Expenses (service) — second expense shortcut for quick add
             ...(!bizConfig.isServiceBased
               ? [{ icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' }]
-              : [{ icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' }]
+              : [{ icon: <BarChart2 className="h-5 w-5" aria-hidden="true" />, label: t('nav.reports'), route: '/app/reports' }]
             ),
           ].map(a => (
             <button key={a.route} type="button" onClick={() => navigate(a.route)}
               className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface py-4 text-center text-secondary transition-colors hover:bg-background hover:text-text">
               {a.icon}
               <span className="text-xs font-medium leading-tight">{a.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Secondary quick actions */}
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            ...(!bizConfig.isServiceBased ? [
-              { icon: <PackageSearch className="h-4 w-4" aria-hidden="true" />, label: t('nav.stock'),      route: '/app/stock' },
-              { icon: <Users className="h-4 w-4" aria-hidden="true" />,         label: t('nav.customers'),  route: '/app/customers' },
-            ] : [
-              { icon: <PackageSearch className="h-4 w-4" aria-hidden="true" />, label: t('nav.services'),   route: '/app/products' },
-              { icon: <Users className="h-4 w-4" aria-hidden="true" />,         label: t('nav.clients'),    route: '/app/customers' },
-            ]),
-          ].map(a => (
-            <button key={a.route} type="button" onClick={() => navigate(a.route)}
-              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-left transition-colors hover:bg-background">
-              <span className="text-secondary">{a.icon}</span>
-              <span className="text-xs font-medium text-secondary">{a.label}</span>
             </button>
           ))}
         </div>

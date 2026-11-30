@@ -265,10 +265,10 @@ export function PosPage() {
           {/* ── Product search + grid ──────────────────────────────────────── */}
           <div className="flex-1 min-w-0">
             <Input
-              placeholder={bizConfig.posSearchPlaceholder}
+              placeholder={t(`businessTypes.posSearchPlaceholder.${profile?.type ?? 'retail'}`)}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              aria-label={bizConfig.posSearchPlaceholder}
+              aria-label={t(`businessTypes.posSearchPlaceholder.${profile?.type ?? 'retail'}`)}
             />
 
             {filtered.length === 0 ? (
@@ -328,7 +328,7 @@ export function PosPage() {
               {/* Cart header */}
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <span className="text-sm font-semibold text-text">
-                  {bizConfig.posCartLabel}
+                  {t(`businessTypes.posCartLabel.${profile?.type ?? 'retail'}`)}
                   {cart.length > 0 && (
                     <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">
                       {cart.length}

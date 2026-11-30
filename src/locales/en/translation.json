@@ -323,6 +323,67 @@
     "emptyService": {
       "title": "No services yet",
       "desc": "Add your first service to start recording payments."
+    },
+    "categories": {
+      "beverages": "Beverages",
+      "food_snacks": "Food & Snacks",
+      "household": "Household",
+      "clothing": "Clothing",
+      "electronics": "Electronics",
+      "stationery": "Stationery",
+      "medicine": "Medicine",
+      "cosmetics_beauty": "Cosmetics & Beauty",
+      "baby_kids": "Baby & Kids",
+      "skincare": "Skincare",
+      "makeup": "Makeup",
+      "hair_care": "Hair Care",
+      "body_care": "Body Care",
+      "fragrance": "Fragrance",
+      "nail_care": "Nail Care",
+      "supplements": "Supplements",
+      "accessories": "Accessories",
+      "hot_drinks": "Hot Drinks",
+      "cold_drinks": "Cold Drinks",
+      "juices": "Juices",
+      "food": "Food",
+      "snacks": "Snacks",
+      "combos": "Combos",
+      "seasonal": "Seasonal",
+      "main_dishes": "Main Dishes",
+      "sides": "Sides",
+      "drinks": "Drinks",
+      "sandwiches_wraps": "Sandwiches & Wraps",
+      "salads": "Salads",
+      "desserts": "Desserts",
+      "bread": "Bread",
+      "pastry": "Pastry",
+      "cake": "Cake",
+      "cookie_biscuit": "Cookie & Biscuit",
+      "savory": "Savory",
+      "repair": "Repair",
+      "consultation": "Consultation",
+      "installation": "Installation",
+      "maintenance": "Maintenance",
+      "subscription": "Subscription",
+      "package": "Package",
+      "hair": "Hair",
+      "nails": "Nails",
+      "skin": "Skin",
+      "massage": "Massage",
+      "waxing": "Waxing",
+      "packages": "Packages",
+      "products": "Products",
+      "berbere_spices": "Berbere & Spices",
+      "mitmita": "Mitmita",
+      "shiro": "Shiro",
+      "legumes_grains": "Legumes & Grains",
+      "oil_butter": "Oil & Butter",
+      "herbs": "Herbs",
+      "ready_mixes": "Ready Mixes",
+      "income": "Income",
+      "savings": "Savings",
+      "investment": "Investment",
+      "other": "Other"
     }
   },
   "pos": {
@@ -1024,6 +1085,9 @@
     "selected": "selected",
     "duplicate": "Duplicate"
   },
+  "advanced": {
+    "title": "Advanced tools"
+  },
   "more": {
     "title": "More",
     "settings": "Account settings",
@@ -1052,6 +1116,49 @@
     "savedOffline": "Saved offline",
     "savedOfflineDesc": "This will sync automatically when you reconnect."
   },
+  "tour": {
+    "label": "TOUR · {{current}} OF {{total}}",
+    "ariaLabel": "App tour",
+    "skip": "Skip tour",
+    "next": "Next",
+    "finish": "Get started",
+    "goTo": "Go to step",
+    "retake": "Take the tour again",
+    "steps": {
+      "home": {
+        "title": "Your daily dashboard",
+        "body": "Every time you open MELA you see today's sales, expenses and profit at a glance. Tap any card for more detail."
+      },
+      "pos": {
+        "title": "Record a sale",
+        "body": "Tap the big green button to open the sale screen. Pick your products or services, choose a payment method and confirm — done in seconds."
+      },
+      "sales": {
+        "title": "Sales history",
+        "body": "Every sale is saved here. You can see the status (paid, partial, pending), record a payment on credit sales, and filter by day, week or month."
+      },
+      "expenses": {
+        "title": "Track expenses",
+        "body": "Record rent, salaries, supplies and any other cost. MELA uses these to calculate your real profit — not just revenue."
+      },
+      "products": {
+        "title": "Products & services",
+        "body": "Add what you sell here. For shops: set a price, cost and stock level. For service businesses: just a name and price. MELA warns you when stock runs low."
+      },
+      "customers": {
+        "title": "Customers & clients",
+        "body": "Save your customers so you can record who bought what. When a customer owes you money, their balance shows here and on the dashboard."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "See your revenue, expenses, profit and top products for any date range. Great for understanding how your business is doing over time."
+      },
+      "done": {
+        "title": "You're all set!",
+        "body": "Start by adding your products or services, then record your first sale. If you ever get stuck, tap the help icon (?) on any screen."
+      }
+    }
+  },
   "businessTypes": {
     "retail": "Retail shop",
     "retail_desc": "General merchandise, grocery, stationery",
@@ -1070,7 +1177,86 @@
     "baltina": "Baltina / Spice Shop",
     "baltina_desc": "Berbere, shiro, mitmita & flour mixes",
     "personal": "Personal",
-    "personal_desc": "Track income, spending & reports"
+    "personal_desc": "Track income, spending & reports",
+    "newSaleLabel": {
+      "retail": "New sale",
+      "cosmetics": "New sale",
+      "fnb": "New order",
+      "fastfood": "New order",
+      "bakery": "New sale",
+      "service": "Record service",
+      "salon": "Record service",
+      "baltina": "New sale",
+      "personal": "New sale"
+    },
+    "posCartLabel": {
+      "retail": "Cart",
+      "cosmetics": "Cart",
+      "fnb": "Order",
+      "fastfood": "Order",
+      "bakery": "Cart",
+      "service": "Selected",
+      "salon": "Selected",
+      "baltina": "Cart",
+      "personal": "Cart"
+    },
+    "posSearchPlaceholder": {
+      "retail": "Search products…",
+      "cosmetics": "Search products…",
+      "fnb": "Search menu…",
+      "fastfood": "Search menu…",
+      "bakery": "Search baked goods…",
+      "service": "Search services…",
+      "salon": "Search services…",
+      "baltina": "Search products…",
+      "personal": "Search products…"
+    },
+    "subtypes": {
+      "service_repairs": "Repairs & Electronics",
+      "service_repairs_desc": "Phone, laptop, TV, electrical & plumbing repairs",
+      "service_creative": "Creative, Design & Marketing",
+      "service_creative_desc": "Graphic design, branding, photography, video & digital marketing",
+      "service_architecture": "Architecture & Engineering",
+      "service_architecture_desc": "Architectural drawings, structural, interior design & surveying",
+      "service_furniture": "Furniture & Woodwork",
+      "service_furniture_desc": "Kitchen cabinets, wardrobes, beds, sofas & custom furniture",
+      "service_carwash": "Car Wash & Auto Services",
+      "service_carwash_desc": "Car wash, vacuuming, polishing & auto detailing",
+      "service_laundry": "Laundry & Dry Cleaning",
+      "service_laundry_desc": "Wash, iron, dry clean & delivery",
+      "service_tailoring": "Tailoring & Garments",
+      "service_tailoring_desc": "Custom clothing, uniforms, alterations & embroidery",
+      "service_general": "General Services",
+      "service_general_desc": "Consulting, delivery, cleaning & more",
+      "fnb_coffeehouse": "Coffee House (Bunna Bet)",
+      "fnb_coffeehouse_desc": "Traditional jebena coffee, macchiato & espresso",
+      "fnb_cafe": "Café & Drinks",
+      "fnb_cafe_desc": "Full café — juices, smoothies, light food & all drinks",
+      "retail_grocery": "Grocery & Supermarket",
+      "retail_grocery_desc": "Food staples, drinks, household & daily essentials",
+      "retail_stationery": "Stationery & Office Supply",
+      "retail_stationery_desc": "Notebooks, pens, paper, printing & office supplies",
+      "retail_electronics": "Electronics & Accessories",
+      "retail_electronics_desc": "Phone accessories, cables, batteries, earphones & small electronics",
+      "retail_clothing": "Clothing & Fashion",
+      "retail_clothing_desc": "Men's, women's & children's clothing, shoes & accessories",
+      "retail_hardware": "Hardware & Building Materials",
+      "retail_hardware_desc": "Tools, paint, pipes, nails, cement & construction supplies",
+      "retail_general": "General Merchandise",
+      "retail_general_desc": "Mixed goods — doesn't fit a single category",
+      "fastfood_ethiopian": "Ethiopian Traditional",
+      "fastfood_ethiopian_desc": "Injera, wot, tibs, fasting dishes & local staples",
+      "fastfood_shawarma": "Shawarma & Ertib",
+      "fastfood_shawarma_desc": "Egg, bread, avocado, potato & meat wraps",
+      "fastfood_burgerandpizza": "Burger, Pizza & Sandwiches",
+      "fastfood_burgerandpizza_desc": "Burgers, pizza, sandwiches, wraps, pasta & fast-food meals",
+      "fastfood_juice": "Juice House",
+      "fastfood_juice_desc": "Fresh juices, smoothies, avocado, mixed fruit & cold drinks",
+      "fastfood_breakfast": "Breakfast Spot",
+      "fastfood_breakfast_desc": "Eggs, full breakfast, firfir, fit-fit & morning meals",
+      "fastfood_general": "General Restaurant",
+      "fastfood_general_desc": "Mixed menu — doesn't fit a single style"
+    }
   },
   "onboarding": {
     "pickType": {
@@ -1158,7 +1344,17 @@
       "unlimitedSuppliers": "Unlimited suppliers",
       "unlimitedPurchases": "Unlimited purchases",
       "advancedReports": "Advanced reports",
-      "fullHistory": "Full inventory history"
+      "fullHistory": "Full inventory history (no 30-day limit)",
+      "customDateReports": "Custom date range in reports",
+      "paymentBreakdown": "Payment method breakdown report",
+      "staffAccounts": "Staff accounts with role-based access",
+      "activityLog": "Activity log — see who did what",
+      "staffPin": "Staff PIN login (no password sharing)"
+    },
+    "buckets": {
+      "scale": "Scale without limits",
+      "insight": "Deeper business insight",
+      "team": "Team & operations"
     },
     "form": {
       "heading": "Submit payment",

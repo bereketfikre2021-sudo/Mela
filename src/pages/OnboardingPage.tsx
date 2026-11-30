@@ -331,10 +331,10 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                   </span>
                   <div className="flex flex-col gap-0.5 pr-5">
                     <span className={`text-sm font-semibold leading-snug ${selected ? 'text-primary' : 'text-text'}`}>
-                      {cfg.label}
+                      {t(`businessTypes.subtypes.${cfg.subtype}`)}
                     </span>
                     <span className="text-xs text-secondary leading-snug">
-                      {cfg.description}
+                      {t(`businessTypes.subtypes.${cfg.subtype}_desc`)}
                     </span>
                   </div>
                 </button>

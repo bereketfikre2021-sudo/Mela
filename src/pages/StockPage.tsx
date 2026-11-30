@@ -6,7 +6,7 @@
  * are accessible via action buttons — nothing is removed.
  */
 import { useState } from 'react'
-import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, GripVertical, History, PackageX, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, GripVertical, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -227,7 +227,7 @@ export function StockPage() {
       owner_id:        user.id,
       business_id:     activeBusiness?.id,
       supplier_id:     rstSupplier || null,
-      purchase_date:   new Date().toISOString().slice(0, 10),
+      purchase_date:   (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()),
       notes:           `Restock: ${rstProduct.name}`,
       idempotency_key: rstKey,
       items:           [{ product_id: rstProduct.id, quantity: qty, unit_cost: cost }],
@@ -391,20 +391,26 @@ export function StockPage() {
             aria-label={t('stock.search')} />
         )}
 
-        {/* Secondary actions */}
-        <div className="flex gap-2">
-          <button type="button" onClick={() => navigate('/app/inventory')}
-            className="flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-primary">
-            <History className="h-4 w-4" aria-hidden="true" />
-            {t('stock.viewHistory')}
-          </button>
-          <span className="text-border">·</span>
-          <button type="button" onClick={() => navigate('/app/purchases')}
-            className="flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-primary">
-            <ClipboardList className="h-4 w-4" aria-hidden="true" />
-            {t('stock.viewPurchases')}
-          </button>
-        </div>
+        {/* Quick links to related tools — product businesses only */}
+        {!bizConfig.isServiceBased && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => navigate('/app/purchases')}
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-background hover:border-primary/50 hover:text-primary">
+              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('stock.viewPurchases')}
+            </button>
+            <button type="button" onClick={() => navigate('/app/suppliers')}
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-background hover:border-primary/50 hover:text-primary">
+              <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('nav.suppliers')}
+            </button>
+            <button type="button" onClick={() => navigate('/app/inventory')}
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-background hover:border-primary/50 hover:text-primary">
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('stock.viewHistory')}
+            </button>
+          </div>
+        )}
 
         {/* Product / service list */}
         {products.length === 0 ? (
@@ -480,12 +486,16 @@ export function StockPage() {
                     />
                   )}
 
-                  {/* Product image avatar — only when show_product_images is enabled */}
-                  {profile?.show_product_images && p.image_url ? (
+                  {/* Product image / initials thumbnail */}
+                  {p.image_url ? (
                     <img src={p.image_url} alt={p.name}
-                      className="h-9 w-9 shrink-0 rounded-full object-cover border border-border" />
+                      className="h-9 w-9 shrink-0 rounded-lg object-cover border border-border" />
                   ) : (
-                    <div className={`h-2.5 w-2.5 shrink-0 rounded-full ${st === 'out' ? 'bg-danger' : st === 'low' ? 'bg-warning' : 'bg-success'}`} aria-hidden="true" />
+                    <div className="h-9 w-9 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <span className="text-xs font-semibold text-primary leading-none">
+                        {p.name.split(' ').filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join('')}
+                      </span>
+                    </div>
                   )}
 
                   <div className="min-w-0 flex-1">
@@ -590,7 +600,6 @@ export function StockPage() {
           mode="add"
           isServiceBased={bizConfig.isServiceBased}
           businessType={profile?.type ?? 'retail'}
-          showImages={profile?.show_product_images ?? false}
           onSubmit={handleAdd}
           onCancel={() => setAddOpen(false)}
           submitting={addSubmit}
@@ -677,7 +686,6 @@ export function StockPage() {
             initial={editProduct}
             isServiceBased={bizConfig.isServiceBased}
             businessType={profile?.type ?? 'retail'}
-            showImages={profile?.show_product_images ?? false}
             onSubmit={handleEdit}
             onCancel={() => setEditProduct(null)}
             submitting={editSubmit}
