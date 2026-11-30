@@ -116,7 +116,19 @@ export function EditBusinessProfilePage() {
       avatarUrl = url
     }
 
-    const { error } = await updateBusiness(profile.id, { ...input, avatar_url: avatarUrl }, user.id)
+    // Build a clean patch — only columns that exist in the DB.
+    // Avoids 400s when BusinessInput contains extra fields like show_product_images.
+    const patch: Partial<BusinessInput> = {
+      name:         input.name,
+      type:         input.type,
+      owner_name:   input.owner_name,
+      phone:        input.phone,
+      language:     input.language,
+      closing_time: input.closing_time,
+      avatar_url:   avatarUrl,
+    }
+
+    const { error } = await updateBusiness(profile.id, patch, user.id)
     setSubmitting(false)
     if (error) {
       notify({ tone: 'danger', title: t('auth.errors.generic'), description: error.message })
