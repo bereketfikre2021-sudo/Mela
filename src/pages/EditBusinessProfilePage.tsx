@@ -105,21 +105,20 @@ export function EditBusinessProfilePage() {
     if (!user || !profile) return
     setSubmitting(true)
 
-    // Upload avatar to Storage first if a new file was selected
+    // Upload avatar file to Storage if a new one was selected
     let avatarUrl: string | null | undefined = input.avatar_url
+    let avatarUploadFailed = false
     if (avatarFile) {
       const { url, error: uploadError } = await uploadBusinessAvatar(avatarFile, user.id, profile.id)
       if (uploadError) {
-        notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(uploadError) })
-        setSubmitting(false)
-        return
+        // Storage upload failed — still try to save the rest of the form
+        avatarUploadFailed = true
+      } else {
+        avatarUrl = url
       }
-      avatarUrl = url
     }
 
-    // Build a clean patch with only known columns.
-    // Try with avatar_url first; if the column doesn't exist yet (migration pending)
-    // fall back silently to a patch without it so the rest of the form still saves.
+    // Build patch with only known writable columns
     const basePatch: Partial<BusinessInput> = {
       name:         input.name,
       type:         input.type,
@@ -129,21 +128,36 @@ export function EditBusinessProfilePage() {
       closing_time: input.closing_time,
     }
 
-    const patchWithAvatar = { ...basePatch, avatar_url: avatarUrl }
-    let { error } = await updateBusiness(profile.id, patchWithAvatar, user.id)
+    // Try with avatar_url; if column doesn't exist in DB fall back without it
+    let avatarColumnMissing = false
+    let { error } = await updateBusiness(profile.id, { ...basePatch, avatar_url: avatarUrl }, user.id)
 
-    // If avatar_url column missing (migration not yet applied), retry without it
-    if (error?.message?.toLowerCase().includes('avatar_url')) {
+    if (error && /avatar_url|column.*avatar|schema cache/i.test(error.message)) {
+      // Column missing — retry without avatar so the rest of the form saves
+      avatarColumnMissing = true
       const result = await updateBusiness(profile.id, basePatch, user.id)
       error = result.error
     }
 
     setSubmitting(false)
+
     if (error) {
+      // Core fields failed to save
       notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
       return
     }
-    notify({ tone: 'success', title: t('business.edit.success'), description: t('business.edit.successDesc') })
+
+    // Core save succeeded — show honest feedback about avatar
+    if (avatarColumnMissing || avatarUploadFailed) {
+      notify({
+        tone: 'warning',
+        title: t('business.edit.success'),
+        description: t('business.edit.avatarSaveFailed'),
+      })
+    } else {
+      notify({ tone: 'success', title: t('business.edit.success'), description: t('business.edit.successDesc') })
+    }
+
     await refreshProfile()
     navigate('/app')
   }

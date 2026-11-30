@@ -20,6 +20,7 @@ const PATTERNS: Array<{ test: RegExp; message: string }> = [
   { test: /timeout/i,                         message: 'network' },
   { test: /storage.*object.*not found/i,      message: 'upload' },
   { test: /bucket.*not found/i,               message: 'upload' },
+  { test: /avatar_url|could not find.*column|schema cache/i, message: 'sync' },
   { test: /exceeds.*limit|file.*too large/i,  message: 'fileSize' },
 ]
 

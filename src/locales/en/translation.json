@@ -123,7 +123,8 @@
       "title": "Edit business profile",
       "subtitle": "Update your business details.",
       "success": "Profile updated",
-      "successDesc": "Your business profile was saved."
+      "successDesc": "Your business profile was saved.",
+      "avatarSaveFailed": "Profile saved, but the photo could not be updated. Please try changing the photo again."
     },
     "delete": {
       "dangerZone": "Danger zone",
