@@ -184,8 +184,15 @@ export function SubscriptionPage() {
 
     const amount = selectedOption?.price_etb ?? baseMonthlyPrice
     const txReference = `${screenshot.name}_${Date.now()}`
+    // Derive billing_cycle string from duration_months for the NOT NULL column
+    const months = selectedOption?.duration_months ?? 1
+    const billingCycle =
+      months >= 12 ? 'yearly'   :
+      months >= 6  ? 'biannual' :
+      months >= 3  ? 'quarterly': 'monthly'
     const { error } = await submitPayment(activeBusiness?.id ?? '', user?.id ?? '', {
       plan: 'premium',
+      billing_cycle:     billingCycle,
       billing_option_id: selectedOption?.id,
       amount_etb: amount,
       payment_method: paymentMethod,

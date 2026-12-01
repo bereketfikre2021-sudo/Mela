@@ -81,15 +81,24 @@ export async function submitPayment(
     payment_method:        input.payment_method,
     transaction_reference: input.transaction_reference,
     screenshot_url:        input.screenshot_url ?? null,
+    // billing_cycle is NOT NULL — always required.
+    // Derive from billing_option_id duration if provided, else normalise the string.
+    billing_cycle:         (() => {
+      if (input.billing_cycle) {
+        const c = input.billing_cycle.toLowerCase()
+        if (c.startsWith('year'))     return 'yearly'
+        if (c.startsWith('quarter'))  return 'quarterly'
+        if (c.startsWith('bi') || c.startsWith('half') || c === '6') return 'biannual'
+        return 'monthly'
+      }
+      return 'monthly'
+    })(),
   }
-  // Send billing_option_id when provided (new flow); fall back to billing_cycle for old admin compat
+  // billing_option_id and quoted_price_etb are optional new columns from migration 0039
+  // Only add them if provided — if the migration hasn't run they'll be ignored via the try-catch below
   if (input.billing_option_id) {
     row.billing_option_id = input.billing_option_id
     row.quoted_price_etb  = input.amount_etb
-  } else {
-    // Normalise legacy billing_cycle to one of the two allowed values
-    const cycle = (input.billing_cycle ?? 'monthly').toLowerCase()
-    row.billing_cycle = cycle.startsWith('year') ? 'yearly' : 'monthly'
   }
   const { data, error } = await supabase
     .from('payment_submissions')
