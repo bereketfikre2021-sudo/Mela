@@ -460,16 +460,16 @@ export function PosPage() {
             </div>
           </div>
 
-          {/* Customer — collapsed by default, expand to add */}
-          {!customerExpanded ? (
+          {/* Customer — collapsed by default; always mounted to prevent keyboard dismiss */}
+          {!customerExpanded && (
             <button type="button" onClick={() => setCustomerExpanded(true)}
               className="text-sm text-secondary hover:text-primary flex items-center gap-1">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               {t('pos.addCustomerOrNote')}
             </button>
-          ) : (
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-text">{t('pos.customer')}</label>
+          )}
+          <div className={customerExpanded ? 'space-y-2' : 'hidden'}>
+            <label className="block text-sm font-medium text-text">{t('pos.customer')}</label>
               {/* Dropdown of registered customers */}
               <Select
                 options={[
@@ -503,8 +503,7 @@ export function PosPage() {
                   {t('pos.customerClear')}
                 </button>
               )}
-            </div>
-          )}
+          </div>
 
           {showPaymentSelector && (
             <Select
@@ -520,15 +519,15 @@ export function PosPage() {
             />
           )}
 
-          {/* Notes — only shown when customer section is expanded */}
-          {customerExpanded && (
+          {/* Notes — always mounted to prevent keyboard dismiss */}
+          <div className={customerExpanded ? '' : 'hidden'}>
             <Input
               label={t('pos.notes')}
               value={notes}
               onChange={e => setNotes(e.target.value)}
               placeholder={t('pos.notesPlaceholder')}
             />
-          )}
+          </div>
         </div>
       </Dialog>
     </>

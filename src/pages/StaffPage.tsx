@@ -39,12 +39,12 @@ import {
   reactivateStaff,
   updateStaffPermissions,
 } from '../modules/staff/api'
-import { ALL_PERMISSIONS, getDefaultPermissions, hashPin } from '../modules/staff/permissions'
+import { ALL_PERMISSIONS as _ALL_PERMISSIONS, getDefaultPermissions, getRolesForType, getPermissionsForType, hashPin } from '../modules/staff/permissions'
 import type { ActivityLogEntry, StaffMember, StaffPermissions, StaffRole } from '../modules/staff/types'
 
 type DialogMode = 'add' | 'editPerms' | 'delete' | null
 
-const ROLES: StaffRole[] = ['manager', 'cashier', 'inventory', 'accountant']
+// Legacy full role list — use getRolesForType() for business-aware filtering
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-ET', {
@@ -247,7 +247,10 @@ export function StaffPage() {
     void load()
   }
 
-  const activeCount = staffList.filter(s => s.status === 'active').length
+  const bizType        = profile?.type ?? 'retail'
+  const availableRoles = getRolesForType(bizType)
+  const availablePerms = getPermissionsForType(bizType)
+  const activeCount    = staffList.filter(s => s.status === 'active').length
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-8">
@@ -373,21 +376,20 @@ export function StaffPage() {
             value={newName}
             onChange={e => setNewName(e.target.value)}
             error={nameError}
-            autoFocus
           />
 
           <Select
             label={t('staff.form.role')}
             value={newRole}
             onChange={e => handleRoleChange(e.target.value as StaffRole)}
-            options={ROLES.map(r => ({ value: r, label: t(`staff.role.${r}`, { defaultValue: r }) }))}
+            options={availableRoles.map(r => ({ value: r, label: t(`staff.role.${r}`, { defaultValue: r }) }))}
           />
 
-          {/* Permission toggles */}
+          {/* Permission toggles — only show permissions relevant to this business type */}
           <div>
             <p className="mb-2 text-sm font-medium text-text">{t('staff.form.permissions')}</p>
             <div className="rounded-xl border border-border divide-y divide-border">
-              {ALL_PERMISSIONS.map(key => (
+              {availablePerms.map(key => (
                 <label
                   key={key}
                   className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-background transition-colors"
@@ -453,7 +455,7 @@ export function StaffPage() {
         {editPerms && (
           <div className="space-y-4">
             <div className="rounded-xl border border-border divide-y divide-border">
-              {ALL_PERMISSIONS.map(key => (
+              {availablePerms.map(key => (
                 <label
                   key={key}
                   className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-background transition-colors"

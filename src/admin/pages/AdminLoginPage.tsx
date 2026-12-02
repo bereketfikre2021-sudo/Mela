@@ -35,11 +35,7 @@ export function AdminLoginPage() {
           Continue with Google
         </button>
 
-        <div className="mt-6 rounded-xl px-4 py-3 text-center" style={{ backgroundColor: '#D9F0E4' }}>
-          <p className="text-xs font-medium" style={{ color: '#123D35' }}>
-            Only authorised administrators can access this console.
-          </p>
-        </div>
+
       </div>
     </div>
   )

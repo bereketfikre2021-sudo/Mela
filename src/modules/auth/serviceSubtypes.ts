@@ -19,6 +19,8 @@ import {
   ShoppingBag, BookOpen, Cpu, HardHat, Shirt as ClothingIcon,
   // fastfood icons
   Wheat, Flame, Sandwich, ChefHat, Sunrise, LayoutGrid,
+  // salon icons
+  Scissors, Heart,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -56,11 +58,16 @@ export type FastfoodSubtype =
   | 'fastfood_breakfast'
   | 'fastfood_general'
 
-export type Subtype = ServiceSubtype | FnbSubtype | RetailSubtype | FastfoodSubtype
+export type Subtype = ServiceSubtype | FnbSubtype | RetailSubtype | FastfoodSubtype | SalonSubtype
+
+export type SalonSubtype =
+  | 'salon_mens'
+  | 'salon_womens'
+  | 'spa'
 
 export interface SubtypeConfig {
   subtype:     Subtype
-  parentType:  'service' | 'fnb' | 'retail' | 'fastfood'
+  parentType:  'service' | 'fnb' | 'retail' | 'fastfood' | 'salon'
   icon:        LucideIcon
   label:       string
   description: string
@@ -1114,6 +1121,105 @@ const FNB_SUBTYPES: SubtypeConfig[] = [
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
+// SALON SUB-TYPES
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SALON_SUBTYPES: SubtypeConfig[] = [
+  {
+    subtype:     'salon_mens',
+    parentType:  'salon',
+    icon:        Scissors,
+    label:       "Men's Barber Shop",
+    description: 'Haircut, beard trim, shave & men\'s grooming',
+    starterProducts: [
+      { name: 'Haircut (basic)',        unit: 'session', defaultPrice: 80,  costPrice: 15 },
+      { name: 'Haircut (style/fade)',   unit: 'session', defaultPrice: 120, costPrice: 20 },
+      { name: 'Beard trim',            unit: 'session', defaultPrice: 50,  costPrice: 10 },
+      { name: 'Haircut + beard trim',  unit: 'session', defaultPrice: 150, costPrice: 25 },
+      { name: 'Head shave',            unit: 'session', defaultPrice: 60,  costPrice: 10 },
+      { name: 'Hot towel shave',       unit: 'session', defaultPrice: 100, costPrice: 20 },
+      { name: 'Hair wash',             unit: 'session', defaultPrice: 40,  costPrice: 8  },
+      { name: 'Hair colour (men)',     unit: 'session', defaultPrice: 200, costPrice: 60 },
+      { name: 'Kids haircut',          unit: 'session', defaultPrice: 60,  costPrice: 10 },
+    ],
+    starterExpenses: [
+      { title: 'Shop rent',            category: 'rent'         },
+      { title: 'Electricity bill',     category: 'utilities'    },
+      { title: 'Staff salary',         category: 'salaries'     },
+      { title: 'Hair products',        category: 'supplies'     },
+      { title: 'Tools & equipment',    category: 'equipment'    },
+      { title: 'Equipment maintenance',category: 'maintenance'  },
+      { title: 'Marketing',            category: 'marketing'    },
+      { title: 'Bank charges',         category: 'bank_charges' },
+    ],
+  },
+  {
+    subtype:     'salon_womens',
+    parentType:  'salon',
+    icon:        Scissors,
+    label:       "Women's Beauty Salon",
+    description: 'Hair, nails, skin, makeup & beauty treatments',
+    starterProducts: [
+      { name: 'Haircut (women)',        unit: 'session', defaultPrice: 150, costPrice: 30  },
+      { name: 'Hair wash & blow dry',  unit: 'session', defaultPrice: 120, costPrice: 20  },
+      { name: 'Hair colour (full)',    unit: 'session', defaultPrice: 500, costPrice: 180 },
+      { name: 'Hair relaxer',          unit: 'session', defaultPrice: 350, costPrice: 120 },
+      { name: 'Braiding (simple)',     unit: 'session', defaultPrice: 200, costPrice: 30  },
+      { name: 'Braiding (cornrows)',   unit: 'session', defaultPrice: 350, costPrice: 50  },
+      { name: 'Manicure (basic)',      unit: 'session', defaultPrice: 120, costPrice: 25  },
+      { name: 'Pedicure (basic)',      unit: 'session', defaultPrice: 150, costPrice: 30  },
+      { name: 'Facial (basic)',        unit: 'session', defaultPrice: 250, costPrice: 60  },
+      { name: 'Eyebrow threading',     unit: 'session', defaultPrice: 50,  costPrice: 8   },
+      { name: 'Makeup (event)',        unit: 'session', defaultPrice: 500, costPrice: 100 },
+      { name: 'Makeup (bridal)',       unit: 'session', defaultPrice: 1500,costPrice: 300 },
+    ],
+    starterExpenses: [
+      { title: 'Salon rent',               category: 'rent'         },
+      { title: 'Electricity bill',         category: 'utilities'    },
+      { title: 'Water bill',               category: 'utilities'    },
+      { title: 'Staff salary',             category: 'salaries'     },
+      { title: 'Hair products & colour',   category: 'supplies'     },
+      { title: 'Nail products',            category: 'supplies'     },
+      { title: 'Skin & face products',     category: 'supplies'     },
+      { title: 'Equipment maintenance',    category: 'maintenance'  },
+      { title: 'Marketing',                category: 'marketing'    },
+      { title: 'Bank charges',             category: 'bank_charges' },
+    ],
+  },
+  {
+    subtype:     'spa',
+    parentType:  'salon',
+    icon:        Heart,
+    label:       'Spa & Wellness Center',
+    description: 'Massage, body treatments, steam bath & relaxation',
+    starterProducts: [
+      { name: 'Full body massage (60min)', unit: 'session', defaultPrice: 600, costPrice: 80  },
+      { name: 'Full body massage (90min)', unit: 'session', defaultPrice: 900, costPrice: 120 },
+      { name: 'Back & shoulder massage',  unit: 'session', defaultPrice: 350, costPrice: 50  },
+      { name: 'Hot stone massage',        unit: 'session', defaultPrice: 800, costPrice: 150 },
+      { name: 'Aromatherapy massage',     unit: 'session', defaultPrice: 700, costPrice: 120 },
+      { name: 'Body scrub',               unit: 'session', defaultPrice: 500, costPrice: 90  },
+      { name: 'Steam bath',               unit: 'session', defaultPrice: 150, costPrice: 20  },
+      { name: 'Sauna session',            unit: 'session', defaultPrice: 200, costPrice: 30  },
+      { name: 'Foot soak & massage',      unit: 'session', defaultPrice: 250, costPrice: 40  },
+      { name: 'Facial (deep clean)',      unit: 'session', defaultPrice: 400, costPrice: 100 },
+    ],
+    starterExpenses: [
+      { title: 'Spa / wellness rent',    category: 'rent'         },
+      { title: 'Electricity bill',       category: 'utilities'    },
+      { title: 'Water bill',             category: 'utilities'    },
+      { title: 'Staff salary',           category: 'salaries'     },
+      { title: 'Massage oils & lotions', category: 'supplies'     },
+      { title: 'Towels & linens',        category: 'supplies'     },
+      { title: 'Skin & spa products',    category: 'supplies'     },
+      { title: 'Equipment maintenance',  category: 'maintenance'  },
+      { title: 'Marketing',              category: 'marketing'    },
+      { title: 'Bank charges',           category: 'bank_charges' },
+    ],
+  },
+]
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1121,9 +1227,10 @@ export const ALL_SERVICE_SUBTYPES  = SERVICE_SUBTYPES
 export const ALL_FNB_SUBTYPES      = FNB_SUBTYPES
 export const ALL_RETAIL_SUBTYPES   = RETAIL_SUBTYPES
 export const ALL_FASTFOOD_SUBTYPES = FASTFOOD_SUBTYPES
+export const ALL_SALON_SUBTYPES    = SALON_SUBTYPES
 
 /** Parent types that show a sub-type picker before the name step. */
-export const TYPES_WITH_SUBTYPES: BusinessType[] = ['service', 'fnb', 'retail', 'fastfood']
+export const TYPES_WITH_SUBTYPES: BusinessType[] = ['service', 'fnb', 'retail', 'fastfood', 'salon']
 
 export function getSubtypeConfig(subtype: Subtype): SubtypeConfig | undefined {
   return [
@@ -1131,6 +1238,7 @@ export function getSubtypeConfig(subtype: Subtype): SubtypeConfig | undefined {
     ...FNB_SUBTYPES,
     ...RETAIL_SUBTYPES,
     ...FASTFOOD_SUBTYPES,
+    ...SALON_SUBTYPES,
   ].find(s => s.subtype === subtype)
 }
 
@@ -1139,5 +1247,6 @@ export function getSubtypesForType(type: BusinessType): SubtypeConfig[] {
   if (type === 'fnb')      return FNB_SUBTYPES
   if (type === 'retail')   return RETAIL_SUBTYPES
   if (type === 'fastfood') return FASTFOOD_SUBTYPES
+  if (type === 'salon')    return SALON_SUBTYPES
   return []
 }

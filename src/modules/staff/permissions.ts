@@ -3,8 +3,11 @@
  *
  * Role presets are the defaults when creating a new staff member.
  * Owners can override any individual permission toggle.
+ * Business-type awareness: some roles/permissions are hidden for
+ * business types that don't need them (e.g. inventory for service businesses).
  */
 import type { PermissionKey, StaffPermissions, StaffRole } from './types'
+import type { BusinessType } from '../auth/businessConfig'
 
 /** All permission keys in display order. */
 export const ALL_PERMISSIONS: PermissionKey[] = [
@@ -21,6 +24,36 @@ export const ALL_PERMISSIONS: PermissionKey[] = [
   'manage_subscription',
   'manage_business_settings',
 ]
+
+/** Permissions that only make sense for product/stock businesses */
+const STOCK_ONLY_PERMISSIONS: PermissionKey[] = [
+  'stock_adjustments',
+  'receive_purchases',
+  'manage_suppliers',
+]
+
+/** Permissions that only make sense for service businesses — none excluded currently */
+
+/** Returns the permissions relevant for a given business type */
+export function getPermissionsForType(type: BusinessType | string): PermissionKey[] {
+  const isService = ['service', 'salon', 'salon_mens', 'salon_womens', 'spa'].includes(type)
+  const isPersonal = type === 'personal'
+  if (isPersonal) return ['manage_expenses', 'view_reports']
+  if (isService) return ALL_PERMISSIONS.filter(p => !STOCK_ONLY_PERMISSIONS.includes(p))
+  return ALL_PERMISSIONS
+}
+
+/** Returns the roles relevant for a given business type */
+export function getRolesForType(type: BusinessType | string): StaffRole[] {
+  const isService = ['service', 'salon', 'salon_mens', 'salon_womens', 'spa'].includes(type)
+  const isPersonal = type === 'personal'
+  if (isPersonal) return ['accountant']
+  if (isService) {
+    // No inventory role for service businesses — they don't track stock
+    return ['manager', 'cashier', 'accountant']
+  }
+  return ['manager', 'cashier', 'inventory', 'accountant']
+}
 
 /** Deny-all template — used as the base for unknown roles. */
 const DENY_ALL: StaffPermissions = {

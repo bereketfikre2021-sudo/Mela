@@ -11,6 +11,9 @@ export const PRODUCT_CATEGORIES: Record<string, string[]> = {
   bakery:   ['bread','pastry','cake','cookie_biscuit','savory','seasonal','drinks','other'],
   service:  ['repair','consultation','installation','maintenance','subscription','package','other'],
   salon:    ['hair','nails','skin','massage','waxing','makeup','packages','products','other'],
+  salon_mens:   ['hair','packages','products','other'],
+  salon_womens: ['hair','nails','skin','makeup','waxing','packages','products','other'],
+  spa:          ['massage','skin','body_care','packages','other'],
   baltina:  ['berbere_spices','mitmita','shiro','legumes_grains','oil_butter','herbs','ready_mixes','other'],
   personal: ['income','savings','investment','other'],
 }

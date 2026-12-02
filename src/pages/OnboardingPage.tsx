@@ -150,14 +150,17 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     if (!user) return
     setSubmitting(true)
 
+    // For salon: the sub-type IS the actual business type stored (salon_mens / salon_womens / spa)
+    const effectiveType = (bizType === 'salon' && subtype)
+      ? subtype as unknown as BusinessType
+      : bizType
+
     const input: BusinessInput = {
       name:         bizName.trim(),
-      type:         bizType,
-      // Personal: name IS the person's name, no separate owner name field
+      type:         effectiveType,
       owner_name:   bizType === 'personal' ? bizName.trim() : ownerName.trim(),
       phone:        phone.trim(),
       language,
-      // Personal accounts have no shop hours
       closing_time: bizType === 'personal' ? null : (closingTime || null),
     }
 
@@ -183,9 +186,9 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
       return
     }
 
-    // Resolve products & expenses: sub-type overrides parent config if chosen
+    // Resolve products: sub-type config takes priority, falls back to effective type config
     const subtypeConf  = subtype ? getSubtypeConfig(subtype) : null
-    const parentConfig = getBusinessConfig(bizType)
+    const parentConfig = getBusinessConfig(effectiveType)
     const products     = subtypeConf?.starterProducts ?? parentConfig.starterProducts
     const isService    = parentConfig.isServiceBased
 

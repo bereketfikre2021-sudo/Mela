@@ -109,8 +109,12 @@ export async function adminUpdateBusiness(
   patch: Partial<Pick<AdminBusiness, 'name' | 'owner_name' | 'phone' | 'closing_time' | 'language' | 'type'>>
 ): Result<AdminBusiness> {
   if (!db) return noClient()
-  const { data, error } = await db.from('businesses').update(patch).eq('id', id).select('*').maybeSingle()
-  if (error) return { data: null, error: { message: error.message } }
+  // Update first, then fetch separately — avoids maybeSingle() returning null
+  // when the admin UPDATE policy exists but the chained SELECT sees a different context
+  const { error: updateError } = await db.from('businesses').update(patch).eq('id', id)
+  if (updateError) return { data: null, error: { message: updateError.message } }
+  const { data, error: fetchError } = await db.from('businesses').select('*').eq('id', id).maybeSingle()
+  if (fetchError) return { data: null, error: { message: fetchError.message } }
   if (!data) return { data: null, error: { message: 'Business not found.' } }
   return { data: data as AdminBusiness, error: null }
 }
@@ -324,8 +328,9 @@ export interface AdminProduct {
 
 export async function getProductsForOwner(ownerId: string): Result<AdminProduct[]> {
   if (!db) return noClient()
+  // Filter selling_price > 0 to exclude app-preset template products (price = 0 = unconfigured)
   const { data, error } = await db
-    .from('products').select('*').eq('owner_id', ownerId)
+    .from('products').select('*').eq('owner_id', ownerId).gt('selling_price', 0)
     .order('sort_order', { ascending: true }).order('created_at', { ascending: false }).limit(500)
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as AdminProduct[], error: null }
@@ -333,8 +338,10 @@ export async function getProductsForOwner(ownerId: string): Result<AdminProduct[
 
 export async function adminUpdateProduct(id: string, patch: Partial<AdminProduct>): Result<AdminProduct> {
   if (!db) return noClient()
-  const { data, error } = await db.from('products').update(patch).eq('id', id).select('*').maybeSingle()
-  if (error) return { data: null, error: { message: error.message } }
+  const { error: updateError } = await db.from('products').update(patch).eq('id', id)
+  if (updateError) return { data: null, error: { message: updateError.message } }
+  const { data, error: fetchError } = await db.from('products').select('*').eq('id', id).maybeSingle()
+  if (fetchError) return { data: null, error: { message: fetchError.message } }
   if (!data) return { data: null, error: { message: 'Product not found.' } }
   return { data: data as AdminProduct, error: null }
 }
@@ -352,21 +359,10 @@ export async function grantSubscription(
   durationDays: number,
 ): Promise<{ error: { message: string } | null }> {
   if (!db) return { error: { message: 'Not configured' } }
-  // Upsert subscription: set premium active from now + durationDays
-  const periodEnd = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString()
-  // Get owner_id from business
-  const { data: biz, error: bizErr } = await db.from('businesses').select('owner_id').eq('id', businessId).single()
-  if (bizErr || !biz) return { error: { message: bizErr?.message ?? 'Business not found' } }
-  const { error } = await db.from('subscriptions').upsert({
-    business_id:          businessId,
-    owner_id:             biz.owner_id,
-    plan:                 'premium',
-    status:               'active',
-    current_period_start: new Date().toISOString(),
-    current_period_end:   periodEnd,
-    grace_ends_at:        null,
-    updated_at:           new Date().toISOString(),
-  }, { onConflict: 'business_id' })
+  const { error } = await db.rpc('admin_grant_subscription', {
+    p_business_id:  businessId,
+    p_duration_days: durationDays,
+  })
   return { error: error ? { message: error.message } : null }
 }
 
@@ -375,4 +371,77 @@ export async function getBusinessesForOwner(ownerId: string): Result<AdminBusine
   const { data, error } = await db.from('businesses').select('*').eq('owner_id', ownerId).order('created_at', { ascending: true })
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as AdminBusiness[], error: null }
+}
+
+/** Fetch all users from admin_users table (has email) joined with their first business info */
+export interface AdminUserRow {
+  user_id:       string
+  email:         string
+  owner_name:    string
+  phone:         string
+  plan:          string
+  plan_status:   string
+  business_count: number
+  business_types: string[]
+  joined_at:     string
+  businesses:    AdminBusiness[]
+}
+
+export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | null; error: { message: string } | null }> {
+  if (!db) return { data: null, error: { message: 'Not configured' } }
+  const [adminUsersRes, bizRes, subRes] = await Promise.all([
+    db.from('admin_users').select('user_id, email, created_at').order('created_at', { ascending: false }),
+    db.from('businesses').select('*').order('created_at', { ascending: true }).limit(2000),
+    db.from('subscriptions').select('owner_id, plan, status').limit(2000),
+  ])
+
+  const allBiz: AdminBusiness[] = (bizRes.data ?? []) as AdminBusiness[]
+  const allSubs = subRes.data ?? []
+
+  // Build map: owner_id → businesses
+  const bizByOwner: Record<string, AdminBusiness[]> = {}
+  for (const b of allBiz) {
+    if (!bizByOwner[b.owner_id]) bizByOwner[b.owner_id] = []
+    bizByOwner[b.owner_id].push(b)
+  }
+
+  // Build map: owner_id → subscription
+  const subByOwner: Record<string, { plan: string; status: string }> = {}
+  for (const s of allSubs) {
+    subByOwner[s.owner_id] = { plan: s.plan, status: s.status }
+  }
+
+  // Build map: owner_id → email from admin_users (may be incomplete — only admins are there)
+  const emailByOwner: Record<string, string> = {}
+  for (const u of (adminUsersRes.data ?? [])) {
+    emailByOwner[u.user_id] = u.email
+  }
+
+  // Build user rows — one per unique owner_id from businesses
+  const seen = new Set<string>()
+  const rows: AdminUserRow[] = []
+
+  for (const b of allBiz) {
+    const oid = b.owner_id
+    if (seen.has(oid)) continue
+    seen.add(oid)
+    const ownerBiz = bizByOwner[oid] ?? []
+    const sub = subByOwner[oid]
+    rows.push({
+      user_id:        oid,
+      email:          emailByOwner[oid] ?? '',
+      owner_name:     b.owner_name,
+      phone:          b.phone,
+      plan:           sub?.plan ?? 'free',
+      plan_status:    sub?.status ?? 'active',
+      business_count: ownerBiz.length,
+      business_types: [...new Set(ownerBiz.map(x => x.type))],
+      joined_at:      ownerBiz[0]?.created_at ?? b.created_at,
+      businesses:     ownerBiz,
+    })
+  }
+
+  // Sort newest first
+  rows.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())
+  return { data: rows, error: null }
 }

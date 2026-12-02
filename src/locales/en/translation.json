@@ -1175,6 +1175,12 @@
     "service_desc": "Repairs, professional services",
     "salon": "Beauty Salon & Spa",
     "salon_desc": "Hair, nails, massage, spa & skin treatments",
+    "salon_mens": "Men's Barber Shop",
+    "salon_mens_desc": "Haircut, beard trim, shave & men's grooming",
+    "salon_womens": "Women's Beauty Salon",
+    "salon_womens_desc": "Hair, nails, skin, makeup & beauty treatments",
+    "spa": "Spa & Wellness Center",
+    "spa_desc": "Massage, body treatments, steam bath & relaxation",
     "baltina": "Baltina / Spice Shop",
     "baltina_desc": "Berbere, shiro, mitmita & flour mixes",
     "personal": "Personal",
@@ -1187,6 +1193,9 @@
       "bakery": "New sale",
       "service": "Record service",
       "salon": "Record service",
+      "salon_mens": "Record service",
+      "salon_womens": "Record service",
+      "spa": "Record service",
       "baltina": "New sale",
       "personal": "New sale"
     },
@@ -1198,6 +1207,9 @@
       "bakery": "Cart",
       "service": "Selected",
       "salon": "Selected",
+      "salon_mens": "Selected",
+      "salon_womens": "Selected",
+      "spa": "Selected",
       "baltina": "Cart",
       "personal": "Cart"
     },
@@ -1209,6 +1221,9 @@
       "bakery": "Search baked goods…",
       "service": "Search services…",
       "salon": "Search services…",
+      "salon_mens": "Search services…",
+      "salon_womens": "Search services…",
+      "spa": "Search services…",
       "baltina": "Search products…",
       "personal": "Search products…"
     },
@@ -1256,7 +1271,13 @@
       "fastfood_breakfast": "Breakfast Spot",
       "fastfood_breakfast_desc": "Eggs, full breakfast, firfir, fit-fit & morning meals",
       "fastfood_general": "General Restaurant",
-      "fastfood_general_desc": "Mixed menu — doesn't fit a single style"
+      "fastfood_general_desc": "Mixed menu — doesn't fit a single style",
+      "salon_mens": "Men's Barber Shop",
+      "salon_mens_desc": "Haircut, beard trim, shave & men's grooming",
+      "salon_womens": "Women's Beauty Salon",
+      "salon_womens_desc": "Hair, nails, skin, makeup & beauty treatments",
+      "spa": "Spa & Wellness Center",
+      "spa_desc": "Massage, body treatments, steam bath & relaxation"
     }
   },
   "onboarding": {
@@ -1288,7 +1309,8 @@
         "service":  "What kind of services do you offer?",
         "fnb":      "What kind of coffee or café do you run?",
         "retail":   "What kind of shop do you run?",
-        "fastfood": "What kind of food do you serve?"
+        "fastfood": "What kind of food do you serve?",
+          "salon":    "What kind of beauty business do you run?"
       }
     },
     "step3": {

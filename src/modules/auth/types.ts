@@ -2,7 +2,7 @@
  * Auth + business profile domain types.
  */
 
-export type BusinessType = 'retail' | 'fnb' | 'fastfood' | 'bakery' | 'service' | 'cosmetics' | 'salon' | 'baltina' | 'personal'
+export type BusinessType = 'retail' | 'fnb' | 'fastfood' | 'bakery' | 'service' | 'cosmetics' | 'salon' | 'salon_mens' | 'salon_womens' | 'spa' | 'baltina' | 'personal'
 
 export interface Business {
   id: string

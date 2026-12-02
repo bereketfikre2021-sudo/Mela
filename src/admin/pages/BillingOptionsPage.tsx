@@ -145,12 +145,12 @@ export function BillingOptionsPage() {
       {loading ? (
         <div className="text-sm text-gray-400">Loading…</div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
           <table className="min-w-full divide-y divide-gray-100 text-sm">
             <thead className="bg-gray-50">
               <tr>
-                {['Order','Name','Duration','Price (ETB)','Eff. Monthly','Savings','Status','Featured',''].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">{h}</th>
+                {['#','Plan','Duration','Price (ETB)','/month','Savings','Status','⭐',''].map(h => (
+                  <th key={h} className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -159,28 +159,28 @@ export function BillingOptionsPage() {
                 const savings = savingsPct(opt.price_etb, opt.duration_months, baseMonthly)
                 return (
                   <tr key={opt.id} className={!opt.is_active ? 'opacity-50' : ''}>
-                    <td className="px-4 py-3 text-gray-500">{opt.display_order}</td>
+                    <td className="px-4 py-3 text-gray-400 text-xs">{opt.display_order}</td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-gray-900">{opt.name}</p>
+                      <p className="font-semibold text-gray-900 whitespace-nowrap">{opt.name}</p>
                       {opt.badge_text && (
                         <span className="mt-0.5 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
                           {opt.badge_text}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{opt.duration_months} month{opt.duration_months > 1 ? 's' : ''}</td>
-                    <td className="px-4 py-3 font-semibold text-gray-900">{fmtETB(opt.price_etb)}</td>
-                    <td className="px-4 py-3 text-gray-600">ETB {monthlyRate(opt.price_etb, opt.duration_months)}/mo</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-700">{opt.duration_months} mo</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900">{fmtETB(opt.price_etb)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-500 text-xs">ETB {monthlyRate(opt.price_etb, opt.duration_months)}</td>
                     <td className="px-4 py-3">
-                      {savings > 0 ? (
-                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">{savings}% off</span>
-                      ) : <span className="text-gray-400">—</span>}
+                      {savings > 0
+                        ? <span className="whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">{savings}% off</span>
+                        : <span className="text-gray-300">—</span>}
                     </td>
                     <td className="px-4 py-3">
                       <button
                         type="button"
                         onClick={() => void handleToggle(opt)}
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                           opt.is_active
                             ? 'bg-green-100 text-green-700 hover:bg-green-200'
                             : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
@@ -189,7 +189,7 @@ export function BillingOptionsPage() {
                         {opt.is_active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-center">
                       <button
                         type="button"
                         onClick={() => void handleFeature(opt)}
