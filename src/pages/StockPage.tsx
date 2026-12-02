@@ -5,7 +5,7 @@
  * All advanced features (CRUD, adjustments, purchase, inventory history)
  * are accessible via action buttons — nothing is removed.
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
@@ -117,7 +117,18 @@ export function StockPage() {
   const [rstSubmit,   setRstSubmit]   = useState(false)
   const [rstKey]      = useState(() => crypto.randomUUID())
 
-  // Bulk selection state (Issue 6)
+  // Move menu: which product's move menu is open
+  const [moveMenuId, setMoveMenuId] = useState<string | null>(null)
+
+  // Close move menu on outside click
+  useEffect(() => {
+    if (!moveMenuId) return
+    function handler() { setMoveMenuId(null) }
+    document.addEventListener('click', handler)
+    return () => document.removeEventListener('click', handler)
+  }, [moveMenuId])
+
+  // Bulk selection state
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkMode,    setBulkMode]    = useState(false)
 
@@ -460,43 +471,66 @@ export function StockPage() {
                     'relative flex items-center gap-3 bg-surface px-4 py-3 transition-opacity',
                   ].join(' ')}
                 >
-                  {/* Up/Down reorder buttons */}
+                  {/* Move button — shown in both bulk and normal mode left side */}
                   {!bulkMode && (
-                    <div className="flex flex-col gap-0.5">
+                    <div className="relative shrink-0">
                       <button
                         type="button"
-                        disabled={filtered.indexOf(p) === 0}
-                        onClick={async () => {
-                          if (!user) return
-                          const idx = filtered.indexOf(p)
-                          if (idx <= 0) return
-                          const prev = filtered[idx - 1]
-                          await updateProduct(p.id,    { sort_order: prev.sort_order }, user.id)
-                          await updateProduct(prev.id, { sort_order: p.sort_order },    user.id)
-                          await reload()
-                        }}
-                        className="rounded p-0.5 text-muted hover:bg-background hover:text-text disabled:opacity-20"
-                        aria-label="Move up"
+                        onClick={e => { e.stopPropagation(); setMoveMenuId(moveMenuId === p.id ? null : p.id) }}
+                        className="rounded p-1.5 text-muted hover:bg-background hover:text-text"
+                        aria-label="Reorder"
+                        title="Move up / Move down"
                       >
-                        <svg className="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2 L10 8 L2 8 Z"/></svg>
+                        {/* Move icon: two arrows stacked */}
+                        <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M8 3 L5 6 M8 3 L11 6" />
+                          <path d="M8 13 L5 10 M8 13 L11 10" />
+                          <line x1="8" y1="3" x2="8" y2="13" strokeWidth="1" strokeDasharray="2 2" />
+                        </svg>
                       </button>
-                      <button
-                        type="button"
-                        disabled={filtered.indexOf(p) === filtered.length - 1}
-                        onClick={async () => {
-                          if (!user) return
-                          const idx = filtered.indexOf(p)
-                          if (idx >= filtered.length - 1) return
-                          const next = filtered[idx + 1]
-                          await updateProduct(p.id,    { sort_order: next.sort_order }, user.id)
-                          await updateProduct(next.id, { sort_order: p.sort_order },    user.id)
-                          await reload()
-                        }}
-                        className="rounded p-0.5 text-muted hover:bg-background hover:text-text disabled:opacity-20"
-                        aria-label="Move down"
-                      >
-                        <svg className="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10 L2 4 L10 4 Z"/></svg>
-                      </button>
+                      {moveMenuId === p.id && (
+                        <div
+                          className="absolute left-0 top-full z-30 mt-1 w-32 overflow-hidden rounded-xl border border-border bg-surface shadow-lg"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            disabled={filtered.indexOf(p) === 0}
+                            onClick={async () => {
+                              setMoveMenuId(null)
+                              if (!user) return
+                              const idx = filtered.indexOf(p)
+                              if (idx <= 0) return
+                              const prev = filtered[idx - 1]
+                              await updateProduct(p.id,    { sort_order: prev.sort_order }, user.id)
+                              await updateProduct(prev.id, { sort_order: p.sort_order },    user.id)
+                              await reload()
+                            }}
+                            className="flex w-full items-center gap-2 px-3 py-2.5 text-sm text-text hover:bg-background disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            <svg className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2 L10 8 L2 8 Z"/></svg>
+                            Move up
+                          </button>
+                          <button
+                            type="button"
+                            disabled={filtered.indexOf(p) === filtered.length - 1}
+                            onClick={async () => {
+                              setMoveMenuId(null)
+                              if (!user) return
+                              const idx = filtered.indexOf(p)
+                              if (idx >= filtered.length - 1) return
+                              const next = filtered[idx + 1]
+                              await updateProduct(p.id,    { sort_order: next.sort_order }, user.id)
+                              await updateProduct(next.id, { sort_order: p.sort_order },    user.id)
+                              await reload()
+                            }}
+                            className="flex w-full items-center gap-2 border-t border-border px-3 py-2.5 text-sm text-text hover:bg-background disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            <svg className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10 L2 4 L10 4 Z"/></svg>
+                            Move down
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                   {/* Bulk checkbox */}
@@ -538,7 +572,7 @@ export function StockPage() {
                     </div>
                   </div>
 
-                  {/* Action buttons — only show when not in bulk mode */}
+                  {/* Action buttons — service businesses */}
                   {!bulkMode && bizConfig.isServiceBased && (
                     <div className="flex shrink-0 items-center gap-1">
                       <button type="button"
@@ -556,6 +590,7 @@ export function StockPage() {
                     </div>
                   )}
 
+                  {/* Action buttons — product businesses */}
                   {!bulkMode && !bizConfig.isServiceBased && (
                     <div className="flex shrink-0 items-center gap-1">
                       <button type="button"
