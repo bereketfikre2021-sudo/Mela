@@ -87,9 +87,69 @@ export async function getAllBusinesses(search?: string): Result<AdminBusiness[]>
 
 export async function getBusiness(ownerId: string): Result<AdminBusiness> {
   if (!db) return noClient()
-  const { data, error } = await db.from('businesses').select('*').eq('owner_id', ownerId).single()
+  // Use maybeSingle + take first — owner may have multiple businesses
+  const { data, error } = await db
+    .from('businesses').select('*').eq('owner_id', ownerId)
+    .order('created_at', { ascending: true }).limit(1).maybeSingle()
   if (error) return { data: null, error: { message: error.message } }
+  if (!data) return { data: null, error: { message: 'No business found for this owner.' } }
   return { data: data as AdminBusiness, error: null }
+}
+
+export async function getBusinessById(businessId: string): Result<AdminBusiness> {
+  if (!db) return noClient()
+  const { data, error } = await db.from('businesses').select('*').eq('id', businessId).maybeSingle()
+  if (error) return { data: null, error: { message: error.message } }
+  if (!data) return { data: null, error: { message: 'Business not found.' } }
+  return { data: data as AdminBusiness, error: null }
+}
+
+export async function adminUpdateBusiness(
+  id: string,
+  patch: Partial<Pick<AdminBusiness, 'name' | 'owner_name' | 'phone' | 'closing_time' | 'language' | 'type'>>
+): Result<AdminBusiness> {
+  if (!db) return noClient()
+  const { data, error } = await db.from('businesses').update(patch).eq('id', id).select('*').maybeSingle()
+  if (error) return { data: null, error: { message: error.message } }
+  if (!data) return { data: null, error: { message: 'Business not found.' } }
+  return { data: data as AdminBusiness, error: null }
+}
+
+export async function adminCreateProduct(
+  ownerId: string,
+  businessId: string,
+  input: { name: string; selling_price: number; cost_price: number | null; stock_quantity: number; unit: string; category: string | null }
+): Result<AdminProduct> {
+  if (!db) return noClient()
+  const { data, error } = await db.from('products').insert({
+    ...input, owner_id: ownerId, business_id: businessId, sku: null, image_url: null, barcode: null,
+  }).select('*').single()
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AdminProduct, error: null }
+}
+
+export async function getSalesForOwner(ownerId: string): Result<{ today: number; total: number; todayCount: number; totalCount: number }> {
+  if (!db) return noClient()
+  const todayStart = new Date(); todayStart.setHours(0,0,0,0)
+  const [allRes, todayRes] = await Promise.all([
+    db.from('sales').select('total').eq('owner_id', ownerId).eq('payment_status', 'paid'),
+    db.from('sales').select('total').eq('owner_id', ownerId).eq('payment_status', 'paid').gte('sold_at', todayStart.toISOString()),
+  ])
+  const total      = (allRes.data   ?? []).reduce((s: number, r: { total: number }) => s + r.total, 0)
+  const today      = (todayRes.data ?? []).reduce((s: number, r: { total: number }) => s + r.total, 0)
+  return { data: { today, total, todayCount: todayRes.data?.length ?? 0, totalCount: allRes.data?.length ?? 0 }, error: null }
+}
+
+export async function getExpensesForOwner(ownerId: string): Result<{ today: number; total: number }> {
+  if (!db) return noClient()
+  const todayStart = new Date(); todayStart.setHours(0,0,0,0)
+  const [allRes, todayRes] = await Promise.all([
+    db.from('expenses').select('amount').eq('owner_id', ownerId),
+    db.from('expenses').select('amount').eq('owner_id', ownerId).gte('expense_date', todayStart.toISOString().slice(0,10)),
+  ])
+  const total = (allRes.data   ?? []).reduce((s: number, r: { amount: number }) => s + r.amount, 0)
+  const today = (todayRes.data ?? []).reduce((s: number, r: { amount: number }) => s + r.amount, 0)
+  return { data: { today, total }, error: null }
 }
 
 // ── Subscriptions ─────────────────────────────────────────────────────────────
@@ -273,8 +333,9 @@ export async function getProductsForOwner(ownerId: string): Result<AdminProduct[
 
 export async function adminUpdateProduct(id: string, patch: Partial<AdminProduct>): Result<AdminProduct> {
   if (!db) return noClient()
-  const { data, error } = await db.from('products').update(patch).eq('id', id).select('*').single()
+  const { data, error } = await db.from('products').update(patch).eq('id', id).select('*').maybeSingle()
   if (error) return { data: null, error: { message: error.message } }
+  if (!data) return { data: null, error: { message: 'Product not found.' } }
   return { data: data as AdminProduct, error: null }
 }
 

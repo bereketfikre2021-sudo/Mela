@@ -35,7 +35,6 @@ export interface AdminSubscription {
 }
 
 export interface AdminPaymentSubmission {
-export interface AdminPaymentSubmission {
   id: string
   business_id: string
   owner_id: string
