@@ -67,7 +67,7 @@ export async function getPaymentHistory(_businessId: string): Result<PaymentSubm
 
 /** Insert a new payment_submissions row. */
 export async function submitPayment(
-  _businessId: string,
+  businessId: string,
   ownerId: string,
   input: PaymentSubmissionInput
 ): Result<PaymentSubmission> {
@@ -76,6 +76,7 @@ export async function submitPayment(
   // business_id does NOT exist on payment_submissions — owner_id + RLS is enough.
   const row: Record<string, unknown> = {
     owner_id:              ownerId,
+    business_id:           businessId,
     plan:                  input.plan,
     amount_etb:            input.amount_etb,
     payment_method:        input.payment_method,

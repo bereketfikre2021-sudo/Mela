@@ -87,3 +87,36 @@ create policy "owners delete payment screenshots"
     bucket_id = 'payment-screenshots'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ── payment-method-logos ─────────────────────────────────────────────────────
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'payment-method-logos',
+  'payment-method-logos',
+  true,
+  1048576,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
+)
+on conflict (id) do update set
+  public            = true,
+  file_size_limit   = 1048576,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+
+drop policy if exists "public read payment method logos"    on storage.objects;
+drop policy if exists "admins upload payment method logos"  on storage.objects;
+drop policy if exists "admins delete payment method logos"  on storage.objects;
+
+create policy "public read payment method logos"
+  on storage.objects for select
+  using (bucket_id = 'payment-method-logos');
+
+create policy "admins upload payment method logos"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'payment-method-logos');
+
+create policy "admins delete payment method logos"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'payment-method-logos');

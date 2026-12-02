@@ -113,12 +113,13 @@ function MethodCard({
 
 export function PaymentMethodsPage() {
   const [methods,   setMethods]   = useState<PaymentMethod[]>(DEFAULT_METHODS)
-  const [editing,   setEditing]   = useState<PaymentMethod | null>(null)
-  const [saving,    setSaving]    = useState(false)
-  const [saved,     setSaved]     = useState(false)
-  const [loading,   setLoading]   = useState(true)
-  const [uploading, setUploading] = useState(false)
-  const [preview,   setPreview]   = useState<string | null>(null)
+  const [editing,     setEditing]     = useState<PaymentMethod | null>(null)
+  const [saving,      setSaving]      = useState(false)
+  const [saved,       setSaved]       = useState(false)
+  const [loading,     setLoading]     = useState(true)
+  const [uploading,   setUploading]   = useState(false)
+  const [preview,     setPreview]     = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -170,19 +171,23 @@ export function PaymentMethodsPage() {
   }
 
   function handleAddNew() {
-    setEditing({ id: `custom_${Date.now()}`, label: '', holder: 'Bereket Fikre', number: '', extra: '', enabled: true, imageUrl: '' })
+    setUploadError(null)
     setPreview(null)
+    setEditing({ id: `custom_${Date.now()}`, label: '', holder: 'Bereket Fikre', number: '', extra: '', enabled: true, imageUrl: '' })
   }
 
   async function handleLogoUpload(file: File) {
     if (!editing) return
     setUploading(true)
-    // Show local preview immediately
     setPreview(URL.createObjectURL(file))
     const url = await uploadLogo(file, editing.id)
     setUploading(false)
-    if (url) setEditing(e => e ? { ...e, imageUrl: url } : e)
-    else alert('Upload failed — check that the payment-method-logos bucket exists in Supabase Storage.')
+    if (url) {
+      setEditing(e => e ? { ...e, imageUrl: url } : e)
+    } else {
+      setPreview(null)
+      setUploadError('Logo upload failed. Please run migration 0046 in Supabase to fix the storage policy, then try again.')
+    }
   }
 
   if (loading) return <div className="py-8 text-center text-sm text-gray-400">Loading…</div>
@@ -211,7 +216,7 @@ export function PaymentMethodsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {methods.map(m => (
           <MethodCard key={m.id} method={m}
-            onEdit={() => { setEditing({ ...m }); setPreview(m.imageUrl || null) }}
+            onEdit={() => { setEditing({ ...m }); setPreview(null); setUploadError(null) }}
             onToggle={() => handleToggle(m.id)}
             onDelete={() => handleDelete(m.id)}
           />
@@ -258,6 +263,9 @@ export function PaymentMethodsPage() {
                       {uploading ? 'Uploading…' : 'Upload logo'}
                     </AdminBtn>
                     <p className="mt-1 text-xs text-gray-400">PNG, JPG, SVG — recommended 128×128px</p>
+                    {uploadError && (
+                      <p className="mt-1 text-xs text-red-600">{uploadError}</p>
+                    )}
                     {editing.imageUrl && !uploading && (
                       <button type="button" onClick={() => { setEditing(e => e ? { ...e, imageUrl: '' } : e); setPreview(null) }}
                         className="mt-1 text-xs text-red-400 hover:text-red-600">

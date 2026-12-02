@@ -142,10 +142,23 @@ export async function getPaymentSubmission(id: string): Result<AdminPaymentSubmi
 
 export async function approvePayment(submission: AdminPaymentSubmission): Result<void> {
   if (!db) return noClient()
+
+  // Try new 3-arg signature (migration 0039) first — uses billing_option_id
+  if (submission.billing_option_id) {
+    const { error } = await db.rpc('activate_subscription', {
+      p_business_id:           submission.business_id,
+      p_billing_option_id:     submission.billing_option_id,
+      p_payment_submission_id: submission.id,
+    })
+    if (!error) return { data: undefined, error: null }
+    // Fall through to legacy if new signature fails
+  }
+
+  // Legacy 4-arg signature (migration 0037) — uses billing_cycle
   const { error } = await db.rpc('activate_subscription', {
-    p_owner_id:              submission.owner_id,
+    p_business_id:           submission.business_id,
     p_plan:                  submission.plan,
-    p_billing_cycle:         submission.billing_cycle,
+    p_billing_cycle:         submission.billing_cycle ?? 'monthly',
     p_payment_submission_id: submission.id,
   })
   if (error) return { data: null, error: { message: error.message } }

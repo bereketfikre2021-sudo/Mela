@@ -84,6 +84,7 @@ async function checkIsAdmin(userId: string): Promise<boolean> {
     .select('id')
     .eq('user_id', userId)
     .maybeSingle()
+  if (error) console.error('[AdminAuth] checkIsAdmin error:', error.message)
   return !error && data !== null
 }
 
@@ -96,24 +97,20 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setUser(u)
     setStatus(ok ? 'admin' : 'denied')
     if (!ok) {
-      await db?.auth.signOut()
+      await db?.auth.signOut({ scope: 'local' })
     }
   }, [])
 
   useEffect(() => {
     if (!db) { setStatus('unauthenticated'); return }
 
-    db.auth.getSession().then(({ data: { session } }) => {
+    // onAuthStateChange fires INITIAL_SESSION on mount — no need for separate getSession
+    const { data: sub } = db.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
-        void verify(session.user)
-      } else {
-        setStatus('unauthenticated')
-      }
-    })
-
-    const { data: sub } = db.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        void verify(session.user)
+        // Only re-verify on actual auth events, not every state change
+        if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          void verify(session.user)
+        }
       } else {
         setUser(null)
         setStatus('unauthenticated')
@@ -154,7 +151,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!db) return
-    await db.auth.signOut()
+    // 403 means the session is already invalid server-side — treat as success
+    const { error } = await db.auth.signOut({ scope: 'local' })
+    if (error && error.status !== 403) {
+      console.error('[AdminAuth] signOut error:', error.message)
+    }
     setUser(null)
     setStatus('unauthenticated')
   }, [])
