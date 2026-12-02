@@ -332,8 +332,8 @@ export function OverviewPage() {
           subTone="warning"
         />
 
-        {/* 5. Customers owe — service businesses; product businesses see inventory section below */}
-        {bizConfig.isServiceBased && (
+        {/* 5. Customers owe — all business types */}
+        {!isPersonal && (
           <StatCard
             icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
             iconBg="bg-warning-soft"

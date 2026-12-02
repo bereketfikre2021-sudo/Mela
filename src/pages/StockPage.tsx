@@ -86,6 +86,8 @@ export function StockPage() {
   // Add product dialog
   const [addOpen,     setAddOpen]     = useState(false)
   const [addSubmit,   setAddSubmit]   = useState(false)
+  // Allow any business to add either a product or a service
+  const [addAsService, setAddAsService] = useState(bizConfig.isServiceBased)
 
   // Import dialog
   const [importOpen,  setImportOpen]  = useState(false)
@@ -365,7 +367,7 @@ export function StockPage() {
               </Button>
             )}
             <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-              onClick={() => setAddOpen(true)}>
+              onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
               {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
             </Button>
           </div>
@@ -436,7 +438,7 @@ export function StockPage() {
             title={bizConfig.isServiceBased ? t('stock.emptyServices') : t('products.empty.title')}
             description={bizConfig.stockEmptyDesc}
             action={
-              <Button leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setAddOpen(true)}>
+              <Button leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
                 {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
               </Button>
             }
@@ -652,13 +654,36 @@ export function StockPage() {
         )}
       </div>
 
-      {/* ── Add product dialog ─────────────────────────────────────────────── */}
+      {/* ── Add product/service dialog ─────────────────────────────────────── */}
       <Dialog open={addOpen} onOpenChange={o => { if (!o) setAddOpen(false) }}
-        title={bizConfig.isServiceBased ? t('products.form.titleAddService') : t('products.form.titleAdd')}
+        title={addAsService ? t('products.form.titleAddService') : t('products.form.titleAdd')}
         closeLabel={t('common.close')}>
+        {/* Product ↔ Service toggle — available to all business types */}
+        <div className="mb-4 flex rounded-xl border border-border overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setAddAsService(false)}
+            className={[
+              'flex-1 py-2 text-sm font-medium transition-colors',
+              !addAsService ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+            ].join(' ')}
+          >
+            {t('products.form.titleAdd')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddAsService(true)}
+            className={[
+              'flex-1 py-2 text-sm font-medium transition-colors',
+              addAsService ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+            ].join(' ')}
+          >
+            {t('products.form.titleAddService')}
+          </button>
+        </div>
         <ProductForm
           mode="add"
-          isServiceBased={bizConfig.isServiceBased}
+          isServiceBased={addAsService}
           businessType={profile?.type ?? 'retail'}
           onSubmit={handleAdd}
           onCancel={() => setAddOpen(false)}
