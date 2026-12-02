@@ -408,17 +408,24 @@ export function StaffPage() {
             </div>
           </div>
 
-          {/* PIN input */}
+          {/* PIN input — always type="text" with inputMode="numeric" to prevent
+              browser re-creating the input when toggling password visibility,
+              which drops focus and jumps the keyboard on mobile.
+              Visual masking is done via CSS -webkit-text-security / font trick. */}
           <div className="relative">
             <Input
               label={t('staff.form.pin')}
-              type={showPin ? 'text' : 'password'}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
               value={newPin}
               onChange={e => {
                 const v = e.target.value.replace(/\D/g, '').slice(0, 4)
                 setNewPin(v)
                 setPinError('')
               }}
+              className={!showPin ? '[letter-spacing:0.4em] [font-family:monospace]' : '[letter-spacing:0.4em] [font-family:monospace]'}
+              style={!showPin ? { WebkitTextSecurity: 'disc' } as React.CSSProperties : undefined}
               placeholder="••••"
               error={pinError}
               helperText={t('staff.form.pinHelper')}

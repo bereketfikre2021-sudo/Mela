@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ArrowRight, BarChart2, ClipboardList, History, Trash2, Truck, Users, Users2 } from 'lucide-react'
+import { AlertTriangle, Trash2 } from 'lucide-react'
 import { EmptyState } from '../design-system/EmptyState'
 import { useNotification } from '../design-system/Notification'
 import { Spinner } from '../design-system/LoadingState'
@@ -13,8 +13,7 @@ import { updateBusiness, getBusinessDataSummary, uploadBusinessAvatar } from '..
 import { friendlyError } from '../lib/errorMessage'
 import { BusinessForm } from '../modules/auth/BusinessForm'
 import { getProducts } from '../modules/retail/api'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
-import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
+
 import type { BusinessInput } from '../modules/auth/types'
 
 interface DataSummary {
@@ -22,41 +21,6 @@ interface DataSummary {
   sales:     number
   expenses:  number
   customers: number
-}
-
-function AdvancedLink({
-  icon, label, desc, onClick, premiumOnly = false, isPremium = false,
-}: {
-  icon: React.ReactNode
-  label: string
-  desc: string
-  onClick: () => void
-  premiumOnly?: boolean
-  isPremium?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-center gap-3 bg-surface px-4 py-3.5 text-left transition-colors hover:bg-background"
-    >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-        {icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-text flex items-center gap-2">
-          {label}
-          {premiumOnly && !isPremium && (
-            <span className="rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-warning uppercase tracking-wide">
-              Premium
-            </span>
-          )}
-        </p>
-        <p className="mt-0.5 text-xs text-secondary truncate">{desc}</p>
-      </div>
-      <ArrowRight className="h-4 w-4 shrink-0 text-muted" />
-    </button>
-  )
 }
 
 /** Edit the existing business profile, with a danger-zone delete section. */
@@ -78,10 +42,6 @@ export function EditBusinessProfilePage() {
 
   const isLastBusiness = businesses.length <= 1
   const nameMatches    = confirmName.trim() === (profile?.name ?? '')
-
-  const bizConfig      = getBusinessConfig(profile?.type ?? 'retail')
-  const isServiceBased = bizConfig.isServiceBased
-  const { isActive }   = useSubscription()
 
   // Check if owner has products (to lock business type)
   useEffect(() => {
@@ -219,59 +179,6 @@ export function EditBusinessProfilePage() {
             hasData={hasData}
             onSubmit={handleSubmit}
             submitting={submitting}
-          />
-        </div>
-      </div>
-
-      {/* ── Advanced tools ──────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary">{t('advanced.title')}</h2>
-        <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
-          {!bizConfig.isServiceBased && (
-            <AdvancedLink
-              icon={<ClipboardList className="h-4 w-4" />}
-              label={t('nav.purchases')}
-              desc={t('more.desc.purchases')}
-              onClick={() => navigate('/app/purchases')}
-            />
-          )}
-          {!bizConfig.isServiceBased && (
-            <AdvancedLink
-              icon={<Truck className="h-4 w-4" />}
-              label={t('nav.suppliers')}
-              desc={t('more.desc.suppliers')}
-              onClick={() => navigate('/app/suppliers')}
-            />
-          )}
-          {!bizConfig.isServiceBased && (
-            <AdvancedLink
-              icon={<History className="h-4 w-4" />}
-              label={t('nav.inventory')}
-              desc={t('more.desc.inventory')}
-              onClick={() => navigate('/app/inventory')}
-            />
-          )}
-          {isServiceBased && (
-            <AdvancedLink
-              icon={<Users className="h-4 w-4" />}
-              label={t('nav.clients')}
-              desc={t('more.desc.clients')}
-              onClick={() => navigate('/app/customers')}
-            />
-          )}
-          <AdvancedLink
-            icon={<BarChart2 className="h-4 w-4" />}
-            label={t('nav.reports')}
-            desc={t('more.desc.reports')}
-            onClick={() => navigate('/app/reports')}
-          />
-          <AdvancedLink
-            icon={<Users2 className="h-4 w-4" />}
-            label={t('nav.staff')}
-            desc={t('more.desc.staff')}
-            onClick={() => navigate('/app/staff')}
-            premiumOnly
-            isPremium={isActive}
           />
         </div>
       </div>

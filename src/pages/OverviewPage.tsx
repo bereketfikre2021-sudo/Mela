@@ -498,28 +498,40 @@ export function OverviewPage() {
       {/* ── Expired products banner ──────────────────────────────────────────── */}
       {expiredItems.length > 0 && (
         <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-center justify-between rounded-xl border border-danger bg-danger-soft px-4 py-3 text-left">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium text-danger">
-              {t('home.expiredBanner', { count: expiredItems.length })}
-            </span>
+          className="w-full flex items-start justify-between rounded-xl border border-danger bg-danger-soft px-4 py-3 text-left gap-2">
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 text-danger shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-danger">
+                {t('home.expiredBanner', { count: expiredItems.length })}
+              </p>
+              <p className="mt-0.5 text-xs text-secondary truncate">
+                {expiredItems.slice(0,3).map(p => p.name).join(', ')}
+                {expiredItems.length > 3 && ` +${expiredItems.length - 3} more`}
+              </p>
+            </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 text-danger shrink-0 mt-0.5" aria-hidden="true" />
         </button>
       )}
 
       {/* ── Expiring soon banner ─────────────────────────────────────────────── */}
       {expiredItems.length === 0 && expiringItems.length > 0 && (
         <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-center justify-between rounded-xl border border-warning-soft bg-warning-soft px-4 py-3 text-left">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium text-text">
-              {t('home.expiringBanner', { count: expiringItems.length })}
-            </span>
+          className="w-full flex items-start justify-between rounded-xl border border-warning-soft bg-warning-soft px-4 py-3 text-left gap-2">
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-text">
+                {t('home.expiringBanner', { count: expiringItems.length })}
+              </p>
+              <p className="mt-0.5 text-xs text-secondary truncate">
+                {expiringItems.slice(0,3).map(p => p.name).join(', ')}
+                {expiringItems.length > 3 && ` +${expiringItems.length - 3} more`}
+              </p>
+            </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
         </button>
       )}
 
@@ -530,26 +542,22 @@ export function OverviewPage() {
         {t(`businessTypes.newSaleLabel.${profile?.type ?? 'retail'}`)}
       </Button>
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">{t('home.quickActions')}</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">{t('home.otherOptions')}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            // Expenses (all) or Receive Stock (product businesses)
-            ...(!bizConfig.isServiceBased
-              ? [{ icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' }]
-              : [{ icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' }]
-            ),
-            // Customers / Clients
-            { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: bizConfig.isServiceBased ? t('nav.clients') : t('nav.customers'), route: '/app/customers' },
-            // Stock / Services (no duplicate of primary action)
-            ...(!bizConfig.isServiceBased
-              ? [{ icon: <Package className="h-5 w-5" aria-hidden="true" />, label: t(bizConfig.stockLabelKey), route: '/app/stock' }]
-              : [{ icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.services'), route: '/app/products' }]
-            ),
-            // Suppliers (product) or Expenses (service) — second expense shortcut for quick add
-            ...(!bizConfig.isServiceBased
-              ? [{ icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' }]
-              : [{ icon: <BarChart2 className="h-5 w-5" aria-hidden="true" />, label: t('nav.reports'), route: '/app/reports' }]
-            ),
+            // Product businesses: Receive Stock + Suppliers + Inventory History
+            // Service businesses: Expenses + Clients + Staff + Purchases(none)
+            ...(!bizConfig.isServiceBased ? [
+              { icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' },
+              { icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' },
+              { icon: <Package className="h-5 w-5" aria-hidden="true" />, label: t(bizConfig.stockLabelKey), route: '/app/stock' },
+              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.inventory'), route: '/app/inventory' },
+            ] : [
+              { icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' },
+              { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.clients'), route: '/app/customers' },
+              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.services'), route: '/app/products' },
+              { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.staff'), route: '/app/staff' },
+            ]),
           ].map(a => (
             <button key={a.route} type="button" onClick={() => navigate(a.route)}
               className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface py-4 text-center text-secondary transition-colors hover:bg-background hover:text-text">

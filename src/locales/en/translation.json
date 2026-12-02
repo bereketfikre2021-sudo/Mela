@@ -1053,6 +1053,7 @@
     "recentServices": "Recent sales",
     "newServiceSale": "Record sale",
     "quickActions": "Quick actions",
+    "otherOptions": "Other options",
     "inventorySection": "Inventory value",
     "inventoryCostValue": "Stock cost value",
     "inventoryCostHint": "Stock on hand × last purchase cost",

@@ -6,7 +6,7 @@
  * are accessible via action buttons — nothing is removed.
  */
 import { useState } from 'react'
-import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, GripVertical, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
+import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -91,7 +91,7 @@ export function StockPage() {
   const [importOpen,  setImportOpen]  = useState(false)
 
   // Drag-to-reorder
-  const [dragId, setDragId] = useState<string | null>(null)
+  // Drag state removed — using up/down arrow buttons instead
 
   // Edit product dialog
   const [editProduct,  setEditProduct]  = useState<Product | null>(null)
@@ -130,6 +130,12 @@ export function StockPage() {
       if (st !== 'low' && st !== 'out') return false
     }
     return true
+  // User-added (price > 0) on top, presets (price = 0, not yet configured) at bottom
+  }).sort((a, b) => {
+    const aPreset = a.selling_price <= 0 ? 1 : 0
+    const bPreset = b.selling_price <= 0 ? 1 : 0
+    if (aPreset !== bPreset) return aPreset - bPreset
+    return a.sort_order - b.sort_order
   })
 
   const lowCount = products.filter(p => stockStatus(p) === 'low').length
@@ -450,30 +456,48 @@ export function StockPage() {
               return (
                 <div
                   key={p.id}
-                  draggable
-                  onDragStart={() => setDragId(p.id)}
-                  onDragOver={e => { e.preventDefault() }}
-                  onDrop={async () => {
-                    if (!dragId || dragId === p.id || !user) return
-                    // Swap sort_order between dragged and target
-                    const dragProduct = products.find(x => x.id === dragId)
-                    if (!dragProduct) return
-                    await updateProduct(dragId, { sort_order: p.sort_order }, user.id)
-                    await updateProduct(p.id, { sort_order: dragProduct.sort_order }, user.id)
-                    setDragId(null)
-                    await reload()
-                  }}
-                  onDragEnd={() => setDragId(null)}
                   className={[
                     'relative flex items-center gap-3 bg-surface px-4 py-3 transition-opacity',
-                    dragId === p.id ? 'opacity-50' : '',
                   ].join(' ')}
                 >
-                  {/* Drag handle */}
+                  {/* Up/Down reorder buttons */}
                   {!bulkMode && (
-                    <span className="cursor-grab text-muted active:cursor-grabbing">
-                      <GripVertical className="h-4 w-4" />
-                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <button
+                        type="button"
+                        disabled={filtered.indexOf(p) === 0}
+                        onClick={async () => {
+                          if (!user) return
+                          const idx = filtered.indexOf(p)
+                          if (idx <= 0) return
+                          const prev = filtered[idx - 1]
+                          await updateProduct(p.id,    { sort_order: prev.sort_order }, user.id)
+                          await updateProduct(prev.id, { sort_order: p.sort_order },    user.id)
+                          await reload()
+                        }}
+                        className="rounded p-0.5 text-muted hover:bg-background hover:text-text disabled:opacity-20"
+                        aria-label="Move up"
+                      >
+                        <svg className="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2 L10 8 L2 8 Z"/></svg>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={filtered.indexOf(p) === filtered.length - 1}
+                        onClick={async () => {
+                          if (!user) return
+                          const idx = filtered.indexOf(p)
+                          if (idx >= filtered.length - 1) return
+                          const next = filtered[idx + 1]
+                          await updateProduct(p.id,    { sort_order: next.sort_order }, user.id)
+                          await updateProduct(next.id, { sort_order: p.sort_order },    user.id)
+                          await reload()
+                        }}
+                        className="rounded p-0.5 text-muted hover:bg-background hover:text-text disabled:opacity-20"
+                        aria-label="Move down"
+                      >
+                        <svg className="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10 L2 4 L10 4 Z"/></svg>
+                      </button>
+                    </div>
                   )}
                   {/* Bulk checkbox */}
                   {bulkMode && (
