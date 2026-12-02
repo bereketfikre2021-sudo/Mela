@@ -1034,6 +1034,7 @@
     "todaySales": "Today's sales",
     "todayIncome": "Today's income",
     "todaySummary": "Today: {{sales}} revenue · {{expenses}} expenses",
+    "closingIn": "Z-report in {{time}} (closes at {{closing}})",
     "todayExpenses": "Today's expenses",
     "profit": "Est. net profit",
     "netProfitHint": "Revenue minus cost of goods sold and operating expenses",

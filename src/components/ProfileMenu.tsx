@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Building2, Check, ChevronDown, CreditCard, HelpCircle, LogOut, Plus, Settings, UserCog, Users2 } from 'lucide-react'
+import { Building2, Check, ChevronDown, CreditCard, HelpCircle, LogOut, Plus, Settings, Star, UserCog, Users2 } from 'lucide-react'
 import { useAuth } from '../modules/auth/AuthContext'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useStaff } from '../modules/staff/StaffContext'
@@ -18,6 +18,7 @@ import { listStaff } from '../modules/staff/api'
 import { StaffSwitcher } from './StaffSwitcher'
 import { BusinessAvatar } from './BusinessAvatar'
 import { resetTour } from './TourOverlay'
+import { supabase } from '../lib/supabase'
 import type { StaffMember } from '../modules/staff/types'
 
 function initials(name: string): string {
@@ -40,6 +41,23 @@ export function ProfileMenu() {
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [staffList,    setStaffList]    = useState<StaffMember[]>([])
   const [switching,    setSwitching]    = useState<string | null>(null)
+  const [subPlanMap,   setSubPlanMap]   = useState<Record<string, 'premium' | 'free'>>({})
+
+  // Load per-business subscription plan for badges
+  useEffect(() => {
+    if (!supabase || businesses.length === 0) return
+    supabase.from('subscriptions')
+      .select('business_id, plan, status')
+      .in('business_id', businesses.map(b => b.id))
+      .then(({ data }) => {
+        const map: Record<string, 'premium' | 'free'> = {}
+        for (const row of data ?? []) {
+          map[row.business_id] = (row.plan === 'premium' && (row.status === 'active' || row.status === 'grace'))
+            ? 'premium' : 'free'
+        }
+        setSubPlanMap(map)
+      })
+  }, [businesses])
   const rootRef = useRef<HTMLDivElement>(null)
 
   // Load staff list when Premium is active
@@ -164,6 +182,9 @@ export function ProfileMenu() {
                     >
                       <BusinessAvatar business={biz} size="sm" />
                       <span className="min-w-0 flex-1 truncate font-medium">{biz.name}</span>
+                      {subPlanMap[biz.id] === 'premium' && (
+                        <Star className="h-3 w-3 shrink-0 text-warning fill-warning" aria-label="Premium" />
+                      )}
                       {isLoading && (
                         <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                       )}

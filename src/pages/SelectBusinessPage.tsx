@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Check, Plus, Building2 } from 'lucide-react'
+import { Check, Plus, Building2, Star } from 'lucide-react'
 import { Button } from '../design-system/Button'
 import { useAuth } from '../modules/auth/AuthContext'
 import { BusinessAvatar } from '../components/BusinessAvatar'
+import { supabase } from '../lib/supabase'
 
 /**
  * SelectBusinessPage
@@ -19,7 +20,23 @@ export function SelectBusinessPage() {
   const { t }                                        = useTranslation()
   const navigate                                     = useNavigate()
   const { businesses, activeBusiness, switchBusiness } = useAuth()
-  const [switching, setSwitching]                    = useState<string | null>(null)
+  const [switching, setSwitching] = useState<string | null>(null)
+  const [subPlanMap, setSubPlanMap] = useState<Record<string, 'premium' | 'free'>>({})
+
+  useEffect(() => {
+    if (!supabase || businesses.length === 0) return
+    supabase.from('subscriptions')
+      .select('business_id, plan, status')
+      .in('business_id', businesses.map(b => b.id))
+      .then(({ data }) => {
+        const map: Record<string, 'premium' | 'free'> = {}
+        for (const row of data ?? []) {
+          map[row.business_id] = (row.plan === 'premium' && (row.status === 'active' || row.status === 'grace'))
+            ? 'premium' : 'free'
+        }
+        setSubPlanMap(map)
+      })
+  }, [businesses])
 
   async function handleSelect(id: string) {
     if (id === activeBusiness?.id) {
@@ -77,6 +94,9 @@ export function SelectBusinessPage() {
                 <div className="min-w-0 flex-1">
                   <p className={`truncate text-sm font-semibold ${isActive ? 'text-primary' : 'text-text'}`}>
                     {biz.name}
+                    {subPlanMap[biz.id] === 'premium' && (
+                      <Star className="inline-block ml-1.5 h-3 w-3 text-warning fill-warning align-middle" aria-label="Premium" />
+                    )}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-secondary">
                     {t(`businessTypes.${biz.type}`)}

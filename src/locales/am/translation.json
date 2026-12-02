@@ -1045,7 +1045,8 @@
                  "expiredBanner":  "{{count}} ምርት ጊዜው አልፏል — ያስወግዱ ወይም ያዘምኑ",
                  "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው",
                  "grossProfitHint":  "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)",
-                 "todaySummary":  "ዛሬ: {{sales}} ገቢ · {{expenses}} ወጪ"
+                 "todaySummary":  "ዛሬ: {{sales}} ገቢ · {{expenses}} ወጪ",
+                 "closingIn":  "Z-ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
              },
     "stock":  {
                   "title":  "ክምችት",

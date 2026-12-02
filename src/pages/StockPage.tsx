@@ -6,7 +6,7 @@
  * are accessible via action buttons — nothing is removed.
  */
 import { useState, useEffect } from 'react'
-import { AlertTriangle, ArrowDownUp, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
+import { AlertTriangle, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -595,6 +595,7 @@ export function StockPage() {
                   {/* Action buttons — product businesses */}
                   {!bulkMode && !bizConfig.isServiceBased && (
                     <div className="flex shrink-0 items-center gap-1">
+                      {/* Quick restock — paper/clipboard icon */}
                       <button type="button"
                         onClick={() => {
                           setRstProduct(p)
@@ -606,12 +607,6 @@ export function StockPage() {
                         title={t('inventory.restock.button')}
                         className="rounded p-1.5 text-secondary hover:bg-primary-soft hover:text-primary">
                         <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button type="button"
-                        onClick={() => { setAdjProduct(p); setAdjType('purchase'); setAdjQty(''); setAdjReason(''); setAdjError('') }}
-                        aria-label={t('inventory.adjust.ariaLabel', { name: p.name })}
-                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
-                        <ArrowDownUp className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button type="button"
                         onClick={() => setEditProduct(p)}

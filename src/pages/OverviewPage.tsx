@@ -30,8 +30,6 @@ import {
   TrendingUp,
   Truck,
   Users,
-  Wallet,
-  Package,
 } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
@@ -284,6 +282,25 @@ export function OverviewPage() {
             expenses: fmtETBCompact(s.totalExpenses),
           })}
         </p>
+        {/* Closing time countdown */}
+        {profile?.closing_time && (() => {
+          const [hh, mm] = profile.closing_time.split(':').map(Number)
+          const now = new Date()
+          const closing = new Date(now)
+          closing.setHours(hh, mm, 0, 0)
+          if (closing <= now) closing.setDate(closing.getDate() + 1)
+          const diffMs = closing.getTime() - now.getTime()
+          const diffH  = Math.floor(diffMs / 3_600_000)
+          const diffM  = Math.floor((diffMs % 3_600_000) / 60_000)
+          const label  = diffH > 0
+            ? `${diffH}h ${diffM}m`
+            : `${diffM}m`
+          return (
+            <p className="mt-1 text-xs text-muted">
+              🕐 {t('home.closingIn', { time: label, closing: profile.closing_time })}
+            </p>
+          )
+        })()}
       </div>
 
       {/* ── Stat cards ──────────────────────────────────────────────────────── */}
@@ -550,12 +567,12 @@ export function OverviewPage() {
             ...(!bizConfig.isServiceBased ? [
               { icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' },
               { icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' },
-              { icon: <Package className="h-5 w-5" aria-hidden="true" />, label: t(bizConfig.stockLabelKey), route: '/app/stock' },
               { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.inventory'), route: '/app/inventory' },
+              { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.customers'), route: '/app/customers' },
             ] : [
-              { icon: <Wallet className="h-5 w-5" aria-hidden="true" />, label: t('home.quickExpense'), route: '/app/expenses' },
+              { icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('nav.purchases'), route: '/app/purchases' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.clients'), route: '/app/customers' },
-              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.services'), route: '/app/products' },
+              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.inventory'), route: '/app/inventory' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.staff'), route: '/app/staff' },
             ]),
           ].map(a => (
