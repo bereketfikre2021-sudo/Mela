@@ -44,6 +44,7 @@ import { getOutstandingBalances } from '../modules/retail/salesApi'
 import { getSupplierOutstanding } from '../modules/suppliers/api'
 import { getIncomeForPeriod } from '../modules/income/api'
 import { useAppNotifications } from '../modules/notifications/NotificationContext'
+import { cacheGet, cacheSet } from '../lib/db'
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
 
@@ -182,7 +183,37 @@ export function OverviewPage() {
   const pendingPayNotif  = notifications.find(n => n.kind === 'pending_payment' && !n.read)
 
   const loadFinancials = useCallback(async () => {
-    const range = periodRange('today')
+    const range   = periodRange('today')
+    const cacheKey = `overview_financials_${activeBusiness?.id ?? 'default'}`
+
+    // ── Offline: serve cache immediately ──────────────────────────────────
+    if (!navigator.onLine) {
+      const cached = await cacheGet<{
+        summary: FinancialSummary
+        customerOwing: number
+        supplierOwing: number
+        personalIncome: number
+      }>(cacheKey)
+      if (cached) {
+        setSummary(cached.summary)
+        setCustomerOwing(cached.customerOwing)
+        setSupplierOwing(cached.supplierOwing)
+        if (isPersonal) setPersonalIncome(cached.personalIncome)
+        setLoadStatus('loaded')
+        return
+      }
+      // No cache at all offline — show zeros rather than spinning
+      setSummary({
+        paidRevenue: 0, pendingRevenue: 0, cogs: null, grossProfit: null,
+        cogsIncomplete: false, totalExpenses: 0, netProfit: 0,
+        inventoryCostValue: null, inventoryCostIncomplete: false,
+        inventoryRetailValue: null, sales: [], expenses: [],
+      })
+      setLoadStatus('loaded')
+      return
+    }
+
+    // ── Online: fetch from Supabase ────────────────────────────────────────
     const [summaryRes, customerRes, supplierRes, incomeRes] = await Promise.all([
       getFinancialSummary(range, activeBusiness?.id),
       getOutstandingBalances(activeBusiness?.id),
@@ -190,19 +221,44 @@ export function OverviewPage() {
       isPersonal ? getIncomeForPeriod(range.fromTs, range.toTs, activeBusiness?.id) : Promise.resolve({ data: [], error: null }),
     ])
     if (summaryRes.error) {
+      // Network error while online — fall back to cache before showing error
+      const cached = await cacheGet<{
+        summary: FinancialSummary
+        customerOwing: number
+        supplierOwing: number
+        personalIncome: number
+      }>(cacheKey)
+      if (cached) {
+        setSummary(cached.summary)
+        setCustomerOwing(cached.customerOwing)
+        setSupplierOwing(cached.supplierOwing)
+        if (isPersonal) setPersonalIncome(cached.personalIncome)
+        setLoadStatus('loaded')
+        return
+      }
       setErrorMsg(summaryRes.error.message)
       setLoadStatus('error')
       return
     }
-    setSummary(summaryRes.data)
     const custTotal = (customerRes.data ?? []).reduce((sum, r) => sum + r.amount, 0)
-    setCustomerOwing(custTotal)
     const suppTotal = (supplierRes.data ?? []).reduce((sum, r) => sum + r.amount, 0)
+    const persIncome = isPersonal && incomeRes.data
+      ? incomeRes.data.reduce((sum, e) => sum + e.amount, 0)
+      : 0
+
+    setSummary(summaryRes.data)
+    setCustomerOwing(custTotal)
     setSupplierOwing(suppTotal)
-    if (isPersonal && incomeRes.data) {
-      setPersonalIncome(incomeRes.data.reduce((sum, e) => sum + e.amount, 0))
-    }
+    if (isPersonal) setPersonalIncome(persIncome)
     setLoadStatus('loaded')
+
+    // Persist to cache for next offline visit
+    void cacheSet(cacheKey, {
+      summary:        summaryRes.data,
+      customerOwing:  custTotal,
+      supplierOwing:  suppTotal,
+      personalIncome: persIncome,
+    })
   }, [isPersonal, activeBusiness?.id])
 
   useEffect(() => { void loadFinancials() }, [loadFinancials])
@@ -296,8 +352,9 @@ export function OverviewPage() {
             ? `${diffH}h ${diffM}m`
             : `${diffM}m`
           return (
-            <p className="mt-1 text-xs text-muted">
-              🕐 {t('home.closingIn', { time: label, closing: profile.closing_time })}
+            <p className="mt-1 text-xs text-muted flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {t('home.closingIn', { time: label, closing: profile.closing_time })}
             </p>
           )
         })()}
@@ -349,8 +406,8 @@ export function OverviewPage() {
           subTone="warning"
         />
 
-        {/* 5. Customers owe — all business types */}
-        {!isPersonal && (
+        {/* 5. Customers owe — service businesses only (product sellers see it in the receivables section below) */}
+        {!isPersonal && bizConfig.isServiceBased && (
           <StatCard
             icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
             iconBg="bg-warning-soft"

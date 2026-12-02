@@ -12,7 +12,7 @@
  * Only visible to owners (canDo('manage_staff')).
  * Requires Premium subscription (staff is a Premium feature).
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, Pencil, Plus, Shield, Trash2 } from 'lucide-react'
@@ -77,6 +77,17 @@ export function StaffPage() {
   const [showPin,    setShowPin]    = useState(false)
   const [pinError,   setPinError]   = useState('')
   const [nameError,  setNameError]  = useState('')
+
+  // Stable ID so the PIN input is never remounted when state changes
+  const pinInputId = useId()
+
+  // Stable onChange — avoids creating a new function reference every render,
+  // which would cause the Input to remount on mobile and jump the keyboard.
+  const handlePinChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value.replace(/\D/g, '').slice(0, 4)
+    setNewPin(v)
+    setPinError('')
+  }, [])
 
   // Edit permissions form state
   const [editPerms, setEditPerms] = useState<StaffPermissions | null>(null)
@@ -414,16 +425,13 @@ export function StaffPage() {
               Visual masking is done via CSS -webkit-text-security / font trick. */}
           <div className="relative">
             <Input
+              id={pinInputId}
               label={t('staff.form.pin')}
               type="text"
               inputMode="numeric"
               autoComplete="off"
               value={newPin}
-              onChange={e => {
-                const v = e.target.value.replace(/\D/g, '').slice(0, 4)
-                setNewPin(v)
-                setPinError('')
-              }}
+              onChange={handlePinChange}
               className={!showPin ? '[letter-spacing:0.4em] [font-family:monospace]' : '[letter-spacing:0.4em] [font-family:monospace]'}
               style={!showPin ? { WebkitTextSecurity: 'disc' } as React.CSSProperties : undefined}
               placeholder="••••"

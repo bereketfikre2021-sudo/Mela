@@ -11,6 +11,7 @@ import { useAuth } from './modules/auth/AuthContext'
 import { PublicOnly, RequireBusiness, RequireCanAddBusiness, RequireProfile } from './modules/auth/RouteGuards'
 import { ProfileMenu } from './components/ProfileMenu'
 import { SyncBadge } from './components/SyncBadge'
+import { NotificationBell } from './components/NotificationBell'
 import { PWAInstallBanner } from './components/PWAInstallBanner'
 import { PaywallGate } from './components/PaywallGate'
 import { TrialBanner } from './components/TrialBanner'
@@ -48,6 +49,7 @@ const SubscriptionPage        = lazy(() => import('./pages/SubscriptionPage').th
 const StaffPage               = lazy(() => import('./pages/StaffPage').then(m => ({ default: m.StaffPage })))
 const SelectBusinessPage      = lazy(() => import('./pages/SelectBusinessPage').then(m => ({ default: m.SelectBusinessPage })))
 const IncomePage              = lazy(() => import('./pages/IncomePage').then(m => ({ default: m.IncomePage })))
+const NotificationsPage       = lazy(() => import('./pages/NotificationsPage').then(m => ({ default: m.NotificationsPage })))
 
 function PageLoader() {
   return (
@@ -144,7 +146,7 @@ function AppRoutes() {
   )
 
   const profileMenu = status === 'authenticated'
-    ? <div className="flex items-center gap-1"><SyncBadge /><ProfileMenu /></div>
+    ? <div className="flex items-center gap-1"><SyncBadge /><NotificationBell /><ProfileMenu /></div>
     : null
 
   const appShell = (children: React.ReactNode, activeId: string) => (
@@ -221,6 +223,10 @@ function AppRoutes() {
       {/* ── Personal income route ─────────────────────────────────────────── */}
       <Route path="/app/income"
         element={appShell(<RequireBusiness><IncomePage /></RequireBusiness>, '/app/income')} />
+
+      {/* ── Notifications ────────────────────────────────────────────────── */}
+      <Route path="/app/notifications"
+        element={appShell(<RequireBusiness><NotificationsPage /></RequireBusiness>, '/app')} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

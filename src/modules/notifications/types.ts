@@ -3,10 +3,12 @@
  */
 
 export type NotificationKind =
-  | 'daily_summary'   // End-of-day sales/expense summary
-  | 'low_stock'       // Product below threshold
-  | 'pending_payment' // Outstanding payments
-  | 'activity'        // General activity (staff action, etc.)
+  | 'daily_summary'    // End-of-day Z-report
+  | 'low_stock'        // Product below threshold
+  | 'pending_payment'  // Outstanding customer payments
+  | 'activity'         // General activity (staff action, etc.)
+  | 'subscription'     // Subscription status change (activated, expiring, expired)
+  | 'payment_update'   // Payment submission status change (approved / rejected)
 
 export interface AppNotification {
   id: string

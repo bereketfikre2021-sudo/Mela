@@ -202,36 +202,40 @@ export function ReportsPage() {
         <h1 className="heading text-2xl">{t('reports.title')}</h1>
       </div>
 
-      {/* ── Period pills ────────────────────────────────────────────────────── */}
+      {/* ── Period selector ─────────────────────────────────────────────────── */}
       <div className="space-y-3">
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+        {/* Segmented pill row */}
+        <div className="inline-flex w-full rounded-xl border border-border bg-background p-1 gap-1 overflow-x-auto scrollbar-none">
           {PRESET_PERIODS.map(({ id, labelKey }) => (
             <button key={id} type="button" onClick={() => setPeriod(id)}
               className={[
-                'shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-all',
+                'flex-1 shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-all',
                 period === id
                   ? 'bg-primary text-white shadow-sm'
-                  : 'bg-surface border border-border text-secondary hover:border-primary/50 hover:text-text',
+                  : 'text-secondary hover:text-text',
               ].join(' ')}>
               {t(labelKey)}
             </button>
           ))}
           <button type="button" onClick={() => setPeriod('custom')}
             className={[
-              'shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-all',
+              'flex-1 shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-all',
               period === 'custom'
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-surface border border-border text-secondary hover:border-primary/50 hover:text-text',
+                : 'text-secondary hover:text-text',
             ].join(' ')}>
             {t('reports.period.custom')}
           </button>
         </div>
 
+        {/* Custom date range — only expanded when selected */}
         {period === 'custom' && (
-          <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface px-4 py-3">
             <DatePicker value={customFrom} onChange={setCustomFrom} />
             <DatePicker value={customTo} onChange={setCustomTo} />
-            <Button size="sm" onClick={applyCustom} disabled={!customFrom || !customTo}>{t('reports.apply')}</Button>
+            <Button size="sm" onClick={applyCustom} disabled={!customFrom || !customTo}>
+              {t('reports.apply')}
+            </Button>
           </div>
         )}
       </div>
@@ -245,18 +249,20 @@ export function ReportsPage() {
       )}
 
       {/* ── Section tabs ────────────────────────────────────────────────────── */}
-      <div className="flex gap-1 overflow-x-auto border-b border-border scrollbar-none">
-        {tabs.map(tab => (
-          <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
-            className={[
-              'shrink-0 px-4 py-2.5 text-sm font-semibold transition-colors border-b-2 -mb-px',
-              activeTab === tab.id
-                ? 'border-primary text-primary'
-                : 'border-transparent text-secondary hover:text-text',
-            ].join(' ')}>
-            {tab.label}
-          </button>
-        ))}
+      <div className="overflow-x-auto scrollbar-none">
+        <div className="flex gap-1 min-w-max rounded-xl border border-border bg-background p-1">
+          {tabs.map(tab => (
+            <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
+              className={[
+                'shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-all',
+                activeTab === tab.id
+                  ? 'bg-surface text-text shadow-sm border border-border'
+                  : 'text-secondary hover:text-text',
+              ].join(' ')}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
       {/* ── Tab content ─────────────────────────────────────────────────────── */}
 

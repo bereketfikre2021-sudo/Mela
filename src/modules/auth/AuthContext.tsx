@@ -11,6 +11,7 @@ import {
 import type { Session, User } from '@supabase/supabase-js'
 import i18n from '../../locales/i18n'
 import { supabase } from '../../lib/supabase'
+import { cacheGet, cacheSet } from '../../lib/db'
 import {
   getBusinesses,
   getUserProfile,
@@ -19,7 +20,10 @@ import {
   updateBusiness,
   deleteBusiness as deleteBusinessApi,
 } from './api'
-import type { Business } from './types'
+import type { Business, UserProfile } from './types'
+
+const CACHE_KEY_BUSINESSES   = 'auth_businesses'
+const CACHE_KEY_USER_PROFILE = 'auth_user_profile'
 
 type AuthStatus    = 'loading' | 'authenticated' | 'unauthenticated'
 type ProfileStatus = 'loading' | 'loaded' | 'error'
@@ -79,15 +83,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchData = useCallback(async (userId: string) => {
     setProfileStatus('loading')
 
-    // Fetch businesses and user profile in parallel.
-    // getUserProfile is best-effort – a missing row is not an error.
+    // ── Offline / cache-first path ─────────────────────────────────────────
+    // Always try the cache immediately so the app renders even when offline.
+    // If we're offline we stop here; if online we fall through and update.
+    if (!navigator.onLine) {
+      const cachedBizList  = await cacheGet<Business[]>(`${CACHE_KEY_BUSINESSES}_${userId}`)
+      const cachedProfile  = await cacheGet<UserProfile>(`${CACHE_KEY_USER_PROFILE}_${userId}`)
+      if (cachedBizList && cachedBizList.length > 0) {
+        setBusinesses(cachedBizList)
+        const savedId = cachedProfile?.active_business_id
+        const active  = cachedBizList.find(b => b.id === savedId) ?? cachedBizList[0]
+        setActiveBusiness_(active)
+        setProfileStatus('loaded')
+        return
+      }
+      // No cache at all offline — show empty rather than spinning forever
+      setBusinesses([])
+      setActiveBusiness_(null)
+      setProfileStatus('loaded')
+      return
+    }
+
+    // ── Online path: fetch from Supabase ───────────────────────────────────
     const [bizResult, profileResult] = await Promise.all([
       getBusinesses(userId),
       getUserProfile(userId),
     ])
 
     if (bizResult.error) {
-      // Log so it shows up in the console instead of failing silently.
+      // Network/auth error while online — fall back to cache before giving up
+      const cachedBizList = await cacheGet<Business[]>(`${CACHE_KEY_BUSINESSES}_${userId}`)
+      const cachedProfile = await cacheGet<UserProfile>(`${CACHE_KEY_USER_PROFILE}_${userId}`)
+      if (cachedBizList && cachedBizList.length > 0) {
+        setBusinesses(cachedBizList)
+        const savedId = cachedProfile?.active_business_id
+        const active  = cachedBizList.find(b => b.id === savedId) ?? cachedBizList[0]
+        setActiveBusiness_(active)
+        setProfileStatus('loaded')
+        return
+      }
       console.error('[AuthContext] getBusinesses error:', bizResult.error.message)
       setBusinesses([])
       setActiveBusiness_(null)
@@ -98,13 +132,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const bizList = bizResult.data
     setBusinesses(bizList)
 
+    // Persist to cache for offline use
+    void cacheSet(`${CACHE_KEY_BUSINESSES}_${userId}`, bizList)
+    if (profileResult.data) {
+      void cacheSet(`${CACHE_KEY_USER_PROFILE}_${userId}`, profileResult.data)
+    }
+
     if (bizList.length === 0) {
       setActiveBusiness_(null)
       setProfileStatus('loaded')
       return
     }
 
-    // Resolve active business: use cloud preference, else first in list.
     const savedId = profileResult.data?.active_business_id
     const active  = bizList.find(b => b.id === savedId) ?? bizList[0]
     setActiveBusiness_(active)
@@ -202,6 +241,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!target || !userRef.current) return
     setActiveBusiness_(target)
     void setActiveBusiness(userRef.current.id, businessId)
+    // Update cached profile so the right business loads offline
+    if (userRef.current) {
+      const cached = await cacheGet<UserProfile>(`${CACHE_KEY_USER_PROFILE}_${userRef.current.id}`)
+      void cacheSet(`${CACHE_KEY_USER_PROFILE}_${userRef.current.id}`, {
+        ...(cached ?? {}),
+        active_business_id: businessId,
+      })
+    }
   }, [businesses])
 
   // ── deleteBusiness ────────────────────────────────────────────────────────
@@ -209,14 +256,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!userRef.current) return { error: { message: 'Not authenticated' } }
     const result = await deleteBusinessApi(businessId, userRef.current.id)
     if (result.error) return result
-    // Remove from local state
     const remaining = businesses.filter(b => b.id !== businessId)
     setBusinesses(remaining)
+    // Keep cache in sync
+    void cacheSet(`${CACHE_KEY_BUSINESSES}_${userRef.current.id}`, remaining)
     if (activeBusiness?.id === businessId) {
       const next = remaining[0] ?? null
       setActiveBusiness_(next)
       if (next && userRef.current) {
         void setActiveBusiness(userRef.current.id, next.id)
+        const cached = await cacheGet<UserProfile>(`${CACHE_KEY_USER_PROFILE}_${userRef.current.id}`)
+        void cacheSet(`${CACHE_KEY_USER_PROFILE}_${userRef.current.id}`, {
+          ...(cached ?? {}),
+          active_business_id: next.id,
+        })
       }
     }
     return { error: null }

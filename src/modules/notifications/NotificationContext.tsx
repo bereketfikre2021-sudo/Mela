@@ -1,9 +1,17 @@
 /**
- * NotificationContext — Phase 14.
+ * NotificationContext — Phase 14 (rev 2).
  *
- * Manages in-app notifications stored in IndexedDB.
- * Checks the business closing time and generates a daily summary when the
- * time matches. Also surfaces low-stock and pending payment alerts.
+ * Generates and stores in-app notifications locally (IndexedDB).
+ *
+ * Notification kinds:
+ *  - daily_summary   : Z-report at business closing time (or 22:00 fallback).
+ *                      Triggered as soon as the app is opened AFTER closing time,
+ *                      not just during the exact minute — so the user always
+ *                      sees the report when they next open the app.
+ *  - low_stock       : Products at or below threshold (once per day).
+ *  - pending_payment : Outstanding customer balances (once per day).
+ *  - subscription    : Subscription status changes (approved, expiring, expired).
+ *  - payment_update  : Payment submission approved or rejected.
  */
 import {
   createContext,
@@ -29,6 +37,7 @@ import { getFinancialSummary } from '../overview/financials'
 import { periodRange } from '../overview/dateRange'
 import { getProducts } from '../retail/api'
 import { getOutstandingBalances } from '../retail/salesApi'
+import { getPaymentHistory, getSubscription } from '../subscriptions/api'
 
 // ── Context value ─────────────────────────────────────────────────────────────
 
@@ -58,24 +67,20 @@ export function useAppNotifications(): AppNotificationContextValue {
   return useContext(AppNotificationContext)
 }
 
-// ── Daily summary key ─────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
-function todayKey(): string {
-  return `daily_summary_${new Date().toISOString().slice(0, 10)}`
+function todayStr(): string {
+  return new Date().toISOString().slice(0, 10)
 }
 
-function todayLowStockKey(): string {
-  return `low_stock_${new Date().toISOString().slice(0, 10)}`
-}
-
-function todayPendingKey(): string {
-  return `pending_payment_${new Date().toISOString().slice(0, 10)}`
+function fmtETB(n: number): string {
+  return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
 
 export function AppNotificationProvider({ children }: { children: ReactNode }) {
-  const { profile, status } = useAuth()
+  const { profile, activeBusiness, status } = useAuth()
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [loading,       setLoading]       = useState(false)
   const intervalRef                        = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -115,22 +120,78 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     await refresh()
   }, [refresh])
 
-  // Check for low-stock products — once per day, on first load
-  const checkLowStock = useCallback(async () => {
-    const key = todayLowStockKey()
+  // ── Z-report / daily summary ─────────────────────────────────────────────
+  // Triggered any time the user opens the app AFTER closing time on a given
+  // day — not only during the exact minute — so they never miss it.
+  const checkDailySummary = useCallback(async () => {
+    const now     = new Date()
+    const hh      = now.getHours()
+    const mm      = now.getMinutes()
+    const today   = todayStr()
+
+    // Determine trigger time: use business closing_time if set, else 22:00
+    let triggerH = 22, triggerM = 0
+    if (profile?.closing_time) {
+      const parts = profile.closing_time.split(':').map(Number)
+      triggerH = parts[0] ?? 22
+      triggerM = parts[1] ?? 0
+    }
+
+    // Current time must be at or after the trigger time
+    const nowMinutes     = hh * 60 + mm
+    const triggerMinutes = triggerH * 60 + triggerM
+    if (nowMinutes < triggerMinutes) return
+
+    // Only once per calendar day
+    const key = `daily_summary_${today}`
     const existing = await notifGetAll()
     if (existing.some(n => n.id === key)) return
-    const { data: products } = await getProducts()
+
+    // Fetch today's summary (use activeBusiness for correct business scope)
+    const { data, error } = await getFinancialSummary(
+      periodRange('today'),
+      activeBusiness?.id,
+    )
+    if (error || !data) return
+
+    const { paidRevenue, totalExpenses, netProfit, sales } = data
+
+    const item: AppNotification = {
+      id:         key,
+      kind:       'daily_summary',
+      title:      `Z-Report — ${now.toLocaleDateString('en-ET', { weekday: 'short', month: 'short', day: 'numeric' })}`,
+      body:       `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
+      read:       false,
+      created_at: Date.now(),
+      data:       { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length },
+    }
+
+    await notifAdd(item)
+    await refresh()
+  }, [profile?.closing_time, activeBusiness?.id, refresh])
+
+  // ── Low-stock check (once per day) ───────────────────────────────────────
+  const checkLowStock = useCallback(async () => {
+    const key = `low_stock_${todayStr()}`
+    const existing = await notifGetAll()
+    if (existing.some(n => n.id === key)) return
+
+    const { data: products } = await getProducts(activeBusiness?.id)
     if (!products) return
+
     const low = products.filter(p =>
       p.low_stock_threshold && p.low_stock_threshold > 0 &&
       p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
     )
-    const out = products.filter(p => p.stock_quantity === 0 && p.low_stock_threshold && p.low_stock_threshold > 0)
+    const out = products.filter(p =>
+      p.stock_quantity === 0 && p.low_stock_threshold && p.low_stock_threshold > 0
+    )
     if (low.length === 0 && out.length === 0) return
+
     const parts: string[] = []
     if (out.length > 0) parts.push(`${out.length} out of stock`)
     if (low.length > 0) parts.push(`${low.length} running low`)
+
     const item: AppNotification = {
       id:         key,
       kind:       'low_stock',
@@ -142,19 +203,20 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     }
     await notifAdd(item)
     await refresh()
-  }, [refresh])
+  }, [activeBusiness?.id, refresh])
 
-  // Check for pending payments — once per day, on first load
+  // ── Pending payments check (once per day) ────────────────────────────────
   const checkPendingPayments = useCallback(async () => {
-    const key = todayPendingKey()
+    const key = `pending_payment_${todayStr()}`
     const existing = await notifGetAll()
     if (existing.some(n => n.id === key)) return
-    const { data: balances } = await getOutstandingBalances()
+
+    const { data: balances } = await getOutstandingBalances(activeBusiness?.id)
     if (!balances || balances.length === 0) return
+
     const total = balances.reduce((s, r) => s + r.amount, 0)
     if (total <= 0) return
-    const fmtETB = (n: number) =>
-      `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
     const item: AppNotification = {
       id:         key,
       kind:       'pending_payment',
@@ -166,65 +228,127 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     }
     await notifAdd(item)
     await refresh()
-  }, [refresh])
+  }, [activeBusiness?.id, refresh])
 
-  // Generate daily summary — always at end of day (22:00) regardless of closing time,
-  // OR at the user's closing time if set. Summary is generated once per day.
-  const checkDailySummary = useCallback(async () => {
-    const now = new Date()
-    const hh  = now.getHours()
-    const mm  = now.getMinutes()
+  // ── Subscription status check ────────────────────────────────────────────
+  const checkSubscription = useCallback(async () => {
+    if (!activeBusiness?.id) return
+    const { data: sub } = await getSubscription(activeBusiness.id)
+    if (!sub) return
 
-    // Determine trigger time: use closing_time if set, otherwise 22:00
-    let triggerH = 22, triggerM = 0
-    if (profile?.closing_time) {
-      const parts = profile.closing_time.split(':').map(Number)
-      triggerH = parts[0]; triggerM = parts[1]
-    }
-
-    if (hh !== triggerH || mm !== triggerM) return
-
-    const key = todayKey()
     const existing = await notifGetAll()
-    if (existing.some(n => n.id === key)) return
 
-    const { data, error } = await getFinancialSummary(periodRange('today'))
-    if (error || !data) return
-
-    const { paidRevenue, totalExpenses, netProfit, sales } = data
-    const fmtETB = (n: number) =>
-      `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-
-    const item: AppNotification = {
-      id:         key,
-      kind:       'daily_summary',
-      title:      `Daily summary — ${now.toLocaleDateString('en-ET', { weekday: 'long', month: 'short', day: 'numeric' })}`,
-      body:       `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
-      read:       false,
-      created_at: Date.now(),
-      data:       { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length },
+    // Payment approved — show once per period
+    if (sub.status === 'active' && sub.current_period_end) {
+      const key = `sub_active_${sub.current_period_end.slice(0, 10)}`
+      if (!existing.some(n => n.id === key)) {
+        const ends = new Date(sub.current_period_end).toLocaleDateString('en-ET', {
+          month: 'short', day: 'numeric', year: 'numeric',
+        })
+        await notifAdd({
+          id:         key,
+          kind:       'subscription',
+          title:      'Premium active',
+          body:       `Your Premium subscription is active until ${ends}.`,
+          read:       false,
+          created_at: Date.now(),
+          data:       { status: 'active', ends: sub.current_period_end },
+        })
+        await refresh()
+      }
     }
 
-    await notifAdd(item)
-    await refresh()
-  }, [profile?.closing_time, refresh])
+    // Expiring soon — within 7 days
+    if (sub.status === 'active' && sub.current_period_end) {
+      const daysLeft = Math.ceil(
+        (new Date(sub.current_period_end).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      )
+      if (daysLeft <= 7 && daysLeft > 0) {
+        const key = `sub_expiring_${sub.current_period_end.slice(0, 10)}`
+        if (!existing.some(n => n.id === key)) {
+          await notifAdd({
+            id:         key,
+            kind:       'subscription',
+            title:      'Subscription expiring soon',
+            body:       `Your Premium plan expires in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}. Renew to keep access.`,
+            read:       false,
+            created_at: Date.now(),
+            data:       { status: 'expiring', daysLeft },
+          })
+          await refresh()
+        }
+      }
+    }
 
-  // Load notifications on auth — also run stock and pending checks once
+    // Grace period / expired
+    if (sub.status === 'grace' || sub.status === 'expired') {
+      const key = `sub_${sub.status}_${todayStr()}`
+      if (!existing.some(n => n.id === key)) {
+        await notifAdd({
+          id:         key,
+          kind:       'subscription',
+          title:      sub.status === 'grace' ? 'Grace period — renew now' : 'Subscription expired',
+          body:       sub.status === 'grace'
+            ? 'Your subscription has ended. You have a short grace period — renew to avoid losing access.'
+            : 'Your Premium subscription has expired. Renew to restore full access.',
+          read:       false,
+          created_at: Date.now(),
+          data:       { status: sub.status },
+        })
+        await refresh()
+      }
+    }
+  }, [activeBusiness?.id, refresh])
+
+  // ── Payment submission status check ─────────────────────────────────────
+  const checkPaymentUpdates = useCallback(async () => {
+    if (!activeBusiness?.id) return
+    const { data: payments } = await getPaymentHistory(activeBusiness.id)
+    if (!payments || payments.length === 0) return
+
+    const existing = await notifGetAll()
+
+    for (const p of payments) {
+      if (p.status === 'approved' || p.status === 'rejected') {
+        const key = `payment_${p.id}_${p.status}`
+        if (existing.some(n => n.id === key)) continue
+
+        await notifAdd({
+          id:         key,
+          kind:       'payment_update',
+          title:      p.status === 'approved' ? 'Payment approved' : 'Payment rejected',
+          body:       p.status === 'approved'
+            ? `Your payment of ${fmtETB(p.amount_etb)} was approved. Your Premium subscription is now active.`
+            : `Your payment of ${fmtETB(p.amount_etb)} was not approved. ${p.reviewer_notes ? p.reviewer_notes : 'Please contact support or resubmit.'}`,
+          read:       false,
+          created_at: Date.now(),
+          data:       { paymentId: p.id, status: p.status, amount: p.amount_etb },
+        })
+      }
+    }
+    await refresh()
+  }, [activeBusiness?.id, refresh])
+
+  // ── Load on auth ──────────────────────────────────────────────────────────
   useEffect(() => {
     if (status === 'authenticated') {
       void refresh()
       void checkLowStock()
       void checkPendingPayments()
+      void checkSubscription()
+      void checkPaymentUpdates()
+      // Also check Z-report immediately — the user may have opened the app
+      // after closing time and the last-minute poll may have been missed
+      void checkDailySummary()
     } else if (status === 'unauthenticated') {
       setNotifications([])
     }
-  }, [status, refresh, checkLowStock, checkPendingPayments])
+  }, [status, refresh, checkLowStock, checkPendingPayments, checkSubscription, checkPaymentUpdates, checkDailySummary])
 
-  // Poll every minute to check if it's time for the daily summary
+  // Poll every minute for the Z-report trigger
   useEffect(() => {
     if (status !== 'authenticated') return
     intervalRef.current = setInterval(() => { void checkDailySummary() }, 60_000)
-    void checkDailySummary()
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
     }

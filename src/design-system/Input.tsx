@@ -51,7 +51,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {...props}
         />
         {trailingIcon && (
-          <span className="absolute right-3 flex text-muted" aria-hidden="true">
+          <span className="absolute right-3 flex text-muted">
             {trailingIcon}
           </span>
         )}
