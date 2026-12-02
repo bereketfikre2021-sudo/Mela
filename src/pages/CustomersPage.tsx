@@ -55,6 +55,7 @@ export function CustomersPage() {
   const [payDate,       setPayDate]       = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })
   const [payNote,       setPayNote]       = useState('')
   const [paySubmitting, setPaySubmitting] = useState(false)
+  const [payBalance,    setPayBalance]    = useState(0)
 
   async function openHistory(c: Customer) {
     setHistoryCustomer(c)
@@ -73,6 +74,7 @@ export function CustomersPage() {
   function openPayDialog(sale: SaleWithItems) {
     setPayDialogSale(sale)
     const balance = sale.total - (sale.amount_paid ?? 0)
+    setPayBalance(balance)
     setPayAmount(balance > 0 ? balance.toFixed(2) : '')
     setPayMethod('cash')
     setPayDate((d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()))
@@ -86,7 +88,7 @@ export function CustomersPage() {
       notify({ tone: 'danger', title: t('expenses.form.errors.invalidAmount') })
       return
     }
-    const balance = payDialogSale.total - (payDialogSale.amount_paid ?? 0)
+    const balance = payBalance
     if (amt > balance + 0.001) {
       notify({ tone: 'danger', title: t('sales.payment.overpay') })
       return
@@ -409,10 +411,9 @@ export function CustomersPage() {
       <Dialog open={payDialogSale !== null} onOpenChange={o => { if (!o && !paySubmitting) setPayDialogSale(null) }}
         title={t('sales.recordPayment')} closeLabel={t('common.cancel')}>
         <div className="flex flex-col gap-4">
-          {payDialogSale && (() => {
-            const balance = payDialogSale.total - (payDialogSale.amount_paid ?? 0)
-            return <p className="text-sm text-secondary">{t('sales.balanceDue', { amount: `ETB ${balance.toLocaleString('en-ET', { minimumFractionDigits: 2 })}` })}</p>
-          })()}
+          <div className="rounded-xl border border-border bg-background px-4 py-3 text-sm">
+            <p className="text-secondary">{t('sales.balanceDue', { amount: `ETB ${payBalance.toLocaleString('en-ET', { minimumFractionDigits: 2 })}` })}</p>
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input label={t('sales.payment.amount')} inputMode="decimal"
               value={payAmount} onChange={e => setPayAmount(e.target.value)} />

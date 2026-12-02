@@ -86,6 +86,7 @@ export function PurchasesPage() {
   const [payDate,       setPayDate]       = useState(todayISO())
   const [payNote,       setPayNote]       = useState('')
   const [paySubmitting, setPaySubmitting] = useState(false)
+  const [payBalance,    setPayBalance]    = useState(0)
 
   // ── Form helpers ───────────────────────────────────────────────────────────
   function addLine() {
@@ -222,7 +223,9 @@ export function PurchasesPage() {
 
   // ── Record payment ────────────────────────────────────────────────────────
   function openPayDialog() {
-    setPayAmount('')
+    const balance = detailData ? detailData.total_cost - (detailData.amount_paid ?? 0) : 0
+    setPayBalance(balance)
+    setPayAmount(balance > 0 ? balance.toFixed(2) : '')
     setPayMethod('cash')
     setPayDate(todayISO())
     setPayNote('')
@@ -236,7 +239,7 @@ export function PurchasesPage() {
       notify({ tone: 'danger', title: t('expenses.form.errors.invalidAmount') })
       return
     }
-    const balance = detailData.total_cost - (detailData.amount_paid ?? 0)
+    const balance = payBalance
     if (amt > balance + 0.001) {
       notify({ tone: 'danger', title: t('purchases.payment.overpay') })
       return
@@ -610,14 +613,9 @@ export function PurchasesPage() {
           </>
         }>
         <div className="flex flex-col gap-4">
-          {detailData && (() => {
-            const balance = detailData.total_cost - (detailData.amount_paid ?? 0)
-            return (
-              <p className="text-sm text-secondary">
-                {t('purchases.payment.balanceDue', { amount: fmtETB(balance) })}
-              </p>
-            )
-          })()}
+          <div className="rounded-xl border border-border bg-background px-4 py-3 text-sm">
+            <p className="text-secondary">{t('purchases.payment.balanceDue', { amount: fmtETB(payBalance) })}</p>
+          </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
