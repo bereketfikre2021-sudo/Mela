@@ -600,7 +600,7 @@ export function StockPage() {
 
         {/* Bulk action bar — shown when items are selected */}
         {bulkMode && selectedIds.size > 0 && (
-          <div className="sticky bottom-4 flex items-center justify-center gap-2">
+          <div className="sticky bottom-20 md:bottom-4 flex items-center justify-center gap-2 z-20">
             <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-lg">
               <Button size="sm" variant="secondary"
                 leadingIcon={<Copy className="h-4 w-4" aria-hidden="true" />}
