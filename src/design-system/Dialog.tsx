@@ -117,7 +117,7 @@ export function Dialog({
         aria-describedby={description ? descId : undefined}
         className={cn(
           'relative z-10 flex w-full max-w-lg flex-col rounded-t-2xl bg-surface shadow-layer',
-          'max-h-[92dvh] sm:max-h-[90vh]',
+          'max-h-[92svh] sm:max-h-[90vh]',
           'transition-transform duration-200 sm:rounded-2xl',
           open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
           className

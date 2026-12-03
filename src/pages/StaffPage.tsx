@@ -382,13 +382,44 @@ export function StaffPage() {
         title={t('staff.form.titleAdd')}
       >
         <div className="space-y-4">
+
+          {/* Name — first so it's at the top */}
           <Input
             label={t('staff.form.name')}
             value={newName}
             onChange={e => setNewName(e.target.value)}
             error={nameError}
+            autoComplete="off"
           />
 
+          {/* PIN — second so the keyboard never jumps above it */}
+          <div>
+            <Input
+              id={pinInputId}
+              label={t('staff.form.pin')}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={newPin}
+              onChange={handlePinChange}
+              style={!showPin ? { WebkitTextSecurity: 'disc', letterSpacing: '0.4em', fontFamily: 'monospace' } as React.CSSProperties : { letterSpacing: '0.4em', fontFamily: 'monospace' }}
+              placeholder="••••"
+              error={pinError}
+              helperText={t('staff.form.pinHelper')}
+              trailingIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPin(v => !v)}
+                  className="text-secondary hover:text-text"
+                  aria-label={showPin ? t('staff.form.hidePin') : t('staff.form.showPin')}
+                >
+                  {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              }
+            />
+          </div>
+
+          {/* Role */}
           <Select
             label={t('staff.form.role')}
             value={newRole}
@@ -396,7 +427,7 @@ export function StaffPage() {
             options={availableRoles.map(r => ({ value: r, label: t(`staff.role.${r}`, { defaultValue: r }) }))}
           />
 
-          {/* Permission toggles — only show permissions relevant to this business type */}
+          {/* Permission toggles */}
           <div>
             <p className="mb-2 text-sm font-medium text-text">{t('staff.form.permissions')}</p>
             <div className="rounded-xl border border-border divide-y divide-border">
@@ -417,37 +448,6 @@ export function StaffPage() {
                 </label>
               ))}
             </div>
-          </div>
-
-          {/* PIN input — always type="text" with inputMode="numeric" to prevent
-              browser re-creating the input when toggling password visibility,
-              which drops focus and jumps the keyboard on mobile.
-              Visual masking is done via CSS -webkit-text-security / font trick. */}
-          <div className="relative">
-            <Input
-              id={pinInputId}
-              label={t('staff.form.pin')}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={newPin}
-              onChange={handlePinChange}
-              className={!showPin ? '[letter-spacing:0.4em] [font-family:monospace]' : '[letter-spacing:0.4em] [font-family:monospace]'}
-              style={!showPin ? { WebkitTextSecurity: 'disc' } as React.CSSProperties : undefined}
-              placeholder="••••"
-              error={pinError}
-              helperText={t('staff.form.pinHelper')}
-              trailingIcon={
-                <button
-                  type="button"
-                  onClick={() => setShowPin(v => !v)}
-                  className="text-secondary hover:text-text"
-                  aria-label={showPin ? t('staff.form.hidePin') : t('staff.form.showPin')}
-                >
-                  {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              }
-            />
           </div>
 
           <div className="flex gap-3 justify-end pt-2">
