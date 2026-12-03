@@ -34,7 +34,6 @@ import {
 import type { AppNotification } from './types'
 import { useAuth } from '../auth/AuthContext'
 import { getFinancialSummary } from '../overview/financials'
-import { periodRange } from '../overview/dateRange'
 import { getProducts } from '../retail/api'
 import { getOutstandingBalances } from '../retail/salesApi'
 import { getPaymentHistory, getSubscription } from '../subscriptions/api'
@@ -121,15 +120,14 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   // ── Z-report / daily summary ─────────────────────────────────────────────
-  // Triggered any time the user opens the app AFTER closing time on a given
-  // day — not only during the exact minute — so they never miss it.
+  // Generates reports for today AND any missed days in the past 7 days.
+  // Facebook-style: opening the app after several days fills in all missed
+  // reports so the user always has their history in the inbox.
   const checkDailySummary = useCallback(async () => {
-    const now     = new Date()
-    const hh      = now.getHours()
-    const mm      = now.getMinutes()
-    const today   = todayStr()
+    const now = new Date()
+    const hh  = now.getHours()
+    const mm  = now.getMinutes()
 
-    // Determine trigger time: use business closing_time if set, else 22:00
     let triggerH = 22, triggerM = 0
     if (profile?.closing_time) {
       const parts = profile.closing_time.split(':').map(Number)
@@ -137,36 +135,62 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       triggerM = parts[1] ?? 0
     }
 
-    // Current time must be at or after the trigger time
     const nowMinutes     = hh * 60 + mm
     const triggerMinutes = triggerH * 60 + triggerM
-    if (nowMinutes < triggerMinutes) return
 
-    // Only once per calendar day
-    const key = `daily_summary_${today}`
     const existing = await notifGetAll()
-    if (existing.some(n => n.id === key)) return
 
-    // Fetch today's summary (use activeBusiness for correct business scope)
-    const { data, error } = await getFinancialSummary(
-      periodRange('today'),
-      activeBusiness?.id,
-    )
-    if (error || !data) return
+    // Check today + past 6 days (7 days total)
+    for (let daysBack = 0; daysBack <= 6; daysBack++) {
+      const date = new Date(now)
+      date.setDate(now.getDate() - daysBack)
 
-    const { paidRevenue, totalExpenses, netProfit, sales } = data
+      // For today, only proceed if we're past closing time
+      if (daysBack === 0 && nowMinutes < triggerMinutes) continue
 
-    const item: AppNotification = {
-      id:         key,
-      kind:       'daily_summary',
-      title:      `Z-Report — ${now.toLocaleDateString('en-ET', { weekday: 'short', month: 'short', day: 'numeric' })}`,
-      body:       `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
-      read:       false,
-      created_at: Date.now(),
-      data:       { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length },
+      const dateStr = date.toISOString().slice(0, 10)
+      const key = `daily_summary_${dateStr}`
+      if (existing.some(n => n.id === key)) continue
+
+      // Build a range covering that full calendar day in local time
+      const dayStart = new Date(date)
+      dayStart.setHours(0, 0, 0, 0)
+      const dayEnd = new Date(date)
+      dayEnd.setHours(23, 59, 59, 999)
+
+      const offset = -dayStart.getTimezoneOffset()
+      const sign   = offset >= 0 ? '+' : '-'
+      const absOff = Math.abs(offset)
+      const tzStr  = `${sign}${String(Math.floor(absOff / 60)).padStart(2, '0')}:${String(absOff % 60).padStart(2, '0')}`
+
+      const specificRange = {
+        fromTs:   `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2,'0')}-${String(dayStart.getDate()).padStart(2,'0')}T00:00:00${tzStr}`,
+        toTs:     `${dayEnd.getFullYear()}-${String(dayEnd.getMonth() + 1).padStart(2,'0')}-${String(dayEnd.getDate()).padStart(2,'0')}T23:59:59${tzStr}`,
+        fromDate: dateStr,
+        toDate:   dateStr,
+      }
+
+      const { data, error } = await getFinancialSummary(specificRange, activeBusiness?.id)
+      if (error || !data) continue
+
+      const { paidRevenue, totalExpenses, netProfit, sales } = data
+
+      const dateLabel = date.toLocaleDateString('en-ET', {
+        weekday: 'short', month: 'short', day: 'numeric',
+      })
+
+      const item: AppNotification = {
+        id:         key,
+        kind:       'daily_summary',
+        title:      `Z-Report — ${dateLabel}`,
+        body:       `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
+        read:       daysBack > 0, // past days start as read; today is unread
+        created_at: dayEnd.getTime(),
+        data:       { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length, date: dateStr },
+      }
+
+      await notifAdd(item)
     }
-
-    await notifAdd(item)
     await refresh()
   }, [profile?.closing_time, activeBusiness?.id, refresh])
 

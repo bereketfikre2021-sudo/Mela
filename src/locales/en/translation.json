@@ -1088,7 +1088,12 @@
     "selectAll": "Select all",
     "deselectAll": "Deselect all",
     "selected": "selected",
-    "duplicate": "Duplicate"
+    "duplicate": "Duplicate",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "reorder": "Reorder",
+    "moveUpDown": "Move up / Move down",
+    "copyOf": "{{name}} (copy)"
   },
   "advanced": {
     "title": "Advanced tools"
@@ -1540,10 +1545,18 @@
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all read",
+    "unreadCount": "{{count}} unread",
     "delete": "Delete notification",
+    "clearAll": "Clear all notifications",
     "empty": {
       "title": "No notifications",
-      "desc": "Your daily summaries and alerts will appear here."
+      "desc": "Z-reports, payment updates, stock alerts and subscription news will appear here."
+    },
+    "timeAgo": {
+      "justNow": "Just now",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "daysAgo": "{{count}}d ago"
     }
   },
   "pwa": {

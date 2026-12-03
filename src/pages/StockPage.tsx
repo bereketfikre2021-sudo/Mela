@@ -297,7 +297,7 @@ export function StockPage() {
     const toDuplicate = products.filter(p => selectedIds.has(p.id))
     for (const p of toDuplicate) {
       const input: ProductInput = {
-        name:                 `${p.name} (copy)`,
+        name: t('stock.copyOf', { name: p.name }),
         sku:                  null,
         selling_price:        p.selling_price,
         cost_price:           p.cost_price,
@@ -480,8 +480,8 @@ export function StockPage() {
                         type="button"
                         onClick={e => { e.stopPropagation(); setMoveMenuId(moveMenuId === p.id ? null : p.id) }}
                         className="rounded p-1.5 text-muted hover:bg-background hover:text-text"
-                        aria-label="Reorder"
-                        title="Move up / Move down"
+                        aria-label={t('stock.reorder')}
+                        title={t('stock.moveUpDown')}
                       >
                         {/* Move icon: two arrows stacked */}
                         <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -511,7 +511,7 @@ export function StockPage() {
                             className="flex w-full items-center gap-2 px-3 py-2.5 text-sm text-text hover:bg-background disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             <svg className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2 L10 8 L2 8 Z"/></svg>
-                            Move up
+                            {t('stock.moveUp')}
                           </button>
                           <button
                             type="button"
@@ -529,7 +529,7 @@ export function StockPage() {
                             className="flex w-full items-center gap-2 border-t border-border px-3 py-2.5 text-sm text-text hover:bg-background disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             <svg className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10 L2 4 L10 4 Z"/></svg>
-                            Move down
+                            {t('stock.moveDown')}
                           </button>
                         </div>
                       )}

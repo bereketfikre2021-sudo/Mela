@@ -1068,7 +1068,12 @@
                   "selectAll":  "ሁሉንም ምረጥ",
                   "deselectAll":  "ምርጫ አጥፋ",
                   "selected":  "ተምርጧል",
-                  "duplicate":  "ቅዳ"
+                  "duplicate":  "ቅዳ",
+                  "moveUp":  "ወደ ላይ ውሰድ",
+                  "moveDown":  "ወደ ታች ውሰድ",
+                  "reorder":  "ቅደም ቅርጽ ቀይር",
+                  "moveUpDown":  "ወደ ላይ / ወደ ታች",
+                  "copyOf":  "{{name}} (ቅጂ)"
               },
     "advanced":  {
                      "title":  "የላቀ መሳሪያዎች"
@@ -1520,11 +1525,19 @@
     "notifications":  {
                           "title":  "ማሳወቂያዎች",
                           "markAllRead":  "ሁሉንም እንደ ተነበበ ምልክት አድርግ",
+                          "unreadCount":  "{{count}} ያልተነበበ",
                           "delete":  "ማሳወቂያ ሰርዝ",
+                          "clearAll":  "ሁሉንም ማሳወቂያዎች አጽዳ",
                           "empty":  {
                                         "title":  "ምንም ማሳወቂያ የለም",
-                                        "desc":  "ዕለታዊ ማጠቃለያዎ እና ማስጠንቀቂያዎ እዚህ ይታያሉ።"
-                                    }
+                                        "desc":  "ዕለታዊ Z-ሪፖርቶች፣ የክፍያ ዝማኔዎች፣ የክምችት ማስጠንቀቂያዎች እና የደንበኝነት ዜናዎች እዚህ ይታያሉ።"
+                                    },
+                          "timeAgo":  {
+                                          "justNow":  "አሁን ብቻ",
+                                          "minutesAgo":  "{{count}} ደቂቃ ሆነ",
+                                          "hoursAgo":  "{{count}} ሰዓት ሆነ",
+                                          "daysAgo":  "{{count}} ቀን ሆነ"
+                                      }
                       },
     "pwa":  {
                 "installTitle":  "MELA ጫን",

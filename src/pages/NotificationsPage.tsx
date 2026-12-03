@@ -1,10 +1,9 @@
 /**
  * NotificationsPage — full notification inbox.
- *
- * Shows all in-app notifications with kind icons, read/unread state,
- * mark-all-read, and per-item delete.
+ * Fully translated via i18n. No hardcoded English strings.
  */
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
   BarChart2,
@@ -24,33 +23,27 @@ import type { AppNotification } from '../modules/notifications/types'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function timeAgo(ts: number): string {
+function timeAgo(ts: number, t: (key: string, opts?: Record<string, unknown>) => string): string {
   const diff  = Date.now() - ts
   const mins  = Math.floor(diff / 60_000)
   const hours = Math.floor(diff / 3_600_000)
   const days  = Math.floor(diff / 86_400_000)
-  if (mins < 1)  return 'Just now'
-  if (mins < 60) return `${mins}m ago`
-  if (hours < 24) return `${hours}h ago`
-  if (days < 7)  return `${days}d ago`
-  return new Date(ts).toLocaleDateString('en-ET', { month: 'short', day: 'numeric' })
+  if (mins < 1)   return t('notifications.timeAgo.justNow')
+  if (mins < 60)  return t('notifications.timeAgo.minutesAgo', { count: mins })
+  if (hours < 24) return t('notifications.timeAgo.hoursAgo',   { count: hours })
+  if (days < 7)   return t('notifications.timeAgo.daysAgo',    { count: days })
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
 function KindIcon({ kind }: { kind: AppNotification['kind'] }) {
   const base = 'h-4 w-4 shrink-0'
   switch (kind) {
-    case 'daily_summary':
-      return <BarChart2  className={`${base} text-primary`}  aria-hidden="true" />
-    case 'low_stock':
-      return <AlertTriangle className={`${base} text-warning`} aria-hidden="true" />
-    case 'pending_payment':
-      return <Receipt    className={`${base} text-warning`}  aria-hidden="true" />
-    case 'subscription':
-      return <Star       className={`${base} text-warning`}  aria-hidden="true" />
-    case 'payment_update':
-      return <CreditCard className={`${base} text-success`}  aria-hidden="true" />
-    default:
-      return <CheckCheck className={`${base} text-secondary`} aria-hidden="true" />
+    case 'daily_summary':  return <BarChart2      className={`${base} text-primary`}  aria-hidden="true" />
+    case 'low_stock':      return <AlertTriangle  className={`${base} text-warning`}  aria-hidden="true" />
+    case 'pending_payment':return <Receipt        className={`${base} text-warning`}  aria-hidden="true" />
+    case 'subscription':   return <Star           className={`${base} text-warning`}  aria-hidden="true" />
+    case 'payment_update': return <CreditCard     className={`${base} text-success`}  aria-hidden="true" />
+    default:               return <CheckCheck     className={`${base} text-secondary`} aria-hidden="true" />
   }
 }
 
@@ -68,6 +61,7 @@ function iconBg(kind: AppNotification['kind']): string {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function NotificationsPage() {
+  const { t }       = useTranslation()
   const navigate    = useNavigate()
   const {
     notifications,
@@ -80,11 +74,10 @@ export function NotificationsPage() {
 
   function handleClick(n: AppNotification) {
     void markRead(n.id)
-    // Navigate to relevant page based on kind
     switch (n.kind) {
-      case 'daily_summary':  navigate('/app/reports'); break
-      case 'low_stock':      navigate('/app/stock');   break
-      case 'pending_payment':navigate('/app/customers'); break
+      case 'daily_summary':  navigate('/app/reports');       break
+      case 'low_stock':      navigate('/app/stock');         break
+      case 'pending_payment':navigate('/app/customers');     break
       case 'subscription':
       case 'payment_update': navigate('/app/subscription'); break
       default: break
@@ -97,25 +90,23 @@ export function NotificationsPage() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-text">Notifications</h1>
+          <h1 className="text-xl font-bold text-text">{t('notifications.title')}</h1>
           {unreadCount > 0 && (
             <p className="mt-0.5 text-sm text-secondary">
-              {unreadCount} unread
+              {t('notifications.unreadCount', { count: unreadCount })}
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          {unreadCount > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              leadingIcon={<CheckCheck className="h-4 w-4" />}
-              onClick={() => void markAllRead()}
-            >
-              Mark all read
-            </Button>
-          )}
-        </div>
+        {unreadCount > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<CheckCheck className="h-4 w-4" />}
+            onClick={() => void markAllRead()}
+          >
+            {t('notifications.markAllRead')}
+          </Button>
+        )}
       </div>
 
       {/* Loading */}
@@ -130,8 +121,8 @@ export function NotificationsPage() {
       {/* Empty */}
       {!loading && notifications.length === 0 && (
         <EmptyState
-          title="No notifications yet"
-          description="Z-reports, payment updates, stock alerts and subscription news will appear here."
+          title={t('notifications.empty.title')}
+          description={t('notifications.empty.desc')}
         />
       )}
 
@@ -148,7 +139,7 @@ export function NotificationsPage() {
                   : 'border-primary/20 bg-primary-soft/30',
               ].join(' ')}
             >
-              {/* Icon */}
+              {/* Kind icon */}
               <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconBg(n.kind)}`}>
                 <KindIcon kind={n.kind} />
               </div>
@@ -164,7 +155,7 @@ export function NotificationsPage() {
                     {n.title}
                   </p>
                   <span className="shrink-0 text-[11px] text-muted mt-0.5">
-                    {timeAgo(n.created_at)}
+                    {timeAgo(n.created_at, t)}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-secondary leading-relaxed line-clamp-2">
@@ -175,7 +166,7 @@ export function NotificationsPage() {
               {/* Delete */}
               <button
                 type="button"
-                aria-label={`Delete notification: ${n.title}`}
+                aria-label={t('notifications.delete')}
                 onClick={() => void deleteNotification(n.id)}
                 className="mt-0.5 shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-background hover:text-danger"
               >
@@ -186,18 +177,16 @@ export function NotificationsPage() {
         </div>
       )}
 
-      {/* Clear all — only when there are many */}
+      {/* Clear all */}
       {notifications.length >= 5 && (
         <div className="flex justify-center pt-2">
           <Button
             variant="ghost"
             size="sm"
             leadingIcon={<Trash2 className="h-4 w-4" />}
-            onClick={() => {
-              void Promise.all(notifications.map(n => deleteNotification(n.id)))
-            }}
+            onClick={() => void Promise.all(notifications.map(n => deleteNotification(n.id)))}
           >
-            Clear all notifications
+            {t('notifications.clearAll')}
           </Button>
         </div>
       )}
