@@ -1042,6 +1042,8 @@
                  "youOweSuppliers":  "ለአቅራቢዎች ዕዳ አለ",
                  "youOweSuppliersHint":  "ጠቅላላ ያልተከፈለ የአቅራቢ ሒሳብ",
                  "noneOutstanding":  "ምንም ያልተከፈለ የለም",
+                 "pendingRevenue":  "በመጠባበቅ ላይ ያሉ ክፍያዎች",
+                 "pendingRevenueHint":  "የተመዘገቡ ሽያጮች ግን ክፍያ ያልተሰበሰበ",
                  "expiredBanner":  "{{count}} ምርት ጊዜው አልፏል — ያስወግዱ ወይም ያዘምኑ",
                  "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው",
                  "grossProfitHint":  "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)",

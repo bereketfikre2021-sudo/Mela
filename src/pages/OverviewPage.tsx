@@ -380,18 +380,31 @@ export function OverviewPage() {
           value={fmtETBCompact(s.totalExpenses)}
         />
 
-        {/* 3. Gross Profit — only for product businesses with COGS */}
-        {!isPersonal && !bizConfig.isServiceBased && s.grossProfit !== null ? (
-          <StatCard
-            icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            iconBg={s.grossProfit < 0 ? 'bg-danger-soft' : 'bg-success-soft'}
-            iconColor={s.grossProfit < 0 ? 'text-danger' : 'text-success'}
-            label={t('overview.metric.grossProfit')}
-            value={fmtETBCompact(s.grossProfit)}
-            hint={t('home.grossProfitHint')}
-            sub={s.cogsIncomplete ? t('overview.metric.partial') : undefined}
-            subTone="warning"
-          />
+        {/* 3. Gross Profit — product businesses with COGS data.
+               When no COGS exists yet, show Pending Revenue instead
+               so the grid always has 4 cards. */}
+        {!isPersonal && !bizConfig.isServiceBased ? (
+          s.grossProfit !== null ? (
+            <StatCard
+              icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+              iconBg={s.grossProfit < 0 ? 'bg-danger-soft' : 'bg-success-soft'}
+              iconColor={s.grossProfit < 0 ? 'text-danger' : 'text-success'}
+              label={t('overview.metric.grossProfit')}
+              value={fmtETBCompact(s.grossProfit)}
+              hint={t('home.grossProfitHint')}
+              sub={s.cogsIncomplete ? t('overview.metric.partial') : undefined}
+              subTone="warning"
+            />
+          ) : (
+            <StatCard
+              icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+              iconBg="bg-warning-soft"
+              iconColor="text-warning"
+              label={t('home.pendingRevenue')}
+              value={s.pendingRevenue > 0 ? fmtETBCompact(s.pendingRevenue) : t('home.noneOutstanding')}
+              hint={t('home.pendingRevenueHint')}
+            />
+          )
         ) : null}
 
         {/* 4. Net Profit */}
@@ -406,7 +419,9 @@ export function OverviewPage() {
           subTone="warning"
         />
 
-        {/* 5. Customers owe — service businesses only (product sellers see it in the receivables section below) */}
+        {/* 5. Customers owe — service businesses only
+               (product sellers always have 4 cards above;
+                their customer balance shows in the receivables section) */}
         {!isPersonal && bizConfig.isServiceBased && (
           <StatCard
             icon={<Receipt className="h-4 w-4" aria-hidden="true" />}

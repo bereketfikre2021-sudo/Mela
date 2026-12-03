@@ -1066,7 +1066,9 @@
     "customersOweHint": "Total outstanding customer balances",
     "youOweSuppliers": "You owe suppliers",
     "youOweSuppliersHint": "Total outstanding supplier balances",
-    "noneOutstanding": "None outstanding"
+    "noneOutstanding": "None outstanding",
+    "pendingRevenue": "Pending payments",
+    "pendingRevenueHint": "Sales recorded but payment not yet collected"
   },
   "stock": {
     "title": "Stock",
