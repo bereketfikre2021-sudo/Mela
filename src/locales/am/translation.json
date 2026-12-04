@@ -523,7 +523,8 @@
                    "amount":  "መጠን",
                    "status":  "ሁኔታ",
                    "date":  "ቀን",
-                   "back":  "ተመለስ"
+                   "back":  "ተመለስ",
+                   "optional":  "አማራጭ"
                },
     "status":  {
                    "paid":  "ተከፍሏል",

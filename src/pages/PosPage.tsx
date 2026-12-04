@@ -460,17 +460,13 @@ export function PosPage() {
             </div>
           </div>
 
-          {/* Customer — collapsed by default; always mounted to prevent keyboard dismiss */}
-          {!customerExpanded && (
-            <button type="button" onClick={() => setCustomerExpanded(true)}
-              className="text-sm text-secondary hover:text-primary flex items-center gap-1">
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('pos.addCustomerOrNote')}
-            </button>
-          )}
-          <div className={customerExpanded ? 'space-y-2' : 'hidden'}>
-            <label className="block text-sm font-medium text-text">{t('pos.customer')}</label>
-              {/* Dropdown of registered customers */}
+          {/* Customer / client — always visible for service businesses;
+               collapsed behind a toggle for product businesses */}
+          {isService ? (
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-text">
+                {bizConfig.customersLabel} <span className="text-xs font-normal text-muted">({t('common.optional')})</span>
+              </label>
               <Select
                 options={[
                   { value: '', label: t('pos.customerSelectPrompt') },
@@ -485,7 +481,6 @@ export function PosPage() {
                   setCustomCustomerName('')
                 }}
               />
-              {/* Or type a new name if not in the list */}
               {!selectedCustomerId && (
                 <Input
                   value={customCustomerName}
@@ -493,17 +488,60 @@ export function PosPage() {
                   placeholder={t('pos.customerNewPlaceholder')}
                 />
               )}
-              {/* Clear selection link */}
               {selectedCustomerId && (
-                <button
-                  type="button"
-                  className="text-xs text-secondary hover:text-danger"
-                  onClick={() => setSelectedCustomerId(null)}
-                >
+                <button type="button" className="text-xs text-secondary hover:text-danger"
+                  onClick={() => setSelectedCustomerId(null)}>
                   {t('pos.customerClear')}
                 </button>
               )}
-          </div>
+              <Input
+                label={t('pos.notes')}
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                placeholder={t('pos.notesPlaceholder')}
+              />
+            </div>
+          ) : (
+            <>
+              {!customerExpanded && (
+                <button type="button" onClick={() => setCustomerExpanded(true)}
+                  className="text-sm text-secondary hover:text-primary flex items-center gap-1">
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('pos.addCustomerOrNote')}
+                </button>
+              )}
+              <div className={customerExpanded ? 'space-y-2' : 'hidden'}>
+                <label className="block text-sm font-medium text-text">{t('pos.customer')}</label>
+                <Select
+                  options={[
+                    { value: '', label: t('pos.customerSelectPrompt') },
+                    ...customers.map(c => ({
+                      value: c.id,
+                      label: c.name + (c.phone ? ` · ${c.phone}` : ''),
+                    })),
+                  ]}
+                  value={selectedCustomerId ?? ''}
+                  onChange={e => {
+                    setSelectedCustomerId(e.target.value || null)
+                    setCustomCustomerName('')
+                  }}
+                />
+                {!selectedCustomerId && (
+                  <Input
+                    value={customCustomerName}
+                    onChange={e => setCustomCustomerName(e.target.value)}
+                    placeholder={t('pos.customerNewPlaceholder')}
+                  />
+                )}
+                {selectedCustomerId && (
+                  <button type="button" className="text-xs text-secondary hover:text-danger"
+                    onClick={() => setSelectedCustomerId(null)}>
+                    {t('pos.customerClear')}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
 
           {showPaymentSelector && (
             <Select
@@ -519,15 +557,17 @@ export function PosPage() {
             />
           )}
 
-          {/* Notes — always mounted to prevent keyboard dismiss */}
-          <div className={customerExpanded ? '' : 'hidden'}>
-            <Input
-              label={t('pos.notes')}
-              value={notes}
-              onChange={e => setNotes(e.target.value)}
-              placeholder={t('pos.notesPlaceholder')}
-            />
-          </div>
+          {/* Notes for product businesses (shown when customer section expanded) */}
+          {!isService && (
+            <div className={customerExpanded ? '' : 'hidden'}>
+              <Input
+                label={t('pos.notes')}
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                placeholder={t('pos.notesPlaceholder')}
+              />
+            </div>
+          )}
         </div>
       </Dialog>
     </>

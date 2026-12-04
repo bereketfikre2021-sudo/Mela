@@ -526,7 +526,8 @@
     "amount": "Amount",
     "status": "Status",
     "date": "Date",
-    "back": "Back"
+    "back": "Back",
+    "optional": "optional"
   },
   "status": {
     "paid": "Paid",
