@@ -787,4 +787,6 @@ export function getBusinessConfig(type: string): BusinessConfig {
   return CONFIGS[type as BusinessType] ?? CONFIGS.retail
 }
 
-export const ALL_BUSINESS_TYPES = Object.values(CONFIGS)
+export const ALL_BUSINESS_TYPES = Object.values(CONFIGS).filter(
+  c => c.type !== 'salon_mens' && c.type !== 'salon_womens' && c.type !== 'spa'
+)

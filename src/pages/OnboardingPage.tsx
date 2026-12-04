@@ -150,10 +150,10 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     if (!user) return
     setSubmitting(true)
 
-    // For salon: the sub-type IS the actual business type stored (salon_mens / salon_womens / spa)
-    const effectiveType = (bizType === 'salon' && subtype)
-      ? subtype as unknown as BusinessType
-      : bizType
+    // For types with sub-types: always store the PARENT type in the DB.
+    // The DB `type` column enum only knows the parent types (salon, service, etc.).
+    // The subtype is onboarding-only — it drives starter products, nothing more.
+    const effectiveType = bizType
 
     const input: BusinessInput = {
       name:         bizName.trim(),
