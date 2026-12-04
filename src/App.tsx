@@ -207,7 +207,9 @@ function AppRoutes() {
       <Route path="/app/stock"
         element={appShell(<RequireBusiness><StockPage /></RequireBusiness>, '/app/stock')} />
       <Route path="/app/inventory"
-        element={appShell(<RequireBusiness><InventoryPage /></RequireBusiness>, '/app')} />
+        element={(isService || isPersonal)
+          ? <Navigate to="/app" replace />
+          : appShell(<RequireBusiness><InventoryPage /></RequireBusiness>, '/app')} />
       <Route path="/app/purchases"
         element={appShell(<RequireBusiness><PurchasesPage /></RequireBusiness>, '/app')} />
       <Route path="/app/customers"

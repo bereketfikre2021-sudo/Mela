@@ -644,7 +644,7 @@ export function OverviewPage() {
             ] : [
               { icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('nav.purchases'), route: '/app/purchases' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.clients'), route: '/app/customers' },
-              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.inventory'), route: '/app/inventory' },
+              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.services'), route: '/app/products' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.staff'), route: '/app/staff' },
             ]),
           ].map(a => (
