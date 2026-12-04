@@ -119,10 +119,10 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     await refresh()
   }, [refresh])
 
-  // ── Z-report / daily summary ─────────────────────────────────────────────
-  // Generates reports for today AND any missed days in the past 7 days.
-  // Facebook-style: opening the app after several days fills in all missed
-  // reports so the user always has their history in the inbox.
+  // ── Daily report ─────────────────────────────────────────────────────────
+  // Generates a report for today (after closing time) AND any missed days
+  // in the past 7 days — so users who don't open the app every day still
+  // see their full history in the inbox.
   const checkDailySummary = useCallback(async () => {
     const now = new Date()
     const hh  = now.getHours()
@@ -140,6 +140,11 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
     const existing = await notifGetAll()
 
+    // Helper: get local YYYY-MM-DD string (not UTC)
+    function localDateStr(d: Date): string {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    }
+
     // Check today + past 6 days (7 days total)
     for (let daysBack = 0; daysBack <= 6; daysBack++) {
       const date = new Date(now)
@@ -148,7 +153,9 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       // For today, only proceed if we're past closing time
       if (daysBack === 0 && nowMinutes < triggerMinutes) continue
 
-      const dateStr = date.toISOString().slice(0, 10)
+      // Past days always generate (the day is complete regardless of time)
+
+      const dateStr = localDateStr(date)
       const key = `daily_summary_${dateStr}`
       if (existing.some(n => n.id === key)) continue
 
@@ -164,8 +171,8 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       const tzStr  = `${sign}${String(Math.floor(absOff / 60)).padStart(2, '0')}:${String(absOff % 60).padStart(2, '0')}`
 
       const specificRange = {
-        fromTs:   `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2,'0')}-${String(dayStart.getDate()).padStart(2,'0')}T00:00:00${tzStr}`,
-        toTs:     `${dayEnd.getFullYear()}-${String(dayEnd.getMonth() + 1).padStart(2,'0')}-${String(dayEnd.getDate()).padStart(2,'0')}T23:59:59${tzStr}`,
+        fromTs:   `${localDateStr(dayStart)}T00:00:00${tzStr}`,
+        toTs:     `${localDateStr(dayEnd)}T23:59:59${tzStr}`,
         fromDate: dateStr,
         toDate:   dateStr,
       }
@@ -182,9 +189,9 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       const item: AppNotification = {
         id:         key,
         kind:       'daily_summary',
-        title:      `Z-Report — ${dateLabel}`,
+        title:      `Daily Report — ${dateLabel}`,
         body:       `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
-        read:       daysBack > 0, // past days start as read; today is unread
+        read:       daysBack > 0, // past days start as read; only today is unread
         created_at: dayEnd.getTime(),
         data:       { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length, date: dateStr },
       }

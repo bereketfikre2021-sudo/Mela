@@ -148,8 +148,14 @@ export function Dialog({
           </Button>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        {/* Body — overflow-y-scroll (not auto) + overscroll-behavior-contain
+             prevents the browser adjusting scroll-position when React
+             reconciles children, which is what causes the keyboard to jump
+             to the first input on every keystroke on Android / iOS. */}
+        <div className="flex-1 overflow-y-scroll overscroll-contain px-5 py-4"
+          style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
+          {children}
+        </div>
 
         {/* Footer */}
         {footer && (
