@@ -17,6 +17,7 @@ import { getBusinessConfig } from '../modules/auth/businessConfig'
 import { friendlyError } from '../lib/errorMessage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useCustomers } from '../modules/customers/useCustomers'
+import { isStockTrackingDisabled } from '../modules/retail/types'
 import type { CartItem, PaymentMethod } from '../modules/retail/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 
@@ -80,14 +81,12 @@ export function PosPage() {
   // ── Filtered product list ──────────────────────────────────────────────────
   const filtered = useMemo(() => {
     return products.filter(p => {
-      // Never show products with price = 0 (unconfigured templates)
       if (p.selling_price <= 0) return false
-      // For product businesses, hide out-of-stock items unless they have
-      // something in the cart already (so cart items stay visible)
-      if (!bizConfig.isServiceBased && p.stock_quantity < 1) {
+      // For product businesses, hide out-of-stock items unless already in cart.
+      // Items with stock tracking disabled (sentinel -1) are always available.
+      if (!bizConfig.isServiceBased && !isStockTrackingDisabled(p) && p.stock_quantity < 1) {
         if (!cart.some(c => c.product.id === p.id)) return false
       }
-      // Search filter
       const q = search.trim().toLowerCase()
       if (q) {
         return (
@@ -109,15 +108,14 @@ export function PosPage() {
     if (!product) return
     setCart(prev => {
       const existing = prev.find(c => c.product.id === productId)
+      const unlimited = bizConfig.isServiceBased || isStockTrackingDisabled(product)
       if (existing) {
-        // Service-based: no stock cap — can always add more
-        if (!bizConfig.isServiceBased && existing.quantity >= product.stock_quantity) return prev
+        if (!unlimited && existing.quantity >= product.stock_quantity) return prev
         return prev.map(c => c.product.id === productId
           ? { ...c, quantity: c.quantity + 1 }
           : c)
       }
-      // Service-based: zero stock_quantity is normal — don't block adding
-      if (!bizConfig.isServiceBased && product.stock_quantity < 1) return prev
+      if (!unlimited && product.stock_quantity < 1) return prev
       return [...prev, { product, quantity: 1 }]
     })
   }
@@ -138,7 +136,8 @@ export function PosPage() {
     if (isNaN(n) || n < 1) return
     const product = products.find(p => p.id === productId)
     if (!product) return
-    const max = bizConfig.isServiceBased ? 9999 : product.stock_quantity
+    const unlimited = bizConfig.isServiceBased || isStockTrackingDisabled(product)
+    const max = unlimited ? 9999 : product.stock_quantity
     const capped = Math.min(n, max)
     setCart(prev => prev.map(c => c.product.id === productId ? { ...c, quantity: capped } : c))
   }
@@ -280,8 +279,10 @@ export function PosPage() {
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {filtered.map(p => {
                   const inCart = cartQty(p.id)
-                  // Service-based: never "out of stock" — stock_quantity is unused
-                  const outOfStock = bizConfig.isServiceBased ? false : p.stock_quantity === 0
+                  // Stock tracking disabled (sentinel) or service-based = never out of stock
+                  const outOfStock = bizConfig.isServiceBased || isStockTrackingDisabled(p)
+                    ? false
+                    : p.stock_quantity === 0
                   return (
                     <button
                       key={p.id}
@@ -301,8 +302,8 @@ export function PosPage() {
                       <span className="mt-2 text-sm font-semibold text-figures text-text">
                         {fmtPrice(p.selling_price)}
                       </span>
-                      {/* Hide stock count for service-based businesses */}
-                      {!bizConfig.isServiceBased && (
+                      {/* Hide stock count for service-based or tracking-disabled items */}
+                      {!bizConfig.isServiceBased && !isStockTrackingDisabled(p) && (
                         <span className={[
                           'mt-0.5 text-xs',
                           p.stock_quantity <= 3 ? 'text-warning' : 'text-secondary'
@@ -381,7 +382,7 @@ export function PosPage() {
                         <button
                           type="button"
                           onClick={() => addToCart(item.product.id)}
-                          disabled={item.quantity >= item.product.stock_quantity}
+                          disabled={!bizConfig.isServiceBased && !isStockTrackingDisabled(item.product) && item.quantity >= item.product.stock_quantity}
                           aria-label={t('pos.increase')}
                           className="rounded p-1 text-secondary hover:bg-background hover:text-text disabled:opacity-40"
                         >

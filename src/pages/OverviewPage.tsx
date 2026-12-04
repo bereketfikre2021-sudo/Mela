@@ -286,7 +286,6 @@ export function OverviewPage() {
   const lowStockItems = products.filter(p =>
     p.low_stock_threshold && p.low_stock_threshold > 0 && p.stock_quantity <= p.low_stock_threshold
   )
-
   // Expiring products — within warning window
   const today = new Date()
   const expiringItems = products.filter(p => {

@@ -93,6 +93,17 @@ export function ProductForm({
   const { user } = useAuth()
   const imgRef   = useRef<HTMLInputElement>(null)
 
+  // F&B / bakery menu items can opt into stock tracking.
+  // We use low_stock_threshold = -1 as the "tracking OFF" sentinel.
+  const isFnbMenu = !isServiceBased && (
+    businessType === 'fnb' || businessType === 'bakery' || businessType === 'fastfood'
+  )
+  const [trackStock, setTrackStock] = useState<boolean>(() => {
+    if (!isFnbMenu) return true // non-F&B always tracks stock
+    if (!initial)   return false // new F&B item: default OFF
+    return initial.low_stock_threshold !== -1 // existing: ON unless sentinel
+  })
+
   const categoryOptions: SelectOption[] = [
     { value: '', label: t('products.form.categoryNone') },
     ...getCategoriesForType(businessType).map(c => ({ value: c, label: t(`products.categories.${c}`) })),
@@ -101,11 +112,20 @@ export function ProductForm({
   const [name,         setName]        = useState(initial?.name ?? '')
   const [sellingPrice, setSellingPrice]= useState(initial?.selling_price.toString() ?? '')
   const [costPrice,    setCostPrice]   = useState(initial?.cost_price?.toString() ?? '')
-  const [stockQty,     setStockQty]    = useState(
-    initial != null ? initial.stock_quantity.toString() : isServiceBased ? '999999' : '1'
-  )
+  const [stockQty,     setStockQty]    = useState(() => {
+    if (isServiceBased) return '999999'
+    if (initial != null) {
+      // If sentinel was set, show 0 as the displayed qty
+      return initial.low_stock_threshold === -1 ? '0' : initial.stock_quantity.toString()
+    }
+    return '0'
+  })
   const [unit,         setUnit]        = useState(initial?.unit ?? (isServiceBased ? 'session' : 'pcs'))
-  const [threshold,    setThreshold]   = useState(initial?.low_stock_threshold?.toString() ?? '')
+  const [threshold,    setThreshold]   = useState(() => {
+    if (!initial) return ''
+    if (initial.low_stock_threshold === null || initial.low_stock_threshold === -1) return ''
+    return initial.low_stock_threshold.toString()
+  })
   const [category,     setCategory]    = useState(initial?.category ?? '')
   const [barcode,      setBarcode]     = useState(initial?.barcode ?? '')
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
@@ -168,9 +188,13 @@ export function ProductForm({
       sku:                 null,
       selling_price:       parseFloat(sellingPrice),
       cost_price:          costPrice.trim() ? parseFloat(costPrice) : null,
-      stock_quantity:      isServiceBased ? 999999 : parseFloat(stockQty),
+      stock_quantity:      isServiceBased ? 999999 : (isFnbMenu && !trackStock ? 0 : parseFloat(stockQty)),
       unit:                unit.trim(),
-      low_stock_threshold: isServiceBased ? null : (threshold.trim() ? parseFloat(threshold) : null),
+      low_stock_threshold: isServiceBased
+        ? null
+        : isFnbMenu && !trackStock
+          ? -1   // sentinel: stock tracking disabled
+          : (threshold.trim() ? parseFloat(threshold) : null),
       image_url:           finalImageUrl,
       barcode:             isServiceBased ? null : (barcode.trim() || null),
       expiry_date:         isServiceBased ? null : (expiryDate.trim() || null),
@@ -264,8 +288,33 @@ export function ProductForm({
         )}
       </div>
 
+      {/* ── Track stock toggle — F&B menu items only ──────────────────────── */}
+      {isFnbMenu && (
+        <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 cursor-pointer">
+          <div>
+            <p className="text-sm font-medium text-text">{t('products.form.trackStock')}</p>
+            <p className="text-xs text-secondary">{t('products.form.trackStockHelper')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={trackStock}
+            onClick={() => setTrackStock(v => !v)}
+            className={[
+              'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30',
+              trackStock ? 'bg-primary' : 'bg-border',
+            ].join(' ')}
+          >
+            <span className={[
+              'inline-block h-4 w-4 rounded-full bg-white shadow transition-transform',
+              trackStock ? 'translate-x-6' : 'translate-x-1',
+            ].join(' ')} />
+          </button>
+        </label>
+      )}
+
       {/* ── Stock & Unit — product only ───────────────────────────────────── */}
-      {!isServiceBased && (
+      {!isServiceBased && (!isFnbMenu || trackStock) && (
         <div className="grid grid-cols-2 gap-3">
           <Input
             label={t('products.form.stock')}
@@ -317,8 +366,8 @@ export function ProductForm({
         </div>
       )}
 
-      {/* ── Low-stock threshold — product only ───────────────────────────── */}
-      {!isServiceBased && (
+      {/* ── Low-stock threshold — product only, tracking enabled ────────── */}
+      {!isServiceBased && (!isFnbMenu || trackStock) && (
         <Input
           label={t('products.form.lowStockThreshold')}
           helperText={t('products.form.lowStockThresholdHelper')}
@@ -330,8 +379,8 @@ export function ProductForm({
         />
       )}
 
-      {/* ── Barcode — product only ────────────────────────────────────────── */}
-      {!isServiceBased && (
+      {/* ── Barcode — product only, not F&B-untracked ────────────────────── */}
+      {!isServiceBased && (!isFnbMenu || trackStock) && (
         <BarcodeField value={barcode} onChange={setBarcode} />
       )}
 

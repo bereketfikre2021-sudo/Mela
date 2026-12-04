@@ -51,6 +51,7 @@ interface ImportResult {
 interface ProductImportProps {
   userId:        string
   isServiceBased: boolean
+  isFnbBusiness?: boolean
   onDone:        () => void
   onCancel:      () => void
 }
@@ -151,7 +152,7 @@ function downloadTemplate(isService: boolean) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export function ProductImport({ userId, isServiceBased, onDone, onCancel }: ProductImportProps) {
+export function ProductImport({ userId, isServiceBased, isFnbBusiness = false, onDone, onCancel }: ProductImportProps) {
   const { t } = useTranslation()
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -211,9 +212,12 @@ export function ProductImport({ userId, isServiceBased, onDone, onCancel }: Prod
         sku:                 row.sku,
         selling_price:       row.selling_price,
         cost_price:          row.cost_price,
+        // F&B: items imported without explicit stock column default to no tracking (sentinel -1)
         stock_quantity:      isServiceBased ? 999999 : row.stock_quantity,
         unit:                row.unit,
-        low_stock_threshold: row.low_stock_threshold,
+        low_stock_threshold: isServiceBased
+          ? null
+          : (row.low_stock_threshold ?? (isFnbBusiness ? -1 : null)),
         image_url:           null,
         barcode:             row.barcode,
       }

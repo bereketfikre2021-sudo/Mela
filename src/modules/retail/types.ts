@@ -134,3 +134,12 @@ export function salePaymentStatus(total: number, amountPaid: number): PaymentSta
   if (paid > 0)      return 'partial'
   return 'pending'
 }
+
+/**
+ * Returns true when a menu item has stock tracking explicitly disabled.
+ * Uses low_stock_threshold = -1 as the sentinel value — no DB change needed.
+ * Applies to F&B / bakery menu items only; retail/service items are unaffected.
+ */
+export function isStockTrackingDisabled(p: Pick<Product, 'low_stock_threshold'>): boolean {
+  return p.low_stock_threshold === -1
+}

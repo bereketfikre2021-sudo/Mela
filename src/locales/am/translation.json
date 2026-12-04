@@ -256,6 +256,8 @@
                                   "stock":  "ክምችት",
                                   "unit":  "መለኪያ",
                                   "unitHelper":  "ለምሳሌ፦ ቁርጥ፣ ኪ.ግ፣ ሊትር",
+                                  "trackStock":  "ክምችት ክትትል",
+                                  "trackStockHelper":  "ሲቃና ሽያጭ ሲካሄድ ክምችት ይቀነሳል እና ማስጠንቀቂያ ይሰጣል።",
                                   "submitAdd":  "ምርት ጨምር",
                                   "submitEdit":  "ለውጦችን አስቀምጥ",
                                   "errors":  {
@@ -1076,7 +1078,8 @@
                   "moveDown":  "ወደ ታች ውሰድ",
                   "reorder":  "ቅደም ቅርጽ ቀይር",
                   "moveUpDown":  "ወደ ላይ / ወደ ታች",
-                  "copyOf":  "{{name}} (ቅጂ)"
+                  "copyOf":  "{{name}} (ቅጂ)",
+                  "noTracking":  "ክምችት አይከታተልም"
               },
     "advanced":  {
                      "title":  "የላቀ መሳሪያዎች"

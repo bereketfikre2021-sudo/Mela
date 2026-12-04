@@ -279,7 +279,8 @@
         "month": "Month",
         "other": "Other (custom)..."
       },
-      "submitAdd": "Add product",
+      "trackStock": "Track stock",
+      "trackStockHelper": "When enabled, stock is deducted after each sale and low-stock alerts fire.",
       "submitEdit": "Save changes",
       "errors": {
         "invalidPrice": "Enter a valid price (0 or more).",
@@ -1096,7 +1097,8 @@
     "moveDown": "Move down",
     "reorder": "Reorder",
     "moveUpDown": "Move up / Move down",
-    "copyOf": "{{name}} (copy)"
+    "copyOf": "{{name}} (copy)",
+    "noTracking": "No stock tracking"
   },
   "advanced": {
     "title": "Advanced tools"

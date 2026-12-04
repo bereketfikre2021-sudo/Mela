@@ -31,6 +31,7 @@ import { MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { isStockTrackingDisabled } from '../modules/retail/types'
 import type { Product, ProductInput } from '../modules/retail/types'
 import type { MovementType } from '../modules/retail/inventoryTypes'
 
@@ -42,14 +43,18 @@ function fmtQty(n: number) {
   return n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)
 }
 
-function stockStatus(p: Product): 'out' | 'low' | 'ok' {
+function stockStatus(p: Product): 'out' | 'low' | 'ok' | 'untracked' {
+  if (isStockTrackingDisabled(p)) return 'untracked'
   if (p.stock_quantity === 0) return 'out'
   if (p.low_stock_threshold && p.low_stock_threshold > 0 && p.stock_quantity <= p.low_stock_threshold) return 'low'
   return 'ok'
 }
 
-function StockIndicator({ status, qty, unit }: { status: 'out' | 'low' | 'ok'; qty: number; unit: string }) {
+function StockIndicator({ status, qty, unit }: { status: 'out' | 'low' | 'ok' | 'untracked'; qty: number; unit: string }) {
   const { t } = useTranslation()
+  if (status === 'untracked') return (
+    <span className="text-xs text-muted">{t('stock.noTracking')}</span>
+  )
   if (status === 'out') return (
     <span className="flex items-center gap-1 text-xs font-semibold text-danger">
       <PackageX className="h-3.5 w-3.5" aria-hidden="true" />
@@ -74,6 +79,7 @@ export function StockPage() {
   const navigate = useNavigate()
   const { user, profile, activeBusiness } = useAuth()
   const bizConfig = getBusinessConfig(profile?.type ?? 'retail')
+  const bizType   = profile?.type ?? 'retail'
   const { isOnline, refreshCount } = useSyncContext()
   const { products, status, errorMessage, reload } = useProducts()
   const { suppliers } = useSuppliers()
@@ -137,12 +143,11 @@ export function StockPage() {
   const filtered = products.filter(p => {
     const q = debouncedSearch.trim().toLowerCase()
     if (q && !p.name.toLowerCase().includes(q) && !(p.sku?.toLowerCase().includes(q))) return false
-    if (statusFilter === 'out' && p.stock_quantity !== 0) return false
+    if (statusFilter === 'out' && (p.stock_quantity !== 0 || isStockTrackingDisabled(p))) return false
     if (statusFilter === 'low') {
       const st = stockStatus(p)
       if (st !== 'low' && st !== 'out') return false
-    }
-    return true
+    }    return true
   // User-added (price > 0) on top, presets (price = 0, not yet configured) at bottom
   }).sort((a, b) => {
     const aPreset = a.selling_price <= 0 ? 1 : 0
@@ -153,7 +158,6 @@ export function StockPage() {
 
   const lowCount = products.filter(p => stockStatus(p) === 'low').length
   const outCount = products.filter(p => stockStatus(p) === 'out').length
-
   async function handleAdd(input: ProductInput) {
     if (!user) return
     setAddSubmit(true)
@@ -595,7 +599,8 @@ export function StockPage() {
                   {/* Action buttons — product businesses */}
                   {!bulkMode && !bizConfig.isServiceBased && (
                     <div className="flex shrink-0 items-center gap-1">
-                      {/* Quick restock — paper/clipboard icon */}
+                      {/* Quick restock — only for tracked items */}
+                      {st !== 'untracked' && (
                       <button type="button"
                         onClick={() => {
                           setRstProduct(p)
@@ -608,6 +613,7 @@ export function StockPage() {
                         className="rounded p-1.5 text-secondary hover:bg-primary-soft hover:text-primary">
                         <ClipboardList className="h-4 w-4" aria-hidden="true" />
                       </button>
+                      )}
                       <button type="button"
                         onClick={() => setEditProduct(p)}
                         aria-label={t('products.actions.edit', { name: p.name })}
@@ -802,6 +808,7 @@ export function StockPage() {
         <ProductImport
           userId={user?.id ?? ''}
           isServiceBased={bizConfig.isServiceBased}
+          isFnbBusiness={bizType === 'fnb' || bizType === 'bakery' || bizType === 'fastfood'}
           onDone={async () => { setImportOpen(false); await reload() }}
           onCancel={() => setImportOpen(false)}
         />
