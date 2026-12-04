@@ -45,6 +45,9 @@ import { getSupplierOutstanding } from '../modules/suppliers/api'
 import { getIncomeForPeriod } from '../modules/income/api'
 import { useAppNotifications } from '../modules/notifications/NotificationContext'
 import { cacheGet, cacheSet } from '../lib/db'
+import { tasksGetAll, goalsGetAll } from '../modules/personal/db'
+import type { Task } from '../modules/personal/types'
+import type { Goal } from '../modules/personal/types'
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
 
@@ -158,7 +161,7 @@ function InfoRow({
 export function OverviewPage() {
   const { t }    = useTranslation()
   const navigate = useNavigate()
-  const { profile, activeBusiness } = useAuth()
+  const { profile, activeBusiness, user } = useAuth()
   const bizConfig = getBusinessConfig(profile?.type ?? 'retail')
   const { products } = useProducts()
 
@@ -168,12 +171,13 @@ export function OverviewPage() {
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const [errorMsg,   setErrorMsg]   = useState('')
 
-  // Receivables and payables — loaded in parallel, non-fatal if they fail
   const [customerOwing,  setCustomerOwing]  = useState<number>(0)
   const [supplierOwing,  setSupplierOwing]  = useState<number>(0)
-
-  // Personal accounts: income comes from income_entries, not sales
   const [personalIncome, setPersonalIncome] = useState<number>(0)
+
+  // Personal: tasks due today + active goals
+  const [todayTasks,   setTodayTasks]   = useState<Task[]>([])
+  const [activeGoals,  setActiveGoals]  = useState<Goal[]>([])
 
   const { notifications } = useAppNotifications()
 
@@ -262,6 +266,21 @@ export function OverviewPage() {
   }, [isPersonal, activeBusiness?.id])
 
   useEffect(() => { void loadFinancials() }, [loadFinancials])
+
+  // Load personal tasks + goals (non-fatal, IndexedDB)
+  useEffect(() => {
+    if (!isPersonal || !user) return
+    const today = (() => {
+      const d = new Date()
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+    })()
+    tasksGetAll(user.id).then(all => {
+      setTodayTasks(all.filter(t => !t.completed && t.due_date === today))
+    }).catch(() => {})
+    goalsGetAll(user.id).then(all => {
+      setActiveGoals(all.filter(g => !g.completed))
+    }).catch(() => {})
+  }, [isPersonal, user])
 
   // Low-stock products
   const lowStockItems = products.filter(p =>
@@ -433,6 +452,70 @@ export function OverviewPage() {
           />
         )}
       </div>
+
+      {/* ── Personal: today's tasks + active goals ───────────────────────── */}
+      {isPersonal && (todayTasks.length > 0 || activeGoals.length > 0) && (
+        <div className="space-y-3">
+          {/* Today's tasks */}
+          {todayTasks.length > 0 && (
+            <div className="rounded-xl border border-border bg-surface px-4 py-3">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
+                  {t('personal.overview.todayTasks', { count: todayTasks.length })}
+                </p>
+                <button type="button" onClick={() => navigate('/app/tasks')}
+                  className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
+                  {t('overview.viewAll')}
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="space-y-1.5">
+                {todayTasks.slice(0, 3).map(task => (
+                  <div key={task.id} className="flex items-center gap-2">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${task.priority === 'high' ? 'bg-danger' : task.priority === 'medium' ? 'bg-warning' : 'bg-muted'}`} aria-hidden="true" />
+                    <span className="text-sm text-text truncate">{task.title}</span>
+                  </div>
+                ))}
+                {todayTasks.length > 3 && (
+                  <p className="text-xs text-muted">+{todayTasks.length - 3} {t('personal.overview.more')}</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Active goals */}
+          {activeGoals.length > 0 && (
+            <div className="rounded-xl border border-border bg-surface px-4 py-3">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
+                  {t('personal.overview.activeGoals', { count: activeGoals.length })}
+                </p>
+                <button type="button" onClick={() => navigate('/app/goals')}
+                  className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
+                  {t('overview.viewAll')}
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="space-y-2">
+                {activeGoals.slice(0, 2).map(goal => {
+                  const p = goal.target_value > 0 ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100)) : 0
+                  return (
+                    <div key={goal.id}>
+                      <div className="flex justify-between text-xs text-secondary mb-1">
+                        <span className="truncate font-medium text-text">{goal.title}</span>
+                        <span className="shrink-0 ml-2">{p}%</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-soft">
+                        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ── In-app notification cards ────────────────────────────────────────── */}
 

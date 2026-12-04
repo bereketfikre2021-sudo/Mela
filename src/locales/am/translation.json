@@ -38,7 +38,9 @@
                 "income":  "ገቢ",
                 "contacts":  "አድራሻ ደብተር",
                 "budget":  "ሪፖርቶች",
-                "menu":  "ምናሌ"
+                "menu":  "ምናሌ",
+                "tasks":  "ተግባሮች",
+                "goals":  "ግቦች"
             },
     "welcome":  {
                     "eyebrow":  "ለኢትዮጵያ ንግዶች",
@@ -1523,6 +1525,63 @@
                                                  }
                                   }
               },
+    "personal":  {
+                     "overview":  {
+                                      "todayTasks":  "የዛሬ ተግባሮች ({{count}})",
+                                      "activeGoals":  "ንቁ ግቦች ({{count}})",
+                                      "more":  "ተጨማሪ"
+                                  },
+                     "tasks":  {
+                                   "title":  "ተግባሮች",
+                                   "add":  "ተግባር ጨምር",
+                                   "edit":  "ተግባር አርትዕ",
+                                   "added":  "ተግባር ተጨምሯል",
+                                   "updated":  "ተግባር ተዘምኗል",
+                                   "deleted":  "ተግባር ተሰርዟል",
+                                   "markComplete":  "እንደ ተጠናቀቀ ምልክት አድርግ",
+                                   "markPending":  "እንደ ባዶ ምልክት አድርግ",
+                                   "completedSection":  "የተጠናቀቁ ({{count}})",
+                                   "empty":  { "title":  "ምንም ተግባር የለም", "desc":  "የመጀመሪያ ተግባርዎን ጨምሩ።" },
+                                   "delete":  { "title":  "ተግባር ሰርዝ", "desc":  "\"{{title}}\" ሰርዝ? ይህ ቀልብሶ አይመለስም።" },
+                                   "form":  {
+                                                "title":  "ርዕስ",
+                                                "notes":  "ማስታወሻ",
+                                                "priority":  "ቅድሚያ",
+                                                "dueDate":  "የቀነ ቀጠሮ",
+                                                "recurrence":  "ይደጋጋማል"
+                                            },
+                                   "priority":  { "low":  "ዝቅ", "medium":  "መካከለኛ", "high":  "ከፍ" },
+                                   "recurrence":  { "none":  "አይደጋጋምም", "daily":  "ዕለታዊ", "weekly":  "ሳምንታዊ", "monthly":  "ወርሃዊ" }
+                               },
+                     "goals":  {
+                                   "title":  "ግቦች",
+                                   "add":  "ግብ ጨምር",
+                                   "edit":  "ግብ አርትዕ",
+                                   "added":  "ግብ ተጨምሯል",
+                                   "updated":  "ግብ ተዘምኗል",
+                                   "deleted":  "ግብ ተሰርዟል",
+                                   "progressUpdated":  "ሂደት ተዘምኗል",
+                                   "updateProgress":  "ሂደት አዘምን",
+                                   "completedLabel":  "ተጠናቅቋል",
+                                   "completedNotif":  "ግብ ተሳካ: {{title}}",
+                                   "targetDate":  "ዒላማ ቀን",
+                                   "empty":  { "title":  "ምንም ግብ የለም", "desc":  "ግብ ያዘጋጁ እና እርምጃ በእርምጃ ይከታተሉ።" },
+                                   "delete":  { "title":  "ግብ ሰርዝ", "desc":  "\"{{title}}\" ሰርዝ?" },
+                                   "form":  {
+                                                "title":  "ርዕስ",
+                                                "kind":  "አይነት",
+                                                "target":  "ዒላማ ቁጥር",
+                                                "targetError":  "ከዜሮ በላይ የሆነ ቁጥር ያስገቡ።",
+                                                "unit":  "ዩኒት",
+                                                "unitPlaceholder":  "ኪሜ፣ መጽሐፍ፣ ኪሎ…",
+                                                "targetDate":  "ዒላማ ቀን",
+                                                "notes":  "ማስታወሻ",
+                                                "currentValue":  "አሁን ያለ ዋጋ ({{unit}})",
+                                                "financialHint":  "ለፋይናንሻል ግቦች ሂደቱን በራስዎ ያዘምኑ።"
+                                            },
+                                   "kind":  { "numeric":  "ቁጥራዊ", "financial":  "ፋይናንሻል (ብር)" }
+                               }
+                 },
     "notifications":  {
                           "title":  "ማሳወቂያዎች",
                           "markAllRead":  "ሁሉንም እንደ ተነበበ ምልክት አድርግ",

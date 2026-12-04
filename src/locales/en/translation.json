@@ -38,7 +38,9 @@
     "income": "Income",
     "contacts": "Contacts",
     "budget": "Reports",
-    "menu": "Menu"
+    "menu": "Menu",
+    "tasks": "Tasks",
+    "goals": "Goals"
   },
   "welcome": {
     "eyebrow": "MADE FOR ETHIOPIAN BUSINESSES",
@@ -1543,8 +1545,88 @@
       }
     }
   },
+  "personal": {
+    "overview": {
+      "todayTasks": "Today's tasks ({{count}})",
+      "activeGoals": "Active goals ({{count}})",
+      "more": "more"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "add": "Add task",
+      "edit": "Edit task",
+      "added": "Task added",
+      "updated": "Task updated",
+      "deleted": "Task deleted",
+      "markComplete": "Mark complete",
+      "markPending": "Mark pending",
+      "completedSection": "Completed ({{count}})",
+      "empty": {
+        "title": "No tasks yet",
+        "desc": "Add your first task to stay on track."
+      },
+      "delete": {
+        "title": "Delete task",
+        "desc": "Delete \"{{title}}\"? This cannot be undone."
+      },
+      "form": {
+        "title": "Title",
+        "notes": "Notes",
+        "priority": "Priority",
+        "dueDate": "Due date",
+        "recurrence": "Repeats"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "recurrence": {
+        "none": "Does not repeat",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      }
+    },
+    "goals": {
+      "title": "Goals",
+      "add": "Add goal",
+      "edit": "Edit goal",
+      "added": "Goal added",
+      "updated": "Goal updated",
+      "deleted": "Goal deleted",
+      "progressUpdated": "Progress updated",
+      "updateProgress": "Update progress",
+      "completedLabel": "Completed",
+      "completedNotif": "Goal achieved: {{title}}",
+      "targetDate": "Target",
+      "empty": {
+        "title": "No goals yet",
+        "desc": "Set a goal and track your progress step by step."
+      },
+      "delete": {
+        "title": "Delete goal",
+        "desc": "Delete \"{{title}}\"? This cannot be undone."
+      },
+      "form": {
+        "title": "Title",
+        "kind": "Type",
+        "target": "Target value",
+        "targetError": "Enter a valid target greater than zero.",
+        "unit": "Unit",
+        "unitPlaceholder": "km, books, kg…",
+        "targetDate": "Target date",
+        "notes": "Notes",
+        "currentValue": "Current value ({{unit}})",
+        "financialHint": "For financial goals, track your savings or income progress manually or alongside your income records."
+      },
+      "kind": {
+        "numeric": "Numeric (count, distance, etc.)",
+        "financial": "Financial (ETB)"
+      }
+    }
+  },
   "notifications": {
-    "title": "Notifications",
     "markAllRead": "Mark all read",
     "unreadCount": "{{count}} unread",
     "delete": "Delete notification",

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BarChart2, Home, Package, PackageSearch, Receipt, TrendingUp, Users, Wallet } from 'lucide-react'
+import { BarChart2, CheckSquare, Home, Package, PackageSearch, Receipt, Target, TrendingUp, Wallet } from 'lucide-react'
 
 import { NotificationProvider } from './design-system/Notification'
 import type { NavItem } from './design-system/BottomNav'
@@ -50,6 +50,8 @@ const StaffPage               = lazy(() => import('./pages/StaffPage').then(m =>
 const SelectBusinessPage      = lazy(() => import('./pages/SelectBusinessPage').then(m => ({ default: m.SelectBusinessPage })))
 const IncomePage              = lazy(() => import('./pages/IncomePage').then(m => ({ default: m.IncomePage })))
 const NotificationsPage       = lazy(() => import('./pages/NotificationsPage').then(m => ({ default: m.NotificationsPage })))
+const TasksPage               = lazy(() => import('./pages/personal/TasksPage').then(m => ({ default: m.TasksPage })))
+const GoalsPage               = lazy(() => import('./pages/personal/GoalsPage').then(m => ({ default: m.GoalsPage })))
 
 function PageLoader() {
   return (
@@ -116,11 +118,11 @@ function AppRoutes() {
   const isPersonal    = profile?.type === 'personal'
 
   const appNav: NavItem[] = isPersonal ? [
-    { id: '/app',          label: t('nav.home'),     icon: Home      },
-    { id: '/app/income',   label: t('nav.income'),   icon: TrendingUp },
-    { id: '/app/expenses', label: t('nav.expenses'), icon: Wallet    },
-    { id: '/app/customers',label: t('nav.contacts'), icon: Users     },
-    { id: '/app/reports',  label: t('nav.reports'),  icon: BarChart2 },
+    { id: '/app',          label: t('nav.home'),     icon: Home         },
+    { id: '/app/tasks',    label: t('nav.tasks'),    icon: CheckSquare  },
+    { id: '/app/income',   label: t('nav.income'),   icon: TrendingUp   },
+    { id: '/app/goals',    label: t('nav.goals'),    icon: Target       },
+    { id: '/app/reports',  label: t('nav.reports'),  icon: BarChart2    },
   ] : isService ? [
     { id: '/app',           label: t('nav.home'),     icon: Home },
     { id: '/app/sales',     label: t('nav.sales'),    icon: Receipt },
@@ -225,6 +227,16 @@ function AppRoutes() {
       {/* ── Personal income route ─────────────────────────────────────────── */}
       <Route path="/app/income"
         element={appShell(<RequireBusiness><IncomePage /></RequireBusiness>, '/app/income')} />
+
+      {/* ── Personal tasks + goals ───────────────────────────────────────── */}
+      <Route path="/app/tasks"
+        element={isPersonal
+          ? appShell(<RequireBusiness><TasksPage /></RequireBusiness>, '/app/tasks')
+          : <Navigate to="/app" replace />} />
+      <Route path="/app/goals"
+        element={isPersonal
+          ? appShell(<RequireBusiness><GoalsPage /></RequireBusiness>, '/app/goals')
+          : <Navigate to="/app" replace />} />
 
       {/* ── Notifications ────────────────────────────────────────────────── */}
       <Route path="/app/notifications"
