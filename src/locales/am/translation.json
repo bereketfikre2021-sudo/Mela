@@ -404,6 +404,10 @@
                 "cart":  "ሸቅላ",
                 "cartEmpty":  "ሽያጭ ለመጀመር ምርቶችን ያክሉ።",
                 "clearCart":  "አጽዳ",
+                "tab": {
+                  "products": "ምርቶች",
+                  "services": "አገልግሎቶች"
+                },
                 "subtotal":  "ንዑስ ድምር",
                 "total":  "ጠቅላላ",
                 "checkout":  "ክፍያ ፈጽም",

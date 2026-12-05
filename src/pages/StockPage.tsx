@@ -31,7 +31,7 @@ import { MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
-import { isStockTrackingDisabled } from '../modules/retail/types'
+import { isStockTrackingDisabled, isServiceItem } from '../modules/retail/types'
 import type { Product, ProductInput } from '../modules/retail/types'
 import type { MovementType } from '../modules/retail/inventoryTypes'
 
@@ -470,7 +470,8 @@ export function StockPage() {
               </div>
             )}
             {filtered.map(p => {
-              const st = bizConfig.isServiceBased ? 'ok' : stockStatus(p)
+              const svc = isServiceItem(p)
+              const st = svc ? 'ok' : stockStatus(p)
               return (
                 <div
                   key={p.id}
@@ -568,7 +569,7 @@ export function StockPage() {
                     <p className="font-medium text-text truncate">{p.name}</p>
                     <div className="mt-0.5 flex items-center gap-3">
                       {/* Service: show price only. Product: show stock + price */}
-                      {bizConfig.isServiceBased ? (
+                      {svc ? (
                         <span className="text-xs text-secondary">{fmtPrice(p.selling_price)}</span>
                       ) : (
                         <>
@@ -579,8 +580,8 @@ export function StockPage() {
                     </div>
                   </div>
 
-                  {/* Action buttons — service businesses */}
-                  {!bulkMode && bizConfig.isServiceBased && (
+                  {/* Action buttons — service items */}
+                  {!bulkMode && svc && (
                     <div className="flex shrink-0 items-center gap-1">
                       <button type="button"
                         onClick={() => setEditProduct(p)}
@@ -597,8 +598,8 @@ export function StockPage() {
                     </div>
                   )}
 
-                  {/* Action buttons — product businesses */}
-                  {!bulkMode && !bizConfig.isServiceBased && (
+                  {/* Action buttons — physical product items */}
+                  {!bulkMode && !svc && (
                     <div className="flex shrink-0 items-center gap-1">
                       {/* Quick restock — only for tracked items */}
                       {st !== 'untracked' && (
@@ -765,13 +766,13 @@ export function StockPage() {
 
       {/* ── Edit product dialog ────────────────────────────────────────────── */}
       <Dialog open={editProduct !== null} onOpenChange={o => { if (!o) setEditProduct(null) }}
-        title={bizConfig.isServiceBased ? t('products.form.titleEditService') : t('products.form.titleEdit')}
+        title={editProduct && isServiceItem(editProduct) ? t('products.form.titleEditService') : t('products.form.titleEdit')}
         closeLabel={t('common.close')}>
         {editProduct && (
           <ProductForm
             mode="edit"
             initial={editProduct}
-            isServiceBased={bizConfig.isServiceBased}
+            isServiceBased={isServiceItem(editProduct)}
             businessType={bizType}
             onSubmit={handleEdit}
             onCancel={() => setEditProduct(null)}

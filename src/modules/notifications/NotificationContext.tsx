@@ -211,10 +211,12 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     if (!products) return
 
     const low = products.filter(p =>
+      !p.is_service && p.stock_quantity !== 999999 &&
       p.low_stock_threshold && p.low_stock_threshold > 0 &&
       p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
     )
     const out = products.filter(p =>
+      !p.is_service && p.stock_quantity !== 999999 &&
       p.stock_quantity === 0 && p.low_stock_threshold && p.low_stock_threshold > 0
     )
     if (low.length === 0 && out.length === 0) return

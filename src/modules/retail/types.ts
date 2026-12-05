@@ -19,6 +19,8 @@ export interface Product {
   expiry_warning_days: number | null
   category: string | null
   sort_order: number
+  /** True for service rows — no physical stock, no expiry, never deducts stock. */
+  is_service: boolean
   created_at: string
   updated_at: string
 }
@@ -38,6 +40,7 @@ export interface ProductInput {
   expiry_warning_days?: number | null
   category?: string | null
   sort_order?: number
+  is_service?: boolean
 }
 
 // ── Sales ─────────────────────────────────────────────────────────────────────
@@ -142,4 +145,21 @@ export function salePaymentStatus(total: number, amountPaid: number): PaymentSta
  */
 export function isStockTrackingDisabled(p: Pick<Product, 'low_stock_threshold'>): boolean {
   return p.low_stock_threshold === -1
+}
+
+/**
+ * Returns true when this product row represents a service.
+ * Uses the explicit is_service flag; falls back to the legacy stock_quantity
+ * sentinel (999999) for rows created before migration 0050.
+ */
+export function isServiceItem(p: Pick<Product, 'is_service' | 'stock_quantity'>): boolean {
+  return p.is_service || p.stock_quantity === 999999
+}
+
+/**
+ * Returns true when qty can be added to the cart without hitting stock limits.
+ * Services and tracking-disabled items are always unlimited.
+ */
+export function isUnlimitedStock(p: Pick<Product, 'is_service' | 'stock_quantity' | 'low_stock_threshold'>): boolean {
+  return isServiceItem(p) || isStockTrackingDisabled(p)
 }

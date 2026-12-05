@@ -400,6 +400,10 @@
     "cart": "Cart",
     "cartEmpty": "Add products to start a sale.",
     "clearCart": "Clear",
+    "tab": {
+      "products": "Products",
+      "services": "Services"
+    },
     "subtotal": "Subtotal",
     "total": "Total",
     "checkout": "Checkout",

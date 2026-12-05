@@ -17,7 +17,7 @@ import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessCon
 import { friendlyError } from '../lib/errorMessage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useCustomers } from '../modules/customers/useCustomers'
-import { isStockTrackingDisabled } from '../modules/retail/types'
+import { isStockTrackingDisabled, isServiceItem, isUnlimitedStock } from '../modules/retail/types'
 import type { CartItem, PaymentMethod } from '../modules/retail/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 
@@ -48,6 +48,10 @@ export function PosPage() {
   const { isOnline, refreshCount } = useSyncContext()
 
   const [search, setSearch] = useState('')
+  // Tab: 'primary' shows the main item type for this business; 'secondary' shows the other.
+  // Service businesses: primary=services, secondary=products.
+  // Product businesses: primary=products, secondary=services.
+  const [activeTab, setActiveTab] = useState<'primary' | 'secondary'>('primary')
   const [cart, setCart] = useState<CartItem[]>([])
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
@@ -80,12 +84,27 @@ export function PosPage() {
   }
 
   // ── Filtered product list ──────────────────────────────────────────────────
+  // Split all products into services and physical products first.
+  const allServices = useMemo(
+    () => products.filter(p => isServiceItem(p) && p.selling_price > 0),
+    [products]
+  )
+  const allPhysical = useMemo(
+    () => products.filter(p => !isServiceItem(p) && p.selling_price > 0),
+    [products]
+  )
+
+  // Items shown in the currently active tab, with search + stock filtering.
   const filtered = useMemo(() => {
-    return products.filter(p => {
-      if (p.selling_price <= 0) return false
-      // For product businesses, hide out-of-stock items unless already in cart.
-      // Items with stock tracking disabled (sentinel -1) are always available.
-      if (!bizConfig.isServiceBased && !isStockTrackingDisabled(p) && p.stock_quantity < 1) {
+    // For service businesses primary=services, secondary=physical.
+    // For product businesses primary=physical, secondary=services.
+    const pool = isService
+      ? (activeTab === 'primary' ? allServices : allPhysical)
+      : (activeTab === 'primary' ? allPhysical : allServices)
+
+    return pool.filter(p => {
+      // For physical products (not services), hide out-of-stock unless in cart.
+      if (!isServiceItem(p) && !isStockTrackingDisabled(p) && p.stock_quantity < 1) {
         if (!cart.some(c => c.product.id === p.id)) return false
       }
       const q = search.trim().toLowerCase()
@@ -97,7 +116,7 @@ export function PosPage() {
       }
       return true
     })
-  }, [products, search, bizConfig.isServiceBased, cart])
+  }, [products, search, isService, activeTab, allServices, allPhysical, cart])
 
   // ── Cart helpers ───────────────────────────────────────────────────────────
   function cartQty(productId: string): number {
@@ -109,7 +128,7 @@ export function PosPage() {
     if (!product) return
     setCart(prev => {
       const existing = prev.find(c => c.product.id === productId)
-      const unlimited = bizConfig.isServiceBased || isStockTrackingDisabled(product)
+      const unlimited = isUnlimitedStock(product)
       if (existing) {
         if (!unlimited && existing.quantity >= product.stock_quantity) return prev
         return prev.map(c => c.product.id === productId
@@ -137,7 +156,7 @@ export function PosPage() {
     if (isNaN(n) || n < 1) return
     const product = products.find(p => p.id === productId)
     if (!product) return
-    const unlimited = bizConfig.isServiceBased || isStockTrackingDisabled(product)
+    const unlimited = isUnlimitedStock(product)
     const max = unlimited ? 9999 : product.stock_quantity
     const capped = Math.min(n, max)
     setCart(prev => prev.map(c => c.product.id === productId ? { ...c, quantity: capped } : c))
@@ -263,8 +282,34 @@ export function PosPage() {
 
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
 
-          {/* ── Product search + grid ──────────────────────────────────────── */}
+          {/* ── Product / Service tabs + grid ─────────────────────────── */}
           <div className="flex-1 min-w-0">
+            {/* Tab bar — only shown when both types exist */}
+            {(allServices.length > 0 && allPhysical.length > 0) && (
+              <div className="mb-3 flex rounded-xl border border-border overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('primary')}
+                  className={[
+                    'flex-1 py-2 text-sm font-medium transition-colors',
+                    activeTab === 'primary' ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+                  ].join(' ')}
+                >
+                  {isService ? t('pos.tab.services') : t('pos.tab.products')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('secondary')}
+                  className={[
+                    'flex-1 py-2 text-sm font-medium transition-colors',
+                    activeTab === 'secondary' ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+                  ].join(' ')}
+                >
+                  {isService ? t('pos.tab.products') : t('pos.tab.services')}
+                </button>
+              </div>
+            )}
+
             <Input
               placeholder={t(`businessTypes.posSearchPlaceholder.${effType}`)}
               value={search}
@@ -280,8 +325,8 @@ export function PosPage() {
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {filtered.map(p => {
                   const inCart = cartQty(p.id)
-                  // Stock tracking disabled (sentinel) or service-based = never out of stock
-                  const outOfStock = bizConfig.isServiceBased || isStockTrackingDisabled(p)
+                  const svc = isServiceItem(p)
+                  const outOfStock = svc || isStockTrackingDisabled(p)
                     ? false
                     : p.stock_quantity === 0
                   return (
@@ -303,8 +348,8 @@ export function PosPage() {
                       <span className="mt-2 text-sm font-semibold text-figures text-text">
                         {fmtPrice(p.selling_price)}
                       </span>
-                      {/* Hide stock count for service-based or tracking-disabled items */}
-                      {!bizConfig.isServiceBased && !isStockTrackingDisabled(p) && (
+                      {/* Physical product: show stock count */}
+                      {!svc && !isStockTrackingDisabled(p) && (
                         <span className={[
                           'mt-0.5 text-xs',
                           p.stock_quantity <= 3 ? 'text-warning' : 'text-secondary'
@@ -313,7 +358,8 @@ export function PosPage() {
                           {inCart > 0 && ` · ${t('pos.inCart', { qty: inCart })}`}
                         </span>
                       )}
-                      {bizConfig.isServiceBased && inCart > 0 && (
+                      {/* Service or untracked: show in-cart count only */}
+                      {(svc || isStockTrackingDisabled(p)) && inCart > 0 && (
                         <span className="mt-0.5 text-xs text-secondary">
                           {t('pos.inCart', { qty: inCart })}
                         </span>
@@ -383,7 +429,7 @@ export function PosPage() {
                         <button
                           type="button"
                           onClick={() => addToCart(item.product.id)}
-                          disabled={!bizConfig.isServiceBased && !isStockTrackingDisabled(item.product) && item.quantity >= item.product.stock_quantity}
+                          disabled={!isUnlimitedStock(item.product) && item.quantity >= item.product.stock_quantity}
                           aria-label={t('pos.increase')}
                           className="rounded p-1 text-secondary hover:bg-background hover:text-text disabled:opacity-40"
                         >

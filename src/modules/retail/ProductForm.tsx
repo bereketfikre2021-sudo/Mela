@@ -200,6 +200,7 @@ export function ProductForm({
       expiry_date:         isServiceBased ? null : (expiryDate.trim() || null),
       expiry_warning_days: isServiceBased ? null : (expiryWarn.trim() ? parseInt(expiryWarn) : 30),
       category:            category.trim() || null,
+      is_service:          isServiceBased,
     }
     await onSubmit(input)
   }
