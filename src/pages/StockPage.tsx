@@ -253,7 +253,7 @@ export function StockPage() {
       business_id:     activeBusiness?.id,
       supplier_id:     rstSupplier || null,
       purchase_date:   (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()),
-      notes:           `Restock: ${rstProduct.name}`,
+      notes:           t('inventory.restock.defaultNote', { name: rstProduct.name }),
       idempotency_key: rstKey,
       items:           [{ product_id: rstProduct.id, quantity: qty, unit_cost: cost }],
     }
@@ -352,9 +352,11 @@ export function StockPage() {
         {/* Header */}
         <div className="page-header">
           <div className="page-header-title">
-            <h1 className="heading text-2xl md:text-3xl">{bizConfig.stockPageTitle}</h1>
+            <h1 className="heading text-2xl md:text-3xl">{t(`businessTypes.stockPageTitle.${bizType}`)}</h1>
             <p className="mt-1 text-sm text-secondary">
-              {products.length === 0 ? bizConfig.stockEmptyDesc : `${products.length} ${bizConfig.stockLabel.toLowerCase()}`}
+              {products.length === 0
+                ? t(`businessTypes.stockEmptyDesc.${bizType}`)
+                : `${products.length} ${t(`businessTypes.stockLabel.${bizType}`)}`}
             </p>
           </div>
           <div className="page-header-actions">
@@ -441,7 +443,7 @@ export function StockPage() {
         {products.length === 0 ? (
           <EmptyState icon={AlertTriangle}
             title={bizConfig.isServiceBased ? t('stock.emptyServices') : t('products.empty.title')}
-            description={bizConfig.stockEmptyDesc}
+            description={t(`businessTypes.stockEmptyDesc.${bizType}`)}
             action={
               <Button leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
                 {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}

@@ -1025,7 +1025,8 @@
       "quantity": "Quantity to receive",
       "unitCost": "Unit cost",
       "confirm": "Receive stock",
-      "success": "Stock restocked successfully"
+      "success": "Stock restocked successfully",
+      "defaultNote": "Restock: {{name}}"
     }
   },
   "purchases": {
@@ -1319,6 +1320,62 @@
       "baltina": "Search products…",
       "personal": "Search products…"
     },
+    "stockPageTitle": {
+      "retail": "Products & Stock",
+      "cosmetics": "Products & Stock",
+      "fnb": "Menu",
+      "fastfood": "Menu",
+      "bakery": "Baked Goods & Stock",
+      "service": "Services",
+      "salon": "Services & Pricing",
+      "salon_mens": "Services & Pricing",
+      "salon_womens": "Services & Pricing",
+      "spa": "Services & Pricing",
+      "baltina": "Products & Stock",
+      "personal": "Products"
+    },
+    "stockLabel": {
+      "retail": "products",
+      "cosmetics": "products",
+      "fnb": "menu items",
+      "fastfood": "menu items",
+      "bakery": "baked goods",
+      "service": "services",
+      "salon": "services",
+      "salon_mens": "services",
+      "salon_womens": "services",
+      "spa": "services",
+      "baltina": "products",
+      "personal": "products"
+    },
+    "stockEmptyDesc": {
+      "retail": "Add products to start tracking your stock.",
+      "cosmetics": "Add beauty products to start tracking your stock.",
+      "fnb": "Add menu items to start taking orders.",
+      "fastfood": "Add menu items to start taking orders.",
+      "bakery": "Add baked goods to start tracking what you sell.",
+      "service": "Add your services and prices.",
+      "salon": "Add your services and prices.",
+      "salon_mens": "Add your services and prices.",
+      "salon_womens": "Add your services and prices.",
+      "spa": "Add your services and prices.",
+      "baltina": "Add products to start tracking your stock.",
+      "personal": "Add products to start tracking."
+    },
+    "customersLabel": {
+      "retail": "Customer",
+      "cosmetics": "Customer",
+      "fnb": "Regular",
+      "fastfood": "Customer",
+      "bakery": "Customer",
+      "service": "Client",
+      "salon": "Client",
+      "salon_mens": "Client",
+      "salon_womens": "Client",
+      "spa": "Client",
+      "baltina": "Customer",
+      "personal": "Contact"
+    },
     "subtypes": {
       "service_repairs": "Repairs & Electronics",
       "service_repairs_desc": "Phone, laptop, TV, electrical & plumbing repairs",
@@ -1538,8 +1595,13 @@
         "rejected": "Rejected"
       }
     },
+    "billingCycle": {
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "quarterly": "Quarterly",
+      "biannual": "6 months"
+    },
     "upgradeRequired": "Upgrade required",
-    "reportsUpgradeDesc": "Advanced reports are available on the Premium plan. Upgrade to unlock detailed sales analytics, expense breakdowns and more.",
     "upgradeButton": "Upgrade to Premium",
     "productLimitReached": "Product limit reached. Upgrade to add more products.",
     "customerLimitReached": "Customer limit reached. Upgrade to add more customers.",

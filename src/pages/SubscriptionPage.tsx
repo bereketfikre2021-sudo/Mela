@@ -693,21 +693,17 @@ export function SubscriptionPage() {
                     <TableCell className="whitespace-nowrap text-secondary">
                       {fmtDate(row.submitted_at)}
                     </TableCell>
-                    <TableCell className="font-medium capitalize">
-                      {row.plan}
+                    <TableCell className="font-medium">
+                      {t(`subscription.plan.${row.plan}`, row.plan)}
                     </TableCell>
-                    <TableCell className="hidden capitalize text-secondary sm:table-cell">
-                      {row.billing_cycle}
+                    <TableCell className="hidden text-secondary sm:table-cell">
+                      {t(`subscription.billingCycle.${row.billing_cycle}`, row.billing_cycle)}
                     </TableCell>
                     <TableCell className="text-right text-figures tabular-nums">
                       ETB {row.amount_etb.toLocaleString('en-ET')}
                     </TableCell>
                     <TableCell className="hidden text-secondary md:table-cell">
-                      {row.payment_method === 'telebirr'
-                        ? 'Telebirr'
-                        : row.payment_method === 'cbe_birr'
-                        ? 'CBE Birr'
-                        : t('subscription.form.bankTransfer')}
+                      {t(`pos.payment.${row.payment_method}`, row.payment_method)}
                     </TableCell>
                     <TableCell className="hidden max-w-[120px] truncate text-secondary md:table-cell">
                       {row.transaction_reference}

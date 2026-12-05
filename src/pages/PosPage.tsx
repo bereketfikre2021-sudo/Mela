@@ -513,7 +513,7 @@ export function PosPage() {
           {isService ? (
             <div className="space-y-2">
               <label className="block text-sm font-medium text-text">
-                {bizConfig.customersLabel} <span className="text-xs font-normal text-muted">({t('common.optional')})</span>
+                {t(`businessTypes.customersLabel.${profile?.type ?? 'retail'}`)} <span className="text-xs font-normal text-muted">({t('common.optional')})</span>
               </label>
               <Select
                 options={[

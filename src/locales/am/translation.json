@@ -1004,7 +1004,8 @@
                                       "quantity":  "የሚቀበለው መጠን",
                                       "unitCost":  "የምርት ወጪ",
                                       "confirm":  "ዕቃ ቀበል",
-                                      "success":  "ዕቃ ተሞልቷል"
+                                      "success":  "ዕቃ ተሞልቷል",
+                                      "defaultNote":  "ቀቤ: {{name}}"
                                   }
                   },
     "purchases":  {
@@ -1298,6 +1299,62 @@
                               "baltina":  "ምርቶችን ይፈልጉ…",
                               "personal":  "ምርቶችን ይፈልጉ…"
                           },
+                          "stockPageTitle":  {
+                              "retail":  "ምርቶችና ክምችት",
+                              "cosmetics":  "ምርቶችና ክምችት",
+                              "fnb":  "ምናሌ",
+                              "fastfood":  "ምናሌ",
+                              "bakery":  "የጋገራ ምርቶች",
+                              "service":  "አገልግሎቶች",
+                              "salon":  "አገልግሎቶች እና ዋጋ",
+                              "salon_mens":  "አገልግሎቶች እና ዋጋ",
+                              "salon_womens":  "አገልግሎቶች እና ዋጋ",
+                              "spa":  "አገልግሎቶች እና ዋጋ",
+                              "baltina":  "ምርቶችና ክምችት",
+                              "personal":  "ምርቶች"
+                          },
+                          "stockLabel":  {
+                              "retail":  "ምርቶች",
+                              "cosmetics":  "ምርቶች",
+                              "fnb":  "የምናሌ ዕቃዎች",
+                              "fastfood":  "የምናሌ ዕቃዎች",
+                              "bakery":  "የጋገራ ምርቶች",
+                              "service":  "አገልግሎቶች",
+                              "salon":  "አገልግሎቶች",
+                              "salon_mens":  "አገልግሎቶች",
+                              "salon_womens":  "አገልግሎቶች",
+                              "spa":  "አገልግሎቶች",
+                              "baltina":  "ምርቶች",
+                              "personal":  "ምርቶች"
+                          },
+                          "stockEmptyDesc":  {
+                              "retail":  "ምርቶች ጨምሩ።",
+                              "cosmetics":  "የውበት ምርቶች ጨምሩ።",
+                              "fnb":  "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
+                              "fastfood":  "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
+                              "bakery":  "ምርቶችዎን ያስገቡ።",
+                              "service":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+                              "salon":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+                              "salon_mens":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+                              "salon_womens":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+                              "spa":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+                              "baltina":  "ምርቶች ጨምሩ።",
+                              "personal":  "ምርቶች ጨምሩ።"
+                          },
+                          "customersLabel":  {
+                              "retail":  "ደንበኛ",
+                              "cosmetics":  "ደንበኛ",
+                              "fnb":  "ቋሚ ደንበኛ",
+                              "fastfood":  "ደንበኛ",
+                              "bakery":  "ደንበኛ",
+                              "service":  "ደምበኛ",
+                              "salon":  "ደምበኛ",
+                              "salon_mens":  "ደምበኛ",
+                              "salon_womens":  "ደምበኛ",
+                              "spa":  "ደምበኛ",
+                              "baltina":  "ደንበኛ",
+                              "personal":  "አድራሻ"
+                          },
                           "subtypes":  {
                               "service_repairs":  "ጥገናና ኤሌክትሮኒክስ",
                               "service_repairs_desc":  "ስልክ፣ ላፕቶፕ፣ ቴሌቪዥን፣ ኤሌክትሪክ እና የቧምቧ ጥገና",
@@ -1518,6 +1575,12 @@
                                                            }
                                      },
                          "upgradeRequired":  "ማሻሻያ ያስፈልጋል",
+                         "billingCycle":  {
+                             "monthly":  "ወርሃዊ",
+                             "yearly":  "ዓመታዊ",
+                             "quarterly":  "ሩብ ዓመታዊ",
+                             "biannual":  "6 ወር"
+                         },
                          "reportsUpgradeDesc":  "የላቀ ሪፖርቶች በPremium ዕቅድ ይገኛሉ። ዝርዝር የሽያጭ ትንታኔ፣ የወጪ ክፍፍል እና ተጨማሪ ለማግኘት ያሻሽሉ።",
                          "upgradeButton":  "ወደ Premium አሳድጉ",
                          "productLimitReached":  "የምርት ገደቡ ደርሷል። ተጨማሪ ምርቶች ለማከል ያሻሽሉ።",
