@@ -1302,3 +1302,12 @@ export function getSubtypesForType(type: ParentBusinessType | BusinessType): Sub
   if (type === 'retail')   return RETAIL_SUBTYPES
   return []
 }
+
+/**
+ * When the user picks "Beauty Salon & Spa" (salon_general) on step 1.5,
+ * show this nested picker so they can choose one of the 3 specific salon types.
+ * Returns the 3 specific salon sub-types (not salon_general itself).
+ */
+export const SALON_DETAIL_SUBTYPES: SubtypeConfig[] = SALON_SUBTYPES.filter(
+  s => s.subtype !== 'salon_general'
+)

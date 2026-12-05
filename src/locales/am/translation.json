@@ -30,6 +30,8 @@
                 "newService":  "አዲስ አገልግሎት",
                 "serviceHistory":  "የአገልግሎት ታሪክ",
                 "clients":  "ደንበኞች",
+                "contacts":  "እውቂያዎች",
+                "items":  "ዕቃዎች",
                 "serviceCatalogue":  "አገልግሎቶች",
                 "jobs":  "ሥራዎች",
                 "newJob":  "አዲስ ሥራ",
@@ -1321,6 +1323,10 @@
                                                      "salon":  "ምን ዓይነት የውበት ሥራ ያካሂዳሉ?"
                                                  }
                                    },
+                       "salonDetail":  {
+                                           "title":  "ምን ዓይነት ሳሎን?",
+                                           "subtitle":  "ሳሎንዎን የሚያሳይ ይምረጡ።"
+                                       },
                        "step3":  {
                                      "title":  "ስለእርስዎ",
                                      "subtitle":  "ስለ ባለቤቱ ጥቂት ዝርዝሮች።"

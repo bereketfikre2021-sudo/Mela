@@ -18,20 +18,21 @@ import {
   TYPES_WITH_SUBTYPES,
   getSubtypesForType,
   getSubtypeConfig,
+  SALON_DETAIL_SUBTYPES,
   type Subtype,
 } from '../modules/auth/serviceSubtypes'
 import { supportedLanguages } from '../locales/i18n'
 import type { BusinessInput } from '../modules/auth/types'
 
-// Step 1.5 only exists for types that have sub-types (service, fnb)
-type Step = 1 | 1.5 | 2 | 3
+// Step 1.5 for types with sub-types; step 1.75 for salon detail picker
+type Step = 1 | 1.5 | 1.75 | 2 | 3
 
 const TOTAL_STEPS = 3  // progress bar always shows 3 steps
 
 function ProgressBar({ current, total }: { current: Step; total: number }) {
   const { t } = useTranslation()
-  // Map step 1.5 to progress bar step 1 (still on first stage)
-  const displayStep = current === 1.5 ? 1 : Math.floor(current) as 1 | 2 | 3
+  // Map step 1.5 / 1.75 to progress bar step 1 (still on first stage)
+  const displayStep = (current === 1.5 || current === 1.75) ? 1 : Math.floor(current) as 1 | 2 | 3
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-2">
@@ -98,6 +99,9 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const languageOptions = supportedLanguages.map(l => ({ value: l.code, label: l.label }))
   const hasSubtypes     = TYPES_WITH_SUBTYPES.includes(bizType)
   const subtypeOptions  = getSubtypesForType(bizType)
+  // If the user picks "Beauty Salon & Spa" (salon_general), step 1.75 shows
+  // the 3 nested options. If they pick one of the 3 directly, skip step 1.75.
+  const showSalonDetail = subtype === 'salon_general'
 
   function validateStep2() {
     const next: Record<string, string> = {}
@@ -126,10 +130,18 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
       }
       return
     }
-    if (step === 1.5) { setStep(2); return }
+    if (step === 1.5) {
+      // If Beauty Salon & Spa selected, show the detail sub-picker
+      if (showSalonDetail) {
+        setStep(1.75)
+      } else {
+        setStep(2)
+      }
+      return
+    }
+    if (step === 1.75) { setStep(2); return }
     if (step === 2 && !validateStep2()) return
     if (step === 2) {
-      // Skip step 3 when adding a secondary business — owner details already known
       if (addingNew && existingBusiness) {
         void handleSubmit()
       } else {
@@ -140,9 +152,10 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   }
 
   function back() {
-    if (step === 1.5) { setStep(1); return }
-    if (step === 2)   { setStep(hasSubtypes ? 1.5 : 1); return }
-    if (step === 3)   { setStep(2); return }
+    if (step === 1.5)  { setStep(1); return }
+    if (step === 1.75) { setStep(1.5); return }
+    if (step === 2)    { setStep(showSalonDetail ? 1.75 : hasSubtypes ? 1.5 : 1); return }
+    if (step === 3)    { setStep(2); return }
   }
 
   async function handleSubmit() {
@@ -308,6 +321,68 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {subtypeOptions.map(cfg => {
+              const selected = subtype === cfg.subtype
+              return (
+                <button
+                  key={cfg.subtype}
+                  type="button"
+                  onClick={() => setSubtype(cfg.subtype)}
+                  className={[
+                    'group relative flex items-start gap-4 rounded-xl border p-4 text-left transition-all',
+                    selected
+                      ? 'border-primary bg-primary-soft shadow-sm'
+                      : 'border-border bg-surface hover:border-primary/50 hover:bg-background hover:shadow-sm',
+                  ].join(' ')}
+                >
+                  {selected && (
+                    <span className="absolute top-3 right-3 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
+                      <Check className="h-2.5 w-2.5 text-white" />
+                    </span>
+                  )}
+                  <span className={[
+                    'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                    selected
+                      ? 'bg-primary text-white'
+                      : 'bg-background text-secondary group-hover:bg-primary/10 group-hover:text-primary',
+                  ].join(' ')}>
+                    <cfg.icon className="h-4.5 w-4.5" aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col gap-0.5 pr-5">
+                    <span className={`text-sm font-semibold leading-snug ${selected ? 'text-primary' : 'text-text'}`}>
+                      {t(`businessTypes.subtypes.${cfg.subtype}`)}
+                    </span>
+                    <span className="text-xs text-secondary leading-snug">
+                      {t(`businessTypes.subtypes.${cfg.subtype}_desc`)}
+                    </span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="mt-8 flex gap-3">
+            <Button variant="ghost" size="lg" leadingIcon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
+              {t('common.back')}
+            </Button>
+            <Button size="lg" fullWidth trailingIcon={<ArrowRight className="h-4 w-4" />} onClick={next}>
+              {t('onboarding.pickType.continue')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Step 1.75: Salon detail picker (shown when salon_general chosen) ── */}
+      {step === 1.75 && (
+        <div>
+          <h1 className="text-2xl font-bold text-text">
+            {t('onboarding.salonDetail.title')}
+          </h1>
+          <p className="mt-1 text-sm text-secondary">
+            {t('onboarding.salonDetail.subtitle')}
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {SALON_DETAIL_SUBTYPES.map(cfg => {
               const selected = subtype === cfg.subtype
               return (
                 <button

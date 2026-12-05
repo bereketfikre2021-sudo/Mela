@@ -399,9 +399,7 @@ export function OverviewPage() {
           value={fmtETBCompact(s.totalExpenses)}
         />
 
-        {/* 3. Gross Profit — product businesses with COGS data.
-               When no COGS exists yet, show Pending Revenue instead
-               so the grid always has 4 cards. */}
+        {/* 3. Card 3: Gross Profit (product w/ COGS) | Pending Revenue (product, no COGS) | Clients Owing (service) */}
         {!isPersonal && !bizConfig.isServiceBased ? (
           s.grossProfit !== null ? (
             <StatCard
@@ -424,6 +422,15 @@ export function OverviewPage() {
               hint={t('home.pendingRevenueHint')}
             />
           )
+        ) : !isPersonal && bizConfig.isServiceBased ? (
+          <StatCard
+            icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+            iconBg="bg-warning-soft"
+            iconColor="text-warning"
+            label={t('home.pendingRevenue')}
+            value={s.pendingRevenue > 0 ? fmtETBCompact(s.pendingRevenue) : t('home.noneOutstanding')}
+            hint={t('home.pendingRevenueHint')}
+          />
         ) : null}
 
         {/* 4. Net Profit */}
@@ -724,8 +731,13 @@ export function OverviewPage() {
               { icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' },
               { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.inventory'), route: '/app/inventory' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.customers'), route: '/app/customers' },
+            ] : isPersonal ? [
+              { icon: <TrendingDown className="h-5 w-5" aria-hidden="true" />, label: t('nav.expenses'), route: '/app/expenses' },
+              { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.contacts'), route: '/app/customers' },
+              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.items'), route: '/app/products' },
+              { icon: <BarChart2 className="h-5 w-5" aria-hidden="true" />, label: t('nav.reports'), route: '/app/reports' },
             ] : [
-              { icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('nav.purchases'), route: '/app/purchases' },
+              { icon: <TrendingDown className="h-5 w-5" aria-hidden="true" />, label: t('nav.expenses'), route: '/app/expenses' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.clients'), route: '/app/customers' },
               { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.services'), route: '/app/products' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.staff'), route: '/app/staff' },

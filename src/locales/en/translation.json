@@ -30,6 +30,8 @@
     "newService": "New service",
     "serviceHistory": "Service history",
     "clients": "Clients",
+    "contacts": "Contacts",
+    "items": "Items",
     "serviceCatalogue": "Services",
     "jobs": "Jobs",
     "newJob": "New job",
@@ -1340,6 +1342,10 @@
           "salon":    "What kind of beauty business do you run?"
       }
     },
+    "salonDetail": {
+      "title": "Which type of salon?",
+      "subtitle": "Pick the one that best describes your salon."
+    },
     "step3": {
       "title": "About you",
       "subtitle": "A few details about the owner."
@@ -1642,6 +1648,7 @@
     }
   },
   "notifications": {
+    "title": "Notifications",
     "markAllRead": "Mark all read",
     "unreadCount": "{{count}} unread",
     "delete": "Delete notification",
