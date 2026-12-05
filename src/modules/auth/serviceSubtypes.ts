@@ -1,14 +1,15 @@
 /**
  * Sub-type configuration for onboarding.
  *
- * When a user picks a parent type that has sub-types (service, fnb, retail,
- * fastfood) they see a second picker before the name step. The selected
- * sub-type drives the starter products & expenses seeded at the end.
+ * When a user picks a parent type that has sub-types (retail, fnb, service)
+ * they see a second picker before the name step. The selected sub-type is
+ * persisted on the business record (businesses.subtype) and drives the
+ * effective business config + starter products seeded at the end.
  *
- * The business record always stores the parent BusinessType — sub-types are
- * onboarding-only and need no DB column.
+ * The business record stores the simplified parent type (retail / fnb /
+ * service / personal); the specific choice lives in the subtype.
  */
-import type { BusinessType } from './businessConfig'
+import { getBusinessConfig, type BusinessType, type ParentBusinessType } from './businessConfig'
 import type { ExpenseCategory } from '../expenses/types'
 import {
   // service icons
@@ -21,6 +22,8 @@ import {
   Wheat, Flame, Sandwich, ChefHat, Sunrise, LayoutGrid,
   // salon icons
   Scissors, Heart,
+  // legacy-type icons (bakery / cosmetics / baltina)
+  Croissant, MirrorRound, FlameKindling,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -41,6 +44,7 @@ export type ServiceSubtype =
 export type FnbSubtype =
   | 'fnb_coffeehouse'
   | 'fnb_cafe'
+  | 'fnb_bakery'
 
 export type RetailSubtype =
   | 'retail_grocery'
@@ -49,6 +53,8 @@ export type RetailSubtype =
   | 'retail_clothing'
   | 'retail_hardware'
   | 'retail_general'
+  | 'retail_cosmetics'
+  | 'retail_baltina'
 
 export type FastfoodSubtype =
   | 'fastfood_ethiopian'
@@ -58,16 +64,17 @@ export type FastfoodSubtype =
   | 'fastfood_breakfast'
   | 'fastfood_general'
 
-export type Subtype = ServiceSubtype | FnbSubtype | RetailSubtype | FastfoodSubtype | SalonSubtype
-
 export type SalonSubtype =
   | 'salon_mens'
   | 'salon_womens'
   | 'spa'
+  | 'salon_general'
+
+export type Subtype = ServiceSubtype | FnbSubtype | RetailSubtype | FastfoodSubtype | SalonSubtype
 
 export interface SubtypeConfig {
   subtype:     Subtype
-  parentType:  'service' | 'fnb' | 'retail' | 'fastfood' | 'salon'
+  parentType:  ParentBusinessType
   icon:        LucideIcon
   label:       string
   description: string
@@ -385,6 +392,28 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { title: 'Bank charges',          category: 'bank_charges' },
     ],
   },
+
+  // ── Cosmetics & Beauty Shop (legacy top-level type) ─────────────────────
+  {
+    subtype:     'retail_cosmetics',
+    parentType:  'retail',
+    icon:        MirrorRound,
+    label:       'Cosmetics & Beauty Shop',
+    description: 'Beauty products, skincare & makeup',
+    starterProducts: getBusinessConfig('cosmetics').starterProducts,
+    starterExpenses:  getBusinessConfig('cosmetics').starterExpenses,
+  },
+
+  // ── Baltina / Spice Shop (legacy top-level type) ────────────────────────
+  {
+    subtype:     'retail_baltina',
+    parentType:  'retail',
+    icon:        FlameKindling,
+    label:       'Baltina / Spice Shop',
+    description: 'Spice blends, shiro, berbere & flour mixes',
+    starterProducts: getBusinessConfig('baltina').starterProducts,
+    starterExpenses:  getBusinessConfig('baltina').starterExpenses,
+  },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -396,7 +425,7 @@ const FASTFOOD_SUBTYPES: SubtypeConfig[] = [
   // ── Ethiopian Traditional ───────────────────────────────────────────────
   {
     subtype:     'fastfood_ethiopian',
-    parentType:  'fastfood',
+    parentType:  'fnb',
     icon:        Wheat,
     label:       'Ethiopian Traditional',
     description: 'Injera, wot, tibs, fasting dishes & local staples',
@@ -445,7 +474,7 @@ const FASTFOOD_SUBTYPES: SubtypeConfig[] = [
   // ── Shawarma & Ertib ────────────────────────────────────────────────────
   {
     subtype:     'fastfood_shawarma',
-    parentType:  'fastfood',
+    parentType:  'fnb',
     icon:        Flame,
     label:       'Shawarma & Ertib',
     description: 'Egg, bread, avocado, potato & meat wraps',
@@ -501,7 +530,7 @@ const FASTFOOD_SUBTYPES: SubtypeConfig[] = [
   // ── Burger, Pizza & Sandwiches ─────────────────────────────────────────
   {
     subtype:     'fastfood_burgerandpizza',
-    parentType:  'fastfood',
+    parentType:  'fnb',
     icon:        Sandwich,
     label:       'Burger, Pizza & Sandwiches',
     description: 'Burgers, pizza, sandwiches, wraps, pasta & fast-food meals',
@@ -564,7 +593,7 @@ const FASTFOOD_SUBTYPES: SubtypeConfig[] = [
   // ── Juice House ─────────────────────────────────────────────────────────
   {
     subtype:     'fastfood_juice',
-    parentType:  'fastfood',
+    parentType:  'fnb',
     icon:        ChefHat,
     label:       'Juice House',
     description: 'Fresh juices, smoothies, avocado, mixed fruit & cold drinks',
@@ -620,7 +649,7 @@ const FASTFOOD_SUBTYPES: SubtypeConfig[] = [
   // ── Breakfast Spot ──────────────────────────────────────────────────────
   {
     subtype:     'fastfood_breakfast',
-    parentType:  'fastfood',
+    parentType:  'fnb',
     icon:        Sunrise,
     label:       'Breakfast Spot',
     description: 'Eggs, full breakfast, firfir, fit-fit & morning meals',
@@ -666,7 +695,7 @@ const FASTFOOD_SUBTYPES: SubtypeConfig[] = [
   // ── General Restaurant ──────────────────────────────────────────────────
   {
     subtype:     'fastfood_general',
-    parentType:  'fastfood',
+    parentType:  'fnb',
     icon:        LayoutGrid,
     label:       'General Restaurant',
     description: 'Mixed menu — doesn\'t fit a single style',
@@ -1118,6 +1147,17 @@ const FNB_SUBTYPES: SubtypeConfig[] = [
       { title: 'Bank charges',             category: 'bank_charges'     },
     ],
   },
+
+  // ── Bakery / Pastry (legacy top-level type) ─────────────────────────────
+  {
+    subtype:     'fnb_bakery',
+    parentType:  'fnb',
+    icon:        Croissant,
+    label:       'Bakery / Pastry',
+    description: 'Bread, pastries, cakes & injera',
+    starterProducts: getBusinessConfig('bakery').starterProducts,
+    starterExpenses:  getBusinessConfig('bakery').starterExpenses,
+  },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1125,9 +1165,19 @@ const FNB_SUBTYPES: SubtypeConfig[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SALON_SUBTYPES: SubtypeConfig[] = [
+  // ── Beauty Salon & Spa — general (legacy top-level `salon` type) ────────
+  {
+    subtype:     'salon_general',
+    parentType:  'service',
+    icon:        Scissors,
+    label:       'Beauty Salon & Spa',
+    description: 'Hair, nails, skin, massage & spa treatments',
+    starterProducts: getBusinessConfig('salon').starterProducts,
+    starterExpenses:  getBusinessConfig('salon').starterExpenses,
+  },
   {
     subtype:     'salon_mens',
-    parentType:  'salon',
+    parentType:  'service',
     icon:        Scissors,
     label:       "Men's Barber Shop",
     description: 'Haircut, beard trim, shave & men\'s grooming',
@@ -1155,7 +1205,7 @@ const SALON_SUBTYPES: SubtypeConfig[] = [
   },
   {
     subtype:     'salon_womens',
-    parentType:  'salon',
+    parentType:  'service',
     icon:        Scissors,
     label:       "Women's Beauty Salon",
     description: 'Hair, nails, skin, makeup & beauty treatments',
@@ -1188,7 +1238,7 @@ const SALON_SUBTYPES: SubtypeConfig[] = [
   },
   {
     subtype:     'spa',
-    parentType:  'salon',
+    parentType:  'service',
     icon:        Heart,
     label:       'Spa & Wellness Center',
     description: 'Massage, body treatments, steam bath & relaxation',
@@ -1229,24 +1279,26 @@ export const ALL_RETAIL_SUBTYPES   = RETAIL_SUBTYPES
 export const ALL_FASTFOOD_SUBTYPES = FASTFOOD_SUBTYPES
 export const ALL_SALON_SUBTYPES    = SALON_SUBTYPES
 
+/** Full list of F&B choices: cafés + bakery + restaurant styles. */
+const FNB_ALL_SUBTYPES: SubtypeConfig[] = [...FNB_SUBTYPES, ...FASTFOOD_SUBTYPES]
+
+/** Full list of service choices: professional + salon/spa. */
+const SERVICE_ALL_SUBTYPES: SubtypeConfig[] = [...SERVICE_SUBTYPES, ...SALON_SUBTYPES]
+
 /** Parent types that show a sub-type picker before the name step. */
-export const TYPES_WITH_SUBTYPES: BusinessType[] = ['service', 'fnb', 'retail', 'fastfood', 'salon']
+export const TYPES_WITH_SUBTYPES: ParentBusinessType[] = ['retail', 'fnb', 'service']
 
 export function getSubtypeConfig(subtype: Subtype): SubtypeConfig | undefined {
   return [
-    ...SERVICE_SUBTYPES,
-    ...FNB_SUBTYPES,
+    ...SERVICE_ALL_SUBTYPES,
+    ...FNB_ALL_SUBTYPES,
     ...RETAIL_SUBTYPES,
-    ...FASTFOOD_SUBTYPES,
-    ...SALON_SUBTYPES,
   ].find(s => s.subtype === subtype)
 }
 
-export function getSubtypesForType(type: BusinessType): SubtypeConfig[] {
-  if (type === 'service')  return SERVICE_SUBTYPES
-  if (type === 'fnb')      return FNB_SUBTYPES
+export function getSubtypesForType(type: ParentBusinessType | BusinessType): SubtypeConfig[] {
+  if (type === 'service')  return SERVICE_ALL_SUBTYPES
+  if (type === 'fnb')      return FNB_ALL_SUBTYPES
   if (type === 'retail')   return RETAIL_SUBTYPES
-  if (type === 'fastfood') return FASTFOOD_SUBTYPES
-  if (type === 'salon')    return SALON_SUBTYPES
   return []
 }

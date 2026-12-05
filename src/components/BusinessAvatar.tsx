@@ -8,11 +8,11 @@
  * where the server returns an HTML error page instead of a real image.
  */
 import { useState } from 'react'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import type { Business } from '../modules/auth/types'
 
 interface BusinessAvatarProps {
-  business: Pick<Business, 'name' | 'type' | 'avatar_url'>
+  business: Pick<Business, 'name' | 'type' | 'subtype' | 'avatar_url'>
   size?: 'sm' | 'md' | 'lg' | 'xl'
   className?: string
 }
@@ -25,7 +25,7 @@ const SIZE_MAP = {
 }
 
 export function BusinessAvatar({ business, size = 'md', className = '' }: BusinessAvatarProps) {
-  const config  = getBusinessConfig(business.type)
+  const config  = getBusinessConfig(getEffectiveType(business.type, business.subtype))
   const s       = SIZE_MAP[size]
   const Icon    = config.icon
   const [failed, setFailed] = useState(false)

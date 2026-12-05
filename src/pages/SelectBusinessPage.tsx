@@ -6,6 +6,8 @@ import { Button } from '../design-system/Button'
 import { useAuth } from '../modules/auth/AuthContext'
 import { BusinessAvatar } from '../components/BusinessAvatar'
 import { supabase } from '../lib/supabase'
+import { getEffectiveType } from '../modules/auth/businessConfig'
+import { getSubtypeConfig, type Subtype } from '../modules/auth/serviceSubtypes'
 
 /**
  * SelectBusinessPage
@@ -99,7 +101,9 @@ export function SelectBusinessPage() {
                     )}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-secondary">
-                    {t(`businessTypes.${biz.type}`)}
+                    {biz.subtype
+                      ? t(`businessTypes.subtypes.${biz.subtype}`, getSubtypeConfig(biz.subtype as Subtype)?.label ?? '')
+                      : t(`businessTypes.${getEffectiveType(biz.type, biz.subtype)}`)}
                   </p>
                 </div>
 

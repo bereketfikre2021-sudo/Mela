@@ -163,6 +163,7 @@
                                   "accountName":  "የመለያ ስም",
                                   "accountNameHelper":  "ለዚህ መለያ ስም ይስጡ — ለምሳሌ ስምዎን።",
                                   "businessType":  "የንግድ ዓይነት",
+                                  "businessSubtype":  "የንግድ ምድብ",
                                   "businessTypeHelper":  "ንግድዎን የሚገልጽ ዓይነት ይምረጡ።",
                                   "types":  {
                                                 "retail":  "ሱቅ",
@@ -1157,11 +1158,11 @@
              },
     "businessTypes":  {
                           "retail":  "ሱቅ",
-                          "retail_desc":  "ጥቅልያ፣ ግሮሰሪ፣ ቁሳቁስ",
+                          "retail_desc":  "ግሮሰሪ፣ ልብስ፣ ኤሌክትሮኒክስ፣ ኮስሞቲክስ፣ ባልቲና ያሉ ሱቆች",
                           "cosmetics":  "ኮስሞቲክስ",
                           "cosmetics_desc":  "የቆዳ እንክብካቤ፣ ሜካፕ፣ ውበት",
-                          "fnb":  "ካፌ / ቡናቤት",
-                          "fnb_desc":  "ቡና፣ መጠጦች፣ ጭማቂ እና ቀላል መክሰስ",
+                          "fnb":  "ምግብ እና መጠጥ",
+                          "fnb_desc":  "ሬስቶራንት፣ ካፌ፣ ዳቦ ቤቶች፣ ጭማቂ ቤቶች እና ምግብ",
                           "fastfood":  "ፈጣን ምግብ / ሬስቶራንት",
                           "fastfood_desc":  "ምርኮ ምግብ፣ ቴክ አዌይ",
                           "bakery":  "ዳቦ ቤት / ፓስትሪ",
@@ -1243,6 +1244,8 @@
                               "fnb_coffeehouse_desc":  "ጀበና ቡና፣ ማኪያቶ እና ኤስፕሬሶ",
                               "fnb_cafe":  "ካፌ እና መጠጦች",
                               "fnb_cafe_desc":  "ሙሉ ካፌ — ጭማቂ፣ ስሙዚ፣ ቀላል ምግብ እና መጠጦች",
+                              "fnb_bakery":  "ዳቦ ቤት / ፓስትሪ",
+                              "fnb_bakery_desc":  "ዳቦ፣ ፓስትሪ፣ ኬክ እና እንጀራ",
                               "retail_grocery":  "ግሮሰሪ / ሱፐርማርኬት",
                               "retail_grocery_desc":  "ምግብ፣ መጠጦች፣ የቤት ቁሳቁስ እና የዕለት ፍጆታ",
                               "retail_stationery":  "ቴምብር እና ቢሮ ቁሳቁስ",
@@ -1255,6 +1258,10 @@
                               "retail_hardware_desc":  "መሳሪያዎች፣ ቀለም፣ ቧምቧ፣ ቀፎ፣ ሲሚንቶ",
                               "retail_general":  "ጥቅላዊ ሸቀጣ ሸቀጥ",
                               "retail_general_desc":  "ድብልቅ ምርቶች — አንድ ምድብ ውስጥ የማይወድቅ",
+                              "retail_cosmetics":  "ኮስሞቲክስ እና ውበት ሱቅ",
+                              "retail_cosmetics_desc":  "የውበት ምርቶች፣ የቆዳ እንክብካቤ እና ሜካፕ",
+                              "retail_baltina":  "ባልቲና / ቅመም ሱቅ",
+                              "retail_baltina_desc":  "የቅመም ድብልቆች፣ ሽሮ፣ በርበሬ እና ዱቂት",
                               "fastfood_ethiopian":  "ባህላዊ ምግብ",
                               "fastfood_ethiopian_desc":  "እንጀራ፣ ወጥ፣ ጥብስ፣ የጾም ምግቦች",
                               "fastfood_shawarma":  "ሻዋርማ እና ዕርጢብ",
@@ -1272,7 +1279,9 @@
                               "salon_womens":  "የሴቶች የውበት ሳሎን",
                               "salon_womens_desc":  "ፀጉር፣ ጥፍር፣ ቆዳ፣ ሜካፕ እና ውበት",
                               "spa":  "ስፓ እና ዌልነስ ማዕከል",
-                              "spa_desc":  "ማሳጅ፣ የሰውነት ሕክምና፣ ትፍስት እና ዕረፍት"
+                              "spa_desc":  "ማሳጅ፣ የሰውነት ሕክምና፣ ትፍስት እና ዕረፍት",
+                              "salon_general":  "የውበት ሳሎን እና ስፓ",
+                              "salon_general_desc":  "ፀጉር፣ ጥፍር፣ ቆዳ፣ ማሳጅ እና ስፓ ሕክምና"
                           }
                       },
     "onboarding":  {
@@ -1302,7 +1311,7 @@
                                        "subtitle":  "ሥራዎን የሚገልጸውን ይምረጡ።",
                                        "title":  {
                                                      "service":  "ምን ዓይነት አገልግሎት ይሰጣሉ?",
-                                                     "fnb":  "ምን ዓይነት ካፌ ወይም ቡናቤት ያካሂዳሉ?",
+                                                     "fnb":  "ምን ዓይነት የምግብ እና መጠጥ ንግድ ያካሂዳሉ?",
                                                      "retail":  "ምን ዓይነት ሱቅ ያካሂዳሉ?",
                                                      "fastfood":  "ምን ዓይነት ምግብ ያቀርባሉ?",
                                                      "salon":  "ምን ዓይነት የውበት ሥራ ያካሂዳሉ?"

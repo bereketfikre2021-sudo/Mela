@@ -1,14 +1,18 @@
 /**
  * Auth + business profile domain types.
  */
+import type { BusinessType, ParentBusinessType } from './businessConfig'
 
-export type BusinessType = 'retail' | 'fnb' | 'fastfood' | 'bakery' | 'service' | 'cosmetics' | 'salon' | 'salon_mens' | 'salon_womens' | 'spa' | 'baltina' | 'personal'
+export type { BusinessType, ParentBusinessType }
 
 export interface Business {
   id: string
   owner_id: string
   name: string
-  type: BusinessType
+  /** Simplified parent category (retail / fnb / service / personal) */
+  type: ParentBusinessType
+  /** Specific business choice within the parent category */
+  subtype: string | null
   owner_name: string
   phone: string
   language: 'en' | 'am'
@@ -18,10 +22,10 @@ export interface Business {
   created_at: string
   updated_at: string
 }
-
 export interface BusinessInput {
   name: string
-  type: BusinessType
+  type: ParentBusinessType
+  subtype?: string | null
   owner_name: string
   phone: string
   language: 'en' | 'am'
@@ -29,7 +33,6 @@ export interface BusinessInput {
   avatar_url?: string | null
   show_product_images?: boolean
 }
-
 export interface UserProfile {
   user_id: string
   active_business_id: string | null

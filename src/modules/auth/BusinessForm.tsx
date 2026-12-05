@@ -7,14 +7,15 @@ import { Input } from '../../design-system/Input'
 import { Select, type SelectOption } from '../../design-system/Select'
 import { TimePicker } from '../../design-system/TimePicker'
 import { supportedLanguages } from '../../locales/i18n'
-import { ALL_BUSINESS_TYPES, type BusinessType } from './businessConfig'
+import { ALL_BUSINESS_TYPES, type ParentBusinessType } from './businessConfig'
+import { getSubtypeConfig, getSubtypesForType, type Subtype } from './serviceSubtypes'
 import { BusinessAvatar } from '../../components/BusinessAvatar'
 import type { Business, BusinessInput } from './types'
 
 interface BusinessFormProps {
   mode: 'create' | 'edit'
   initial?: Business
-  preselectedType?: BusinessType
+  preselectedType?: ParentBusinessType
   hasData?: boolean
   /** Called with the input + an optional avatar File to upload */
   onSubmit: (input: BusinessInput, avatarFile?: File) => Promise<void>
@@ -26,9 +27,10 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
   const imgRef      = useRef<HTMLInputElement>(null)
 
   const [name,         setName]        = useState(initial?.name ?? '')
-  const [type,         setType]        = useState<BusinessType>(
-    (initial?.type as BusinessType) ?? preselectedType ?? 'retail'
+  const [type,         setType]        = useState<ParentBusinessType>(
+    (initial?.type as ParentBusinessType) ?? preselectedType ?? 'retail'
   )
+  const [subtype,     setSubtype]    = useState<string | null>(initial?.subtype ?? null)
   const [ownerName,    setOwnerName]   = useState(initial?.owner_name ?? '')
   const [phone,        setPhone]       = useState(initial?.phone ?? '')
   const [language,     setLanguage]    = useState<'en' | 'am'>(
@@ -48,7 +50,20 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
     label: t(`businessTypes.${c.type}`),
   }))
   const languageOptions: SelectOption[] = supportedLanguages.map(l => ({ value: l.code, label: l.label }))
-  const currentTypeLabel = t(`businessTypes.${type}`)
+  const subtypeConf = subtype ? getSubtypeConfig(subtype as Subtype) : undefined
+  const currentTypeLabel = subtypeConf
+    ? t(`businessTypes.subtypes.${subtype}`, subtypeConf.label)
+    : t(`businessTypes.${type}`)
+
+  /** When the parent type changes, reset the subtype to the new parent's default. */
+  function handleTypeChange(nextType: ParentBusinessType) {
+    setType(nextType)
+    const options = getSubtypesForType(nextType)
+    setSubtype(options[0]?.subtype ?? null)
+  }
+
+  const subtypeSelectOptions: SelectOption[] = getSubtypesForType(type)
+    .map(cfg => ({ value: cfg.subtype, label: t(`businessTypes.subtypes.${cfg.subtype}`, cfg.label) }))
 
   function validate(field: string, value: string): string {
     if (field === 'name')      return value.trim().length < 2 ? t('validation.nameMin') : ''
@@ -94,6 +109,7 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
       {
         name:         name.trim(),
         type,
+        subtype,
         owner_name:   effectiveOwnerName.trim(),
         phone:        phone.trim(),
         language,
@@ -104,7 +120,7 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
   }
 
   // Build a preview Business object for the avatar component
-  const previewBusiness = { name: name || 'B', type, avatar_url: avatarPreview }
+  const previewBusiness = { name: name || 'B', type, subtype, avatar_url: avatarPreview }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
@@ -175,12 +191,22 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
             <p className="mt-1.5 text-xs text-secondary">{t('business.form.typeLockedHelper')}</p>
           </div>
         ) : (
-          <Select
-            label={t('business.form.businessType')}
-            options={typeOptions}
-            value={type}
-            onChange={e => setType(e.target.value as BusinessType)}
-          />
+          <div className="flex flex-col gap-4">
+            <Select
+              label={t('business.form.businessType')}
+              options={typeOptions}
+              value={type}
+              onChange={e => handleTypeChange(e.target.value as ParentBusinessType)}
+            />
+            {subtypeSelectOptions.length > 0 && (
+              <Select
+                label={t('business.form.businessSubtype')}
+                options={subtypeSelectOptions}
+                value={subtype ?? ''}
+                onChange={e => setSubtype(e.target.value || null)}
+              />
+            )}
+          </div>
         )
       )}
 

@@ -256,7 +256,7 @@ export function UserDetailPage() {
         </button>
         <div>
           <h1 className="text-xl font-bold text-gray-900">{biz.name}</h1>
-          <p className="text-xs text-gray-400">{biz.owner_name} · {biz.type}</p>
+          <p className="text-xs text-gray-400">{biz.owner_name} · {biz.subtype ?? biz.type}</p>
         </div>
         {sub && <div className="ml-auto"><SubBadge status={sub.status} plan={sub.plan} /></div>}
       </div>
@@ -283,7 +283,7 @@ export function UserDetailPage() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Business details</h2>
           <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             {[
-              ['Owner', biz.owner_name], ['Phone', biz.phone], ['Type', biz.type],
+              ['Owner', biz.owner_name], ['Phone', biz.phone], ['Type', biz.subtype ?? biz.type],
               ['Language', biz.language?.toUpperCase() ?? '—'], ['Closing time', biz.closing_time ?? '—'],
               ['Joined', fmtDate(biz.created_at)],
             ].map(([k, v]) => (

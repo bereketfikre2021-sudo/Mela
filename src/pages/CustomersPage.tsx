@@ -18,7 +18,7 @@ import { createCustomer, deleteCustomer, updateCustomer } from '../modules/custo
 import { useCustomers } from '../modules/customers/useCustomers'
 import type { Customer, CustomerInput } from '../modules/customers/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { friendlyError } from '../lib/errorMessage'
 import { getOutstandingBalances, getSalesByCustomer, recordSalePayment } from '../modules/retail/salesApi'
 import { Breadcrumb } from '../components/Breadcrumb'
@@ -29,7 +29,7 @@ type DialogMode = 'add' | 'edit' | 'delete' | null
 export function CustomersPage() {
   const { t } = useTranslation()
   const { user, profile, activeBusiness } = useAuth()
-  const isService = getBusinessConfig(profile?.type ?? 'retail').isServiceBased
+  const isService = getBusinessConfig(getEffectiveType(profile?.type, profile?.subtype)).isServiceBased
   const { customers, status, errorMessage, reload } = useCustomers()
   const { notify } = useNotification()
   const { canAddCustomer } = useSubscription()

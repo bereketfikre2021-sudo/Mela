@@ -13,7 +13,7 @@ import { useAuth } from '../modules/auth/AuthContext'
 import { createBusiness } from '../modules/auth/api'
 import { friendlyError } from '../lib/errorMessage'
 import { createProduct, getProducts } from '../modules/retail/api'
-import { ALL_BUSINESS_TYPES, getBusinessConfig, type BusinessType } from '../modules/auth/businessConfig'
+import { ALL_BUSINESS_TYPES, getBusinessConfig, getEffectiveType, type ParentBusinessType } from '../modules/auth/businessConfig'
 import {
   TYPES_WITH_SUBTYPES,
   getSubtypesForType,
@@ -81,7 +81,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const existingBusiness = businesses[0] ?? null
 
   const [step,        setStep]       = useState<Step>(1)
-  const [bizType,     setBizType]    = useState<BusinessType>('retail')
+  const [bizType,     setBizType]    = useState<ParentBusinessType>('retail')
   const [subtype,     setSubtype]    = useState<Subtype | null>(null)
   const [bizName,     setBizName]    = useState('')
   const [ownerName,   setOwnerName]  = useState(addingNew ? (existingBusiness?.owner_name ?? '') : '')
@@ -150,14 +150,15 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     if (!user) return
     setSubmitting(true)
 
-    // For types with sub-types: always store the PARENT type in the DB.
-    // The DB `type` column enum only knows the parent types (salon, service, etc.).
-    // The subtype is onboarding-only — it drives starter products, nothing more.
-    const effectiveType = bizType
+    // The business record stores the simplified PARENT type + the specific
+    // subtype. The subtype drives the effective config (labels, defaults,
+    // starter products) everywhere in the app.
+    const effectiveType = getEffectiveType(bizType, subtype)
 
     const input: BusinessInput = {
       name:         bizName.trim(),
-      type:         effectiveType,
+      type:         bizType,
+      subtype:      subtype,
       owner_name:   bizType === 'personal' ? bizName.trim() : ownerName.trim(),
       phone:        phone.trim(),
       language,
@@ -253,7 +254,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                 <button
                   key={config.type}
                   type="button"
-                  onClick={() => setBizType(config.type)}
+                  onClick={() => { setBizType(config.type); setSubtype(null) }}
                   className={[
                     'group relative flex flex-col items-start gap-3 rounded-xl border p-4 text-left transition-all',
                     selected

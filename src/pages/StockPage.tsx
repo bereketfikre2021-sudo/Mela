@@ -30,7 +30,7 @@ import { ProductImport } from '../modules/retail/ProductImport'
 import { MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { isStockTrackingDisabled } from '../modules/retail/types'
 import type { Product, ProductInput } from '../modules/retail/types'
 import type { MovementType } from '../modules/retail/inventoryTypes'
@@ -78,8 +78,9 @@ export function StockPage() {
   const { t }    = useTranslation()
   const navigate = useNavigate()
   const { user, profile, activeBusiness } = useAuth()
-  const bizConfig = getBusinessConfig(profile?.type ?? 'retail')
-  const bizType   = profile?.type ?? 'retail'
+  const effType    = getEffectiveType(profile?.type, profile?.subtype)
+  const bizConfig = getBusinessConfig(effType)
+  const bizType   = effType
   const { isOnline, refreshCount } = useSyncContext()
   const { products, status, errorMessage, reload } = useProducts()
   const { suppliers } = useSuppliers()
@@ -685,7 +686,7 @@ export function StockPage() {
         <ProductForm
           mode="add"
           isServiceBased={addAsService}
-          businessType={profile?.type ?? 'retail'}
+          businessType={bizType}
           onSubmit={handleAdd}
           onCancel={() => setAddOpen(false)}
           submitting={addSubmit}
@@ -771,7 +772,7 @@ export function StockPage() {
             mode="edit"
             initial={editProduct}
             isServiceBased={bizConfig.isServiceBased}
-            businessType={profile?.type ?? 'retail'}
+            businessType={bizType}
             onSubmit={handleEdit}
             onCancel={() => setEditProduct(null)}
             submitting={editSubmit}

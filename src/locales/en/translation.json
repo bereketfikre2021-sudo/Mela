@@ -169,6 +169,7 @@
       "accountNameHelper": "Give this account a name, e.g. your own name.",
       "businessType": "Business type",
       "businessTypeHelper": "Choose what best describes your business.",
+      "businessSubtype": "Business category",
       "types": {
         "retail": "Retail",
         "fnb": "Food & Beverage",
@@ -1175,12 +1176,12 @@
     }
   },
   "businessTypes": {
-    "retail": "Retail shop",
-    "retail_desc": "General merchandise, grocery, stationery",
+    "retail": "Retail",
+    "retail_desc": "Shops & stores — grocery, clothing, electronics, cosmetics, baltina",
     "cosmetics": "Cosmetics",
     "cosmetics_desc": "Beauty products, skincare, makeup",
-    "fnb": "Café / Coffee",
-    "fnb_desc": "Coffee, drinks, juices & light snacks",
+    "fnb": "Food & Beverage",
+    "fnb_desc": "Restaurants, cafés, bakeries, juice houses & food",
     "fastfood": "Fast Food / Restaurant",
     "fastfood_desc": "Meals, local food, takeaway & delivery",
     "bakery": "Bakery / Pastry",
@@ -1262,6 +1263,8 @@
       "fnb_coffeehouse_desc": "Traditional jebena coffee, macchiato & espresso",
       "fnb_cafe": "Café & Drinks",
       "fnb_cafe_desc": "Full café — juices, smoothies, light food & all drinks",
+      "fnb_bakery": "Bakery / Pastry",
+      "fnb_bakery_desc": "Bread, pastries, cakes & injera",
       "retail_grocery": "Grocery & Supermarket",
       "retail_grocery_desc": "Food staples, drinks, household & daily essentials",
       "retail_stationery": "Stationery & Office Supply",
@@ -1274,6 +1277,10 @@
       "retail_hardware_desc": "Tools, paint, pipes, nails, cement & construction supplies",
       "retail_general": "General Merchandise",
       "retail_general_desc": "Mixed goods — doesn't fit a single category",
+      "retail_cosmetics": "Cosmetics & Beauty Shop",
+      "retail_cosmetics_desc": "Beauty products, skincare & makeup",
+      "retail_baltina": "Baltina / Spice Shop",
+      "retail_baltina_desc": "Spice blends, shiro, berbere & flour mixes",
       "fastfood_ethiopian": "Ethiopian Traditional",
       "fastfood_ethiopian_desc": "Injera, wot, tibs, fasting dishes & local staples",
       "fastfood_shawarma": "Shawarma & Ertib",
@@ -1291,7 +1298,9 @@
       "salon_womens": "Women's Beauty Salon",
       "salon_womens_desc": "Hair, nails, skin, makeup & beauty treatments",
       "spa": "Spa & Wellness Center",
-      "spa_desc": "Massage, body treatments, steam bath & relaxation"
+      "spa_desc": "Massage, body treatments, steam bath & relaxation",
+      "salon_general": "Beauty Salon & Spa",
+      "salon_general_desc": "Hair, nails, skin, massage & spa treatments"
     }
   },
   "onboarding": {
@@ -1321,7 +1330,7 @@
       "subtitle": "Pick the one that best matches what you do.",
       "title": {
         "service":  "What kind of services do you offer?",
-        "fnb":      "What kind of coffee or café do you run?",
+        "fnb":      "What kind of food & drink business do you run?",
         "retail":   "What kind of shop do you run?",
         "fastfood": "What kind of food do you serve?",
           "salon":    "What kind of beauty business do you run?"

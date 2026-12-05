@@ -32,6 +32,44 @@ export type BusinessType =
   | 'baltina'
   | 'personal'
 
+/**
+ * Simplified parent categories shown at onboarding.
+ * The business record stores one of these in `businesses.type`;
+ * the specific choice lives in `businesses.subtype`.
+ */
+export type ParentBusinessType = 'retail' | 'fnb' | 'service' | 'personal'
+
+/**
+ * Legacy per-type configs are kept as *effective* configs: they drive
+ * labels, defaults and starter data, resolved from (parent type, subtype).
+ */
+const SUBTYPE_EFFECTIVE: Record<string, BusinessType> = {
+  fnb_bakery:      'bakery',
+  retail_cosmetics:'cosmetics',
+  retail_baltina:  'baltina',
+  salon_general:   'salon',
+  salon_mens:      'salon_mens',
+  salon_womens:    'salon_womens',
+  spa:             'spa',
+}
+
+/** Resolve the effective (legacy) business type from parent type + subtype. */
+export function getEffectiveType(
+  type:    string | null | undefined,
+  subtype: string | null | undefined,
+): BusinessType {
+  if (subtype) {
+    const exact = SUBTYPE_EFFECTIVE[subtype]
+    if (exact) return exact
+    if (subtype.startsWith('fastfood_')) return 'fastfood'
+    if (subtype.startsWith('retail_'))   return 'retail'
+    if (subtype.startsWith('fnb_'))      return 'fnb'
+    if (subtype.startsWith('service_'))  return 'service'
+  }
+  const t = (type ?? 'retail') as BusinessType
+  return CONFIGS[t] ? t : 'retail'
+}
+
 export interface StarterExpense {
   title:    string
   category: ExpenseCategory
@@ -68,8 +106,8 @@ const CONFIGS: Record<BusinessType, BusinessConfig> = {
   retail: {
     type:                 'retail',
     icon:                 ShoppingBag,
-    label:                'Retail shop',
-    description:          'General merchandise, grocery, stationery',
+    label:                'Retail',
+    description:          'Shops & stores — grocery, clothing, electronics, cosmetics, baltina',
     newSaleLabel:         'New sale',
     stockLabel:           'Products',
     stockLabelKey:        'nav.products',
@@ -177,8 +215,8 @@ const CONFIGS: Record<BusinessType, BusinessConfig> = {
   fnb: {
     type:                 'fnb',
     icon:                 Coffee,
-    label:                'Café / Coffee',
-    description:          'Coffee, drinks, juices & light snacks',
+    label:                'Food & Beverage',
+    description:          'Restaurants, cafés, bakeries, juice houses & food',
     newSaleLabel:         'New order',
     stockLabel:           'Menu items',
     stockLabelKey:        'nav.menu',
@@ -361,7 +399,7 @@ const CONFIGS: Record<BusinessType, BusinessConfig> = {
     type:                 'service',
     icon:                 Wrench,
     label:                'Services',
-    description:          'Repairs, professional & skilled services',
+    description:          'Repairs, salons, spa & professional services',
     newSaleLabel:         'Record service',
     stockLabel:           'Services',
     stockLabelKey:        'nav.services',
@@ -787,6 +825,16 @@ export function getBusinessConfig(type: string): BusinessConfig {
   return CONFIGS[type as BusinessType] ?? CONFIGS.retail
 }
 
-export const ALL_BUSINESS_TYPES = Object.values(CONFIGS).filter(
-  c => c.type !== 'salon_mens' && c.type !== 'salon_womens' && c.type !== 'spa'
-)
+/** Raw per-type configs, keyed by effective type (used by sub-type configs). */
+export const ALL_TYPE_CONFIGS: Record<BusinessType, BusinessConfig> = CONFIGS
+
+/**
+ * Main categories shown at onboarding — the 4 simplified parents.
+ * Ordered: Retail, Food & Beverage, Services, Personal.
+ */
+export const ALL_BUSINESS_TYPES: (Omit<BusinessConfig, 'type'> & { type: ParentBusinessType })[] = [
+  { ...CONFIGS.retail,   type: 'retail'  },
+  { ...CONFIGS.fnb,      type: 'fnb'     },
+  { ...CONFIGS.service,  type: 'service' },
+  { ...CONFIGS.personal, type: 'personal' },
+]

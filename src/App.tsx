@@ -19,7 +19,7 @@ import { SyncProvider } from './context/SyncContext'
 import { SubscriptionProvider } from './modules/subscriptions/SubscriptionContext'
 import { StaffProvider } from './modules/staff/StaffContext'
 import { AppNotificationProvider } from './modules/notifications/NotificationContext'
-import { getBusinessConfig } from './modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from './modules/auth/businessConfig'
 import { TourOverlay } from './components/TourOverlay'
 
 import { lazy, Suspense } from 'react'
@@ -104,8 +104,9 @@ function AppRoutes() {
   const { t }           = useTranslation()
   const navigate        = useNavigate()
   const { status, profile } = useAuth()
-  const bizConfig = getBusinessConfig(profile?.type ?? 'retail')
-  const isService = bizConfig.isServiceBased
+  const effType    = getEffectiveType(profile?.type, profile?.subtype)
+  const bizConfig  = getBusinessConfig(effType)
+  const isService  = bizConfig.isServiceBased
 
   /**
    * Product businesses:
@@ -114,8 +115,8 @@ function AppRoutes() {
    * Service businesses: Home | Sales | Expenses | Services | Clients | Reports
    * Personal:           Home | Income | Expenses | Contacts | Reports
    */
-  const isFnbOrBakery = profile?.type === 'fnb' || profile?.type === 'bakery' || profile?.type === 'fastfood'
-  const isPersonal    = profile?.type === 'personal'
+  const isFnbOrBakery = effType === 'fnb' || effType === 'bakery' || effType === 'fastfood'
+  const isPersonal    = effType === 'personal'
 
   const appNav: NavItem[] = isPersonal ? [
     { id: '/app',          label: t('nav.home'),     icon: Home         },

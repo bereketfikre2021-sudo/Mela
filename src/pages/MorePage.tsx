@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { BarChart2, ClipboardList, History } from 'lucide-react'
 
 import { useAuth } from '../modules/auth/AuthContext'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 
 interface TileProps {
   icon: React.ReactNode
@@ -38,7 +38,7 @@ export function MorePage() {
   const { t }       = useTranslation()
   const navigate    = useNavigate()
   const { profile } = useAuth()
-  const bizConfig   = getBusinessConfig(profile?.type ?? 'retail')
+  const bizConfig   = getBusinessConfig(getEffectiveType(profile?.type, profile?.subtype))
   const isService   = bizConfig.isServiceBased
 
   const tiles = [

@@ -36,7 +36,7 @@ import { Button } from '../design-system/Button'
 import { Skeleton } from '../design-system/LoadingState'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { useAuth } from '../modules/auth/AuthContext'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { type FinancialSummary, getFinancialSummary } from '../modules/overview/financials'
 import { periodRange } from '../modules/overview/dateRange'
 import { useProducts } from '../modules/retail/useProducts'
@@ -162,10 +162,11 @@ export function OverviewPage() {
   const { t }    = useTranslation()
   const navigate = useNavigate()
   const { profile, activeBusiness, user } = useAuth()
-  const bizConfig = getBusinessConfig(profile?.type ?? 'retail')
+  const effType    = getEffectiveType(profile?.type, profile?.subtype)
+  const bizConfig = getBusinessConfig(effType)
   const { products } = useProducts()
 
-  const isPersonal = profile?.type === 'personal'
+  const isPersonal = effType === 'personal'
 
   const [summary,    setSummary]    = useState<FinancialSummary | null>(null)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
@@ -710,7 +711,7 @@ export function OverviewPage() {
       <Button fullWidth size="lg"
         leadingIcon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
         onClick={() => navigate('/app/pos')}>
-        {t(`businessTypes.newSaleLabel.${profile?.type ?? 'retail'}`)}
+        {t(`businessTypes.newSaleLabel.${effType}`)}
       </Button>
       <div className="space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">{t('home.otherOptions')}</h2>

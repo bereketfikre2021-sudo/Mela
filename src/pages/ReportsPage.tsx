@@ -11,7 +11,7 @@ import { type Period, periodRange } from '../modules/overview/dateRange'
 import { type ReportData, getReportData } from '../modules/reports/reportData'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useAuth } from '../modules/auth/AuthContext'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { Breadcrumb } from '../components/Breadcrumb'
 
 // ── Formatting ────────────────────────────────────────────────────────────────
@@ -123,8 +123,9 @@ export function ReportsPage() {
   const { hasAdvancedReports } = useSubscription()
   const navigate            = useNavigate()
   const { profile }         = useAuth()
-  const isService           = getBusinessConfig(profile?.type ?? 'retail').isServiceBased
-  const isPersonal          = profile?.type === 'personal'
+  const effType              = getEffectiveType(profile?.type, profile?.subtype)
+  const isService           = getBusinessConfig(effType).isServiceBased
+  const isPersonal          = effType === 'personal'
   const { activeBusiness }  = useAuth()
 
   const [period,     setPeriod]     = useState<Period>('month')

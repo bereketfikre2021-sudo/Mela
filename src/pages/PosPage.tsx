@@ -13,7 +13,7 @@ import { useAuth } from '../modules/auth/AuthContext'
 import { completeSale } from '../modules/retail/salesApi'
 import { enqueueSale } from '../lib/offlineQueue'
 import { useSyncContext } from '../context/SyncContext'
-import { getBusinessConfig } from '../modules/auth/businessConfig'
+import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { friendlyError } from '../lib/errorMessage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useCustomers } from '../modules/customers/useCustomers'
@@ -37,7 +37,8 @@ function fmtPrice(n: number) {
 export function PosPage() {
   const { t } = useTranslation()
   const { user, profile, activeBusiness } = useAuth()
-  const bizConfig = getBusinessConfig(profile?.type ?? 'retail')
+  const effType    = getEffectiveType(profile?.type, profile?.subtype)
+  const bizConfig = getBusinessConfig(effType)
   const isService = bizConfig.isServiceBased
   const { products, status, reload: reloadProducts } = useProducts()
   const { customers } = useCustomers()
@@ -265,10 +266,10 @@ export function PosPage() {
           {/* ── Product search + grid ──────────────────────────────────────── */}
           <div className="flex-1 min-w-0">
             <Input
-              placeholder={t(`businessTypes.posSearchPlaceholder.${profile?.type ?? 'retail'}`)}
+              placeholder={t(`businessTypes.posSearchPlaceholder.${effType}`)}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              aria-label={t(`businessTypes.posSearchPlaceholder.${profile?.type ?? 'retail'}`)}
+              aria-label={t(`businessTypes.posSearchPlaceholder.${effType}`)}
             />
 
             {filtered.length === 0 ? (
@@ -330,7 +331,7 @@ export function PosPage() {
               {/* Cart header */}
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <span className="text-sm font-semibold text-text">
-                  {t(`businessTypes.posCartLabel.${profile?.type ?? 'retail'}`)}
+                  {t(`businessTypes.posCartLabel.${effType}`)}
                   {cart.length > 0 && (
                     <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">
                       {cart.length}

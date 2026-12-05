@@ -82,6 +82,7 @@ export function EditBusinessProfilePage() {
     const basePatch: Partial<BusinessInput> = {
       name:         input.name,
       type:         input.type,
+      subtype:      input.subtype,
       owner_name:   input.owner_name,
       phone:        input.phone,
       language:     input.language,

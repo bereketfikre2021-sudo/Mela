@@ -39,7 +39,8 @@ import {
   reactivateStaff,
   updateStaffPermissions,
 } from '../modules/staff/api'
-import { ALL_PERMISSIONS as _ALL_PERMISSIONS, getDefaultPermissions, getRolesForType, getPermissionsForType, hashPin } from '../modules/staff/permissions'
+import { getDefaultPermissions, getRolesForType, getPermissionsForType, hashPin } from '../modules/staff/permissions'
+import { getEffectiveType } from '../modules/auth/businessConfig'
 import type { ActivityLogEntry, StaffMember, StaffPermissions, StaffRole } from '../modules/staff/types'
 
 type DialogMode = 'add' | 'editPerms' | 'delete' | null
@@ -258,7 +259,7 @@ export function StaffPage() {
     void load()
   }
 
-  const bizType        = profile?.type ?? 'retail'
+  const bizType        = getEffectiveType(profile?.type, profile?.subtype)
   const availableRoles = getRolesForType(bizType)
   const availablePerms = getPermissionsForType(bizType)
   const activeCount    = staffList.filter(s => s.status === 'active').length

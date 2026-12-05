@@ -12,6 +12,7 @@ export interface AdminBusiness {
   owner_id: string
   name: string
   type: string
+  subtype?: string | null
   owner_name: string
   phone: string
   language: string

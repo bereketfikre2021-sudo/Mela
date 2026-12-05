@@ -36,7 +36,7 @@ const STOCK_ONLY_PERMISSIONS: PermissionKey[] = [
 
 /** Returns the permissions relevant for a given business type */
 export function getPermissionsForType(type: BusinessType | string): PermissionKey[] {
-  const isService = ['service', 'salon', 'salon_mens', 'salon_womens', 'spa'].includes(type)
+  const isService = type === 'service'
   const isPersonal = type === 'personal'
   if (isPersonal) return ['manage_expenses', 'view_reports']
   if (isService) return ALL_PERMISSIONS.filter(p => !STOCK_ONLY_PERMISSIONS.includes(p))
@@ -45,7 +45,7 @@ export function getPermissionsForType(type: BusinessType | string): PermissionKe
 
 /** Returns the roles relevant for a given business type */
 export function getRolesForType(type: BusinessType | string): StaffRole[] {
-  const isService = ['service', 'salon', 'salon_mens', 'salon_womens', 'spa'].includes(type)
+  const isService = type === 'service'
   const isPersonal = type === 'personal'
   if (isPersonal) return ['accountant']
   if (isService) {
