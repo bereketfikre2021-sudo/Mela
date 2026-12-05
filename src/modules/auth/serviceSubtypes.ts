@@ -88,6 +88,28 @@ export interface SubtypeConfig {
 
 const RETAIL_SUBTYPES: SubtypeConfig[] = [
 
+  // ── Cosmetics & Beauty Shop — most accessed, top of list ────────────────
+  {
+    subtype:     'retail_cosmetics',
+    parentType:  'retail',
+    icon:        MirrorRound,
+    label:       'Cosmetics & Beauty Shop',
+    description: 'Beauty products, skincare & makeup',
+    starterProducts: getBusinessConfig('cosmetics').starterProducts,
+    starterExpenses:  getBusinessConfig('cosmetics').starterExpenses,
+  },
+
+  // ── Baltina / Spice Shop — most accessed, top of list ───────────────────
+  {
+    subtype:     'retail_baltina',
+    parentType:  'retail',
+    icon:        FlameKindling,
+    label:       'Baltina / Spice Shop',
+    description: 'Spice blends, shiro, berbere & flour mixes',
+    starterProducts: getBusinessConfig('baltina').starterProducts,
+    starterExpenses:  getBusinessConfig('baltina').starterExpenses,
+  },
+
   // ── Grocery / Supermarket ───────────────────────────────────────────────
   {
     subtype:     'retail_grocery',
@@ -391,28 +413,6 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { title: 'Marketing',             category: 'marketing'    },
       { title: 'Bank charges',          category: 'bank_charges' },
     ],
-  },
-
-  // ── Cosmetics & Beauty Shop (legacy top-level type) ─────────────────────
-  {
-    subtype:     'retail_cosmetics',
-    parentType:  'retail',
-    icon:        MirrorRound,
-    label:       'Cosmetics & Beauty Shop',
-    description: 'Beauty products, skincare & makeup',
-    starterProducts: getBusinessConfig('cosmetics').starterProducts,
-    starterExpenses:  getBusinessConfig('cosmetics').starterExpenses,
-  },
-
-  // ── Baltina / Spice Shop (legacy top-level type) ────────────────────────
-  {
-    subtype:     'retail_baltina',
-    parentType:  'retail',
-    icon:        FlameKindling,
-    label:       'Baltina / Spice Shop',
-    description: 'Spice blends, shiro, berbere & flour mixes',
-    starterProducts: getBusinessConfig('baltina').starterProducts,
-    starterExpenses:  getBusinessConfig('baltina').starterExpenses,
   },
 ]
 
@@ -1282,8 +1282,8 @@ export const ALL_SALON_SUBTYPES    = SALON_SUBTYPES
 /** Full list of F&B choices: cafés + bakery + restaurant styles. */
 const FNB_ALL_SUBTYPES: SubtypeConfig[] = [...FNB_SUBTYPES, ...FASTFOOD_SUBTYPES]
 
-/** Full list of service choices: professional + salon/spa. */
-const SERVICE_ALL_SUBTYPES: SubtypeConfig[] = [...SERVICE_SUBTYPES, ...SALON_SUBTYPES]
+/** Full list of service choices: salon/spa first (most accessed), then professional services. */
+const SERVICE_ALL_SUBTYPES: SubtypeConfig[] = [...SALON_SUBTYPES, ...SERVICE_SUBTYPES]
 
 /** Parent types that show a sub-type picker before the name step. */
 export const TYPES_WITH_SUBTYPES: ParentBusinessType[] = ['retail', 'fnb', 'service']

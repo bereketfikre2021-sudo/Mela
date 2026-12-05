@@ -1,55 +1,13 @@
 /**
  * Personal module — IndexedDB storage for Tasks and Goals.
  *
- * Extends the existing mela_offline database (bumps to version 3).
- * All records are scoped by owner_id so multi-user devices work correctly.
+ * Uses the shared openDB() from lib/db.ts (the single owner of the
+ * mela_offline database connection). The tasks and goals object stores
+ * are created there as part of the v3 upgrade so there is never a
+ * competing open connection that would block the upgrade.
  */
+import { openDB } from '../../lib/db'
 import type { Goal, GoalInput, Task, TaskInput } from './types'
-
-const DB_NAME    = 'mela_offline'
-const DB_VERSION = 3
-
-let _db: IDBDatabase | null = null
-
-function openDB(): Promise<IDBDatabase> {
-  if (_db && _db.version >= DB_VERSION) return Promise.resolve(_db)
-  _db = null
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION)
-    req.onupgradeneeded = e => {
-      const db = (e.target as IDBOpenDBRequest).result
-      // Preserve existing stores from v1 and v2
-      if (!db.objectStoreNames.contains('cache')) {
-        db.createObjectStore('cache')
-      }
-      if (!db.objectStoreNames.contains('queue')) {
-        const qs = db.createObjectStore('queue', { keyPath: 'id' })
-        qs.createIndex('by_status', 'status', { unique: false })
-      }
-      if (!db.objectStoreNames.contains('notifications')) {
-        const ns = db.createObjectStore('notifications', { keyPath: 'id' })
-        ns.createIndex('by_created', 'created_at', { unique: false })
-        ns.createIndex('by_read', 'read', { unique: false })
-      }
-      // New v3 stores
-      if (!db.objectStoreNames.contains('tasks')) {
-        const ts = db.createObjectStore('tasks', { keyPath: 'id' })
-        ts.createIndex('by_owner', 'owner_id', { unique: false })
-        ts.createIndex('by_due', 'due_date', { unique: false })
-      }
-      if (!db.objectStoreNames.contains('goals')) {
-        const gs = db.createObjectStore('goals', { keyPath: 'id' })
-        gs.createIndex('by_owner', 'owner_id', { unique: false })
-        gs.createIndex('by_target', 'target_date', { unique: false })
-      }
-    }
-    req.onsuccess = e => {
-      _db = (e.target as IDBOpenDBRequest).result
-      resolve(_db)
-    }
-    req.onerror = () => reject(req.error)
-  })
-}
 
 function now(): string { return new Date().toISOString() }
 function uuid(): string { return crypto.randomUUID() }

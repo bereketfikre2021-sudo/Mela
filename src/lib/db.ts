@@ -2,12 +2,15 @@
  * Minimal IndexedDB wrapper — no dependencies.
  *
  * Stores:
- *  - "cache"  : keyed read-cache (products, profile, recent sales/expenses)
- *  - "queue"  : offline write queue (pending transactions)
+ *  - "cache"         : keyed read-cache (products, profile, recent sales/expenses)
+ *  - "queue"         : offline write queue (pending transactions)
+ *  - "notifications" : in-app notification log
+ *  - "tasks"         : personal tasks (v3+)
+ *  - "goals"         : personal goals  (v3+)
  */
 
-const DB_NAME    = 'mela_offline'
-const DB_VERSION = 1
+export const DB_NAME    = 'mela_offline'
+export const DB_VERSION = 3
 
 export type QueueStatus = 'pending' | 'syncing' | 'done' | 'failed'
 
@@ -23,18 +26,37 @@ export interface QueueItem {
 
 let _db: IDBDatabase | null = null
 
-function openDB(): Promise<IDBDatabase> {
-  if (_db) return Promise.resolve(_db)
+export function openDB(): Promise<IDBDatabase> {
+  if (_db && _db.version >= DB_VERSION) return Promise.resolve(_db)
+  _db = null
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION)
     req.onupgradeneeded = e => {
       const db = (e.target as IDBOpenDBRequest).result
+      // v1 stores
       if (!db.objectStoreNames.contains('cache')) {
-        db.createObjectStore('cache')                         // key-value
+        db.createObjectStore('cache')
       }
       if (!db.objectStoreNames.contains('queue')) {
         const qs = db.createObjectStore('queue', { keyPath: 'id' })
         qs.createIndex('by_status', 'status', { unique: false })
+      }
+      // v2 stores
+      if (!db.objectStoreNames.contains('notifications')) {
+        const ns = db.createObjectStore('notifications', { keyPath: 'id' })
+        ns.createIndex('by_created', 'created_at', { unique: false })
+        ns.createIndex('by_read', 'read', { unique: false })
+      }
+      // v3 stores
+      if (!db.objectStoreNames.contains('tasks')) {
+        const ts = db.createObjectStore('tasks', { keyPath: 'id' })
+        ts.createIndex('by_owner', 'owner_id', { unique: false })
+        ts.createIndex('by_due', 'due_date', { unique: false })
+      }
+      if (!db.objectStoreNames.contains('goals')) {
+        const gs = db.createObjectStore('goals', { keyPath: 'id' })
+        gs.createIndex('by_owner', 'owner_id', { unique: false })
+        gs.createIndex('by_target', 'target_date', { unique: false })
       }
     }
     req.onsuccess = e => {
