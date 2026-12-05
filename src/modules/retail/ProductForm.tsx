@@ -8,6 +8,7 @@ import { Select, type SelectOption } from '../../design-system/Select'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
 import { getCategoriesForType } from './productCategories'
+import { compressImage } from '../../lib/imageCompress'
 import type { Product, ProductInput } from './types'
 
 // ── Simple barcode input ───────────────────────────────────────────────────────
@@ -143,10 +144,20 @@ export function ProductForm({
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    setImageFile(file)
-    setImagePreview(URL.createObjectURL(file))
-    setImageUrl('')
-    setErrors(prev => ({ ...prev, image: '' }))
+    // Compress immediately so the preview and upload both use the optimised file.
+    // compressImage is async but fast (< 100 ms on mobile for typical photos).
+    compressImage(file).then(compressed => {
+      setImageFile(compressed)
+      setImagePreview(URL.createObjectURL(compressed))
+      setImageUrl('')
+      setErrors(prev => ({ ...prev, image: '' }))
+    }).catch(() => {
+      // Fallback: use original if compression fails for any reason
+      setImageFile(file)
+      setImagePreview(URL.createObjectURL(file))
+      setImageUrl('')
+      setErrors(prev => ({ ...prev, image: '' }))
+    })
   }
 
   function clearImage() {

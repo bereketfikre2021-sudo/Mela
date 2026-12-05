@@ -4,6 +4,7 @@ import { Camera, X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { compressImage } from '../../lib/imageCompress'
 import { Select, type SelectOption } from '../../design-system/Select'
 import { TimePicker } from '../../design-system/TimePicker'
 import { supportedLanguages } from '../../locales/i18n'
@@ -79,14 +80,18 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    // 2 MB limit
     if (file.size > 2 * 1024 * 1024) {
       setErrors(prev => ({ ...prev, avatar: t('business.form.avatarSizeError') }))
       return
     }
     setErrors(prev => ({ ...prev, avatar: '' }))
-    setAvatarFile(file)
-    setAvatarPreview(URL.createObjectURL(file))
+    compressImage(file).then(compressed => {
+      setAvatarFile(compressed)
+      setAvatarPreview(URL.createObjectURL(compressed))
+    }).catch(() => {
+      setAvatarFile(file)
+      setAvatarPreview(URL.createObjectURL(file))
+    })
   }
 
   function removeAvatar() {
