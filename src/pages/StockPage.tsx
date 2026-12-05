@@ -452,7 +452,7 @@ export function StockPage() {
           <p className="text-center text-sm text-secondary py-8">{t('contacts.noResults')}</p>
         ) : (
           <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
-            {/* Bulk mode: select all / deselect all bar */}
+            {/* Select all / deselect all bar */}
             {bulkMode && (
               <div className="flex items-center gap-3 bg-background px-4 py-2 text-sm">
                 <button type="button"
@@ -466,6 +466,21 @@ export function StockPage() {
                 </button>
                 {selectedIds.size > 0 && (
                   <span className="text-secondary">{selectedIds.size} {t('stock.selected')}</span>
+                )}
+                {/* Inline actions — visible immediately when items selected */}
+                {selectedIds.size > 0 && (
+                  <div className="ml-auto flex items-center gap-2">
+                    <Button size="sm" variant="secondary"
+                      leadingIcon={<Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                      onClick={() => void handleBulkDuplicate()}>
+                      {t('stock.duplicate')}
+                    </Button>
+                    <Button size="sm" variant="danger"
+                      leadingIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                      onClick={() => void handleBulkDelete()}>
+                      {t('common.delete')}
+                    </Button>
+                  </div>
                 )}
               </div>
             )}
@@ -638,23 +653,6 @@ export function StockPage() {
 
         {/* [products management link removed — edit/delete now inline] */}
 
-        {/* Bulk action bar — shown when items are selected */}
-        {bulkMode && selectedIds.size > 0 && (
-          <div className="sticky bottom-20 md:bottom-4 flex items-center justify-center gap-2 z-20">
-            <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-lg">
-              <Button size="sm" variant="secondary"
-                leadingIcon={<Copy className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => void handleBulkDuplicate()}>
-                {t('stock.duplicate')} ({selectedIds.size})
-              </Button>
-              <Button size="sm" variant="danger"
-                leadingIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => void handleBulkDelete()}>
-                {t('common.delete')} ({selectedIds.size})
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* ── Add product/service dialog ─────────────────────────────────────── */}
