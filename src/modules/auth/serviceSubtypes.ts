@@ -1282,8 +1282,16 @@ export const ALL_SALON_SUBTYPES    = SALON_SUBTYPES
 /** Full list of F&B choices: cafés + bakery + restaurant styles. */
 const FNB_ALL_SUBTYPES: SubtypeConfig[] = [...FNB_SUBTYPES, ...FASTFOOD_SUBTYPES]
 
-/** Full list of service choices: salon/spa first (most accessed), then professional services. */
-const SERVICE_ALL_SUBTYPES: SubtypeConfig[] = [...SALON_SUBTYPES, ...SERVICE_SUBTYPES]
+/**
+ * Service sub-type list shown in step 1.5.
+ * salon_general appears as ONE entry — "Beauty Salon & Spa".
+ * When chosen it expands to 3 specific options in step 1.75.
+ * salon_mens / salon_womens / spa are NOT shown here directly.
+ */
+const SERVICE_ALL_SUBTYPES: SubtypeConfig[] = [
+  SALON_SUBTYPES.find(s => s.subtype === 'salon_general')!,
+  ...SERVICE_SUBTYPES,
+]
 
 /** Parent types that show a sub-type picker before the name step. */
 export const TYPES_WITH_SUBTYPES: ParentBusinessType[] = ['retail', 'fnb', 'service']

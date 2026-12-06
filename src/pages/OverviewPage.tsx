@@ -526,11 +526,11 @@ export function OverviewPage() {
 
       {/* ── In-app notification cards ────────────────────────────────────────── */}
 
-      {/* Daily summary card (shown after closing time) */}
+      {/* Daily Report card (shown after closing time) */}
       {latestSummary && (
         <button
           type="button"
-          onClick={() => navigate('/app/reports')}
+          onClick={() => navigate('/app/daily-report')}
           className="w-full flex items-start justify-between rounded-xl border border-primary/30 bg-primary-soft px-4 py-3 text-left"
         >
           <div className="flex items-start gap-3">

@@ -52,6 +52,7 @@ const IncomePage              = lazy(() => import('./pages/IncomePage').then(m =
 const NotificationsPage       = lazy(() => import('./pages/NotificationsPage').then(m => ({ default: m.NotificationsPage })))
 const TasksPage               = lazy(() => import('./pages/personal/TasksPage').then(m => ({ default: m.TasksPage })))
 const GoalsPage               = lazy(() => import('./pages/personal/GoalsPage').then(m => ({ default: m.GoalsPage })))
+const DailyReportPage         = lazy(() => import('./pages/DailyReportPage').then(m => ({ default: m.DailyReportPage })))
 
 function PageLoader() {
   return (
@@ -242,6 +243,10 @@ function AppRoutes() {
       {/* ── Notifications ────────────────────────────────────────────────── */}
       <Route path="/app/notifications"
         element={appShell(<RequireBusiness><NotificationsPage /></RequireBusiness>, '/app')} />
+
+      {/* ── Daily Report ─────────────────────────────────────────────────── */}
+      <Route path="/app/daily-report"
+        element={appShell(<RequireBusiness><DailyReportPage /></RequireBusiness>, '/app')} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

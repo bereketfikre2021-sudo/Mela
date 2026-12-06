@@ -1130,7 +1130,7 @@
                  "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው",
                  "grossProfitHint":  "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)",
                  "todaySummary":  "ዛሬ: {{sales}} ገቢ · {{expenses}} ወጪ",
-                 "closingIn":  "Z-ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
+                 "closingIn":  "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
              },
     "stock":  {
                   "title":  "ክምችት",
@@ -1679,6 +1679,16 @@
                                                  }
                                   }
               },
+    "dailyReport":  {
+                        "title":  "ዕለታዊ ሪፖርት",
+                        "pendingPayments":  "በመጠባበቅ ላይ ያሉ ክፍያዎች",
+                        "pendingDesc":  "ገና አልተሰበሰበም",
+                        "byPaymentMethod":  "በክፍያ ዓይነት",
+                        "transactions":  "ግብይቶች",
+                        "sales":  "ሽያጮች",
+                        "noSales":  "ዛሬ ምንም ሽያጭ አልተመዘገበም።",
+                        "expenses":  "ወጪዎች"
+                    },
     "personal":  {
                      "overview":  {
                                       "todayTasks":  "የዛሬ ተግባሮች ({{count}})",

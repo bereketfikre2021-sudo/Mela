@@ -75,7 +75,7 @@ export function NotificationsPage() {
   function handleClick(n: AppNotification) {
     void markRead(n.id)
     switch (n.kind) {
-      case 'daily_summary':  navigate('/app/reports');       break
+      case 'daily_summary':  navigate('/app/daily-report');  break
       case 'low_stock':      navigate('/app/stock');         break
       case 'pending_payment':navigate('/app/customers');     break
       case 'subscription':

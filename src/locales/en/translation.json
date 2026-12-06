@@ -38,7 +38,6 @@
     "jobHistory": "Job history",
     "catalogue": "Catalogue",
     "income": "Income",
-    "contacts": "Contacts",
     "budget": "Reports",
     "menu": "Menu",
     "tasks": "Tasks",
@@ -294,8 +293,6 @@
       "lowStockThresholdHelper": "Optional. Alert when stock reaches this level or below.",
       "servicePrice": "Service price",
       "serviceName": "Service name",
-      "titleAddService": "Add service",
-      "titleEditService": "Edit service",
       "image": "Product image",
       "uploadImage": "Upload image",
       "changeImage": "Change image",
@@ -392,7 +389,6 @@
       "savings": "Savings",
       "investment": "Investment",
       "other": "Other",
-
       "grains_legumes": "Grains & Legumes",
       "cooking_essentials": "Cooking Essentials",
       "dairy_eggs": "Dairy & Eggs",
@@ -529,10 +525,19 @@
     },
     "view": "View",
     "payment": {
-      "cash": "Cash",
-      "telebirr": "Telebirr",
-      "bank_transfer": "Bank transfer",
-      "cbe_birr": "CBE Birr"
+      "amount": "Amount",
+      "method": "Payment method",
+      "date": "Payment date",
+      "note": "Note",
+      "noteHelper": "Optional.",
+      "submit": "Record payment",
+      "overpay": "Amount exceeds the remaining balance.",
+      "col": {
+        "date": "Date",
+        "amount": "Amount",
+        "method": "Method",
+        "note": "Note"
+      }
     },
     "status": {
       "paid": "Paid",
@@ -568,22 +573,7 @@
     "balanceDue": "Balance due: {{amount}}",
     "amountPaid": "Paid so far: {{amount}}",
     "paymentHistory": "Payment history",
-    "noPayments": "No payments recorded yet.",
-    "payment": {
-      "amount": "Amount",
-      "method": "Payment method",
-      "date": "Payment date",
-      "note": "Note",
-      "noteHelper": "Optional.",
-      "submit": "Record payment",
-      "overpay": "Amount exceeds the remaining balance.",
-      "col": {
-        "date": "Date",
-        "amount": "Amount",
-        "method": "Method",
-        "note": "Note"
-      }
-    }
+    "noPayments": "No payments recorded yet."
   },
   "validation": {
     "required": "This field is required.",
@@ -811,23 +801,6 @@
     "metric": {
       "serviceRevenue": "Service revenue",
       "totalIncome": "Total income"
-    },
-    "section": {
-      "profitSummary": "Profit summary",
-      "salesSummary": "Sales summary",
-      "dailySales": "Daily sales",
-      "monthlySales": "Monthly sales",
-      "topProductsByQty": "Top products by quantity",
-      "topProductsByRevenue": "Top products by revenue",
-      "expensesByCategory": "Expenses by category",
-      "monthlyExpenses": "Monthly expenses",
-      "dailyServices": "Daily services",
-      "monthlyServices": "Monthly services",
-      "topServicesByQty": "Top services by count",
-      "topServicesByRevenue": "Top services by revenue",
-      "incomeBySource": "Income by source",
-      "dailyIncome": "Daily income",
-      "monthlyIncome": "Monthly income"
     },
     "services": {
       "totalRecorded": "Total services recorded"
@@ -1117,7 +1090,7 @@
     "todaySales": "Today's sales",
     "todayIncome": "Today's income",
     "todaySummary": "Today: {{sales}} revenue · {{expenses}} expenses",
-    "closingIn": "Z-report in {{time}} (closes at {{closing}})",
+    "closingIn": "Daily report in {{time}} (closes at {{closing}})",
     "todayExpenses": "Today's expenses",
     "profit": "Est. net profit",
     "netProfitHint": "Revenue minus cost of goods sold and operating expenses",
@@ -1463,11 +1436,11 @@
     "subtype": {
       "subtitle": "Pick the one that best matches what you do.",
       "title": {
-        "service":  "What kind of services do you offer?",
-        "fnb":      "What kind of food & drink business do you run?",
-        "retail":   "What kind of shop do you run?",
+        "service": "What kind of services do you offer?",
+        "fnb": "What kind of food & drink business do you run?",
+        "retail": "What kind of shop do you run?",
         "fastfood": "What kind of food do you serve?",
-          "salon":    "What kind of beauty business do you run?"
+        "salon": "What kind of beauty business do you run?"
       }
     },
     "salonDetail": {
@@ -1699,6 +1672,16 @@
       }
     }
   },
+  "dailyReport": {
+    "title": "Daily Report",
+    "pendingPayments": "Pending payments",
+    "pendingDesc": "not yet collected",
+    "byPaymentMethod": "By payment method",
+    "transactions": "transactions",
+    "sales": "Sales",
+    "noSales": "No sales recorded today.",
+    "expenses": "Expenses"
+  },
   "personal": {
     "overview": {
       "todayTasks": "Today's tasks ({{count}})",
@@ -1772,7 +1755,7 @@
         "targetDate": "Target date",
         "notes": "Notes",
         "currentValue": "Current value ({{unit}})",
-        "financialHint": "For financial goals, track your savings or income progress manually or alongside your income records."
+        "financialHint": "For financial goals, track your savings or income progress manually."
       },
       "kind": {
         "numeric": "Numeric (count, distance, etc.)",
@@ -1824,25 +1807,25 @@
     "notePlaceholder": "Add a note…",
     "deleteEntry": "Delete entry",
     "sources": {
-      "salary":     "Salary",
-      "freelance":  "Freelance",
-      "business":   "Business",
-      "rental":     "Rental",
+      "salary": "Salary",
+      "freelance": "Freelance",
+      "business": "Business",
+      "rental": "Rental",
       "investment": "Investment",
-      "gift":       "Gift",
-      "other":      "Other"
+      "gift": "Gift",
+      "other": "Other"
     },
     "empty": {
       "title": "No income recorded yet",
       "desc": "Tap 'Add income' to record your first income entry."
     },
     "notifications": {
-      "added":   "Income recorded",
+      "added": "Income recorded",
       "deleted": "Entry deleted"
     },
     "delete": {
       "title": "Delete income entry?",
-      "desc":  "This will permanently remove the {{source}} entry of {{amount}}."
+      "desc": "This will permanently remove the {{source}} entry of {{amount}}."
     }
   },
   "selectBusiness": {
