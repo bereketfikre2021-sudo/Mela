@@ -63,14 +63,28 @@ export async function getProducts(businessId?: string): Result<Product[]> {
 
 export async function createProduct(input: ProductInput, ownerId: string, businessId?: string): Result<Product> {
   if (!supabase) return noClient()
-  const { data, error } = await supabase.from('products').insert({ ...input, owner_id: ownerId, ...(businessId ? { business_id: businessId } : {}) }).select('*').single()
+  // Strip fields that may not exist in the DB yet (added by later migrations).
+  // This prevents 400 errors when the live DB is behind the code.
+  const { duration_minutes, ...safeInput } = input
+  const row: Record<string, unknown> = {
+    ...safeInput,
+    owner_id: ownerId,
+    ...(businessId ? { business_id: businessId } : {}),
+  }
+  // Only include duration_minutes if it has a value (column may not exist yet)
+  if (duration_minutes != null) row.duration_minutes = duration_minutes
+  const { data, error } = await supabase.from('products').insert(row).select('*').single()
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as Product, error: null }
 }
 
 export async function updateProduct(id: string, patch: Partial<ProductInput>, ownerId: string): Result<Product> {
   if (!supabase) return noClient()
-  const { data, error } = await supabase.from('products').update(patch).eq('id', id).eq('owner_id', ownerId).select('*').single()
+  // Same safe strip — omit duration_minutes unless explicitly provided
+  const { duration_minutes, ...safePatch } = patch
+  const safePatchFinal: Record<string, unknown> = { ...safePatch }
+  if (duration_minutes != null) safePatchFinal.duration_minutes = duration_minutes
+  const { data, error } = await supabase.from('products').update(safePatchFinal).eq('id', id).eq('owner_id', ownerId).select('*').single()
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as Product, error: null }
 }
