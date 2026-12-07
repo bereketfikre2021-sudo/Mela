@@ -21,6 +21,8 @@ export interface Product {
   sort_order: number
   /** True for service rows — no physical stock, no expiry, never deducts stock. */
   is_service: boolean
+  /** Optional service duration in minutes (null = not applicable / not set). */
+  duration_minutes: number | null
   created_at: string
   updated_at: string
 }
@@ -41,6 +43,7 @@ export interface ProductInput {
   category?: string | null
   sort_order?: number
   is_service?: boolean
+  duration_minutes?: number | null
 }
 
 // ── Sales ─────────────────────────────────────────────────────────────────────

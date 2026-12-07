@@ -399,7 +399,10 @@ export function OverviewPage() {
           value={fmtETBCompact(s.totalExpenses)}
         />
 
-        {/* 3. Card 3: Gross Profit (product w/ COGS) | Pending Revenue (product, no COGS) | Clients Owing (service) */}
+        {/* 3. Card 3:
+               - Product with COGS → Gross Profit
+               - Product without COGS → Pending Revenue (unpaid sales)
+               - Service → Net Profit (no COGS, no duplicate of card 5) */}
         {!isPersonal && !bizConfig.isServiceBased ? (
           s.grossProfit !== null ? (
             <StatCard
@@ -422,15 +425,6 @@ export function OverviewPage() {
               hint={t('home.pendingRevenueHint')}
             />
           )
-        ) : !isPersonal && bizConfig.isServiceBased ? (
-          <StatCard
-            icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-            iconBg="bg-warning-soft"
-            iconColor="text-warning"
-            label={t('home.pendingRevenue')}
-            value={s.pendingRevenue > 0 ? fmtETBCompact(s.pendingRevenue) : t('home.noneOutstanding')}
-            hint={t('home.pendingRevenueHint')}
-          />
         ) : null}
 
         {/* 4. Net Profit */}

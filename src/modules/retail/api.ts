@@ -6,18 +6,45 @@ function noClient(): { data: null; error: { message: string } } {
   return { data: null, error: { message: 'Supabase is not configured.' } }
 }
 
-/** Upload a product image to Supabase Storage, return the permanent public URL. */
+/** Upload a product image to Supabase Storage, return the permanent public URL.
+ *  Retries once on network failure (mobile connections are unreliable). */
 export async function uploadProductImage(
   file: File,
   userId: string,
   productId: string
 ): Promise<{ url: string | null; error: { message: string } | null }> {
   if (!supabase) return { url: null, error: { message: 'Supabase is not configured.' } }
-  const ext  = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
+
+  // Determine extension from actual MIME type, not filename,
+  // so compressed WebP files are stored with the right extension.
+  const mimeToExt: Record<string, string> = {
+    'image/webp': 'webp',
+    'image/jpeg': 'jpg',
+    'image/png':  'png',
+    'image/gif':  'gif',
+  }
+  const ext  = mimeToExt[file.type] ?? file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
   const path = `${userId}/${productId}.${ext}`
-  const { error: uploadError } = await supabase.storage
-    .from('product-images')
-    .upload(path, file, { upsert: true, contentType: file.type })
+
+  async function attemptUpload() {
+    const { error: uploadError } = await supabase!.storage
+      .from('product-images')
+      .upload(path, file, { upsert: true, contentType: file.type })
+    return uploadError
+  }
+
+  let uploadError = await attemptUpload()
+
+  // Retry once on transient network errors
+  if (uploadError && (
+    uploadError.message.toLowerCase().includes('fetch') ||
+    uploadError.message.toLowerCase().includes('network') ||
+    uploadError.message.toLowerCase().includes('timeout')
+  )) {
+    await new Promise(r => setTimeout(r, 1200))
+    uploadError = await attemptUpload()
+  }
+
   if (uploadError) return { url: null, error: { message: uploadError.message } }
   const { data } = supabase.storage.from('product-images').getPublicUrl(path)
   return { url: `${data.publicUrl}?t=${Date.now()}`, error: null }

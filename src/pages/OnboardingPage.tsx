@@ -224,6 +224,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
             low_stock_threshold: null,
             image_url:         null,
             barcode:           null,
+            is_service:        isService,
           }, user.id, newBiz?.id)
         )
       )

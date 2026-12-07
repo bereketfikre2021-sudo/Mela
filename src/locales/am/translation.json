@@ -290,6 +290,11 @@
                                   "category":  "ምድብ",
                                   "categoryNone":  "ምድብ የለም",
                                   "categoryHelper":  "አማራጭ። ምርቶችን ለማደራጀት።",
+                                  "categoryHelperService":  "አማራጭ። አገልግሎቶችን ለማደራጀት።",
+                                  "serviceImage":  "የአገልግሎት ምስል",
+                                  "duration":  "ጊዜ (ደቂቃ)",
+                                  "durationHelper":  "አማራጭ። ይህ አገልግሎት ምን ያህል ጊዜ ይወስዳል?",
+                                  "durationPlaceholder":  "ለምሳሌ 60",
                                   "unitCustomPlaceholder":  "ብጁ ዩኒት ይፃፉ...",
                                   "units":  {
                                                 "pcs":  "ቁርጥ (pcs)",

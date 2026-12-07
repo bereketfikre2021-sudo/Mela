@@ -487,7 +487,7 @@ export function StockPage() {
               </div>
             )}
             {filtered.map(p => {
-              const svc = isServiceItem(p)
+              const svc = isServiceItem(p) || bizConfig.isServiceBased
               const st = svc ? 'ok' : stockStatus(p)
               return (
                 <div
@@ -764,15 +764,15 @@ export function StockPage() {
         )}
       </Dialog>
 
-      {/* ── Edit product dialog ────────────────────────────────────────────── */}
+      {/* ── Edit product/service dialog ────────────────────────────────────── */}
       <Dialog open={editProduct !== null} onOpenChange={o => { if (!o) setEditProduct(null) }}
-        title={editProduct && isServiceItem(editProduct) ? t('products.form.titleEditService') : t('products.form.titleEdit')}
+        title={editProduct && (isServiceItem(editProduct) || bizConfig.isServiceBased) ? t('products.form.titleEditService') : t('products.form.titleEdit')}
         closeLabel={t('common.close')}>
         {editProduct && (
           <ProductForm
             mode="edit"
             initial={editProduct}
-            isServiceBased={isServiceItem(editProduct)}
+            isServiceBased={isServiceItem(editProduct) || bizConfig.isServiceBased}
             businessType={bizType}
             onSubmit={handleEdit}
             onCancel={() => setEditProduct(null)}

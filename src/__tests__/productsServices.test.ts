@@ -26,7 +26,7 @@ function makeProduct(overrides: Partial<Product> = {}): Product {
     image_url: null, barcode: null,
     expiry_date: null, expiry_warning_days: null,
     category: null, sort_order: 0,
-    is_service: false,
+    is_service: false, duration_minutes: null,
     created_at: '', updated_at: '',
     ...overrides,
   }

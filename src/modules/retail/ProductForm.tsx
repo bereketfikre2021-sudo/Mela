@@ -116,7 +116,6 @@ export function ProductForm({
   const [stockQty,     setStockQty]    = useState(() => {
     if (isServiceBased) return '999999'
     if (initial != null) {
-      // If sentinel was set, show 0 as the displayed qty
       return initial.low_stock_threshold === -1 ? '0' : initial.stock_quantity.toString()
     }
     return '0'
@@ -135,6 +134,8 @@ export function ProductForm({
   const [imageUploading, setImageUploading] = useState(false)
   const [expiryDate,   setExpiryDate]  = useState(initial?.expiry_date ?? '')
   const [expiryWarn,   setExpiryWarn]  = useState(initial?.expiry_warning_days?.toString() ?? '30')
+  // Duration in minutes — only for service items (optional)
+  const [duration,     setDuration]    = useState(initial?.duration_minutes?.toString() ?? '')
   const [errors,       setErrors]      = useState<Record<string, string>>({})
 
   function blur(field: string, value: string) {
@@ -204,7 +205,7 @@ export function ProductForm({
       low_stock_threshold: isServiceBased
         ? null
         : isFnbMenu && !trackStock
-          ? -1   // sentinel: stock tracking disabled
+          ? -1
           : (threshold.trim() ? parseFloat(threshold) : null),
       image_url:           finalImageUrl,
       barcode:             isServiceBased ? null : (barcode.trim() || null),
@@ -212,6 +213,7 @@ export function ProductForm({
       expiry_warning_days: isServiceBased ? null : (expiryWarn.trim() ? parseInt(expiryWarn) : 30),
       category:            category.trim() || null,
       is_service:          isServiceBased,
+      duration_minutes:    isServiceBased && duration.trim() ? parseInt(duration) : null,
     }
     await onSubmit(input)
   }
@@ -241,7 +243,9 @@ export function ProductForm({
         </div>
 
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-text">{t('products.form.image')}</p>
+          <p className="text-sm font-medium text-text">
+            {isServiceBased ? t('products.form.serviceImage') : t('products.form.image')}
+          </p>
           <p className="text-xs text-secondary">{t('products.form.imageHelper')}</p>
           <button
             type="button"
@@ -300,6 +304,18 @@ export function ProductForm({
         )}
       </div>
 
+      {/* ── Duration — service items only, optional ──────────────────────── */}
+      {isServiceBased && (
+        <Input
+          label={t('products.form.duration')}
+          helperText={t('products.form.durationHelper')}
+          inputMode="numeric"
+          value={duration}
+          onChange={e => setDuration(e.target.value.replace(/\D/g, ''))}
+          placeholder={t('products.form.durationPlaceholder')}
+        />
+      )}
+
       {/* ── Track stock toggle — F&B menu items only ──────────────────────── */}
       {isFnbMenu && (
         <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 cursor-pointer">
@@ -325,6 +341,40 @@ export function ProductForm({
         </label>
       )}
 
+      {/* ── Unit — service items use a simplified selector ───────────────── */}
+      {isServiceBased && (() => {
+        const serviceUnitOptions = [
+          { value: 'session', label: t('products.form.units.session') },
+          { value: 'job',     label: t('products.form.units.job')     },
+          { value: 'month',   label: t('products.form.units.month')   },
+          { value: 'other',   label: t('products.form.units.other')   },
+        ]
+        const knownServiceUnits = serviceUnitOptions.map(o => o.value)
+        const isCustom = !!unit && !knownServiceUnits.includes(unit)
+        return (
+          <div>
+            <Select
+              label={t('products.form.unit')}
+              options={serviceUnitOptions}
+              value={isCustom ? 'other' : (unit || 'session')}
+              onChange={e => {
+                if (e.target.value === 'other') setUnit('')
+                else setUnit(e.target.value)
+              }}
+            />
+            {(isCustom || unit === '') && (
+              <Input
+                className="mt-2"
+                placeholder={t('products.form.unitCustomPlaceholder')}
+                value={unit}
+                onChange={e => setUnit(e.target.value)}
+                maxLength={30}
+              />
+            )}
+          </div>
+        )
+      })()}
+
       {/* ── Stock & Unit — product only ───────────────────────────────────── */}
       {!isServiceBased && (!isFnbMenu || trackStock) && (
         <div className="grid grid-cols-2 gap-3">
@@ -339,12 +389,12 @@ export function ProductForm({
           />
           {(() => {
             const unitOptions = [
-              { value: 'pcs',  label: t('products.form.units.pcs')  },
-              { value: 'kg',   label: t('products.form.units.kg')   },
-              { value: 'L',    label: t('products.form.units.L')    },
-              { value: 'pack', label: t('products.form.units.pack') },
-              { value: 'box',  label: t('products.form.units.box')  },
-              { value: 'other',label: t('products.form.units.other')},
+              { value: 'pcs',     label: t('products.form.units.pcs')     },
+              { value: 'kg',      label: t('products.form.units.kg')      },
+              { value: 'L',       label: t('products.form.units.L')       },
+              { value: 'pack',    label: t('products.form.units.pack')    },
+              { value: 'box',     label: t('products.form.units.box')     },
+              { value: 'other',   label: t('products.form.units.other')   },
             ]
             const knownValues = unitOptions.map(o => o.value)
             const isCustom = !!unit && !knownValues.includes(unit)
@@ -399,7 +449,7 @@ export function ProductForm({
       {/* ── Category ─────────────────────────────────────────────────────── */}
       <Select
         label={t('products.form.category')}
-        helperText={t('products.form.categoryHelper')}
+        helperText={isServiceBased ? t('products.form.categoryHelperService') : t('products.form.categoryHelper')}
         options={categoryOptions}
         value={category}
         onChange={e => setCategory(e.target.value)}
