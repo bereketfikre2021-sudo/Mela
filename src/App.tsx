@@ -63,9 +63,9 @@ function PageLoader() {
 }
 
 const brand = (
-  <div className="flex items-center">
+  <a href="/app" className="flex items-center" aria-label="MELA Home">
     <img src="/Logo.svg" alt="MELA" className="h-9 w-9" />
-  </div>
+  </a>
 )
 
 export function App() {

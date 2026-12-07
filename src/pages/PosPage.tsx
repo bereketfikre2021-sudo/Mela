@@ -351,7 +351,7 @@ export function PosPage() {
                       <span className="mt-2 text-sm font-semibold text-figures text-text">
                         {fmtPrice(p.selling_price)}
                       </span>
-                      {/* Physical product: show stock count */}
+                      {/* Physical product only: show stock count */}
                       {!svc && !isStockTrackingDisabled(p) && (
                         <span className={[
                           'mt-0.5 text-xs',
@@ -361,8 +361,8 @@ export function PosPage() {
                           {inCart > 0 && ` · ${t('pos.inCart', { qty: inCart })}`}
                         </span>
                       )}
-                      {/* Service or untracked: show in-cart count only */}
-                      {(svc || isStockTrackingDisabled(p)) && inCart > 0 && (
+                      {/* Service: show in-cart count only, no stock */}
+                      {svc && inCart > 0 && (
                         <span className="mt-0.5 text-xs text-secondary">
                           {t('pos.inCart', { qty: inCart })}
                         </span>
@@ -402,7 +402,9 @@ export function PosPage() {
               {cart.length === 0 ? (
                 <div className="px-4 py-8 text-center">
                   <ShoppingCart className="mx-auto mb-2 h-8 w-8 text-muted" aria-hidden="true" />
-                  <p className="text-sm text-secondary">{t('pos.cartEmpty')}</p>
+                  <p className="text-sm text-secondary">
+                    {isService ? t('pos.cartEmptyService') : t('pos.cartEmpty')}
+                  </p>
                 </div>
               ) : (
                 <ul className="divide-y divide-border">

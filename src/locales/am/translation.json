@@ -46,7 +46,7 @@
             },
     "welcome":  {
                     "eyebrow":  "ለኢትዮጵያ ንግዶች",
-                    "title":  "ንግድዎ። በቁጥጥርዎ።",
+                    "title":  "ንግድዎ በቁጥጥርዎ",
                     "subheading":  "ንግድዎን ለማካሄድ የሚያስፈልጉ ሁሉም ነገሮች በአንድ ቦታ።",
                     "description":  "ሽያጭ ይመዝግቡ፣ ወጪ ይከታተሉ፣ ክምችት ይቆጣጠሩ — ያለ ውስብስብ ሶፍትዌር የንግድዎን አፈጻጸም ይረዱ።",
                     "cta":  "ጀምር",
@@ -491,6 +491,7 @@
                 "inCart":  "{{qty}} ሸቅላ ውስጥ",
                 "cart":  "ሸቅላ",
                 "cartEmpty":  "ሽያጭ ለመጀመር ምርቶችን ያክሉ።",
+                "cartEmptyService":  "አገልግሎቶችን ምረጡ።",
                 "clearCart":  "አጽዳ",
                 "tab": {
                   "products": "ምርቶች",
@@ -655,6 +656,7 @@
                                     "cogs":  "የምርት ወጪ",
                                     "grossProfit":  "ጠቅላላ ትርፍ",
                                     "netProfit":  "የተጣራ ትርፍ",
+                                    "netLoss":  "ኪሳራ",
                                     "pending":  "ያልተከፈለ ሒሳብ",
                                     "pendingSub":  "እስካሁን ያልተቀበለ",
                                     "unknown":  "—",
@@ -1149,6 +1151,9 @@
                  "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው",
                  "grossProfitHint":  "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)",
                  "todaySummary":  "ዛሬ: {{sales}} ገቢ · {{expenses}} ወጪ",
+                 "personalSummary":  "ገቢ: {{income}} · ወጪ: {{expenses}}",
+                 "addIncome":  "ገቢ ጨምር",
+                 "addExpense":  "ወጪ ጨምር",
                  "closingIn":  "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
              },
     "stock":  {
@@ -1715,7 +1720,10 @@
                      "overview":  {
                                       "todayTasks":  "የዛሬ ተግባሮች ({{count}})",
                                       "activeGoals":  "ንቁ ግቦች ({{count}})",
-                                      "more":  "ተጨማሪ"
+                                      "more":  "ተጨማሪ",
+                                      "noTasksToday":  "ዛሬ የሚሰሩ ተግባሮች የሉም — ቀኑ ያስደስትዎ።",
+                                      "tasksDueToday":  "ዛሬ የሚያልቁ",
+                                      "tasksDueTodayHint":  "ዛሬ የተቀጠሩ ተግባሮች"
                                   },
                      "tasks":  {
                                    "title":  "ተግባሮች",

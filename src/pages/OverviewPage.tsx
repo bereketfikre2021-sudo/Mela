@@ -21,6 +21,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BarChart2,
+  CheckSquare,
   HelpCircle,
   PackageSearch,
   Receipt,
@@ -348,35 +349,44 @@ export function OverviewPage() {
   return (
     <div className="py-6 md:py-10 space-y-5">
 
-      {/* ── Business header ─────────────────────────────────────────────── */}
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div>
         <h1 className="heading text-2xl">{profile?.name ?? ''}</h1>
-        <p className="mt-0.5 text-sm text-secondary">
-          {t('home.todaySummary', {
-            sales: fmtETBCompact(displayRevenue),
-            expenses: fmtETBCompact(s.totalExpenses),
-          })}
-        </p>
-        {/* Closing time countdown */}
-        {profile?.closing_time && (() => {
-          const [hh, mm] = profile.closing_time.split(':').map(Number)
-          const now = new Date()
-          const closing = new Date(now)
-          closing.setHours(hh, mm, 0, 0)
-          if (closing <= now) closing.setDate(closing.getDate() + 1)
-          const diffMs = closing.getTime() - now.getTime()
-          const diffH  = Math.floor(diffMs / 3_600_000)
-          const diffM  = Math.floor((diffMs % 3_600_000) / 60_000)
-          const label  = diffH > 0
-            ? `${diffH}h ${diffM}m`
-            : `${diffM}m`
-          return (
-            <p className="mt-1 text-xs text-muted flex items-center gap-1">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              {t('home.closingIn', { time: label, closing: profile.closing_time })}
+        {isPersonal ? (
+          <p className="mt-0.5 text-sm text-secondary">
+            {t('home.personalSummary', {
+              income: fmtETBCompact(personalIncome),
+              expenses: fmtETBCompact(s.totalExpenses),
+            })}
+          </p>
+        ) : (
+          <>
+            <p className="mt-0.5 text-sm text-secondary">
+              {t('home.todaySummary', {
+                sales: fmtETBCompact(displayRevenue),
+                expenses: fmtETBCompact(s.totalExpenses),
+              })}
             </p>
-          )
-        })()}
+            {/* Closing time countdown — business only */}
+            {profile?.closing_time && (() => {
+              const [hh, mm] = profile.closing_time.split(':').map(Number)
+              const now = new Date()
+              const closing = new Date(now)
+              closing.setHours(hh, mm, 0, 0)
+              if (closing <= now) closing.setDate(closing.getDate() + 1)
+              const diffMs = closing.getTime() - now.getTime()
+              const diffH  = Math.floor(diffMs / 3_600_000)
+              const diffM  = Math.floor((diffMs % 3_600_000) / 60_000)
+              const label  = diffH > 0 ? `${diffH}h ${diffM}m` : `${diffM}m`
+              return (
+                <p className="mt-1 text-xs text-muted flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {t('home.closingIn', { time: label, closing: profile.closing_time })}
+                </p>
+              )
+            })()}
+          </>
+        )}
       </div>
 
       {/* ── Stat cards ──────────────────────────────────────────────────────── */}
@@ -399,10 +409,30 @@ export function OverviewPage() {
           value={fmtETBCompact(s.totalExpenses)}
         />
 
-        {/* 3. Card 3:
-               - Product with COGS → Gross Profit
-               - Product without COGS → Pending Revenue (unpaid sales)
-               - Service → Net Profit (no COGS, no duplicate of card 5) */}
+        {/* Personal card 3+4: Balance + Tasks */}
+        {isPersonal && (
+          <>
+            <StatCard
+              icon={isLoss
+                ? <TrendingDown className="h-4 w-4" aria-hidden="true" />
+                : <TrendingUp className="h-4 w-4" aria-hidden="true" />}
+              iconBg={isLoss ? 'bg-danger-soft' : 'bg-success-soft'}
+              iconColor={isLoss ? 'text-danger' : 'text-success'}
+              label={isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
+              value={fmtETBCompact(Math.abs(displayNetProfit))}
+            />
+            <StatCard
+              icon={<CheckSquare className="h-4 w-4" aria-hidden="true" />}
+              iconBg={todayTasks.length > 0 ? 'bg-warning-soft' : 'bg-success-soft'}
+              iconColor={todayTasks.length > 0 ? 'text-warning' : 'text-success'}
+              label={t('personal.overview.tasksDueToday')}
+              value={String(todayTasks.length)}
+              hint={t('personal.overview.tasksDueTodayHint')}
+            />
+          </>
+        )}
+
+        {/* Business card 3: Gross Profit | Pending Revenue */}
         {!isPersonal && !bizConfig.isServiceBased ? (
           s.grossProfit !== null ? (
             <StatCard
@@ -427,21 +457,21 @@ export function OverviewPage() {
           )
         ) : null}
 
-        {/* 4. Net Profit */}
-        <StatCard
-          icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-          iconBg={isLoss ? 'bg-danger-soft' : 'bg-success-soft'}
-          iconColor={isLoss ? 'text-danger' : 'text-success'}
-          label={t('overview.metric.netProfit')}
-          value={fmtETBCompact(displayNetProfit)}
-          hint={t('home.netProfitHint')}
-          sub={!isPersonal && !bizConfig.isServiceBased && s.cogsIncomplete && s.grossProfit === null ? t('overview.metric.partial') : undefined}
-          subTone="warning"
-        />
+        {/* Business card 4: Net Profit / Net Loss */}
+        {!isPersonal && (
+          <StatCard
+            icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+            iconBg={isLoss ? 'bg-danger-soft' : 'bg-success-soft'}
+            iconColor={isLoss ? 'text-danger' : 'text-success'}
+            label={isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
+            value={fmtETBCompact(Math.abs(displayNetProfit))}
+            hint={t('home.netProfitHint')}
+            sub={!bizConfig.isServiceBased && s.cogsIncomplete && s.grossProfit === null ? t('overview.metric.partial') : undefined}
+            subTone="warning"
+          />
+        )}
 
-        {/* 5. Customers owe — service businesses only
-               (product sellers always have 4 cards above;
-                their customer balance shows in the receivables section) */}
+        {/* Service card 5: Customers owe */}
         {!isPersonal && bizConfig.isServiceBased && (
           <StatCard
             icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
@@ -454,74 +484,84 @@ export function OverviewPage() {
         )}
       </div>
 
-      {/* ── Personal: today's tasks + active goals ───────────────────────── */}
-      {isPersonal && (todayTasks.length > 0 || activeGoals.length > 0) && (
-        <div className="space-y-3">
-          {/* Today's tasks */}
-          {todayTasks.length > 0 && (
-            <div className="rounded-xl border border-border bg-surface px-4 py-3">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-                  {t('personal.overview.todayTasks', { count: todayTasks.length })}
-                </p>
-                <button type="button" onClick={() => navigate('/app/tasks')}
-                  className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
-                  {t('overview.viewAll')}
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="space-y-1.5">
-                {todayTasks.slice(0, 3).map(task => (
-                  <div key={task.id} className="flex items-center gap-2">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${task.priority === 'high' ? 'bg-danger' : task.priority === 'medium' ? 'bg-warning' : 'bg-muted'}`} aria-hidden="true" />
-                    <span className="text-sm text-text truncate">{task.title}</span>
-                  </div>
-                ))}
-                {todayTasks.length > 3 && (
-                  <p className="text-xs text-muted">+{todayTasks.length - 3} {t('personal.overview.more')}</p>
-                )}
-              </div>
-            </div>
-          )}
+      {/* ── Personal quick actions ───────────────────────────────────────── */}
+      {isPersonal && (
+        <div className="grid grid-cols-2 gap-3">
+          <Button size="lg" fullWidth
+            leadingIcon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+            onClick={() => navigate('/app/income')}>
+            {t('home.addIncome')}
+          </Button>
+          <Button size="lg" fullWidth variant="secondary"
+            leadingIcon={<TrendingDown className="h-4 w-4" aria-hidden="true" />}
+            onClick={() => navigate('/app/expenses')}>
+            {t('home.addExpense')}
+          </Button>
+        </div>
+      )}
 
-          {/* Active goals */}
-          {activeGoals.length > 0 && (
-            <div className="rounded-xl border border-border bg-surface px-4 py-3">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-                  {t('personal.overview.activeGoals', { count: activeGoals.length })}
-                </p>
-                <button type="button" onClick={() => navigate('/app/goals')}
-                  className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
-                  {t('overview.viewAll')}
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="space-y-2">
-                {activeGoals.slice(0, 2).map(goal => {
-                  const p = goal.target_value > 0 ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100)) : 0
-                  return (
-                    <div key={goal.id}>
-                      <div className="flex justify-between text-xs text-secondary mb-1">
-                        <span className="truncate font-medium text-text">{goal.title}</span>
-                        <span className="shrink-0 ml-2">{p}%</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-soft">
-                        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${p}%` }} />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
+      {/* ── Personal: today's tasks ──────────────────────────────────────── */}
+      {isPersonal && (
+        <div className="rounded-xl border border-border bg-surface px-4 py-3">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm font-semibold text-text">{t('personal.overview.todayTasks', { count: todayTasks.length })}</p>
+            <button type="button" onClick={() => navigate('/app/tasks')}
+              className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
+              {t('overview.viewAll')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
+          {todayTasks.length === 0 ? (
+            <p className="text-sm text-muted text-center py-2">{t('personal.overview.noTasksToday')}</p>
+          ) : (
+            <div className="space-y-2">
+              {todayTasks.slice(0, 4).map(task => (
+                <div key={task.id} className="flex items-center gap-2.5">
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${task.priority === 'high' ? 'bg-danger' : task.priority === 'medium' ? 'bg-warning' : 'bg-muted'}`} aria-hidden="true" />
+                  <span className="text-sm text-text truncate flex-1">{task.title}</span>
+                  <span className="text-xs text-muted shrink-0">{t(`personal.tasks.priority.${task.priority}`)}</span>
+                </div>
+              ))}
+              {todayTasks.length > 4 && (
+                <p className="text-xs text-muted">+{todayTasks.length - 4} {t('personal.overview.more')}</p>
+              )}
             </div>
           )}
         </div>
       )}
 
-      {/* ── In-app notification cards ────────────────────────────────────────── */}
+      {/* ── Personal: active goals ───────────────────────────────────────── */}
+      {isPersonal && activeGoals.length > 0 && (
+        <div className="rounded-xl border border-border bg-surface px-4 py-3">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm font-semibold text-text">{t('personal.overview.activeGoals', { count: activeGoals.length })}</p>
+            <button type="button" onClick={() => navigate('/app/goals')}
+              className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
+              {t('overview.viewAll')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="space-y-3">
+            {activeGoals.slice(0, 3).map(goal => {
+              const p = goal.target_value > 0 ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100)) : 0
+              return (
+                <div key={goal.id}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="font-medium text-text truncate">{goal.title}</span>
+                    <span className="shrink-0 ml-2 text-secondary">{p}%</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-primary-soft">
+                    <div className={`h-full rounded-full transition-all ${p >= 100 ? 'bg-success' : 'bg-primary'}`} style={{ width: `${p}%` }} />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
-      {/* Daily Report card (shown after closing time) */}
-      {latestSummary && (
+      {/* ── In-app notification cards (business only) ───────────────────────── */}
+
+      {/* Daily Report card — business only, not personal */}
+      {!isPersonal && latestSummary && (
         <button
           type="button"
           onClick={() => navigate('/app/daily-report')}
@@ -724,28 +764,26 @@ export function OverviewPage() {
         </button>
       )}
 
-      {/* ── Primary action ───────────────────────────────────────────────────── */}
-      <Button fullWidth size="lg"
-        leadingIcon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
-        onClick={() => navigate('/app/pos')}>
-        {t(`businessTypes.newSaleLabel.${effType}`)}
-      </Button>
+      {/* ── Primary action — business only ──────────────────────────────────── */}
+      {!isPersonal && (
+        <Button fullWidth size="lg"
+          leadingIcon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
+          onClick={() => navigate('/app/pos')}>
+          {t(`businessTypes.newSaleLabel.${effType}`)}
+        </Button>
+      )}
+
+      {/* ── Other options — business only ───────────────────────────────────── */}
+      {!isPersonal && (
       <div className="space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">{t('home.otherOptions')}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            // Product businesses: Receive Stock + Suppliers + Inventory History
-            // Service businesses: Expenses + Clients + Staff + Purchases(none)
             ...(!bizConfig.isServiceBased ? [
               { icon: <ShoppingBag className="h-5 w-5" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' },
               { icon: <Truck className="h-5 w-5" aria-hidden="true" />, label: t('home.quickSuppliers'), route: '/app/suppliers' },
               { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.inventory'), route: '/app/inventory' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.customers'), route: '/app/customers' },
-            ] : isPersonal ? [
-              { icon: <TrendingDown className="h-5 w-5" aria-hidden="true" />, label: t('nav.expenses'), route: '/app/expenses' },
-              { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.contacts'), route: '/app/customers' },
-              { icon: <PackageSearch className="h-5 w-5" aria-hidden="true" />, label: t('nav.items'), route: '/app/products' },
-              { icon: <BarChart2 className="h-5 w-5" aria-hidden="true" />, label: t('nav.reports'), route: '/app/reports' },
             ] : [
               { icon: <TrendingDown className="h-5 w-5" aria-hidden="true" />, label: t('nav.expenses'), route: '/app/expenses' },
               { icon: <Users className="h-5 w-5" aria-hidden="true" />, label: t('nav.clients'), route: '/app/customers' },
@@ -761,6 +799,7 @@ export function OverviewPage() {
           ))}
         </div>
       </div>
+      )}
 
       {/* ── Recent sales ─────────────────────────────────────────────────────── */}
       <section>

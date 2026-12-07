@@ -45,7 +45,7 @@
   },
   "welcome": {
     "eyebrow": "MADE FOR ETHIOPIAN BUSINESSES",
-    "title": "Your business. Under control.",
+    "title": "Your business, under control",
     "subheading": "Everything you need to run your business, in one simple place.",
     "description": "Manage sales, track expenses, monitor stock, follow customer payments and understand your business performance without complicated software.",
     "cta": "Get Started",
@@ -485,6 +485,7 @@
     "inCart": "{{qty}} in cart",
     "cart": "Cart",
     "cartEmpty": "Add products to start a sale.",
+    "cartEmptyService": "Select services to record.",
     "clearCart": "Clear",
     "tab": {
       "products": "Products",
@@ -664,6 +665,7 @@
       "cogs": "Cost of goods",
       "grossProfit": "Gross profit",
       "netProfit": "Net profit",
+      "netLoss": "Net loss",
       "pending": "Pending payments",
       "pendingSub": "Not yet confirmed",
       "unknown": "—",
@@ -1107,8 +1109,11 @@
     "todaySales": "Today's sales",
     "todayIncome": "Today's income",
     "todaySummary": "Today: {{sales}} revenue · {{expenses}} expenses",
+    "personalSummary": "Income: {{income}} · Expenses: {{expenses}}",
     "closingIn": "Daily report in {{time}} (closes at {{closing}})",
     "todayExpenses": "Today's expenses",
+    "addIncome": "Add income",
+    "addExpense": "Add expense",
     "profit": "Est. net profit",
     "netProfitHint": "Revenue minus cost of goods sold and operating expenses",
     "grossProfitHint": "Revenue minus cost of goods sold (before operating expenses)",
@@ -1708,7 +1713,10 @@
     "overview": {
       "todayTasks": "Today's tasks ({{count}})",
       "activeGoals": "Active goals ({{count}})",
-      "more": "more"
+      "more": "more",
+      "noTasksToday": "Nothing due today — enjoy your day.",
+      "tasksDueToday": "Due today",
+      "tasksDueTodayHint": "Tasks with today's due date"
     },
     "tasks": {
       "title": "Tasks",

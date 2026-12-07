@@ -292,10 +292,10 @@ export function ReportsPage() {
                 : 'bg-danger-soft border-danger/20',
             ].join(' ')}>
               <p className={`text-xs font-semibold uppercase tracking-wide ${r.netProfit >= 0 ? 'text-success/70' : 'text-danger/70'}`}>
-                {t('overview.metric.netProfit')}
+                {r.netProfit >= 0 ? t('overview.metric.netProfit') : t('overview.metric.netLoss')}
               </p>
               <p className={`mt-1 text-3xl font-bold ${r.netProfit >= 0 ? 'text-success' : 'text-danger'}`}>
-                {fmtETB(r.netProfit)}
+                {fmtETB(Math.abs(r.netProfit))}
               </p>
             </div>
           </div>
