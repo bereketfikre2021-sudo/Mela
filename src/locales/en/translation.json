@@ -1107,6 +1107,8 @@
     "quickSuppliers": "Suppliers",
     "quickReceiveStock": "Receive stock",
     "pendingBanner": "{{amount}} in pending payments",
+    "cogsMissingTitle": "Some products have no cost price",
+    "cogsMissingDesc": "Profit figures are partial. Add cost prices to your products for accurate gross profit.",
     "lowStockBanner": "{{count}} product(s) running low",
     "expiredBanner": "{{count}} product(s) have expired — remove or update them",
     "expiringBanner": "{{count}} product(s) expiring soon",

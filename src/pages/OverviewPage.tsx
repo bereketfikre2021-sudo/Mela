@@ -582,6 +582,21 @@ export function OverviewPage() {
         </button>
       )}
 
+      {/* ── COGS incomplete banner — tap to set cost prices ─────────────────── */}
+      {!isPersonal && !bizConfig.isServiceBased && s.cogsIncomplete && s.sales.length > 0 && (
+        <button type="button" onClick={() => navigate('/app/stock')}
+          className="w-full flex items-start justify-between rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-left">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-text">{t('home.cogsMissingTitle')}</p>
+              <p className="text-xs text-secondary">{t('home.cogsMissingDesc')}</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+        </button>
+      )}
+
       {/* ── Inventory valuation section (product businesses only) ───────────── */}
       {showInventory && (retailValueStr !== null || costValueStr !== null) && (
         <div className="rounded-xl border border-border bg-surface px-4 py-1">

@@ -1110,6 +1110,8 @@
                  "quickSuppliers":  "አቅራቢዎች",
                  "quickReceiveStock":  "ዕቃ ቀበል",
                  "pendingBanner":  "{{amount}} ያልተከፈለ ሒሳብ አለ",
+                 "cogsMissingTitle":  "አንዳንድ ምርቶች የምርት ወጪ የላቸውም",
+                 "cogsMissingDesc":  "የትርፍ ስሌት ሙሉ አይደለም። ትክክለኛ ትርፍ ለማወቅ ምርቶቹ ላይ ወጪ ያስገቡ።",
                  "lowStockBanner":  "{{count}} ምርት ዕቃ አነሰ",
                  "moreDetails":  "ዝርዝር ትንታኔ ለማየት",
                  "viewFullReport":  "ሙሉ ሪፖርት ይመልከቱ",
