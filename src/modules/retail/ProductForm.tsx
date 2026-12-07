@@ -149,23 +149,35 @@ export function ProductForm({
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    // Compress immediately so the preview and upload both use the optimised file.
-    // compressImage is async but fast (< 100 ms on mobile for typical photos).
+
+    // Show the original file as preview immediately — no blank/broken state.
+    // The object URL will be replaced once compression finishes, which is fast.
+    const immediateUrl = URL.createObjectURL(file)
+    setImagePreview(immediateUrl)
+    setImageFile(file)
+    setImageUrl('')
+    setErrors(prev => ({ ...prev, image: '' }))
+
+    // Compress in the background and update both the file and preview
     compressImage(file).then(compressed => {
-      setImageFile(compressed)
-      setImagePreview(URL.createObjectURL(compressed))
-      setImageUrl('')
-      setErrors(prev => ({ ...prev, image: '' }))
+      // Only update if the user hasn't cleared the image in the meantime
+      setImageFile(prev => prev === file ? compressed : prev)
+      setImagePreview(prev => {
+        if (prev === immediateUrl) {
+          URL.revokeObjectURL(immediateUrl)
+          return URL.createObjectURL(compressed)
+        }
+        return prev
+      })
     }).catch(() => {
-      // Fallback: use original if compression fails for any reason
-      setImageFile(file)
-      setImagePreview(URL.createObjectURL(file))
-      setImageUrl('')
-      setErrors(prev => ({ ...prev, image: '' }))
+      // Compression failed — keep the original preview, nothing to do
     })
   }
 
   function clearImage() {
+    if (imagePreview && imagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(imagePreview)
+    }
     setImageFile(null)
     setImagePreview(null)
     setImageUrl('')
