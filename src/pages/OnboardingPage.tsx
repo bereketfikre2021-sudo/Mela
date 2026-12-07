@@ -206,26 +206,26 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     const products     = subtypeConf?.starterProducts ?? parentConfig.starterProducts
     const isService    = parentConfig.isServiceBased
 
-    // Always seed starter products for a new business (addingNew).
-    // For the first business only skip if products already exist (idempotent guard).
-    // Starter expenses are no longer seeded — users add expenses via the quick picker.
-    const { data: existing } = await getProducts()
-    const shouldSeed = addingNew || !existing || existing.length === 0
-    if (shouldSeed) {
+    // Seed starter products for the new business.
+    // Use the new business ID to check — not the global products list which
+    // would see other businesses and wrongly skip seeding.
+    const { data: existing } = await getProducts(newBiz?.id)
+    const shouldSeed = !existing || existing.length === 0
+    if (shouldSeed && newBiz) {
       await Promise.allSettled(
         products.map(p =>
           createProduct({
-            name:              p.name,
-            sku:               null,
-            selling_price:     0,
-            cost_price:        null,
-            stock_quantity:    isService ? 999999 : 0,
-            unit:              p.unit,
+            name:                p.name,
+            sku:                 null,
+            selling_price:       p.defaultPrice,   // use the preset price, not 0
+            cost_price:          p.costPrice != null ? p.costPrice : null,
+            stock_quantity:      isService ? 999999 : 0,
+            unit:                p.unit,
             low_stock_threshold: null,
-            image_url:         null,
-            barcode:           null,
-            is_service:        isService,
-          }, user.id, newBiz?.id)
+            image_url:           null,
+            barcode:             null,
+            is_service:          isService,
+          }, user.id, newBiz.id)
         )
       )
     }
