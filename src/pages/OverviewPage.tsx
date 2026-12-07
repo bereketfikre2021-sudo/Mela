@@ -582,8 +582,9 @@ export function OverviewPage() {
         </button>
       )}
 
-      {/* ── COGS incomplete banner — tap to set cost prices ─────────────────── */}
-      {!isPersonal && !bizConfig.isServiceBased && s.cogsIncomplete && s.sales.length > 0 && (
+      {/* ── COGS incomplete banner — only when current products are missing cost prices ── */}
+      {!isPersonal && !bizConfig.isServiceBased && s.sales.length > 0 &&
+        products.some(p => !p.is_service && p.stock_quantity !== 999999 && (p.cost_price === null || p.cost_price === undefined)) && (
         <button type="button" onClick={() => navigate('/app/stock')}
           className="w-full flex items-start justify-between rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-left">
           <div className="flex items-start gap-2">
