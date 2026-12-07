@@ -84,14 +84,17 @@ export function PosPage() {
   }
 
   // ── Filtered product list ──────────────────────────────────────────────────
-  // Split all products into services and physical products first.
+  // Split all products into services and physical products.
+  // On a service-based business, ALL items are treated as services
+  // regardless of the is_service flag (which may be stale for items
+  // seeded before migration 0050 or after sales decremented stock).
   const allServices = useMemo(
-    () => products.filter(p => isServiceItem(p) && p.selling_price > 0),
-    [products]
+    () => products.filter(p => (isService || isServiceItem(p)) && p.selling_price > 0),
+    [products, isService]
   )
   const allPhysical = useMemo(
-    () => products.filter(p => !isServiceItem(p) && p.selling_price > 0),
-    [products]
+    () => products.filter(p => !isService && !isServiceItem(p) && p.selling_price > 0),
+    [products, isService]
   )
 
   // Items shown in the currently active tab, with search + stock filtering.
@@ -128,7 +131,7 @@ export function PosPage() {
     if (!product) return
     setCart(prev => {
       const existing = prev.find(c => c.product.id === productId)
-      const unlimited = isUnlimitedStock(product)
+      const unlimited = isService || isUnlimitedStock(product)
       if (existing) {
         if (!unlimited && existing.quantity >= product.stock_quantity) return prev
         return prev.map(c => c.product.id === productId
@@ -156,7 +159,7 @@ export function PosPage() {
     if (isNaN(n) || n < 1) return
     const product = products.find(p => p.id === productId)
     if (!product) return
-    const unlimited = isUnlimitedStock(product)
+    const unlimited = isService || isUnlimitedStock(product)
     const max = unlimited ? 9999 : product.stock_quantity
     const capped = Math.min(n, max)
     setCart(prev => prev.map(c => c.product.id === productId ? { ...c, quantity: capped } : c))
@@ -325,7 +328,7 @@ export function PosPage() {
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {filtered.map(p => {
                   const inCart = cartQty(p.id)
-                  const svc = isServiceItem(p)
+                  const svc = isService || isServiceItem(p)
                   const outOfStock = svc || isStockTrackingDisabled(p)
                     ? false
                     : p.stock_quantity === 0
@@ -429,7 +432,7 @@ export function PosPage() {
                         <button
                           type="button"
                           onClick={() => addToCart(item.product.id)}
-                          disabled={!isUnlimitedStock(item.product) && item.quantity >= item.product.stock_quantity}
+                          disabled={!isService && !isUnlimitedStock(item.product) && item.quantity >= item.product.stock_quantity}
                           aria-label={t('pos.increase')}
                           className="rounded p-1 text-secondary hover:bg-background hover:text-text disabled:opacity-40"
                         >
