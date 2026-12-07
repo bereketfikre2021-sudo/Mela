@@ -842,10 +842,10 @@ const SERVICE_SUBTYPES: SubtypeConfig[] = [
       { name: 'Architectural drawing (small house)',  unit: 'job',     defaultPrice: 15000, costPrice: 0 },
       { name: 'Architectural drawing (large house)',  unit: 'job',     defaultPrice: 35000, costPrice: 0 },
       { name: 'Structural design (residential)',      unit: 'job',     defaultPrice: 20000, costPrice: 0 },
-      { name: 'Interior design consultation',         unit: 'session', defaultPrice: 2000,  costPrice: 0 },
+      { name: 'Interior design consultation',         unit: 'job',     defaultPrice: 2000,  costPrice: 0 },
       { name: 'Quantity surveying / BOQ',             unit: 'job',     defaultPrice: 8000,  costPrice: 0 },
       { name: 'Site supervision (monthly)',           unit: 'month',   defaultPrice: 15000, costPrice: 0 },
-      { name: 'Construction consulting (hourly)',     unit: 'hour',    defaultPrice: 1000,  costPrice: 0 },
+      { name: 'Construction consulting',              unit: 'day',     defaultPrice: 3000,  costPrice: 0 },
       { name: 'Permit / approval documentation',     unit: 'job',     defaultPrice: 5000,  costPrice: 0 },
     ],
     starterExpenses: [

@@ -1175,7 +1175,10 @@
                   "reorder":  "ቅደም ቅርጽ ቀይር",
                   "moveUpDown":  "ወደ ላይ / ወደ ታች",
                   "copyOf":  "{{name}} (ቅጂ)",
-                  "noTracking":  "ክምችት አይከታተልም"
+                  "noTracking":  "ክምችት አይከታተልም",
+                  "loadPresets":  "ቅድሚያ አገልግሎቶችን ጫን",
+                  "reseedDone":  "{{count}} አዲስ አገልግሎቶች ተጨምረዋል",
+                  "reseedUpToDate":  "ሁሉም ቅድሚያ አገልግሎቶች አሉ"
               },
     "advanced":  {
                      "title":  "የላቀ መሳሪያዎች"

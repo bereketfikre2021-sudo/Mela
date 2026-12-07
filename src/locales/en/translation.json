@@ -1169,7 +1169,10 @@
     "reorder": "Reorder",
     "moveUpDown": "Move up / Move down",
     "copyOf": "{{name}} (copy)",
-    "noTracking": "No stock tracking"
+    "noTracking": "No stock tracking",
+    "loadPresets": "Load presets",
+    "reseedDone": "Added {{count}} missing preset services",
+    "reseedUpToDate": "All preset services already exist"
   },
   "advanced": {
     "title": "Advanced tools"
