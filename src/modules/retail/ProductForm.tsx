@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
 import { getCategoriesForType } from './productCategories'
 import { compressImage } from '../../lib/imageCompress'
+import { serviceUnitsForType } from './serviceUnits'
 import type { Product, ProductInput } from './types'
 
 // ── Simple barcode input ───────────────────────────────────────────────────────
@@ -47,6 +48,8 @@ interface ProductFormProps {
   initial?: Product
   isServiceBased?: boolean
   businessType?: string
+  /** Business subtype — used for context-aware unit selection for services. */
+  subtype?: string | null
   onSubmit: (input: ProductInput) => Promise<void>
   onCancel: () => void
   submitting: boolean
@@ -86,6 +89,7 @@ export function ProductForm({
   initial,
   isServiceBased = false,
   businessType = 'retail',
+  subtype = null,
   onSubmit,
   onCancel,
   submitting,
@@ -341,22 +345,21 @@ export function ProductForm({
         </label>
       )}
 
-      {/* ── Unit — service items use a simplified selector ───────────────── */}
+      {/* ── Unit — service items use a business-aware selector ──────────── */}
       {isServiceBased && (() => {
-        const serviceUnitOptions = [
-          { value: 'session', label: t('products.form.units.session') },
-          { value: 'job',     label: t('products.form.units.job')     },
-          { value: 'month',   label: t('products.form.units.month')   },
-          { value: 'other',   label: t('products.form.units.other')   },
-        ]
-        const knownServiceUnits = serviceUnitOptions.map(o => o.value)
-        const isCustom = !!unit && !knownServiceUnits.includes(unit)
+        const rawOptions = serviceUnitsForType(businessType, subtype)
+        const serviceUnitOptions: SelectOption[] = rawOptions.map(o => ({
+          value: o.value,
+          label: t(`products.form.units.${o.labelKey}`, o.value),
+        }))
+        const knownValues = rawOptions.map(o => o.value)
+        const isCustom = !!unit && !knownValues.includes(unit)
         return (
           <div>
             <Select
               label={t('products.form.unit')}
               options={serviceUnitOptions}
-              value={isCustom ? 'other' : (unit || 'session')}
+              value={isCustom ? 'other' : (unit || rawOptions[0]?.value || 'session')}
               onChange={e => {
                 if (e.target.value === 'other') setUnit('')
                 else setUnit(e.target.value)
