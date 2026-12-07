@@ -8,11 +8,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Outfit ── */
-@font-face { font-family: 'Outfit'; src: url('/fonts/Outfit/Outfit-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Outfit'; src: url('/fonts/Outfit/Outfit-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Outfit'; src: url('/fonts/Outfit/Outfit-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Outfit'; src: url('/fonts/Outfit/Outfit-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+/* ── Google Sans ── */
+@font-face { font-family: 'Google Sans'; src: url('/fonts/Google_Sans/GoogleSans-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Google Sans'; src: url('/fonts/Google_Sans/GoogleSans-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Google Sans'; src: url('/fonts/Google_Sans/GoogleSans-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Google Sans'; src: url('/fonts/Google_Sans/GoogleSans-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Google Sans'; src: url('/fonts/Google_Sans/GoogleSans-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
 
 @layer base {
   :root {
@@ -33,7 +34,7 @@
     --color-danger-soft:         241 221 211;
     --color-info:                83 99 95;
     --color-info-soft:           226 231 229;
-    --font-sans: 'Outfit', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: 'Google Sans', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
   html {
