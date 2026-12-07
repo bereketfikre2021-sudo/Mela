@@ -395,8 +395,11 @@ export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | nu
     db.from('subscriptions').select('owner_id, plan, status').limit(2000),
   ])
 
+  if (adminUsersRes.error) return { data: null, error: { message: adminUsersRes.error.message } }
+
   const allBiz: AdminBusiness[] = (bizRes.data ?? []) as AdminBusiness[]
   const allSubs = subRes.data ?? []
+  const allUsers = adminUsersRes.data ?? []
 
   // Build map: owner_id → businesses
   const bizByOwner: Record<string, AdminBusiness[]> = {}
@@ -411,37 +414,33 @@ export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | nu
     subByOwner[s.owner_id] = { plan: s.plan, status: s.status }
   }
 
-  // Build map: owner_id → email from admin_users (may be incomplete — only admins are there)
-  const emailByOwner: Record<string, string> = {}
-  for (const u of (adminUsersRes.data ?? [])) {
-    emailByOwner[u.user_id] = u.email
-  }
-
-  // Build user rows — one per unique owner_id from businesses
-  const seen = new Set<string>()
+  // Build rows from actual auth users (admin_users) — not from businesses.
+  // This means deleted users never appear, even if their business rows remain.
   const rows: AdminUserRow[] = []
 
-  for (const b of allBiz) {
-    const oid = b.owner_id
-    if (seen.has(oid)) continue
-    seen.add(oid)
+  for (const u of allUsers) {
+    const oid = u.user_id
     const ownerBiz = bizByOwner[oid] ?? []
     const sub = subByOwner[oid]
+
+    // Skip users with no businesses yet (just signed up, no onboarding completed)
+    // — keep them so admin can see all registrations
+    const ownerName = ownerBiz[0]?.owner_name ?? '—'
+    const phone     = ownerBiz[0]?.phone ?? '—'
+
     rows.push({
       user_id:        oid,
-      email:          emailByOwner[oid] ?? '',
-      owner_name:     b.owner_name,
-      phone:          b.phone,
+      email:          u.email ?? '',
+      owner_name:     ownerName,
+      phone:          phone,
       plan:           sub?.plan ?? 'free',
       plan_status:    sub?.status ?? 'active',
       business_count: ownerBiz.length,
       business_types: [...new Set(ownerBiz.map(x => x.type))],
-      joined_at:      ownerBiz[0]?.created_at ?? b.created_at,
+      joined_at:      u.created_at,
       businesses:     ownerBiz,
     })
   }
 
-  // Sort newest first
-  rows.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())
   return { data: rows, error: null }
 }
