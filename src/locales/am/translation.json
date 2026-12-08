@@ -1183,7 +1183,13 @@
                   "noTracking":  "ክምችት አይከታተልም",
                   "loadPresets":  "ቅድሚያ አገልግሎቶችን ጫን",
                   "reseedDone":  "{{count}} አዲስ አገልግሎቶች ተጨምረዋል",
-                  "reseedUpToDate":  "ሁሉም ቅድሚያ አገልግሎቶች አሉ"
+                  "reseedUpToDate":  "ሁሉም ቅድሚያ አገልግሎቶች አሉ",
+                  "convertToService":  "ወደ አገልግሎቶች ቀይር",
+                  "convertToProduct":  "ወደ ምርቶች ቀይር",
+                  "currentlyService":  "ይህ አገልግሎት ነው",
+                  "currentlyProduct":  "ይህ ምርት ነው",
+                  "convertedToService":  "\"{{name}}\" ወደ አገልግሎቶች ተዛወረ",
+                  "convertedToProduct":  "\"{{name}}\" ወደ ምርቶች ተዛወረ"
               },
     "advanced":  {
                      "title":  "የላቀ መሳሪያዎች"
@@ -1539,12 +1545,30 @@
                                           "paymentBreakdown":  "የክፍያ ዓይነት ሪፖርት",
                                           "staffAccounts":  "ሠራተኛ መለያዎች ከሚና-ተኮር ፈቃድ ጋር",
                                           "activityLog":  "የሥራ ታሪክ — ማን ምን እንዳደረገ ይወቁ",
-                                          "staffPin":  "የሠራተኛ PIN ፈቃድ (የይለፍ ቃል ማጋራት አያስፈልግም)"
+                                          "staffPin":  "የሠራተኛ PIN ፈቃድ (የይለፍ ቃል ማጋራት አያስፈልግም)",
+                                          "personal":  {
+                                              "unlimitedIncome":  "ያልተወሰነ ገቢ ምዝገባ",
+                                              "unlimitedExpenses":  "ያልተወሰነ ወጪ ክትትል",
+                                              "unlimitedGoals":  "ያልተወሰኑ ግቦች",
+                                              "unlimitedTasks":  "ያልተወሰኑ ተግባሮች",
+                                              "customDateReports":  "ብጁ ቀን ሪፖርቶች",
+                                              "fullHistory":  "ሙሉ የግብይት ታሪክ",
+                                              "advancedReports":  "ገቢ vs ወጪ ትንታኔ",
+                                              "goalTracking":  "የግብ ሂደት ትንታኔ",
+                                              "multiAccount":  "እስከ 3 መለያዎች",
+                                              "offlineAccess":  "ሙሉ ያለ ኢንተርኔት አገልግሎት",
+                                              "prioritySupport":  "ቅድሚያ ድጋፍ"
+                                          }
                                       },
                          "buckets":  {
                                          "scale":  "ያለ ወሰን ያሳድጉ",
                                          "insight":  "ጥልቅ የንግድ ትንታኔ",
-                                         "team":  "ቡድን እና ሥራ አሰባሰብ"
+                                         "team":  "ቡድን እና ሥራ አሰባሰብ",
+                                         "personal":  {
+                                             "track":  "ሁሉንም ይከታተሉ",
+                                             "insight":  "ፋይናንስዎን ይረዱ",
+                                             "access":  "ሙሉ መዳረሻ"
+                                         }
                                      },
                          "form":  {
                                       "heading":  "ክፍያ ያስገቡ",

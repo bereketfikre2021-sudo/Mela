@@ -6,7 +6,7 @@
  * are accessible via action buttons — nothing is removed.
  */
 import { useState, useEffect } from 'react'
-import { AlertTriangle, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, Trash2, Truck } from 'lucide-react'
+import { AlertTriangle, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, ArrowLeftRight, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -180,6 +180,33 @@ export function StockPage() {
     notify({ tone: 'success', title: t('products.notifications.updated') })
     setEditProduct(null)
     await reload()
+  }
+
+  async function handleConvert(p: Product) {
+    if (!user) return
+    const converting_to_service = !svcCheck(p)
+    const patch: Partial<ProductInput> = {
+      is_service:          converting_to_service,
+      stock_quantity:      converting_to_service ? 999999 : 0,
+      low_stock_threshold: converting_to_service ? null : p.low_stock_threshold,
+    }
+    const { error } = await updateProduct(p.id, patch, user.id)
+    if (error) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
+      return
+    }
+    notify({
+      tone: 'success',
+      title: converting_to_service
+        ? t('stock.convertedToService', { name: p.name })
+        : t('stock.convertedToProduct', { name: p.name }),
+    })
+    await reload()
+  }
+
+  // Helper: is this item a service (business-aware)
+  function svcCheck(p: Product): boolean {
+    return isServiceItem(p) || bizConfig.isServiceBased
   }
 
   async function handleDelete() {
@@ -649,6 +676,13 @@ export function StockPage() {
                   {!bulkMode && svc && (
                     <div className="flex shrink-0 items-center gap-1">
                       <button type="button"
+                        onClick={() => void handleConvert(p)}
+                        aria-label={t('stock.convertToProduct')}
+                        title={t('stock.convertToProduct')}
+                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
+                        <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button type="button"
                         onClick={() => setEditProduct(p)}
                         aria-label={t('products.actions.edit', { name: p.name })}
                         className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
@@ -686,6 +720,13 @@ export function StockPage() {
                         aria-label={t('products.actions.edit', { name: p.name })}
                         className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
                         <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button type="button"
+                        onClick={() => void handleConvert(p)}
+                        aria-label={t('stock.convertToService')}
+                        title={t('stock.convertToService')}
+                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
+                        <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button type="button"
                         onClick={() => setDeleteProductState(p)}
@@ -818,16 +859,34 @@ export function StockPage() {
         title={editProduct && (isServiceItem(editProduct) || bizConfig.isServiceBased) ? t('products.form.titleEditService') : t('products.form.titleEdit')}
         closeLabel={t('common.close')}>
         {editProduct && (
-          <ProductForm
-            mode="edit"
-            initial={editProduct}
-            isServiceBased={isServiceItem(editProduct) || bizConfig.isServiceBased}
-            businessType={bizType}
-            subtype={profile?.subtype ?? null}
-            onSubmit={handleEdit}
-            onCancel={() => setEditProduct(null)}
-            submitting={editSubmit}
-          />
+          <>
+            {/* Convert type toggle — only shown on mixed businesses */}
+            {!bizConfig.isServiceBased && (
+              <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-background px-4 py-2.5">
+                <span className="text-sm text-secondary">
+                  {isServiceItem(editProduct) ? t('stock.currentlyService') : t('stock.currentlyProduct')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleConvert(editProduct).then(() => setEditProduct(null))}
+                  className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" />
+                  {isServiceItem(editProduct) ? t('stock.convertToProduct') : t('stock.convertToService')}
+                </button>
+              </div>
+            )}
+            <ProductForm
+              mode="edit"
+              initial={editProduct}
+              isServiceBased={isServiceItem(editProduct) || bizConfig.isServiceBased}
+              businessType={bizType}
+              subtype={profile?.subtype ?? null}
+              onSubmit={handleEdit}
+              onCancel={() => setEditProduct(null)}
+              submitting={editSubmit}
+            />
+          </>
         )}
       </Dialog>
 

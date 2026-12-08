@@ -1177,7 +1177,13 @@
     "noTracking": "No stock tracking",
     "loadPresets": "Load presets",
     "reseedDone": "Added {{count}} missing preset services",
-    "reseedUpToDate": "All preset services already exist"
+    "reseedUpToDate": "All preset services already exist",
+    "convertToService": "Move to services",
+    "convertToProduct": "Move to products",
+    "currentlyService": "This is a service",
+    "currentlyProduct": "This is a product",
+    "convertedToService": "\"{{name}}\" moved to services",
+    "convertedToProduct": "\"{{name}}\" moved to products"
   },
   "advanced": {
     "title": "Advanced tools"
@@ -1533,12 +1539,30 @@
       "paymentBreakdown": "Payment method breakdown report",
       "staffAccounts": "Staff accounts with role-based access",
       "activityLog": "Activity log — see who did what",
-      "staffPin": "Staff PIN login (no password sharing)"
+      "staffPin": "Staff PIN login (no password sharing)",
+      "personal": {
+        "unlimitedIncome": "Unlimited income entries",
+        "unlimitedExpenses": "Unlimited expense tracking",
+        "unlimitedGoals": "Unlimited goals",
+        "unlimitedTasks": "Unlimited tasks",
+        "customDateReports": "Custom date range reports",
+        "fullHistory": "Full transaction history",
+        "advancedReports": "Income vs expense breakdown",
+        "goalTracking": "Goal progress analytics",
+        "multiAccount": "Up to 3 accounts",
+        "offlineAccess": "Full offline access",
+        "prioritySupport": "Priority support"
+      }
     },
     "buckets": {
       "scale": "Scale without limits",
       "insight": "Deeper business insight",
-      "team": "Team & operations"
+      "team": "Team & operations",
+      "personal": {
+        "track": "Track everything",
+        "insight": "Understand your finances",
+        "access": "Full access"
+      }
     },
     "form": {
       "heading": "Submit payment",

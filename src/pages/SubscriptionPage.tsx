@@ -48,7 +48,8 @@ const DEFAULT_PRICES: Record<string, number> = {
 
 export function SubscriptionPage() {
   const { t } = useTranslation()
-  const { user, activeBusiness } = useAuth()
+  const { user, activeBusiness, profile } = useAuth()
+  const isPersonal = profile?.type === 'personal'
   const { plan, status, isActive, loading: subLoading, refresh } =
     useSubscription()
   const { notify } = useNotification()
@@ -261,8 +262,35 @@ export function SubscriptionPage() {
 
   // freeFeatures removed — Free plan removed (trial methodology)
 
-  // Premium benefits grouped into 3 buckets for the upgrade card
-  const premiumBuckets: { heading: string; items: string[] }[] = [
+  // Premium benefits — different copy for personal vs business users
+  const premiumBuckets: { heading: string; items: string[] }[] = isPersonal ? [
+    {
+      heading: t('subscription.buckets.personal.track'),
+      items: [
+        t('subscription.features.personal.unlimitedIncome'),
+        t('subscription.features.personal.unlimitedExpenses'),
+        t('subscription.features.personal.unlimitedGoals'),
+        t('subscription.features.personal.unlimitedTasks'),
+      ],
+    },
+    {
+      heading: t('subscription.buckets.personal.insight'),
+      items: [
+        t('subscription.features.personal.customDateReports'),
+        t('subscription.features.personal.fullHistory'),
+        t('subscription.features.personal.advancedReports'),
+        t('subscription.features.personal.goalTracking'),
+      ],
+    },
+    {
+      heading: t('subscription.buckets.personal.access'),
+      items: [
+        t('subscription.features.personal.multiAccount'),
+        t('subscription.features.personal.offlineAccess'),
+        t('subscription.features.personal.prioritySupport'),
+      ],
+    },
+  ] : [
     {
       heading: t('subscription.buckets.scale'),
       items: [
