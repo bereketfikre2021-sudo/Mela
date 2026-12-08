@@ -801,7 +801,8 @@ export function OverviewPage() {
       </div>
       )}
 
-      {/* ── Recent sales ─────────────────────────────────────────────────────── */}
+      {/* ── Recent sales — business only ─────────────────────────────────── */}
+      {!isPersonal && (
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary">
@@ -837,8 +838,10 @@ export function OverviewPage() {
           </div>
         )}
       </section>
+      )}
 
-      {/* ── View full report ─────────────────────────────────────────────────── */}
+      {/* ── View full report — business only ─────────────────────────────────── */}
+      {!isPersonal && (
       <Button
         variant="secondary"
         fullWidth
@@ -846,6 +849,7 @@ export function OverviewPage() {
         onClick={() => navigate('/app/reports')}>
         {t('home.viewFullReport')}
       </Button>
+      )}
     </div>
   )
 }

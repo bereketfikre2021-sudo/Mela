@@ -67,7 +67,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,ttf,jpg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg}'],
+        globIgnores: ['**/fonts/**', '**/workbox-*.js'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [
           /^\/auth\/v1\//,
