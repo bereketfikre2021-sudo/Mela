@@ -5,7 +5,6 @@
  * Staff creation goes through the Edge Function (requires service_role).
  */
 import { supabase } from '../../lib/supabase'
-import { env } from '../../lib/env'
 import type { ActivityLogEntry, StaffMember, StaffMemberInput, StaffPermissions } from './types'
 
 type Result<T> = Promise<{ data: T; error: null } | { data: null; error: { message: string } }>
@@ -28,8 +27,10 @@ export async function listStaff(ownerId: string): Result<StaffMember[]> {
 }
 
 /**
- * Create a new staff member via the Edge Function.
- * The Edge Function handles the Supabase Auth account creation (service_role).
+ * Create a new staff member via RPC (security definer).
+ * Previously used an Edge Function; replaced with a direct RPC to avoid
+ * CORS issues when the Edge Function is not deployed/configured for the
+ * production domain.
  */
 export async function createStaffMember(
   ownerId:    string,
@@ -38,42 +39,17 @@ export async function createStaffMember(
 ): Result<StaffMember> {
   if (!supabase) return noClient()
 
-  // Get the caller's session JWT to pass to the Edge Function
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) return { data: null, error: { message: 'Not authenticated' } }
+  const { data, error } = await supabase.rpc('create_staff_member', {
+    p_owner_id:    ownerId,
+    p_business_id: businessId,
+    p_name:        input.name,
+    p_role:        input.role,
+    p_pin_hash:    input.pin_hash,
+    p_permissions: input.permissions,
+  })
 
-  const baseUrl = env.supabaseUrl?.replace(/\/$/, '') ?? ''
-  const fnUrl   = `${baseUrl}/functions/v1/create-staff-member`
-
-  try {
-    const res = await fetch(fnUrl, {
-      method:  'POST',
-      headers: {
-        'Content-Type':  'application/json',
-        'Authorization': `Bearer ${session.access_token}`,
-        'apikey':        env.supabaseAnonKey ?? '',
-      },
-      body: JSON.stringify({
-        owner_id:    ownerId,
-        business_id: businessId,
-        name:        input.name,
-        role:        input.role,
-        pin_hash:    input.pin_hash,
-        permissions: input.permissions,
-      }),
-    })
-
-    const json = await res.json() as { id?: string; staff?: StaffMember; error?: string }
-
-    if (!res.ok) {
-      return { data: null, error: { message: json.error ?? 'Failed to create staff member' } }
-    }
-
-    return { data: json.staff as StaffMember, error: null }
-  } catch (e) {
-    const message = e instanceof Error ? e.message : 'Network error'
-    return { data: null, error: { message } }
-  }
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as StaffMember, error: null }
 }
 
 /** Update staff permissions via RPC. */
