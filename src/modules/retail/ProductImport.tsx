@@ -32,14 +32,16 @@ import type { ProductInput } from './types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface ParsedRow {
-  name:           string
-  selling_price:  number
-  sku:            string | null
-  cost_price:     number | null
-  stock_quantity: number
-  unit:           string
-  barcode:        string | null
+  name:                string
+  selling_price:       number
+  sku:                 string | null
+  cost_price:          number | null
+  stock_quantity:      number
+  unit:                string
+  barcode:             string | null
   low_stock_threshold: number | null
+  category:            string | null
+  expiry_date:         string | null
 }
 
 interface ImportResult {
@@ -57,24 +59,26 @@ interface ProductImportProps {
 }
 
 // ── Column aliases ────────────────────────────────────────────────────────────
-// Maps whatever header the user has → our internal field name
 const COLUMN_ALIASES: Record<string, keyof ParsedRow> = {
   // name
   'name': 'name', 'product': 'name', 'product name': 'name',
   'item': 'name', 'item name': 'name', 'description': 'name',
   'ስም': 'name', 'ምርት': 'name',
-  // selling_price
-  'price': 'selling_price', 'selling price': 'selling_price',
-  'sell price': 'selling_price', 'sale price': 'selling_price',
-  'unit price': 'selling_price', 'retail price': 'selling_price',
+  // selling_price — new clear name + all legacy aliases
+  'selling_price': 'selling_price', 'selling price': 'selling_price',
+  'price': 'selling_price', 'sell price': 'selling_price',
+  'sale price': 'selling_price', 'unit price': 'selling_price',
+  'retail price': 'selling_price',
   'ዋጋ': 'selling_price', 'የሽያጭ ዋጋ': 'selling_price',
   // sku
   'sku': 'sku', 'code': 'sku', 'item code': 'sku', 'product code': 'sku',
-  // cost_price
-  'cost': 'cost_price', 'cost price': 'cost_price', 'purchase price': 'cost_price',
+  // cost_price — new clear name + all legacy aliases
+  'purchase_price': 'cost_price', 'purchase price': 'cost_price',
+  'cost': 'cost_price', 'cost price': 'cost_price',
   'unit cost': 'cost_price', 'የምርት ወጪ': 'cost_price',
-  // stock_quantity
-  'stock': 'stock_quantity', 'quantity': 'stock_quantity', 'qty': 'stock_quantity',
+  // stock_quantity — new clear name + all legacy aliases
+  'quantity': 'stock_quantity', 'stock_quantity': 'stock_quantity',
+  'stock': 'stock_quantity', 'qty': 'stock_quantity',
   'opening stock': 'stock_quantity', 'stock quantity': 'stock_quantity',
   'ክምችት': 'stock_quantity',
   // unit
@@ -83,8 +87,14 @@ const COLUMN_ALIASES: Record<string, keyof ParsedRow> = {
   // barcode
   'barcode': 'barcode', 'bar code': 'barcode', 'ean': 'barcode', 'upc': 'barcode',
   // low_stock_threshold
-  'low stock': 'low_stock_threshold', 'low_stock': 'low_stock_threshold',
+  'low_stock': 'low_stock_threshold', 'low stock': 'low_stock_threshold',
+  'low_stock_threshold': 'low_stock_threshold',
   'reorder point': 'low_stock_threshold', 'min stock': 'low_stock_threshold',
+  // category — new
+  'category': 'category', 'product category': 'category', 'type': 'category',
+  // expiry_date — new
+  'expiry_date': 'expiry_date', 'expiry date': 'expiry_date',
+  'expiry': 'expiry_date', 'best before': 'expiry_date', 'expires': 'expiry_date',
 }
 
 function normalizeHeader(h: string): string {
@@ -99,11 +109,28 @@ function parseNumber(v: unknown): number | null {
 
 function parseRows(rawRows: Record<string, unknown>[]): ParsedRow[] {
   return rawRows.map(row => {
-    // Build a normalized key → value map
     const norm: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(row)) {
       const alias = COLUMN_ALIASES[normalizeHeader(k)]
       if (alias) norm[alias] = v
+    }
+
+    // Parse expiry_date: accept YYYY-MM-DD string or Excel serial number
+    let expiryDate: string | null = null
+    if (norm.expiry_date !== undefined && norm.expiry_date !== '') {
+      const v = norm.expiry_date
+      if (typeof v === 'number') {
+        // Excel serial date → JS Date
+        const d = new Date(Math.round((Number(v) - 25569) * 86400 * 1000))
+        expiryDate = d.toISOString().slice(0, 10)
+      } else {
+        const s = String(v).trim()
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) expiryDate = s
+        else if (s) {
+          const d = new Date(s)
+          if (!isNaN(d.getTime())) expiryDate = d.toISOString().slice(0, 10)
+        }
+      }
     }
 
     return {
@@ -115,6 +142,8 @@ function parseRows(rawRows: Record<string, unknown>[]): ParsedRow[] {
       unit:                String(norm.unit ?? 'pcs').trim() || 'pcs',
       barcode:             norm.barcode ? String(norm.barcode).trim() : null,
       low_stock_threshold: parseNumber(norm.low_stock_threshold),
+      category:            norm.category ? String(norm.category).trim() || null : null,
+      expiry_date:         expiryDate,
     }
   })
 }
@@ -130,24 +159,108 @@ function validateRow(row: ParsedRow): string | null {
 
 // ── Template download ─────────────────────────────────────────────────────────
 function downloadTemplate(isService: boolean) {
-  const headers = ['name', 'price', 'cost', 'stock', 'unit', 'sku', 'barcode', 'low_stock']
-  const example = isService
-    ? [['Phone screen repair', 400, 150, '', 'job', 'SVC-001', '', '']]
-    : [
-        ['Water 500ml',   15,  10, 50, 'pcs', 'PRD-001', '', 10],
-        ['Notebook A4',   55,  35, 20, 'pcs', 'PRD-002', '', 5],
-      ]
+  import('xlsx').then(({ utils, writeFile }) => {
+    const wb = utils.book_new()
 
-  const ws = utils.aoa_to_sheet([headers, ...example])
-  // Set column widths
-  ws['!cols'] = headers.map(() => ({ wch: 18 }))
+    // ── Brand color ─────────────────────────────────────────────────────────
+    const BRAND = '123D35'  // MELA primary #123D35
+    const WHITE = 'FFFFFF'
 
-  const wb = utils.book_new()
-  utils.book_append_sheet(wb, ws, 'Products')
+    const headerFill  = { patternType: 'solid' as const, fgColor: { rgb: BRAND } }
+    const headerFont  = { bold: true, color: { rgb: WHITE }, sz: 11 }
+    const headerAlign = { horizontal: 'center' as const, vertical: 'center' as const, wrapText: true }
+    const bodyFont    = { sz: 11 }
+    const numFmt      = '#,##0.00'
+    const dateFmt     = 'yyyy-mm-dd'
 
-  // Dynamic import to keep bundle lean
-  import('xlsx').then(({ writeFile }) => {
-    writeFile(wb, 'mela_products_template.xlsx')
+    function hCell(v: string) {
+      return { v, t: 's', s: { fill: headerFill, font: headerFont, alignment: headerAlign, border: { bottom: { style: 'thin', color: { rgb: BRAND } } } } }
+    }
+    function strCell(v: string | number) {
+      return { v, t: typeof v === 'number' ? 'n' : 's', s: { font: bodyFont } }
+    }
+    function numCell(v: number) {
+      return { v, t: 'n', s: { font: bodyFont, numFmt } }
+    }
+    function dateCell(v: string) {
+      return { v, t: 's', s: { font: bodyFont, numFmt: dateFmt } }
+    }
+    function emptyCell() {
+      return { v: '', t: 's', s: { font: bodyFont } }
+    }
+
+    // ── Products sheet ───────────────────────────────────────────────────────
+    const headers = isService
+      ? ['name', 'selling_price', 'purchase_price', 'unit', 'sku', 'category']
+      : ['name', 'selling_price', 'purchase_price', 'quantity', 'unit', 'sku', 'barcode', 'low_stock', 'category', 'expiry_date']
+
+    const headerRow = headers.map(hCell)
+
+    const dataRows = isService ? [
+      [strCell('Haircut (basic)'),           numCell(150), numCell(30),  strCell('session'), strCell('SVC-001'), strCell('hair')],
+      [strCell('Haircut + beard trim'),       numCell(200), numCell(45),  strCell('session'), strCell('SVC-002'), strCell('hair')],
+      [strCell('Full body massage (60min)'),  numCell(600), numCell(80),  strCell('session'), strCell('SVC-003'), strCell('massage')],
+      [strCell('Facial (deep clean)'),        numCell(400), numCell(100), strCell('session'), strCell('SVC-004'), strCell('skin')],
+      [strCell('Custom service'),             numCell(500), emptyCell(),  strCell('job'),     emptyCell(),        emptyCell()],
+    ] : [
+      [strCell('Vegetable oil 1L'),     numCell(150), numCell(110), numCell(50), strCell('L'),    strCell('OIL-001'), emptyCell(),       numCell(10), strCell('cooking_essentials'), emptyCell()],
+      [strCell('Berbere 250g'),          numCell(80),  numCell(55),  numCell(40), strCell('pcs'),  strCell('SPR-001'), emptyCell(),       numCell(5),  strCell('berbere_spices'),     emptyCell()],
+      [strCell('Soft Drink 330ml'),      numCell(35),  numCell(22),  numCell(100),strCell('pcs'),  strCell('DRK-001'), strCell('5901234123457'), numCell(20), strCell('beverages'), emptyCell()],
+      [strCell('Yoghurt 500g'),          numCell(70),  numCell(50),  numCell(30), strCell('pcs'),  strCell('DRY-001'), emptyCell(),       numCell(8),  strCell('dairy_eggs'),         dateCell('2026-02-28')],
+      [strCell('Printer paper A4 ream'), numCell(350), numCell(260), numCell(20), strCell('ream'), strCell('STA-001'), emptyCell(),       numCell(5),  strCell('stationery'),         emptyCell()],
+    ]
+
+    const wsData = [headerRow, ...dataRows]
+    const ws = utils.aoa_to_sheet(wsData)
+
+    // Column widths
+    ws['!cols'] = isService
+      ? [{ wch: 32 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 12 }, { wch: 18 }]
+      : [{ wch: 28 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 12 }, { wch: 20 }, { wch: 14 }]
+
+    // Freeze header row
+    ws['!freeze'] = { xSplit: 0, ySplit: 1, topLeftCell: 'A2', activeCell: 'A2', sqref: 'A2' }
+
+    // Auto-filter on header row
+    const lastCol = String.fromCharCode(64 + headers.length)
+    ws['!autofilter'] = { ref: `A1:${lastCol}1` }
+
+    // Row height for header
+    ws['!rows'] = [{ hpt: 32 }]
+
+    utils.book_append_sheet(wb, ws, isService ? 'Services' : 'Products')
+
+    // ── Instructions sheet ───────────────────────────────────────────────────
+    const instrRows = [
+      [{ v: 'MELA Product Import — Instructions', t: 's', s: { font: { bold: true, sz: 14, color: { rgb: BRAND } } } }],
+      [{ v: '', t: 's' }],
+      [{ v: 'REQUIRED COLUMNS', t: 's', s: { font: { bold: true, sz: 11, color: { rgb: BRAND } } } }],
+      [{ v: 'name', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Product or service name. Max 200 characters.', t: 's' }],
+      [{ v: 'selling_price', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Price charged to customers. Must be greater than 0. Numbers only (e.g. 150).', t: 's' }],
+      [{ v: '', t: 's' }],
+      [{ v: 'OPTIONAL COLUMNS', t: 's', s: { font: { bold: true, sz: 11, color: { rgb: BRAND } } } }],
+      [{ v: 'purchase_price', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'What you paid for the product. Used for profit calculation. Leave blank if unknown.', t: 's' }],
+      [{ v: 'quantity', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Opening stock count. Default: 0. Leave blank for 0.', t: 's' }],
+      [{ v: 'unit', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Unit of measure. Examples: pcs, kg, L, pack, box, session, job. Default: pcs.', t: 's' }],
+      [{ v: 'sku', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Your internal product code or reference. Leave blank if not used.', t: 's' }],
+      [{ v: 'barcode', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'EAN or UPC barcode number. Leave blank if not applicable.', t: 's' }],
+      [{ v: 'low_stock', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Alert threshold. You will be notified when stock reaches this level. Leave blank to disable.', t: 's' }],
+      [{ v: 'category', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Product category. Examples: beverages, food_snacks, cosmetics_beauty, stationery. Leave blank for none.', t: 's' }],
+      [{ v: 'expiry_date', t: 's', s: { font: { bold: true, sz: 11 } } }, { v: 'Expiry date in YYYY-MM-DD format. Example: 2026-06-30. Leave blank if not applicable.', t: 's' }],
+      [{ v: '', t: 's' }],
+      [{ v: 'NOTES', t: 's', s: { font: { bold: true, sz: 11, color: { rgb: BRAND } } } }],
+      [{ v: '• Column headers are case-insensitive and can be in any order.', t: 's' }],
+      [{ v: '• Old header names (price, cost, stock) are still accepted.', t: 's' }],
+      [{ v: '• Leave optional cells blank — do not enter 0 for unknown prices.', t: 's' }],
+      [{ v: '• Do not modify or delete this Instructions sheet.', t: 's' }],
+      [{ v: '• Save your file as .xlsx or .csv before importing.', t: 's' }],
+    ]
+
+    const wsInstr = utils.aoa_to_sheet(instrRows)
+    wsInstr['!cols'] = [{ wch: 20 }, { wch: 70 }]
+    utils.book_append_sheet(wb, wsInstr, 'Instructions')
+
+    writeFile(wb, isService ? 'mela_services_template.xlsx' : 'mela_products_template.xlsx')
   })
 }
 
@@ -212,7 +325,6 @@ export function ProductImport({ userId, isServiceBased, isFnbBusiness = false, o
         sku:                 row.sku,
         selling_price:       row.selling_price,
         cost_price:          row.cost_price,
-        // F&B: items imported without explicit stock column default to no tracking (sentinel -1)
         stock_quantity:      isServiceBased ? 999999 : row.stock_quantity,
         unit:                row.unit,
         low_stock_threshold: isServiceBased
@@ -220,6 +332,9 @@ export function ProductImport({ userId, isServiceBased, isFnbBusiness = false, o
           : (row.low_stock_threshold ?? (isFnbBusiness ? -1 : null)),
         image_url:           null,
         barcode:             row.barcode,
+        category:            row.category ?? null,
+        expiry_date:         isServiceBased ? null : (row.expiry_date ?? null),
+        expiry_warning_days: null,
       }
 
       const { error } = await createProduct(input, userId)
