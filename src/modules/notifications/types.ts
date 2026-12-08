@@ -12,10 +12,12 @@ export type NotificationKind =
 
 export interface AppNotification {
   id: string
+  /** Business this notification belongs to. null = global (subscription, payment). */
+  business_id: string | null
   kind: NotificationKind
   title: string
   body: string
   read: boolean
-  created_at: number   // Date.now()
-  data?: Record<string, unknown>  // optional payload (e.g. sale id)
+  created_at: number
+  data?: Record<string, unknown>
 }

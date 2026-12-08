@@ -27,7 +27,7 @@ import {
 import {
   notifAdd,
   notifDelete,
-  notifGetAll,
+  notifGetForBusiness,
   notifMarkAllRead,
   notifMarkRead,
 } from './db'
@@ -86,23 +86,24 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     setLoading(true)
-    const all = await notifGetAll()
+    const all = await notifGetForBusiness(activeBusiness?.id ?? null)
     setNotifications(all)
     setLoading(false)
-  }, [])
+  }, [activeBusiness?.id])
 
   const addNotification = useCallback(async (
     n: Omit<AppNotification, 'id' | 'created_at' | 'read'>
   ) => {
     const item: AppNotification = {
       ...n,
+      business_id: n.business_id ?? activeBusiness?.id ?? null,
       id:         crypto.randomUUID(),
       created_at: Date.now(),
       read:       false,
     }
     await notifAdd(item)
     await refresh()
-  }, [refresh])
+  }, [refresh, activeBusiness?.id])
 
   const markRead = useCallback(async (id: string) => {
     await notifMarkRead(id)
@@ -138,25 +139,24 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     const nowMinutes     = hh * 60 + mm
     const triggerMinutes = triggerH * 60 + triggerM
 
-    const existing = await notifGetAll()
+    const existing = await notifGetForBusiness(activeBusiness?.id ?? null)
 
     // Helper: get local YYYY-MM-DD string (not UTC)
     function localDateStr(d: Date): string {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     }
 
+    const bizId = activeBusiness?.id ?? 'default'
+
     // Check today + past 6 days (7 days total)
     for (let daysBack = 0; daysBack <= 6; daysBack++) {
       const date = new Date(now)
       date.setDate(now.getDate() - daysBack)
 
-      // For today, only proceed if we're past closing time
       if (daysBack === 0 && nowMinutes < triggerMinutes) continue
 
-      // Past days always generate (the day is complete regardless of time)
-
       const dateStr = localDateStr(date)
-      const key = `daily_summary_${dateStr}`
+      const key = `daily_summary_${bizId}_${dateStr}`
       if (existing.some(n => n.id === key)) continue
 
       // Build a range covering that full calendar day in local time
@@ -187,13 +187,14 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       })
 
       const item: AppNotification = {
-        id:         key,
-        kind:       'daily_summary',
-        title:      `Daily Report — ${dateLabel}`,
-        body:       `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
-        read:       daysBack > 0, // past days start as read; only today is unread
-        created_at: dayEnd.getTime(),
-        data:       { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length, date: dateStr },
+        id:          key,
+        business_id: activeBusiness?.id ?? null,
+        kind:        'daily_summary',
+        title:       `Daily Report — ${dateLabel}`,
+        body:        `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
+        read:        daysBack > 0,
+        created_at:  dayEnd.getTime(),
+        data:        { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length, date: dateStr },
       }
 
       await notifAdd(item)
@@ -203,8 +204,9 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
   // ── Low-stock check (once per day) ───────────────────────────────────────
   const checkLowStock = useCallback(async () => {
-    const key = `low_stock_${todayStr()}`
-    const existing = await notifGetAll()
+    const bizId = activeBusiness?.id ?? 'default'
+    const key = `low_stock_${bizId}_${todayStr()}`
+    const existing = await notifGetForBusiness(activeBusiness?.id ?? null)
     if (existing.some(n => n.id === key)) return
 
     const { data: products } = await getProducts(activeBusiness?.id)
@@ -226,13 +228,14 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     if (low.length > 0) parts.push(`${low.length} running low`)
 
     const item: AppNotification = {
-      id:         key,
-      kind:       'low_stock',
-      title:      'Stock alert',
-      body:       parts.join(' · ') + '. Check your stock page.',
-      read:       false,
-      created_at: Date.now(),
-      data:       { lowCount: low.length, outCount: out.length },
+      id:          key,
+      business_id: activeBusiness?.id ?? null,
+      kind:        'low_stock',
+      title:       'Stock alert',
+      body:        parts.join(' · ') + '. Check your stock page.',
+      read:        false,
+      created_at:  Date.now(),
+      data:        { lowCount: low.length, outCount: out.length },
     }
     await notifAdd(item)
     await refresh()
@@ -240,8 +243,9 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
   // ── Pending payments check (once per day) ────────────────────────────────
   const checkPendingPayments = useCallback(async () => {
-    const key = `pending_payment_${todayStr()}`
-    const existing = await notifGetAll()
+    const bizId = activeBusiness?.id ?? 'default'
+    const key = `pending_payment_${bizId}_${todayStr()}`
+    const existing = await notifGetForBusiness(activeBusiness?.id ?? null)
     if (existing.some(n => n.id === key)) return
 
     const { data: balances } = await getOutstandingBalances(activeBusiness?.id)
@@ -251,13 +255,14 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     if (total <= 0) return
 
     const item: AppNotification = {
-      id:         key,
-      kind:       'pending_payment',
-      title:      'Pending payments',
-      body:       `${balances.length} customer${balances.length !== 1 ? 's' : ''} owe you ${fmtETB(total)} total.`,
-      read:       false,
-      created_at: Date.now(),
-      data:       { count: balances.length, total },
+      id:          key,
+      business_id: activeBusiness?.id ?? null,
+      kind:        'pending_payment',
+      title:       'Pending payments',
+      body:        `${balances.length} customer${balances.length !== 1 ? 's' : ''} owe you ${fmtETB(total)} total.`,
+      read:        false,
+      created_at:  Date.now(),
+      data:        { count: balances.length, total },
     }
     await notifAdd(item)
     await refresh()
@@ -269,23 +274,24 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     const { data: sub } = await getSubscription(activeBusiness.id)
     if (!sub) return
 
-    const existing = await notifGetAll()
+    const existing = await notifGetForBusiness(activeBusiness?.id ?? null)
 
-    // Payment approved — show once per period
+    // Payment approved — show once per period (global: null business_id)
     if (sub.status === 'active' && sub.current_period_end) {
-      const key = `sub_active_${sub.current_period_end.slice(0, 10)}`
+      const key = `sub_active_${activeBusiness.id}_${sub.current_period_end.slice(0, 10)}`
       if (!existing.some(n => n.id === key)) {
         const ends = new Date(sub.current_period_end).toLocaleDateString('en-ET', {
           month: 'short', day: 'numeric', year: 'numeric',
         })
         await notifAdd({
-          id:         key,
-          kind:       'subscription',
-          title:      'Premium active',
-          body:       `Your Premium subscription is active until ${ends}.`,
-          read:       false,
-          created_at: Date.now(),
-          data:       { status: 'active', ends: sub.current_period_end },
+          id:          key,
+          business_id: null, // subscription notifications are global
+          kind:        'subscription',
+          title:       'Premium active',
+          body:        `Your Premium subscription is active until ${ends}.`,
+          read:        false,
+          created_at:  Date.now(),
+          data:        { status: 'active', ends: sub.current_period_end },
         })
         await refresh()
       }
@@ -297,16 +303,17 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         (new Date(sub.current_period_end).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
       )
       if (daysLeft <= 7 && daysLeft > 0) {
-        const key = `sub_expiring_${sub.current_period_end.slice(0, 10)}`
+        const key = `sub_expiring_${activeBusiness.id}_${sub.current_period_end.slice(0, 10)}`
         if (!existing.some(n => n.id === key)) {
           await notifAdd({
-            id:         key,
-            kind:       'subscription',
-            title:      'Subscription expiring soon',
-            body:       `Your Premium plan expires in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}. Renew to keep access.`,
-            read:       false,
-            created_at: Date.now(),
-            data:       { status: 'expiring', daysLeft },
+            id:          key,
+            business_id: null,
+            kind:        'subscription',
+            title:       'Subscription expiring soon',
+            body:        `Your Premium plan expires in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}. Renew to keep access.`,
+            read:        false,
+            created_at:  Date.now(),
+            data:        { status: 'expiring', daysLeft },
           })
           await refresh()
         }
@@ -315,18 +322,19 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
     // Grace period / expired
     if (sub.status === 'grace' || sub.status === 'expired') {
-      const key = `sub_${sub.status}_${todayStr()}`
+      const key = `sub_${activeBusiness.id}_${sub.status}_${todayStr()}`
       if (!existing.some(n => n.id === key)) {
         await notifAdd({
-          id:         key,
-          kind:       'subscription',
-          title:      sub.status === 'grace' ? 'Grace period — renew now' : 'Subscription expired',
-          body:       sub.status === 'grace'
+          id:          key,
+          business_id: null,
+          kind:        'subscription',
+          title:       sub.status === 'grace' ? 'Grace period — renew now' : 'Subscription expired',
+          body:        sub.status === 'grace'
             ? 'Your subscription has ended. You have a short grace period — renew to avoid losing access.'
             : 'Your Premium subscription has expired. Renew to restore full access.',
-          read:       false,
-          created_at: Date.now(),
-          data:       { status: sub.status },
+          read:        false,
+          created_at:  Date.now(),
+          data:        { status: sub.status },
         })
         await refresh()
       }
@@ -339,7 +347,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     const { data: payments } = await getPaymentHistory(activeBusiness.id)
     if (!payments || payments.length === 0) return
 
-    const existing = await notifGetAll()
+    const existing = await notifGetForBusiness(null) // payment updates are global
 
     for (const p of payments) {
       if (p.status === 'approved' || p.status === 'rejected') {
@@ -347,15 +355,16 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         if (existing.some(n => n.id === key)) continue
 
         await notifAdd({
-          id:         key,
-          kind:       'payment_update',
-          title:      p.status === 'approved' ? 'Payment approved' : 'Payment rejected',
-          body:       p.status === 'approved'
+          id:          key,
+          business_id: null,
+          kind:        'payment_update',
+          title:       p.status === 'approved' ? 'Payment approved' : 'Payment rejected',
+          body:        p.status === 'approved'
             ? `Your payment of ${fmtETB(p.amount_etb)} was approved. Your Premium subscription is now active.`
             : `Your payment of ${fmtETB(p.amount_etb)} was not approved. ${p.reviewer_notes ? p.reviewer_notes : 'Please contact support or resubmit.'}`,
-          read:       false,
-          created_at: Date.now(),
-          data:       { paymentId: p.id, status: p.status, amount: p.amount_etb },
+          read:        false,
+          created_at:  Date.now(),
+          data:        { paymentId: p.id, status: p.status, amount: p.amount_etb },
         })
       }
     }

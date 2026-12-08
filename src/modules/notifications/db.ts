@@ -31,6 +31,15 @@ export async function notifGetAll(): Promise<AppNotification[]> {
   })
 }
 
+/** Fetch notifications for a specific business (or global ones with business_id=null). */
+export async function notifGetForBusiness(businessId: string | null): Promise<AppNotification[]> {
+  const all = await notifGetAll()
+  return all.filter(n =>
+    n.business_id === businessId ||
+    n.business_id === null       // global notifications shown everywhere
+  )
+}
+
 export async function notifMarkRead(id: string): Promise<void> {
   const db = await openDB()
   return new Promise((resolve, reject) => {
