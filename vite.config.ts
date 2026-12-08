@@ -21,7 +21,7 @@ export default defineConfig({
         'favicon/favicon-96x96.png',
         'favicon/web-app-manifest-192x192.png',
         'favicon/web-app-manifest-512x512.png',
-        'fonts/Outfit/*.ttf',
+        'fonts/Google_Sans/*.ttf',
       ],
       manifest: {
         name: 'MELA — Business Management',
