@@ -1591,6 +1591,19 @@
                                              "access":  "ሙሉ መዳረሻ"
                                          }
                                      },
+                         "billingCycleName":  {
+                             "1":  "ወርሃዊ",
+                             "3":  "ሩብ ዓመታዊ",
+                             "6":  "ግማሽ ዓመታዊ",
+                             "12":  "ዓመታዊ"
+                         },
+                         "billingBadge":  {
+                             "popular":  "በጣም ታዋቂ",
+                             "most_popular":  "በጣም ታዋቂ",
+                             "best_value":  "ምርጥ ዋጋ"
+                         },
+                         "perMoShort":  "ወር",
+                         "months":  "ወራት",
                          "form":  {
                                       "heading":  "ክፍያ ያስገቡ",
                                       "amount":  "የሚከፈለው መጠን",

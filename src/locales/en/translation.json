@@ -1646,6 +1646,19 @@
       "quarterly": "Quarterly",
       "biannual": "6 months"
     },
+    "billingCycleName": {
+      "1": "Monthly",
+      "3": "Quarterly",
+      "6": "Half-yearly",
+      "12": "Yearly"
+    },
+    "billingBadge": {
+      "popular": "Most popular",
+      "most_popular": "Most popular",
+      "best_value": "Best value"
+    },
+    "perMoShort": "mo",
+    "months": "months",
     "upgradeRequired": "Upgrade required",
     "upgradeButton": "Upgrade to Premium",
     "productLimitReached": "Product limit reached. Upgrade to add more products.",

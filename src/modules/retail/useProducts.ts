@@ -8,11 +8,14 @@ import { cacheGet, cacheSet } from '../../lib/db'
 import { useAuth } from '../auth/AuthContext'
 import type { Product } from './types'
 
-const CACHE_KEY = 'products_list'
+const CACHE_KEY_PREFIX = 'products_list'
 type Status = 'loading' | 'loaded' | 'error'
 
 export function useProducts() {
   const { activeBusiness } = useAuth()
+  // Scope cache key to business — prevents cross-business cache contamination
+  const cacheKey = `${CACHE_KEY_PREFIX}_${activeBusiness?.id ?? 'default'}`
+
   const [products, setProducts] = useState<Product[]>([])
   const [status, setStatus]     = useState<Status>('loading')
   const [errorMessage, setErrorMessage] = useState('')
@@ -26,14 +29,14 @@ export function useProducts() {
       if (!error && data) {
         setProducts(data)
         setStatus('loaded')
-        // Update cache in background
-        void cacheSet(CACHE_KEY, data)
+        // Update cache scoped to this business
+        void cacheSet(cacheKey, data)
         return
       }
     }
 
-    // Offline or failed — serve cache
-    const cached = await cacheGet<Product[]>(CACHE_KEY)
+    // Offline or failed — serve cache scoped to this business
+    const cached = await cacheGet<Product[]>(cacheKey)
     if (cached && cached.length > 0) {
       setProducts(cached)
       setStatus('loaded')
@@ -52,7 +55,7 @@ export function useProducts() {
     if (error) { setErrorMessage(error.message); setStatus('error'); return }
     setProducts(data)
     setStatus('loaded')
-  }, [activeBusiness?.id])
+  }, [activeBusiness?.id, cacheKey])
 
   useEffect(() => { void load() }, [load])
 

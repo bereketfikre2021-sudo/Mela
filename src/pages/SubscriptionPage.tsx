@@ -408,17 +408,17 @@ export function SubscriptionPage() {
               >
                 {opt.is_featured && (
                   <span className="mb-1.5 inline-block rounded-full bg-success px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wide">
-                    {opt.badge_text ?? 'Popular'}
+                    {opt.badge_text ? t(`subscription.billingBadge.${opt.badge_text.toLowerCase().replace(/\s+/g, '_')}`, opt.badge_text) : t('subscription.billingBadge.popular')}
                   </span>
                 )}
                 <span className={`text-xs font-semibold ${isSelected ? 'text-primary' : 'text-secondary'}`}>
-                  {opt.name}
+                  {t(`subscription.billingCycleName.${opt.duration_months}`, opt.name)}
                 </span>
                 <span className={`text-lg font-bold ${isSelected ? 'text-text' : 'text-text'}`}>
                   ETB {opt.price_etb.toLocaleString('en-ET')}
                 </span>
                 <span className="text-[11px] text-secondary">
-                  ≈ ETB {monthlyEff}/mo
+                  ≈ ETB {monthlyEff}/{t('subscription.perMoShort')}
                   {savings > 0 && <span className="ml-1.5 font-semibold text-success">–{savings}%</span>}
                 </span>
                 {isSelected && (
@@ -445,7 +445,7 @@ export function SubscriptionPage() {
                 </p>
                 <p className="mt-0.5 text-sm text-primary-soft/80">
                   {selectedOption
-                    ? `${selectedOption.duration_months} month${selectedOption.duration_months > 1 ? 's' : ''}`
+                    ? t('subscription.billingCycleName.' + selectedOption.duration_months, `${selectedOption.duration_months} ${t('subscription.months')}`)
                     : t('subscription.pricing.perMonth')}
                 </p>
               </div>
