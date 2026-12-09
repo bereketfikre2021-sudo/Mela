@@ -474,7 +474,16 @@
       "embroidery": "Embroidery",
       "design_consultation": "Design Consultation",
       "beard_shave": "Beard & Shave",
-      "steam_sauna": "Steam & Sauna"
+      "steam_sauna": "Steam & Sauna",
+      "whisky": "Whisky",
+      "vodka": "Vodka",
+      "rum": "Rum",
+      "gin": "Gin",
+      "brandy_cognac": "Brandy & Cognac",
+      "wine": "Wine",
+      "beer": "Beer",
+      "tequila_spirits": "Tequila & Spirits",
+      "mixers_accessories": "Mixers & Accessories"
     }
   },
   "pos": {
@@ -1421,6 +1430,8 @@
       "retail_cosmetics_desc": "Beauty products, skincare & makeup",
       "retail_baltina": "Baltina / Spice Shop",
       "retail_baltina_desc": "Spice blends, shiro, berbere & flour mixes",
+      "retail_liquor": "Liquor Store",
+      "retail_liquor_desc": "Whisky, vodka, rum, gin, beer, wine & spirits",
       "fastfood_ethiopian": "Ethiopian Traditional",
       "fastfood_ethiopian_desc": "Injera, wot, tibs, fasting dishes & local staples",
       "fastfood_shawarma": "Shawarma & Ertib",

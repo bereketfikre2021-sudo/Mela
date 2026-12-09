@@ -480,7 +480,16 @@
                                         "embroidery":  "አሰፋ ጥበብ",
                                         "design_consultation":  "የዲዛይን ምክር",
                                         "beard_shave":  "ፂምና ላጭ",
-                                        "steam_sauna":  "ፋፋና ሳውና"
+                                        "steam_sauna":  "ፋፋና ሳውና",
+                                        "whisky":  "ዊስኪ",
+                                        "vodka":  "ቮድካ",
+                                        "rum":  "ረም",
+                                        "gin":  "ጂን",
+                                        "brandy_cognac":  "ብራንዲ እና ኮኛክ",
+                                        "wine":  "ወይን",
+                                        "beer":  "ቢራ",
+                                        "tequila_spirits":  "ቴኪላ እና አልኮሆሎች",
+                                        "mixers_accessories":  "ሚክሰርና ተጨማሪ"
                                     }
                  },
     "pos":  {
@@ -1427,6 +1436,8 @@
                               "retail_cosmetics_desc":  "የውበት ምርቶች፣ የቆዳ እንክብካቤ እና ሜካፕ",
                               "retail_baltina":  "ባልቲና / ቅመም ሱቅ",
                               "retail_baltina_desc":  "የቅመም ድብልቆች፣ ሽሮ፣ በርበሬ እና ዱቂት",
+                              "retail_liquor":  "የአልኮሆል ሱቅ",
+                              "retail_liquor_desc":  "ዊስኪ፣ ቮድካ፣ ረም፣ ጂን፣ ቢራ፣ ወይን እና አልኮሆሎች",
                               "fastfood_ethiopian":  "ባህላዊ ምግብ",
                               "fastfood_ethiopian_desc":  "እንጀራ፣ ወጥ፣ ጥብስ፣ የጾም ምግቦች",
                               "fastfood_shawarma":  "ሻዋርማ እና ዕርጢብ",

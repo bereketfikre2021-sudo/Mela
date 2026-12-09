@@ -40,6 +40,12 @@ export const PRODUCT_CATEGORIES: Record<string, string[]> = {
     'stationery','medicine','other',
   ],
 
+  // ── Liquor store ──────────────────────────────────────────────────────────
+  retail_liquor: [
+    'whisky','vodka','rum','gin','brandy_cognac',
+    'wine','beer','tequila_spirits','mixers_accessories','other',
+  ],
+
   // ── Cosmetics ─────────────────────────────────────────────────────────────
   cosmetics: [
     'skincare','makeup','hair_care','body_care','fragrance',

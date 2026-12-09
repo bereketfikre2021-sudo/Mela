@@ -55,6 +55,7 @@ export type RetailSubtype =
   | 'retail_general'
   | 'retail_cosmetics'
   | 'retail_baltina'
+  | 'retail_liquor'
 
 export type FastfoodSubtype =
   | 'fastfood_ethiopian'
@@ -159,6 +160,65 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { title: 'Shop maintenance',      category: 'maintenance'      },
       { title: 'Marketing / flyers',    category: 'marketing'        },
       { title: 'Bank charges',          category: 'bank_charges'     },
+    ],
+  },
+
+  // ── Liquor Store ────────────────────────────────────────────────────────
+  {
+    subtype:     'retail_liquor',
+    parentType:  'retail',
+    icon:        ShoppingBag,
+    label:       'Liquor Store',
+    description: 'Whisky, vodka, rum, beer, wine & spirits',
+    starterProducts: [
+      // Whisky
+      { name: 'Johnnie Walker Red Label 750ml',   unit: 'pcs', defaultPrice: 950,  costPrice: 700  },
+      { name: 'Johnnie Walker Black Label 750ml',  unit: 'pcs', defaultPrice: 1800, costPrice: 1350 },
+      { name: 'Jack Daniel\'s 750ml',              unit: 'pcs', defaultPrice: 1600, costPrice: 1200 },
+      { name: 'Jameson Irish Whiskey 750ml',       unit: 'pcs', defaultPrice: 1500, costPrice: 1100 },
+      { name: 'Chivas Regal 12yr 750ml',           unit: 'pcs', defaultPrice: 2200, costPrice: 1700 },
+      { name: 'J&B Rare 750ml',                   unit: 'pcs', defaultPrice: 1100, costPrice: 820  },
+      // Vodka
+      { name: 'Smirnoff Vodka 750ml',              unit: 'pcs', defaultPrice: 850,  costPrice: 620  },
+      { name: 'Absolut Vodka 750ml',               unit: 'pcs', defaultPrice: 1200, costPrice: 900  },
+      { name: 'Grey Goose Vodka 750ml',            unit: 'pcs', defaultPrice: 2500, costPrice: 1900 },
+      { name: 'Belvedere Vodka 750ml',             unit: 'pcs', defaultPrice: 2800, costPrice: 2100 },
+      // Rum
+      { name: 'Bacardi White Rum 750ml',           unit: 'pcs', defaultPrice: 950,  costPrice: 700  },
+      { name: 'Captain Morgan Spiced 750ml',       unit: 'pcs', defaultPrice: 1100, costPrice: 820  },
+      { name: 'Havana Club 3yr 750ml',             unit: 'pcs', defaultPrice: 1000, costPrice: 740  },
+      { name: 'Malibu Coconut Rum 750ml',          unit: 'pcs', defaultPrice: 1200, costPrice: 900  },
+      // Gin
+      { name: 'Gordon\'s Gin 750ml',               unit: 'pcs', defaultPrice: 900,  costPrice: 660  },
+      { name: 'Tanqueray Gin 750ml',               unit: 'pcs', defaultPrice: 1400, costPrice: 1050 },
+      { name: 'Hendrick\'s Gin 750ml',             unit: 'pcs', defaultPrice: 2200, costPrice: 1650 },
+      // Brandy & Cognac
+      { name: 'Konyagi 750ml',                    unit: 'pcs', defaultPrice: 500,  costPrice: 360  },
+      { name: 'Hennessy VS 700ml',                 unit: 'pcs', defaultPrice: 2800, costPrice: 2100 },
+      { name: 'Remy Martin VSOP 700ml',            unit: 'pcs', defaultPrice: 3500, costPrice: 2700 },
+      // Wine
+      { name: 'Red Wine (table, 750ml)',            unit: 'pcs', defaultPrice: 450,  costPrice: 320  },
+      { name: 'White Wine (table, 750ml)',          unit: 'pcs', defaultPrice: 450,  costPrice: 320  },
+      { name: 'Rosé Wine 750ml',                   unit: 'pcs', defaultPrice: 500,  costPrice: 360  },
+      // Beer
+      { name: 'St. George Beer 330ml',             unit: 'pcs', defaultPrice: 55,   costPrice: 38   },
+      { name: 'Dashen Beer 500ml',                 unit: 'pcs', defaultPrice: 70,   costPrice: 48   },
+      { name: 'Habesha Beer 500ml',                unit: 'pcs', defaultPrice: 70,   costPrice: 48   },
+      { name: 'Meta Premium 500ml',                unit: 'pcs', defaultPrice: 75,   costPrice: 52   },
+      { name: 'Heineken 330ml',                    unit: 'pcs', defaultPrice: 90,   costPrice: 65   },
+      // Mixers & shots
+      { name: 'Tequila (shot, 50ml)',              unit: 'pcs', defaultPrice: 180,  costPrice: 130  },
+      { name: 'Baileys Irish Cream 700ml',         unit: 'pcs', defaultPrice: 1800, costPrice: 1350 },
+    ],
+    starterExpenses: [
+      { title: 'Shop / bar rent',         category: 'rent'         },
+      { title: 'Electricity bill',        category: 'utilities'    },
+      { title: 'Staff salary',            category: 'salaries'     },
+      { title: 'Stock purchase',          category: 'supplies'     },
+      { title: 'Transport / delivery',    category: 'transport'    },
+      { title: 'Shop maintenance',        category: 'maintenance'  },
+      { title: 'Marketing / ads',         category: 'marketing'    },
+      { title: 'Bank charges',            category: 'bank_charges' },
     ],
   },
 
