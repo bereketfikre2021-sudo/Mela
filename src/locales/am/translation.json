@@ -489,7 +489,15 @@
                                         "wine":  "ወይን",
                                         "beer":  "ቢራ",
                                         "tequila_spirits":  "ቴኪላ እና አልኮሆሎች",
-                                        "mixers_accessories":  "ሚክሰርና ተጨማሪ"
+                                        "mixers_accessories":  "ሚክሰርና ተጨማሪ",
+                                        "bedroom_furniture":  "የመኝታ ቤት እቃ",
+                                        "living_room":  "የሳሎን እቃ",
+                                        "kitchen_furniture":  "የኩሽና እቃ",
+                                        "office_furniture":  "የቢሮ እቃ",
+                                        "outdoor_furniture":  "የውጭ እቃ",
+                                        "mattresses":  "ፍራሽ",
+                                        "curtains_blinds":  "መጋረጃ",
+                                        "decor":  "ማስጌጫ"
                                     }
                  },
     "pos":  {
@@ -1402,8 +1410,8 @@
                               "service_repairs_desc":  "ስልክ፣ ላፕቶፕ፣ ቴሌቪዥን፣ ኤሌክትሪክ እና የቧምቧ ጥገና",
                               "service_creative":  "ፈጠራ፣ ዲዛይን እና ማርኬቲንግ",
                               "service_creative_desc":  "ግራፊክ ዲዛይን፣ ብራንዲንግ፣ ፎቶግራፊ፣ ቪዲዮ እና ዲጂታል ማርኬቲንግ",
-                              "service_architecture":  "ሕንፃ ዲዛይን እና ምህንድስና",
-                              "service_architecture_desc":  "የሕንፃ ዕቅድ፣ መዋቅር፣ ኢንቴሪየር ዲዛይን እና ሰርቬይ",
+                              "service_architecture":  "ሕንፃ ዲዛይን፣ ምህንድስና እና ማጠናቀቂያ",
+                              "service_architecture_desc":  "ዲዛይን፣ ግንባታ፣ ፍኒሺንግ፣ ፈርኒሺንግ እና ሰርቬይ",
                               "service_furniture":  "ካርፔንቴሪ እና እንጨት ሥራ",
                               "service_furniture_desc":  "ካቢኔ፣ ሰገነት፣ አልጋ፣ ሶፋ እና ብጁ የቤት እቃ",
                               "service_carwash":  "መኪና ማጠቢያ እና ካር ሰርቪስ",
@@ -1438,6 +1446,8 @@
                               "retail_baltina_desc":  "የቅመም ድብልቆች፣ ሽሮ፣ በርበሬ እና ዱቂት",
                               "retail_liquor":  "የአልኮሆል ሱቅ",
                               "retail_liquor_desc":  "ዊስኪ፣ ቮድካ፣ ረም፣ ጂን፣ ቢራ፣ ወይን እና አልኮሆሎች",
+                              "retail_furniture":  "ቤት እቃ ሱቅ",
+                              "retail_furniture_desc":  "ሶፋ፣ አልጋ፣ ካቢኔ፣ ጠረጴዛ እና ብጁ ሥራዎች",
                               "fastfood_ethiopian":  "ባህላዊ ምግብ",
                               "fastfood_ethiopian_desc":  "እንጀራ፣ ወጥ፣ ጥብስ፣ የጾም ምግቦች",
                               "fastfood_shawarma":  "ሻዋርማ እና ዕርጢብ",

@@ -483,7 +483,15 @@
       "wine": "Wine",
       "beer": "Beer",
       "tequila_spirits": "Tequila & Spirits",
-      "mixers_accessories": "Mixers & Accessories"
+      "mixers_accessories": "Mixers & Accessories",
+      "bedroom_furniture": "Bedroom Furniture",
+      "living_room": "Living Room",
+      "kitchen_furniture": "Kitchen Furniture",
+      "office_furniture": "Office Furniture",
+      "outdoor_furniture": "Outdoor Furniture",
+      "mattresses": "Mattresses",
+      "curtains_blinds": "Curtains & Blinds",
+      "decor": "Decor & Accessories"
     }
   },
   "pos": {
@@ -1396,8 +1404,8 @@
       "service_repairs_desc": "Phone, laptop, TV, electrical & plumbing repairs",
       "service_creative": "Creative, Design & Marketing",
       "service_creative_desc": "Graphic design, branding, photography, video & digital marketing",
-      "service_architecture": "Architecture & Engineering",
-      "service_architecture_desc": "Architectural drawings, structural, interior design & surveying",
+      "service_architecture": "Architecture, Engineering & Finishing",
+      "service_architecture_desc": "Design, construction, furnishing, finishing & surveying",
       "service_furniture": "Furniture & Woodwork",
       "service_furniture_desc": "Kitchen cabinets, wardrobes, beds, sofas & custom furniture",
       "service_carwash": "Car Wash & Auto Services",
@@ -1432,6 +1440,8 @@
       "retail_baltina_desc": "Spice blends, shiro, berbere & flour mixes",
       "retail_liquor": "Liquor Store",
       "retail_liquor_desc": "Whisky, vodka, rum, gin, beer, wine & spirits",
+      "retail_furniture": "Furniture & Furnishing",
+      "retail_furniture_desc": "Sofas, beds, cabinets, tables & custom woodwork",
       "fastfood_ethiopian": "Ethiopian Traditional",
       "fastfood_ethiopian_desc": "Injera, wot, tibs, fasting dishes & local staples",
       "fastfood_shawarma": "Shawarma & Ertib",

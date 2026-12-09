@@ -46,6 +46,12 @@ export const PRODUCT_CATEGORIES: Record<string, string[]> = {
     'wine','beer','tequila_spirits','mixers_accessories','other',
   ],
 
+  // ── Furniture & Furnishing ────────────────────────────────────────────────
+  retail_furniture: [
+    'bedroom_furniture','living_room','kitchen_furniture','office_furniture',
+    'outdoor_furniture','mattresses','curtains_blinds','decor','other',
+  ],
+
   // ── Cosmetics ─────────────────────────────────────────────────────────────
   cosmetics: [
     'skincare','makeup','hair_care','body_care','fragrance',

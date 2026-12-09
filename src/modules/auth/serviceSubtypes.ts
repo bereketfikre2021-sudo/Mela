@@ -56,6 +56,7 @@ export type RetailSubtype =
   | 'retail_cosmetics'
   | 'retail_baltina'
   | 'retail_liquor'
+  | 'retail_furniture'
 
 export type FastfoodSubtype =
   | 'fastfood_ethiopian'
@@ -117,7 +118,7 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
     parentType:  'retail',
     icon:        ShoppingBag,
     label:       'Grocery & Supermarket',
-    description: 'Food staples, drinks, household & daily essentials',
+    description: 'Food staples, drinks, household, daily essentials & liquor',
     starterProducts: [
       // Drinks
       { name: 'Water 500ml',           unit: 'pcs', defaultPrice: 15,  costPrice: 10  },
@@ -148,6 +149,16 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { name: 'Candle',                unit: 'pcs', defaultPrice: 10,  costPrice: 6   },
       { name: 'Matches',               unit: 'pcs', defaultPrice: 5,   costPrice: 3   },
       { name: 'Battery AA (pair)',      unit: 'pair',defaultPrice: 30,  costPrice: 20  },
+      // Liquor section
+      { name: 'St. George Beer 330ml',             unit: 'pcs', defaultPrice: 55,   costPrice: 38   },
+      { name: 'Dashen Beer 500ml',                 unit: 'pcs', defaultPrice: 70,   costPrice: 48   },
+      { name: 'Habesha Beer 500ml',                unit: 'pcs', defaultPrice: 70,   costPrice: 48   },
+      { name: 'Meta Premium 500ml',                unit: 'pcs', defaultPrice: 75,   costPrice: 52   },
+      { name: 'Johnnie Walker Red Label 750ml',    unit: 'pcs', defaultPrice: 950,  costPrice: 700  },
+      { name: 'Smirnoff Vodka 750ml',              unit: 'pcs', defaultPrice: 850,  costPrice: 620  },
+      { name: 'Bacardi White Rum 750ml',           unit: 'pcs', defaultPrice: 950,  costPrice: 700  },
+      { name: 'Konyagi 750ml',                     unit: 'pcs', defaultPrice: 500,  costPrice: 360  },
+      { name: 'Red Wine (table, 750ml)',            unit: 'pcs', defaultPrice: 450,  costPrice: 320  },
     ],
     starterExpenses: [
       { title: 'Shop rent',             category: 'rent'             },
@@ -160,65 +171,6 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { title: 'Shop maintenance',      category: 'maintenance'      },
       { title: 'Marketing / flyers',    category: 'marketing'        },
       { title: 'Bank charges',          category: 'bank_charges'     },
-    ],
-  },
-
-  // ── Liquor Store ────────────────────────────────────────────────────────
-  {
-    subtype:     'retail_liquor',
-    parentType:  'retail',
-    icon:        ShoppingBag,
-    label:       'Liquor Store',
-    description: 'Whisky, vodka, rum, beer, wine & spirits',
-    starterProducts: [
-      // Whisky
-      { name: 'Johnnie Walker Red Label 750ml',   unit: 'pcs', defaultPrice: 950,  costPrice: 700  },
-      { name: 'Johnnie Walker Black Label 750ml',  unit: 'pcs', defaultPrice: 1800, costPrice: 1350 },
-      { name: 'Jack Daniel\'s 750ml',              unit: 'pcs', defaultPrice: 1600, costPrice: 1200 },
-      { name: 'Jameson Irish Whiskey 750ml',       unit: 'pcs', defaultPrice: 1500, costPrice: 1100 },
-      { name: 'Chivas Regal 12yr 750ml',           unit: 'pcs', defaultPrice: 2200, costPrice: 1700 },
-      { name: 'J&B Rare 750ml',                   unit: 'pcs', defaultPrice: 1100, costPrice: 820  },
-      // Vodka
-      { name: 'Smirnoff Vodka 750ml',              unit: 'pcs', defaultPrice: 850,  costPrice: 620  },
-      { name: 'Absolut Vodka 750ml',               unit: 'pcs', defaultPrice: 1200, costPrice: 900  },
-      { name: 'Grey Goose Vodka 750ml',            unit: 'pcs', defaultPrice: 2500, costPrice: 1900 },
-      { name: 'Belvedere Vodka 750ml',             unit: 'pcs', defaultPrice: 2800, costPrice: 2100 },
-      // Rum
-      { name: 'Bacardi White Rum 750ml',           unit: 'pcs', defaultPrice: 950,  costPrice: 700  },
-      { name: 'Captain Morgan Spiced 750ml',       unit: 'pcs', defaultPrice: 1100, costPrice: 820  },
-      { name: 'Havana Club 3yr 750ml',             unit: 'pcs', defaultPrice: 1000, costPrice: 740  },
-      { name: 'Malibu Coconut Rum 750ml',          unit: 'pcs', defaultPrice: 1200, costPrice: 900  },
-      // Gin
-      { name: 'Gordon\'s Gin 750ml',               unit: 'pcs', defaultPrice: 900,  costPrice: 660  },
-      { name: 'Tanqueray Gin 750ml',               unit: 'pcs', defaultPrice: 1400, costPrice: 1050 },
-      { name: 'Hendrick\'s Gin 750ml',             unit: 'pcs', defaultPrice: 2200, costPrice: 1650 },
-      // Brandy & Cognac
-      { name: 'Konyagi 750ml',                    unit: 'pcs', defaultPrice: 500,  costPrice: 360  },
-      { name: 'Hennessy VS 700ml',                 unit: 'pcs', defaultPrice: 2800, costPrice: 2100 },
-      { name: 'Remy Martin VSOP 700ml',            unit: 'pcs', defaultPrice: 3500, costPrice: 2700 },
-      // Wine
-      { name: 'Red Wine (table, 750ml)',            unit: 'pcs', defaultPrice: 450,  costPrice: 320  },
-      { name: 'White Wine (table, 750ml)',          unit: 'pcs', defaultPrice: 450,  costPrice: 320  },
-      { name: 'Rosé Wine 750ml',                   unit: 'pcs', defaultPrice: 500,  costPrice: 360  },
-      // Beer
-      { name: 'St. George Beer 330ml',             unit: 'pcs', defaultPrice: 55,   costPrice: 38   },
-      { name: 'Dashen Beer 500ml',                 unit: 'pcs', defaultPrice: 70,   costPrice: 48   },
-      { name: 'Habesha Beer 500ml',                unit: 'pcs', defaultPrice: 70,   costPrice: 48   },
-      { name: 'Meta Premium 500ml',                unit: 'pcs', defaultPrice: 75,   costPrice: 52   },
-      { name: 'Heineken 330ml',                    unit: 'pcs', defaultPrice: 90,   costPrice: 65   },
-      // Mixers & shots
-      { name: 'Tequila (shot, 50ml)',              unit: 'pcs', defaultPrice: 180,  costPrice: 130  },
-      { name: 'Baileys Irish Cream 700ml',         unit: 'pcs', defaultPrice: 1800, costPrice: 1350 },
-    ],
-    starterExpenses: [
-      { title: 'Shop / bar rent',         category: 'rent'         },
-      { title: 'Electricity bill',        category: 'utilities'    },
-      { title: 'Staff salary',            category: 'salaries'     },
-      { title: 'Stock purchase',          category: 'supplies'     },
-      { title: 'Transport / delivery',    category: 'transport'    },
-      { title: 'Shop maintenance',        category: 'maintenance'  },
-      { title: 'Marketing / ads',         category: 'marketing'    },
-      { title: 'Bank charges',            category: 'bank_charges' },
     ],
   },
 
@@ -472,6 +424,43 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { title: 'Packaging',             category: 'packaging'    },
       { title: 'Marketing',             category: 'marketing'    },
       { title: 'Bank charges',          category: 'bank_charges' },
+    ],
+  },
+
+  // ── Furniture & Furnishing (retail) ─────────────────────────────────────
+  {
+    subtype:     'retail_furniture',
+    parentType:  'retail',
+    icon:        ShoppingBag,
+    label:       'Furniture & Furnishing',
+    description: 'Sofas, beds, cabinets, tables & custom woodwork',
+    starterProducts: [
+      { name: 'Kitchen cabinet (per linear m)',  unit: 'm',    defaultPrice: 8000,  costPrice: 4500  },
+      { name: 'Kitchen cabinet (small set)',     unit: 'set',  defaultPrice: 25000, costPrice: 14000 },
+      { name: 'Kitchen cabinet (full)',          unit: 'job',  defaultPrice: 60000, costPrice: 32000 },
+      { name: 'Single bed frame',                unit: 'pcs',  defaultPrice: 8000,  costPrice: 4000  },
+      { name: 'Double bed frame',                unit: 'pcs',  defaultPrice: 12000, costPrice: 6000  },
+      { name: 'Wardrobe (2-door)',                unit: 'pcs',  defaultPrice: 15000, costPrice: 7500  },
+      { name: 'Wardrobe (built-in, per m)',       unit: 'm',    defaultPrice: 10000, costPrice: 5500  },
+      { name: 'Sofa (3-seater)',                  unit: 'pcs',  defaultPrice: 30000, costPrice: 15000 },
+      { name: 'Sofa set (3+2+1)',                 unit: 'set',  defaultPrice: 65000, costPrice: 32000 },
+      { name: 'Dining table (6-seater)',          unit: 'pcs',  defaultPrice: 22000, costPrice: 11000 },
+      { name: 'Dining chair',                     unit: 'pcs',  defaultPrice: 3000,  costPrice: 1500  },
+      { name: 'Office desk',                      unit: 'pcs',  defaultPrice: 10000, costPrice: 5000  },
+      { name: 'Bookshelf',                        unit: 'pcs',  defaultPrice: 7000,  costPrice: 3500  },
+      { name: 'TV unit / media stand',            unit: 'pcs',  defaultPrice: 12000, costPrice: 6000  },
+      { name: 'Mattress (double)',                unit: 'pcs',  defaultPrice: 8000,  costPrice: 5000  },
+    ],
+    starterExpenses: [
+      { title: 'Workshop / showroom rent',   category: 'rent'         },
+      { title: 'Electricity bill',           category: 'utilities'    },
+      { title: 'Staff / carpenter salary',   category: 'salaries'     },
+      { title: 'Timber / wood purchase',     category: 'supplies'     },
+      { title: 'Hardware (screws, hinges)',   category: 'supplies'     },
+      { title: 'Transport / delivery',       category: 'transport'    },
+      { title: 'Tools & machinery',          category: 'equipment'    },
+      { title: 'Marketing / showroom',       category: 'marketing'    },
+      { title: 'Bank charges',               category: 'bank_charges' },
     ],
   },
 ]
@@ -881,32 +870,41 @@ const SERVICE_SUBTYPES: SubtypeConfig[] = [
     subtype:     'service_architecture',
     parentType:  'service',
     icon:        DraftingCompass,
-    label:       'Architecture & Engineering',
-    description: 'Architectural drawings, structural, interior design & surveying',
+    label:       'Architecture, Engineering & Finishing',
+    description: 'Design, construction, furnishing, finishing & surveying',
     starterProducts: [
       // ── Construction trades (measurement-based billing)
-      { name: 'Excavation',          unit: 'm3',   defaultPrice: 800,   costPrice: 400  },
-      { name: 'Formwork',            unit: 'm2',   defaultPrice: 600,   costPrice: 300  },
-      { name: 'Rebar',               unit: 'kg',   defaultPrice: 120,   costPrice: 70   },
-      { name: 'Concrete',            unit: 'm3',   defaultPrice: 4500,  costPrice: 2800 },
-      { name: 'HCB',                 unit: 'piece',defaultPrice: 25,    costPrice: 15   },
-      { name: 'Masonry',             unit: 'm2',   defaultPrice: 350,   costPrice: 180  },
-      { name: 'Plastering',          unit: 'm2',   defaultPrice: 250,   costPrice: 120  },
-      { name: 'Floor Finishing',     unit: 'm2',   defaultPrice: 400,   costPrice: 200  },
-      { name: 'Painting',            unit: 'm2',   defaultPrice: 180,   costPrice: 80   },
-      { name: 'Metal Work',          unit: 'kg',   defaultPrice: 200,   costPrice: 110  },
-      { name: 'Electrical',          unit: 'point',defaultPrice: 1200,  costPrice: 600  },
-      { name: 'Sanitary',            unit: 'point',defaultPrice: 1500,  costPrice: 800  },
-      { name: 'Mechanical',          unit: 'job',  defaultPrice: 5000,  costPrice: 2500 },
-      // ── Design & consulting services
-      { name: 'Architectural drawing (small house)',  unit: 'job',     defaultPrice: 15000, costPrice: 0 },
-      { name: 'Architectural drawing (large house)',  unit: 'job',     defaultPrice: 35000, costPrice: 0 },
-      { name: 'Structural design (residential)',      unit: 'job',     defaultPrice: 20000, costPrice: 0 },
-      { name: 'Interior design consultation',         unit: 'job',     defaultPrice: 2000,  costPrice: 0 },
-      { name: 'Quantity surveying / BOQ',             unit: 'job',     defaultPrice: 8000,  costPrice: 0 },
-      { name: 'Site supervision (monthly)',           unit: 'month',   defaultPrice: 15000, costPrice: 0 },
-      { name: 'Construction consulting',              unit: 'day',     defaultPrice: 3000,  costPrice: 0 },
-      { name: 'Permit / approval documentation',     unit: 'job',     defaultPrice: 5000,  costPrice: 0 },
+      { name: 'Excavation',          unit: 'm3',    defaultPrice: 800,   costPrice: 400  },
+      { name: 'Formwork',            unit: 'm2',    defaultPrice: 600,   costPrice: 300  },
+      { name: 'Rebar',               unit: 'kg',    defaultPrice: 120,   costPrice: 70   },
+      { name: 'Concrete',            unit: 'm3',    defaultPrice: 4500,  costPrice: 2800 },
+      { name: 'HCB',                 unit: 'piece', defaultPrice: 25,    costPrice: 15   },
+      { name: 'Masonry',             unit: 'm2',    defaultPrice: 350,   costPrice: 180  },
+      { name: 'Plastering',          unit: 'm2',    defaultPrice: 250,   costPrice: 120  },
+      { name: 'Floor Finishing',     unit: 'm2',    defaultPrice: 400,   costPrice: 200  },
+      { name: 'Painting',            unit: 'm2',    defaultPrice: 180,   costPrice: 80   },
+      { name: 'Metal Work',          unit: 'kg',    defaultPrice: 200,   costPrice: 110  },
+      { name: 'Electrical',          unit: 'point', defaultPrice: 1200,  costPrice: 600  },
+      { name: 'Sanitary',            unit: 'point', defaultPrice: 1500,  costPrice: 800  },
+      { name: 'Mechanical',          unit: 'job',   defaultPrice: 5000,  costPrice: 2500 },
+      // ── Furnishing & finishing (measurement-based)
+      { name: 'Ceramic tile (per m²)',           unit: 'm2',  defaultPrice: 500,   costPrice: 320  },
+      { name: 'Marble / granite (per m²)',       unit: 'm2',  defaultPrice: 1200,  costPrice: 800  },
+      { name: 'Gypsum ceiling (per m²)',         unit: 'm2',  defaultPrice: 350,   costPrice: 200  },
+      { name: 'Aluminium partition (per m²)',    unit: 'm2',  defaultPrice: 1500,  costPrice: 950  },
+      { name: 'Kitchen cabinet (per linear m)',  unit: 'm',   defaultPrice: 8000,  costPrice: 4500 },
+      { name: 'Wardrobe (built-in, per m)',      unit: 'm',   defaultPrice: 10000, costPrice: 5500 },
+      { name: 'Door frame + door (wooden)',      unit: 'pcs', defaultPrice: 5000,  costPrice: 3000 },
+      { name: 'Window frame + glass',            unit: 'pcs', defaultPrice: 3500,  costPrice: 2200 },
+      // ── Design & consulting
+      { name: 'Architectural drawing (small house)',  unit: 'job',  defaultPrice: 15000, costPrice: 0 },
+      { name: 'Architectural drawing (large house)',  unit: 'job',  defaultPrice: 35000, costPrice: 0 },
+      { name: 'Structural design (residential)',      unit: 'job',  defaultPrice: 20000, costPrice: 0 },
+      { name: 'Interior design consultation',         unit: 'job',  defaultPrice: 2000,  costPrice: 0 },
+      { name: 'Quantity surveying / BOQ',             unit: 'job',  defaultPrice: 8000,  costPrice: 0 },
+      { name: 'Site supervision (monthly)',           unit: 'month',defaultPrice: 15000, costPrice: 0 },
+      { name: 'Construction consulting',              unit: 'day',  defaultPrice: 3000,  costPrice: 0 },
+      { name: 'Permit / approval documentation',     unit: 'job',  defaultPrice: 5000,  costPrice: 0 },
     ],
     starterExpenses: [
       { title: 'Office rent',                  category: 'rent'         },

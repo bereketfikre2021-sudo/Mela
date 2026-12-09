@@ -53,14 +53,18 @@ const GENERAL_SERVICE_UNITS: UnitOption[] = [
 // ── Map ────────────────────────────────────────────────────────────────────
 
 const SUBTYPE_UNITS: Record<string, UnitOption[]> = {
+  // Architecture now includes furnishing/finishing — same measurement units
   service_architecture: CONSTRUCTION_UNITS,
   service_repairs:      ELECTRICAL_SANITARY_UNITS,
   service_creative:     CREATIVE_UNITS,
+  // service_furniture kept for backward compat (existing businesses)
   service_furniture:    FURNITURE_UNITS,
   service_carwash:      CARWASH_UNITS,
   service_laundry:      LAUNDRY_TAILORING_UNITS,
   service_tailoring:    LAUNDRY_TAILORING_UNITS,
   service_general:      GENERAL_SERVICE_UNITS,
+  // retail_furniture uses same units as service_furniture
+  retail_furniture:     FURNITURE_UNITS,
   salon_general:        SALON_SPA_UNITS,
   salon_mens:           SALON_SPA_UNITS,
   salon_womens:         SALON_SPA_UNITS,
