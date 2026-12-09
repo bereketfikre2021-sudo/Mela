@@ -26,17 +26,29 @@ function AuthLoading() {
  *   active business set      → render children
  */
 export function RequireBusiness({ children }: { children: ReactNode }) {
-  const { status, profileStatus, businesses, activeBusiness } = useAuth()
+  const { status, profileStatus, businesses, activeBusiness, refreshProfile } = useAuth()
 
-  if (status === 'loading')                           return <AuthLoading />
-  if (status === 'unauthenticated')                   return <Navigate to="/login" replace />
-  if (profileStatus === 'loading')                    return <AuthLoading />
-  // On error, show spinner rather than bouncing to onboarding — AuthContext
-  // will retry on next session event; a stale-cache 400 should not log users out.
-  if (profileStatus === 'error')                      return <AuthLoading />
-  if (businesses.length === 0)                        return <Navigate to="/onboarding" replace />
-  // businesses loaded but activeBusiness not set yet — transient, wait
-  if (!activeBusiness)                                return <AuthLoading />
+  if (status === 'loading')       return <AuthLoading />
+  if (status === 'unauthenticated') return <Navigate to="/login" replace />
+  if (profileStatus === 'loading') return <AuthLoading />
+  // On error, show a retry option rather than bouncing to onboarding.
+  // A CORS block or transient network error must not log the user out.
+  if (profileStatus === 'error') {
+    return (
+      <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-sm text-secondary">Could not load your business profile.</p>
+        <button
+          type="button"
+          onClick={() => void refreshProfile()}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
+        >
+          Retry
+        </button>
+      </div>
+    )
+  }
+  if (businesses.length === 0) return <Navigate to="/onboarding" replace />
+  if (!activeBusiness)          return <AuthLoading />
   return <>{children}</>
 }
 

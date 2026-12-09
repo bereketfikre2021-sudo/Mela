@@ -139,6 +139,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (bizList.length === 0) {
+      // Check cache before concluding the user has no businesses.
+      // A race condition or brief Supabase outage can return an empty list
+      // while the user's data exists — the cache is the safety net.
+      const cachedBizList = await cacheGet<Business[]>(`${CACHE_KEY_BUSINESSES}_${userId}`)
+      if (cachedBizList && cachedBizList.length > 0) {
+        const cachedProfile = await cacheGet<UserProfile>(`${CACHE_KEY_USER_PROFILE}_${userId}`)
+        setBusinesses(cachedBizList)
+        const savedId = cachedProfile?.active_business_id
+        const active  = cachedBizList.find(b => b.id === savedId) ?? cachedBizList[0]
+        setActiveBusiness_(active)
+        setProfileStatus('loaded')
+        return
+      }
       setActiveBusiness_(null)
       setProfileStatus('loaded')
       return
