@@ -27,6 +27,7 @@ import {
   Receipt,
   ShoppingBag,
   ShoppingCart,
+  Target,
   TrendingDown,
   TrendingUp,
   Truck,
@@ -486,17 +487,31 @@ export function OverviewPage() {
 
       {/* ── Personal quick actions ───────────────────────────────────────── */}
       {isPersonal && (
-        <div className="grid grid-cols-2 gap-3">
-          <Button size="lg" fullWidth
-            leadingIcon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => navigate('/app/income')}>
-            {t('home.addIncome')}
-          </Button>
-          <Button size="lg" fullWidth variant="secondary"
-            leadingIcon={<TrendingDown className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => navigate('/app/expenses')}>
-            {t('home.addExpense')}
-          </Button>
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            <Button size="lg" fullWidth
+              leadingIcon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => navigate('/app/income')}>
+              {t('home.addIncome')}
+            </Button>
+            <Button size="lg" fullWidth variant="secondary"
+              leadingIcon={<TrendingDown className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => navigate('/app/expenses')}>
+              {t('home.addExpense')}
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button size="lg" fullWidth variant="secondary"
+              leadingIcon={<CheckSquare className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => navigate('/app/tasks')}>
+              {t('personal.tasks.add')}
+            </Button>
+            <Button size="lg" fullWidth variant="secondary"
+              leadingIcon={<Target className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => navigate('/app/goals')}>
+              {t('personal.goals.add')}
+            </Button>
+          </div>
         </div>
       )}
 

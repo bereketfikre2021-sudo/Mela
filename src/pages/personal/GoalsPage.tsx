@@ -416,15 +416,18 @@ function GoalCard({ goal, onEdit, onProgress, onDelete }: {
         </div>
       </div>
 
-      {/* Update progress button */}
+      {/* Update progress button — prominent, full width */}
       {!goal.completed && (
-        <button type="button" onClick={onProgress}
-          className="text-xs font-medium text-primary hover:underline">
-          {t('personal.goals.updateProgress')} →
-        </button>
+        <Button
+          size="sm"
+          fullWidth
+          onClick={onProgress}
+        >
+          {t('personal.goals.updateProgress')}
+        </Button>
       )}
       {goal.completed && (
-        <p className="text-xs font-medium text-success">{t('personal.goals.completedLabel')}</p>
+        <p className="text-xs font-medium text-success text-center">{t('personal.goals.completedLabel')}</p>
       )}
     </div>
   )
