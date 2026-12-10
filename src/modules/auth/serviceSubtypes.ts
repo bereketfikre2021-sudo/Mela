@@ -56,7 +56,6 @@ export type RetailSubtype =
   | 'retail_cosmetics'
   | 'retail_baltina'
   | 'retail_liquor'
-  | 'retail_furniture'
 
 export type FastfoodSubtype =
   | 'fastfood_ethiopian'
@@ -112,13 +111,13 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
     starterExpenses:  getBusinessConfig('baltina').starterExpenses,
   },
 
-  // ── Grocery / Supermarket ───────────────────────────────────────────────
+  // ── Grocery & Liquor Store ─────────────────────────────────────────────
   {
     subtype:     'retail_grocery',
     parentType:  'retail',
     icon:        ShoppingBag,
-    label:       'Grocery & Supermarket',
-    description: 'Food staples, drinks, household, daily essentials & liquor',
+    label:       'Grocery & Liquor Store',
+    description: 'Food staples, drinks, beer, wine, spirits & household essentials',
     starterProducts: [
       // Drinks
       { name: 'Water 500ml',           unit: 'pcs', defaultPrice: 15,  costPrice: 10  },
@@ -427,42 +426,6 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
     ],
   },
 
-  // ── Furniture & Furnishing (retail) ─────────────────────────────────────
-  {
-    subtype:     'retail_furniture',
-    parentType:  'retail',
-    icon:        ShoppingBag,
-    label:       'Furniture & Furnishing',
-    description: 'Sofas, beds, cabinets, tables & custom woodwork',
-    starterProducts: [
-      { name: 'Kitchen cabinet (per linear m)',  unit: 'm',    defaultPrice: 8000,  costPrice: 4500  },
-      { name: 'Kitchen cabinet (small set)',     unit: 'set',  defaultPrice: 25000, costPrice: 14000 },
-      { name: 'Kitchen cabinet (full)',          unit: 'job',  defaultPrice: 60000, costPrice: 32000 },
-      { name: 'Single bed frame',                unit: 'pcs',  defaultPrice: 8000,  costPrice: 4000  },
-      { name: 'Double bed frame',                unit: 'pcs',  defaultPrice: 12000, costPrice: 6000  },
-      { name: 'Wardrobe (2-door)',                unit: 'pcs',  defaultPrice: 15000, costPrice: 7500  },
-      { name: 'Wardrobe (built-in, per m)',       unit: 'm',    defaultPrice: 10000, costPrice: 5500  },
-      { name: 'Sofa (3-seater)',                  unit: 'pcs',  defaultPrice: 30000, costPrice: 15000 },
-      { name: 'Sofa set (3+2+1)',                 unit: 'set',  defaultPrice: 65000, costPrice: 32000 },
-      { name: 'Dining table (6-seater)',          unit: 'pcs',  defaultPrice: 22000, costPrice: 11000 },
-      { name: 'Dining chair',                     unit: 'pcs',  defaultPrice: 3000,  costPrice: 1500  },
-      { name: 'Office desk',                      unit: 'pcs',  defaultPrice: 10000, costPrice: 5000  },
-      { name: 'Bookshelf',                        unit: 'pcs',  defaultPrice: 7000,  costPrice: 3500  },
-      { name: 'TV unit / media stand',            unit: 'pcs',  defaultPrice: 12000, costPrice: 6000  },
-      { name: 'Mattress (double)',                unit: 'pcs',  defaultPrice: 8000,  costPrice: 5000  },
-    ],
-    starterExpenses: [
-      { title: 'Workshop / showroom rent',   category: 'rent'         },
-      { title: 'Electricity bill',           category: 'utilities'    },
-      { title: 'Staff / carpenter salary',   category: 'salaries'     },
-      { title: 'Timber / wood purchase',     category: 'supplies'     },
-      { title: 'Hardware (screws, hinges)',   category: 'supplies'     },
-      { title: 'Transport / delivery',       category: 'transport'    },
-      { title: 'Tools & machinery',          category: 'equipment'    },
-      { title: 'Marketing / showroom',       category: 'marketing'    },
-      { title: 'Bank charges',               category: 'bank_charges' },
-    ],
-  },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
