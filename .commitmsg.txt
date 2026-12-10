@@ -1,20 +1,30 @@
-fix: onboarding - prominent Personal Finance choice on both step 0 and step 1
+fix: auto-provision missing personal workspace on login (self-healing)
 
-Step 0 (fork screen for new registrations):
-- Business card moved first to match natural flow (business is primary)
-- Personal Finance card shows inline name input + Start button in one action
-- Note at bottom: "You can add businesses at any time from the workspace menu"
-- Cleaner card design with rounded-2xl, group-hover icon color change
+The Personal workspace is supposed to exist for every account but some
+users slipped through without one because:
+- They registered before migration 0055 backfill ran
+- Their 0055 backfill silently failed due to phone length violation
+  (fixed in 0060 but the provisioning never retried for affected users)
+- The trigger only fires on new business inserts, not on login
 
-Step 1 (business type picker):
-- Added Personal Finance as a full-width dashed card at the bottom of the grid
-- Clicking it goes back to step 0 where the name input + Start button are ready
-- Visible only for new registrations (not addingNew), so existing users adding a
-  2nd/3rd business don't see it
-- Title updated to "How will you use MELA?" to match the screenshot
+Symptoms: PERSONAL section in workspace menu shows the label but no card.
 
-Both paths land on the same handleCreatePersonal() function which creates the
-Personal workspace and navigates to /app.
+Fixes:
 
-EN + AM translation keys added for all new strings.
-Validation: tsc clean, 348/348 tests, build OK.
+AuthContext (frontend - immediate effect):
+- After loading businesses, detect if no type=personal workspace exists
+- Silently call ensurePersonalWorkspace() RPC which creates the missing
+  workspace and sets the user_profiles pointer
+- Re-fetch the business list and set state before continuing
+- Non-blocking: if provision fails the user still gets into the app
+
+auth/api.ts:
+- Added ensurePersonalWorkspace() wrapper for the new RPC
+
+Migration 0062 (run on Supabase):
+- Backfills personal workspaces for all owners still missing one
+- Uses empty string phone (allowed by 0060 personal phone relaxation)
+- Creates ensure_personal_workspace() RPC callable by authenticated users
+- Idempotent: safe to run multiple times
+
+Validation: tsc clean, 348/348 tests.

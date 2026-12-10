@@ -19,6 +19,7 @@ import {
   signOut as signOutApi,
   updateBusiness,
   deleteBusiness as deleteBusinessApi,
+  ensurePersonalWorkspace,
 } from './api'
 import type { Business, UserProfile } from './types'
 
@@ -145,6 +146,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void cacheSet(`${CACHE_KEY_BUSINESSES}_${userId}`, bizList)
     if (profileResult.data) {
       void cacheSet(`${CACHE_KEY_USER_PROFILE}_${userId}`, profileResult.data)
+    }
+
+    // ── Personal workspace self-heal ───────────────────────────────────────
+    // If the user has no personal workspace (backfill missed, trigger failed,
+    // or account predates 0055), provision one silently and re-fetch the
+    // business list so the workspace selector shows it immediately.
+    const hasPersonal = bizList.some(b => b.type === 'personal')
+    if (!hasPersonal && navigator.onLine) {
+      const { error: provErr } = await ensurePersonalWorkspace()
+      if (!provErr) {
+        // Re-fetch with the new personal workspace included
+        const { data: bizList2 } = await getBusinesses(userId)
+        if (bizList2 && bizList2.length > 0) {
+          setBusinesses(bizList2)
+          void cacheSet(`${CACHE_KEY_BUSINESSES}_${userId}`, bizList2)
+          const savedId = profileResult.data?.active_business_id
+          const active  = bizList2.find(b => b.id === savedId)
+            ?? bizList2.find(b => b.type === 'personal')
+            ?? bizList2[0]
+          setActiveBusiness_(active)
+          setProfileStatus('loaded')
+          return
+        }
+      }
+      // If provision failed, continue with what we have — don't block the user
     }
 
     if (bizList.length === 0) {

@@ -242,6 +242,14 @@ export async function getBusinessDataSummary(userId: string): Promise<{
     customers: c.count ?? 0,
   }
 }
+/** Ensure the authenticated user has a Personal workspace, creating one if missing. Returns the workspace id. */
+export async function ensurePersonalWorkspace(): Promise<{ data: string | null; error: { message: string } | null }> {
+  if (!supabase) return { data: null, error: { message: clientUnavailableError().error.message } }
+  const { data, error } = await supabase.rpc('ensure_personal_workspace')
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as string, error: null }
+}
+
 export async function getBusiness(
   userId: string
 ): Promise<{ data: Business | null; error: { message: string } | null }> {
