@@ -8,6 +8,9 @@ export type SubscriptionPlan = 'free' | 'premium'
 /** Account-level plan — governs how many businesses the owner can have active. */
 export type AccountPlan = 'standard' | 'pro' | 'premium'
 
+/** All billing cycles supported. */
+export type BillingCycle = 'monthly' | 'quarterly' | 'biannual' | 'yearly'
+
 /** Maximum business workspaces per account plan (excluding Personal). */
 export const ACCOUNT_PLAN_BUSINESS_LIMITS: Record<AccountPlan, number> = {
   standard: 1,
@@ -15,12 +18,28 @@ export const ACCOUNT_PLAN_BUSINESS_LIMITS: Record<AccountPlan, number> = {
   premium:  3,
 }
 
-/** Monthly and yearly prices in ETB. Single source of truth synced with DB seeds. */
-export const ACCOUNT_PLAN_PRICES: Record<AccountPlan, { monthly: number; yearly: number }> = {
-  standard: { monthly: 500,  yearly: 5000  },
-  pro:      { monthly: 800,  yearly: 8000  },
-  premium:  { monthly: 1200, yearly: 12000 },
+/**
+ * Monthly-equivalent and full prices in ETB.
+ * quarterly = 3 months, biannual = 6 months.
+ * Single source of truth synced with DB seeds in 0061.
+ */
+export const ACCOUNT_PLAN_PRICES: Record<AccountPlan, Record<BillingCycle, number>> = {
+  standard: { monthly: 500,  quarterly: 1350, biannual: 2500,  yearly: 5000  },
+  pro:      { monthly: 800,  quarterly: 2160, biannual: 4000,  yearly: 8000  },
+  premium:  { monthly: 1200, quarterly: 3240, biannual: 6000,  yearly: 12000 },
 }
+
+/**
+ * Trial policy:
+ * - Every new account gets a 30-day free trial.
+ * - During trial the FEATURES of all plans are unlocked (unlimited products,
+ *   sales, etc.) but the BUSINESS SLOT count stays at Standard (1 business).
+ * - This prevents users from creating 3 businesses during trial and expecting
+ *   to keep them all when they hit the paywall.
+ * - After trial expires, the account falls back to Standard (1 slot) until
+ *   a plan is purchased.
+ */
+export const TRIAL_BUSINESS_LIMIT = 1
 
 /** Public billing option returned by get_active_billing_options() RPC. */
 export interface BillingOptionPublic {
@@ -112,11 +131,11 @@ export interface AccountSubscription {
   updated_at: string
 }
 
-/** Billing option for the account-level subscription (Standard/Pro/Premium × Monthly/Yearly). */
+/** Billing option for the account-level subscription (Standard/Pro/Premium × any cycle). */
 export interface AccountBillingOption {
   id: string
   plan: AccountPlan
-  billing_cycle: 'monthly' | 'yearly'
+  billing_cycle: BillingCycle
   price_etb: number
   is_featured: boolean
   display_order: number

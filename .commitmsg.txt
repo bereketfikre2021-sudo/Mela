@@ -1,0 +1,36 @@
+feat: quarterly+biannual billing, fix trial slots, fix subscription page keys, clean profile menu
+
+Subscription page (complete rewrite):
+- 4 billing cycles: Monthly, 3 Months (-10%), 6 Months (-17%), Yearly (-17%)
+- Pill selector above plan cards; savings badge + per-month equivalent on each card
+- All missing translation key names fixed - were showing raw key strings like
+  SUBSCRIPTION.CURRENTPLAN.HEADING in the UI
+- Current plan card shows renewal date, slot usage, coloured accent bar by plan
+- Trial banner explains 1-business limit during trial and prompts to choose a plan
+- Payment form shows plan + cycle; history table uses plain capitalize fallbacks
+
+Trial logic fix:
+- Trial no longer grants Premium (3-slot) capacity
+- During trial: 1 business slot (Standard limit), full feature access maintained
+- Prevents users creating 3 businesses in trial expecting to keep them post-paywall
+- accountIsInTrial and accountTrialDaysLeft added to SubscriptionContext
+
+Profile menu:
+- Removed duplicate Account Settings + Subscription entries from bottom actions
+  (they were already in the top account section buttons)
+- Removed unused Settings and CreditCard lucide imports
+
+Admin panel:
+- Billing cycle selector updated: Monthly / 3 Months / 6 Months / Yearly
+- activateAccountSubscriptionAdmin handles all 4 cycles with correct day counts
+- AccountSubscriptionAdmin type extended to quarterly / biannual
+
+Migration 0061 (run on Supabase):
+- Adds quarterly and biannual to account_billing_options with correct prices
+- Extends billing_cycle constraints on account_subscriptions + payment_submissions
+- Updates activate_account_subscription RPC to handle new cycles
+- Standard quarterly 1,350 / biannual 2,500 ETB
+- Pro quarterly 2,160 / biannual 4,000 ETB
+- Premium quarterly 3,240 / biannual 6,000 ETB
+
+Validation: tsc clean, 348/348 tests, production build OK.

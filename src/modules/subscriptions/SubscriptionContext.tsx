@@ -29,7 +29,7 @@ import type {
   SubscriptionPlan,
   SubscriptionStatus,
 } from './types'
-import { ACCOUNT_PLAN_BUSINESS_LIMITS as BISLIMITS } from './types'
+import { ACCOUNT_PLAN_BUSINESS_LIMITS as BISLIMITS, TRIAL_BUSINESS_LIMIT } from './types'
 
 // ── Usage counts ──────────────────────────────────────────────────────────────
 
@@ -78,6 +78,8 @@ export interface SubscriptionContextValue {
   activeBusinessCount: number    // current non-personal workspaces (for limit display)
   canAddBusiness: boolean        // accountPlan allows at least one more business
   accountBillingOptions: AccountBillingOption[]
+  accountIsInTrial: boolean      // trial running and not yet expired
+  accountTrialDaysLeft: number   // days remaining in trial (0 when not in trial)
 }
 
 const SAFE_DEFAULTS: SubscriptionContextValue = {
@@ -105,6 +107,8 @@ const SAFE_DEFAULTS: SubscriptionContextValue = {
   activeBusinessCount: 0,
   canAddBusiness: true,
   accountBillingOptions: [],
+  accountIsInTrial: false,
+  accountTrialDaysLeft: 0,
 }
 
 const SubscriptionContext = createContext<SubscriptionContextValue>(SAFE_DEFAULTS)
@@ -295,14 +299,25 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   // ── Account-level entitlements ─────────────────────────────────────────────
   const accountPlan: AccountPlan = (() => {
     if (!accountSub) return 'standard'
-    // During trial, treat as premium (3 biz slots)
     const trialEndTime = accountSub.trial_ends_at ? new Date(accountSub.trial_ends_at).getTime() : 0
-    if (trialEndTime > now) return 'premium'
+    const inTrial = trialEndTime > now
+    // During trial: show the user's stored plan label (for display), but
+    // maxBusinesses will use TRIAL_BUSINESS_LIMIT (1) so they can't create
+    // 3 businesses in trial and expect to keep them when they pay.
+    // After trial: use the actual paid plan if active/grace, else standard.
+    if (inTrial) return accountSub.plan  // display the plan they're trialing
     if (accountSub.status === 'active' || accountSub.status === 'grace') return accountSub.plan
     return 'standard'
   })()
+  const accountIsInTrial = (() => {
+    if (!accountSub?.trial_ends_at) return false
+    return new Date(accountSub.trial_ends_at).getTime() > now
+  })()
   const accountStatus = accountSub?.status ?? null
-  const maxBusinesses = BISLIMITS[accountPlan]
+  // During trial: cap at TRIAL_BUSINESS_LIMIT (1) so trial doesn't grant 3 slots
+  const maxBusinesses = accountIsInTrial
+    ? TRIAL_BUSINESS_LIMIT
+    : BISLIMITS[accountPlan]
   // Count active non-personal businesses from the businesses array
   const activeBusinessCount = (businesses ?? []).filter(
     b => b.type !== 'personal' && (b as { is_active?: boolean }).is_active !== false
@@ -335,6 +350,10 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       activeBusinessCount,
       canAddBusiness,
       accountBillingOptions,
+      accountIsInTrial,
+      accountTrialDaysLeft: accountIsInTrial
+        ? Math.ceil((new Date(accountSub!.trial_ends_at!).getTime() - now) / 86400000)
+        : 0,
     }),
     [
       plan, status, isActive, limits, loading, refresh,
@@ -344,6 +363,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       isInTrial, trialDaysLeft, trialExpired, isBlocked,
       accountPlan, accountStatus, accountSub,
       maxBusinesses, activeBusinessCount, canAddBusiness, accountBillingOptions,
+      accountIsInTrial,
     ]
   )
 

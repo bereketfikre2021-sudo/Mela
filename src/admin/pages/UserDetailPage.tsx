@@ -118,7 +118,7 @@ export function UserDetailPage() {
   const [acctSub,        setAcctSub]        = useState<AccountSubscriptionAdmin | null>(null)
   const [bizWithStatus,  setBizWithStatus]   = useState<AdminBusinessWithStatus[]>([])
   const [acctPlanNew,    setAcctPlanNew]     = useState<'standard' | 'pro' | 'premium'>('standard')
-  const [acctCycleNew,   setAcctCycleNew]    = useState<'monthly' | 'yearly'>('monthly')
+  const [acctCycleNew,   setAcctCycleNew]    = useState<'monthly' | 'quarterly' | 'biannual' | 'yearly'>('monthly')
   const [acctDaysNew,    setAcctDaysNew]     = useState(30)
   const [acctMsg,        setAcctMsg]         = useState('')
   const [acctSaving,     setAcctSaving]      = useState(false)
@@ -564,7 +564,7 @@ export function UserDetailPage() {
                     { value: 'premium',  label: 'Premium (3 biz)'  },
                   ]} />
                 <AdminSelect label="Cycle" value={acctCycleNew} onChange={v => setAcctCycleNew(v as typeof acctCycleNew)}
-                  options={[{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />
+                  options={[{ value: 'monthly', label: 'Monthly' }, { value: 'quarterly', label: '3 Months' }, { value: 'biannual', label: '6 Months' }, { value: 'yearly', label: 'Yearly' }]} />
                 <div>
                   <label className="mb-1 block text-xs font-medium text-blue-600">Duration (days)</label>
                   <input type="number" value={acctDaysNew} onChange={e => setAcctDaysNew(Number(e.target.value))} min={1} max={3650}

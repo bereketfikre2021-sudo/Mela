@@ -126,7 +126,7 @@ export interface AccountSubscriptionAdmin {
   owner_id: string
   plan: 'standard' | 'pro' | 'premium'
   status: 'active' | 'pending_payment' | 'grace' | 'expired' | 'cancelled'
-  billing_cycle: 'monthly' | 'yearly' | null
+  billing_cycle: 'monthly' | 'quarterly' | 'biannual' | 'yearly' | null
   trial_ends_at: string | null
   current_period_start: string | null
   current_period_end: string | null

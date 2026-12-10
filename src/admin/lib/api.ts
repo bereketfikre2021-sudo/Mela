@@ -466,13 +466,17 @@ export async function getAccountSubscriptionForOwner(
 export async function activateAccountSubscriptionAdmin(
   ownerId: string,
   plan: 'standard' | 'pro' | 'premium',
-  billingCycle: 'monthly' | 'yearly',
+  billingCycle: 'monthly' | 'quarterly' | 'biannual' | 'yearly',
   durationDays?: number
 ): Promise<{ error: { message: string } | null }> {
   if (!db) return { error: { message: 'Not configured' } }
 
+  const cycleDays: Record<string, number> = {
+    monthly: 30, quarterly: 90, biannual: 180, yearly: 365,
+  }
+  const days = durationDays ?? cycleDays[billingCycle] ?? 30
   const periodEnd = new Date()
-  periodEnd.setDate(periodEnd.getDate() + (durationDays ?? (billingCycle === 'yearly' ? 365 : 30)))
+  periodEnd.setDate(periodEnd.getDate() + days)
 
   const { error } = await db
     .from('account_subscriptions')

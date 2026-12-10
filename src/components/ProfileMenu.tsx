@@ -13,12 +13,10 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  CreditCard,
   HelpCircle,
   Home,
   LogOut,
   Plus,
-  Settings,
   UserCog,
   Users2,
 } from 'lucide-react'
@@ -294,16 +292,6 @@ export function ProfileMenu() {
 
             {/* ── ACTIONS ────────────────────────────────────────────────── */}
             <div className="py-1">
-              <MenuItem
-                icon={<Settings className="h-4 w-4" />}
-                label={t('profileMenu.settings')}
-                onClick={() => go('/app/profile')}
-              />
-              <MenuItem
-                icon={<CreditCard className="h-4 w-4" />}
-                label={t('profileMenu.subscription')}
-                onClick={() => go('/app/subscription')}
-              />
               {isActive && (
                 <MenuItem
                   icon={<Users2 className="h-4 w-4" />}
