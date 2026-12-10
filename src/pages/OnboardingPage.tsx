@@ -310,27 +310,56 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
       {step === 0 && (
         <div>
           <h1 className="text-2xl font-bold text-text">
-            {t('onboarding.welcome.title', 'How would you like to start?')}
+            {t('onboarding.welcome.title', 'How will you use MELA?')}
           </h1>
-          <p className="mt-1 text-sm text-secondary">
-            {t('onboarding.welcome.subtitle', 'You can always add more workspaces later.')}
+          <p className="mt-1.5 text-sm text-secondary">
+            {t('onboarding.welcome.subtitle', 'Pick what fits best — you can always add more later.')}
           </p>
 
           <div className="mt-8 flex flex-col gap-4">
-            {/* Option A — Personal Finance */}
-            <div className="rounded-xl border-2 border-border bg-surface p-5 hover:border-primary/50 transition-colors">
+
+            {/* ── Option B — Add a Business (shown first so it mirrors the screenshot order) */}
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="group relative flex items-start gap-4 rounded-2xl border-2 border-border bg-surface p-5 text-left transition-all hover:border-primary/60 hover:shadow-sm active:scale-[0.99]"
+            >
+              <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                <Building2 className="h-5 w-5" />
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-semibold text-text">
+                    {t('onboarding.welcome.optionB.title', 'Business')}
+                  </h2>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    Retail · F&B · Services
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-secondary leading-snug">
+                  {t('onboarding.welcome.optionB.desc', 'Manage sales, inventory, expenses and customers for your business.')}
+                </p>
+                <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+                  {t('onboarding.welcome.optionB.cta', 'Set up business')}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </button>
+
+            {/* ── Option A — Personal Finance */}
+            <div className="rounded-2xl border-2 border-border bg-surface p-5 transition-all hover:border-primary/60 hover:shadow-sm">
               <div className="flex items-start gap-4">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <User className="h-5 w-5" />
                 </span>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <h2 className="text-base font-semibold text-text">
                     {t('onboarding.welcome.optionA.title', 'Personal Finance')}
                   </h2>
-                  <p className="mt-0.5 text-sm text-secondary">
-                    {t('onboarding.welcome.optionA.desc', 'Track your personal income, savings and expenses. No business registration needed.')}
+                  <p className="mt-1 text-sm text-secondary leading-snug">
+                    {t('onboarding.welcome.optionA.desc', 'Track income, savings and expenses. No business needed.')}
                   </p>
-                  <div className="mt-4">
+                  <div className="mt-4 flex flex-col gap-2.5">
                     <Input
                       label={t('onboarding.welcome.optionA.nameLabel', 'Your name')}
                       value={personalName}
@@ -338,54 +367,34 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                       error={errors.personalName}
                       autoComplete="name"
                       maxLength={100}
+                      placeholder={t('onboarding.welcome.optionA.namePlaceholder', 'e.g. Bereket Fikre')}
                     />
                     <Button
                       size="lg"
                       fullWidth
-                      className="mt-3"
                       loading={submitting}
                       onClick={() => void handleCreatePersonal()}
                     >
-                      {t('onboarding.welcome.optionA.cta', 'Start Personal Finance')}
+                      {t('onboarding.welcome.optionA.cta', 'Start with Personal')}
                     </Button>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Option B — Add a Business */}
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="rounded-xl border-2 border-border bg-surface p-5 text-left hover:border-primary/50 hover:bg-background transition-all"
-            >
-              <div className="flex items-start gap-4">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Building2 className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2 className="text-base font-semibold text-text">
-                    {t('onboarding.welcome.optionB.title', 'Add a Business')}
-                  </h2>
-                  <p className="mt-0.5 text-sm text-secondary">
-                    {t('onboarding.welcome.optionB.desc', 'Register your Retail, F&B or Services business. You can add personal finance later.')}
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                    {t('onboarding.welcome.optionB.cta', 'Set up business')}
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </button>
           </div>
+
+          <p className="mt-6 text-center text-xs text-muted">
+            {t('onboarding.welcome.note', 'You can add businesses to your account at any time from the workspace menu.')}
+          </p>
         </div>
       )}
 
       {/* ── Step 1: Choose business type ───────────────────────────────── */}
       {step === 1 && (
         <div>
-          <h1 className="text-2xl font-bold text-text">{t('onboarding.pickType.title')}</h1>
-          <p className="mt-1 text-sm text-secondary">{t('onboarding.pickType.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-text">{t('onboarding.pickType.title', 'How will you use MELA?')}</h1>
+          <p className="mt-1 text-sm text-secondary">{t('onboarding.pickType.subtitle', 'Pick what fits best — business or personal.')}</p>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {ALL_BUSINESS_TYPES.map(config => {
@@ -426,6 +435,28 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                 </button>
               )
             })}
+
+            {/* Personal Finance — only shown when not addingNew (back-route users) */}
+            {!addingNew && (
+              <button
+                type="button"
+                onClick={() => setStep(0)}
+                className="group col-span-2 flex items-center gap-3 rounded-xl border border-dashed border-border p-4 text-left transition-all hover:border-primary/50 hover:bg-background sm:col-span-3"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-secondary group-hover:bg-primary/10 group-hover:text-primary">
+                  <User className="h-4.5 w-4.5" />
+                </span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-text">
+                    {t('onboarding.welcome.optionA.title', 'Personal Finance')}
+                  </span>
+                  <span className="text-xs text-secondary leading-snug">
+                    {t('onboarding.pickType.personalDesc', 'No business — just track income, savings & goals')}
+                  </span>
+                </div>
+                <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-secondary" />
+              </button>
+            )}
           </div>
 
           <div className="mt-8 flex gap-3">
@@ -441,8 +472,6 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
           </div>
         </div>
       )}
-
-      {/* ── Step 1.5: Sub-type picker (service / fnb only) ─────────────── */}
       {step === 1.5 && (
         <div>
           <h1 className="text-2xl font-bold text-text">

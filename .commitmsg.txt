@@ -1,36 +1,20 @@
-feat: quarterly+biannual billing, fix trial slots, fix subscription page keys, clean profile menu
+fix: onboarding - prominent Personal Finance choice on both step 0 and step 1
 
-Subscription page (complete rewrite):
-- 4 billing cycles: Monthly, 3 Months (-10%), 6 Months (-17%), Yearly (-17%)
-- Pill selector above plan cards; savings badge + per-month equivalent on each card
-- All missing translation key names fixed - were showing raw key strings like
-  SUBSCRIPTION.CURRENTPLAN.HEADING in the UI
-- Current plan card shows renewal date, slot usage, coloured accent bar by plan
-- Trial banner explains 1-business limit during trial and prompts to choose a plan
-- Payment form shows plan + cycle; history table uses plain capitalize fallbacks
+Step 0 (fork screen for new registrations):
+- Business card moved first to match natural flow (business is primary)
+- Personal Finance card shows inline name input + Start button in one action
+- Note at bottom: "You can add businesses at any time from the workspace menu"
+- Cleaner card design with rounded-2xl, group-hover icon color change
 
-Trial logic fix:
-- Trial no longer grants Premium (3-slot) capacity
-- During trial: 1 business slot (Standard limit), full feature access maintained
-- Prevents users creating 3 businesses in trial expecting to keep them post-paywall
-- accountIsInTrial and accountTrialDaysLeft added to SubscriptionContext
+Step 1 (business type picker):
+- Added Personal Finance as a full-width dashed card at the bottom of the grid
+- Clicking it goes back to step 0 where the name input + Start button are ready
+- Visible only for new registrations (not addingNew), so existing users adding a
+  2nd/3rd business don't see it
+- Title updated to "How will you use MELA?" to match the screenshot
 
-Profile menu:
-- Removed duplicate Account Settings + Subscription entries from bottom actions
-  (they were already in the top account section buttons)
-- Removed unused Settings and CreditCard lucide imports
+Both paths land on the same handleCreatePersonal() function which creates the
+Personal workspace and navigates to /app.
 
-Admin panel:
-- Billing cycle selector updated: Monthly / 3 Months / 6 Months / Yearly
-- activateAccountSubscriptionAdmin handles all 4 cycles with correct day counts
-- AccountSubscriptionAdmin type extended to quarterly / biannual
-
-Migration 0061 (run on Supabase):
-- Adds quarterly and biannual to account_billing_options with correct prices
-- Extends billing_cycle constraints on account_subscriptions + payment_submissions
-- Updates activate_account_subscription RPC to handle new cycles
-- Standard quarterly 1,350 / biannual 2,500 ETB
-- Pro quarterly 2,160 / biannual 4,000 ETB
-- Premium quarterly 3,240 / biannual 6,000 ETB
-
-Validation: tsc clean, 348/348 tests, production build OK.
+EN + AM translation keys added for all new strings.
+Validation: tsc clean, 348/348 tests, build OK.

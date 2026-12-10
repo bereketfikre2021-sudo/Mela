@@ -1471,7 +1471,8 @@
     "pickType": {
       "title": "How will you use MELA?",
       "subtitle": "Pick what fits best — business or personal.",
-      "continue": "Continue"
+      "continue": "Continue",
+      "personalDesc": "No business — just track income, savings & goals"
     },
     "details": {
       "title": "Set up your business",
@@ -1524,6 +1525,23 @@
       "yourName": "Your name",
       "yourNameHelper": "Used to personalize your personal workspace.",
       "starting": "Setting up your workspace…"
+    },
+    "welcome": {
+      "title": "How will you use MELA?",
+      "subtitle": "Pick what fits best — you can always add more later.",
+      "note": "You can add businesses to your account at any time from the workspace menu.",
+      "optionA": {
+        "title": "Personal Finance",
+        "desc": "Track income, savings and expenses. No business needed.",
+        "nameLabel": "Your name",
+        "namePlaceholder": "e.g. Bereket Fikre",
+        "cta": "Start with Personal"
+      },
+      "optionB": {
+        "title": "Business",
+        "desc": "Manage sales, inventory, expenses and customers for your business.",
+        "cta": "Set up business"
+      }
     }
   },
   "subscription": {
