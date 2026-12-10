@@ -69,7 +69,8 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
   function validate(field: string, value: string): string {
     if (field === 'name')      return value.trim().length < 2 ? t('validation.nameMin') : ''
     if (field === 'ownerName') return value.trim().length < 2 ? t('validation.nameMin') : ''
-    if (field === 'phone')     return value.trim().length < 7 ? t('validation.phone') : ''
+    // Phone is optional for the Personal workspace — it has no customers to call.
+    if (field === 'phone')     return !isPersonal && value.trim().length < 7 ? t('validation.phone') : ''
     return ''
   }
 
@@ -186,11 +187,16 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
 
       {/* ── Type selector (edit only) ───────────────────────────────────────── */}
       {mode === 'edit' && (
-        hasData ? (
+        // The Personal workspace's type is IMMUTABLE — it must never be
+        // re-typed into a business category, or the app stops treating it
+        // as Personal (tasks/goals vanish, personal routes redirect).
+        // 'personal' is also intentionally absent from ALL_BUSINESS_TYPES
+        // (onboarding picker), so it can never be (re-)selected from a list.
+        initial?.type === 'personal' || hasData ? (
           <div>
             <p className="mb-1.5 text-sm font-medium text-text">{t('business.form.businessType')}</p>
             <div className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2">
-              <span className="text-sm text-text">{currentTypeLabel}</span>
+              <span className="text-sm text-text">{initial?.type === 'personal' ? t('businessTypes.personal') : currentTypeLabel}</span>
               <span className="ml-auto text-xs text-secondary">{t('business.form.typeLocked')}</span>
             </div>
             <p className="mt-1.5 text-xs text-secondary">{t('business.form.typeLockedHelper')}</p>

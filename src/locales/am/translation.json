@@ -1,2014 +1,2046 @@
 {
-    "app":  {
-                "name":  "MELA",
-                "tagline":  "ለኢትዮጵያ ንግዶች የተሠራ ቀላል የቢዝነስ አስተዳደር።",
-                "home":  {
-                             "editProfile":  "መለያ አርትዕ",
-                             "logout":  "ውጣ",
-                             "loadingProfile":  "መለያዎ እየተጫነ ነው…"
-                         }
-            },
-    "nav":  {
-                "home":  "መነሻ",
-                "products":  "ምርቶች",
-                "pos":  "ሽያጭ",
-                "sales":  "ሽያጮች",
-                "expenses":  "ወጪዎች",
-                "reports":  "ሪፖርቶች",
-                "language":  "ቋንቋ",
-                "customers":  "ደንበኞች",
-                "suppliers":  "አቅራቢዎች",
-                "inventory":  "የዕቃ ታሪክ",
-                "purchases":  "ግዢዎች",
-                "stock":  "ክምችት",
-                "more":  "ተጨማሪ",
-                "newSale":  "አዲስ ሽያጭ",
-                "salesHistory":  "የሽያጭ ታሪክ",
-                "subscription":  "ደንበኝነት",
-                "staff":  "ሠራተኞች",
-                "services":  "አገልግሎቶች",
-                "newService":  "አዲስ አገልግሎት",
-                "serviceHistory":  "የአገልግሎት ታሪክ",
-                "clients":  "ደንበኞች",
-                "contacts":  "እውቂያዎች",
-                "items":  "ዕቃዎች",
-                "serviceCatalogue":  "አገልግሎቶች",
-                "jobs":  "ሥራዎች",
-                "newJob":  "አዲስ ሥራ",
-                "jobHistory":  "የሥራ ታሪክ",
-                "catalogue":  "ካታሎግ",
-                "income":  "ገቢ",
-                "contacts":  "አድራሻ ደብተር",
-                "budget":  "ሪፖርቶች",
-                "menu":  "ምናሌ",
-                "tasks":  "ተግባሮች",
-                "goals":  "ግቦች"
-            },
-    "welcome":  {
-                    "eyebrow":  "ለኢትዮጵያ ንግዶች",
-                    "title":  "ንግድዎ በቁጥጥርዎ",
-                    "subheading":  "ንግድዎን ለማካሄድ የሚያስፈልጉ ሁሉም ነገሮች በአንድ ቦታ።",
-                    "description":  "ሽያጭ ይመዝግቡ፣ ወጪ ይከታተሉ፣ ክምችት ይቆጣጠሩ — ያለ ውስብስብ ሶፍትዌር የንግድዎን አፈጻጸም ይረዱ።",
-                    "cta":  "ጀምር",
-                    "checks":  [
-                                   "የሒሳብ ባለሙያ መሆን አያስፈልግም",
-                                   "ያለ ኢንተርኔት በማንኛውም መሣሪያ ይሠራል",
-                                   "በአማርኛ እና እንግሊዝኛ",
-                                   "ለኢትዮጵያ ንግዶች ተብሎ የተሠራ"
-                               ],
-                    "featuresEyebrow":  "ሁሉም በአንድ ቦታ",
-                    "featuresTitle":  "ኢትዮጵያዊ ንግዶች እንዴት እንደሚሠሩ ተረድቶ የተሠራ",
-                    "ctaTitle":  "ዛሬ ይጀምሩ?",
-                    "ctaSubtitle":  "ከ5 ደቂቃ ባነሰ ጊዜ ይዋቀሩ። ክሬዲት ካርድ አያስፈልግም።",
-                    "features":  {
-                                     "sales":  {
-                                                   "title":  "ሽያጭ እና ክፍያ",
-                                                   "desc":  "ሽያጭ ይመዝግቡ፣ የተለያዩ የክፍያ ዓይነቶችን ይቀበሉ፣ ያልተከፈለ የደንበኛ ሒሳብ ይከታተሉ።"
-                                               },
-                                     "inventory":  {
-                                                       "title":  "ምርቶች እና ክምችት",
-                                                       "desc":  "ምርቶቻቸውን ያስተዳድሩ፣ ክምችት ይቆጣጠሩ፣ መቼ ዕቃ ማዘዝ እንዳለቦት ይወቁ።"
-                                                   },
-                                     "expenses":  {
-                                                      "title":  "ወጪ እና ትርፍ",
-                                                      "desc":  "የንግድ ወጪዎቻቸውን ይከታተሉ፣ ትርፍዎን ያሰሉ።"
-                                                  },
-                                     "insights":  {
-                                                      "title":  "የንግድ ትንታኔ",
-                                                      "desc":  "የዕለት አፈጻጸም፣ የሽያጭ አዝማሚያ እና ሪፖርቶችን ይመልከቱ።"
-                                                  }
-                                 }
-                },
-    "auth":  {
-                 "login":  {
-                               "title":  "ይግቡ",
-                               "email":  "ኢሜይል",
-                               "password":  "የይለፍ ቃል",
-                               "submit":  "ይግቡ",
-                               "submitting":  "እየተገባ ነው…",
-                               "toRegister":  "መለያ የለዎትም? ይመዝገቡ",
-                               "usePassword":  "በኢሜይልና የይለፍ ቃል ይግቡ",
-                               "showPassword":  "የይለፍ ቃልን አሳይ",
-                               "hidePassword":  "የይለፍ ቃልን ደብቅ"
-                           },
-                 "register":  {
-                                  "title":  "መለያ ይፍጠሩ",
-                                  "email":  "ኢሜይል",
-                                  "password":  "የይለፍ ቃል",
-                                  "confirmPassword":  "የይለፍ ቃልን ያረጋግጡ",
-                                  "submit":  "መለያ ፍጠር",
-                                  "submitting":  "እየተፈጠረ ነው…",
-                                  "toLogin":  "መለያ አለዎት? ይግቡ",
-                                  "usePassword":  "በኢሜይልና የይለፍ ቃል ተመዝገቡ"
-                              },
-                 "errors":  {
-                                "invalidCredentials":  "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
-                                "emailInUse":  "ይህ ኢሜይል ቀደም ሲል ተመዝግቧል።",
-                                "emailNotConfirmed":  "ከመግባትዎ በፊት ኢሜይልዎን ያረጋግጡ።",
-                                "generic":  "ስህተት ተፈጥሯል። እንደገና ይሞክሩ።",
-                                "businessLimitReached":  "በአንድ መለያ ከሦስት ንግዶች መብለጥ አይቻልም።"
-                            },
-                 "google":  "በGoogle ይቀጥሉ",
-                 "or":  "ወይም",
-                 "forgotPassword":  {
-                                        "link":  "የይለፍ ቃልዎን ረሱ?",
-                                        "sending":  "እየተላከ ነው…",
-                                        "enterEmailFirst":  "አስቀድሞ ኢሜይልዎን ያስገቡ።",
-                                        "sentTitle":  "ኢሜይልዎን ይፈትሹ",
-                                        "sentDesc":  "ወደ {{email}} የመግቢያ ሊንክ ላክናል። ሊንኩን ጠቅ ያድርጉ — የይለፍ ቃል አያስፈልግም።"
-                                    }
-             },
-    "business":  {
-                     "create":  {
-                                    "title":  "ንግድዎን ያቋቁሙ",
-                                    "subtitle":  "ጥቂት ደቂቃዎች ብቻ ይወስዳሉ።"
-                                },
-                     "edit":  {
-                                  "title":  "የንግድ መረጃ አርትዕ",
-                                  "subtitle":  "የንግድዎን መረጃ ያስተካክሉ።",
-                                  "success":  "መረጃ ተስተካክሏል",
-                                  "successDesc":  "ለውጦቹ ተቀምጠዋል።",
-                                  "avatarSaveFailed":  "መረጃ ተቀምጧል፣ ነገር ግን ፎቶው አልተቀመጠም። ፎቶ ሳምንቱ ቀጥሎ እንደገና ይሞክሩ።"
-                              },
-                     "delete":  {
-                                    "dangerZone":  "አደገኛ ቦታ",
-                                    "dangerDesc":  "ይህን ንግድ ቋሚ ይሰርዙ። ይህ ተግባር ሊቀለበስ አይችልም።",
-                                    "lastBusinessWarning":  "ይህ ብቸኛ ንግድዎ ነው። ከሰረዙ ወደ ምዝገባ ይመለሳሉ።",
-                                    "button":  "{{name}} ሰርዝ",
-                                    "dialogTitle":  "ይህን ንግድ ይሰርዙ?",
-                                    "willDelete":  "ቋሚ የሚሰረዙ ነገሮች፦",
-                                    "willNotDelete":  "የማይሰረዙ (ሒሳብዎ ላይ ይቀራሉ)፦",
-                                    "item":  {
-                                                 "profile":  "የንግድ መረጃ እና ቅንብሮች",
-                                                 "subscription":  "ደንበኝነት እና የክፍያ ታሪክ",
-                                                 "staff":  "ሁሉም ሠራተኞች እና የእንቅስቃሴ ዝርዝር",
-                                                 "payments":  "የክፍያ ማስረጃዎች",
-                                                 "products":  "{{count}} ምርቶች",
-                                                 "sales":  "{{count}} ሽያጮች",
-                                                 "expenses":  "{{count}} ወጪዎች",
-                                                 "customers":  "{{count}} ደንበኞች"
-                                             },
-                                    "dataNote":  "እነዚህ መዝገቦች በሒሳብዎ ይቀራሉ ነገር ግን ከዚህ ንግድ ማግኘት አይቻልም።",
-                                    "typeToConfirm":  "ለማረጋገጥ የንግድ ስሙን ይፃፉ፦ \"{{name}}\"",
-                                    "nameMismatch":  "ስሙ አይዛመድም።",
-                                    "confirmButton":  "ቋሚ ሰርዝ",
-                                    "success":  "ንግድ ተሰርዟል"
-                                },
-                     "createSuccess":  {
-                                           "title":  "ንግድ ተፈጥሯል",
-                                           "desc":  "የንግድ መለያዎ ዝግጁ ነው።"
-                                       },
-                     "form":  {
-                                  "businessSectionTitle":  "ስለ ንግድዎ",
-                                  "businessName":  "የንግድ ስም",
-                                  "businessNameHelper":  "ደንበኞችዎ የሚያውቁዎትን ስም።",
-                                  "accountName":  "የመለያ ስም",
-                                  "accountNameHelper":  "ለዚህ መለያ ስም ይስጡ — ለምሳሌ ስምዎን።",
-                                  "businessType":  "የንግድ ዓይነት",
-                                  "businessSubtype":  "የንግድ ምድብ",
-                                  "businessTypeHelper":  "ንግድዎን የሚገልጽ ዓይነት ይምረጡ።",
-                                  "types":  {
-                                                "retail":  "ሱቅ",
-                                                "fnb":  "ምግብ እና መጠጥ",
-                                                "fastfood":  "ፈጣን ምግብ / ሬስቶራንት",
-                                                "bakery":  "ዳቦ ቤት",
-                                                "service":  "አገልግሎት",
-                                                "cosmetics":  "ኮስሞቲክስ",
-                                                "salon":  "የውበት ሳሎን እና ስፓ",
-                                                "baltina":  "ባልቲና / ቅመም ቤት"
-                                            },
-                                  "ownerSectionTitle":  "ስለ እርስዎ",
-                                  "ownerName":  "ሙሉ ስም",
-                                  "ownerNameHelper":  "የባለቤቱ ወይም ዋና ሓላፊ ስም።",
-                                  "phone":  "ስልክ ቁጥር",
-                                  "phoneHelper":  "የሀገር ኮድ ያካትቱ። ለምሳሌ +251…",
-                                  "language":  "ቋንቋ",
-                                  "languageHelper":  "በ MELA ውስጥ ጥቅም ላይ የሚውለው ቋንቋ።",
-                                  "submitCreate":  "ንግድ ፍጠር",
-                                  "submitEdit":  "ለውጦችን አስቀምጥ",
-                                  "submitting":  "እየተቀመጠ ነው…",
-                                  "typeLocked":  "ተቆልፏል",
-                                  "typeLockedHelper":  "ምርቶች ወይም አገልግሎቶች ከጨመሩ በኋላ የንግድ ዓይነቱን መቀየር አይቻልም።",
-                                  "closingTime":  "የዕለት መዘጊያ ሰዓት (ለዕለታዊ ሪፖርት ይጠቅማል)",
-                                  "closingTimeHelper":  "የዕለታዊ ማጠቃለያ ሪፖርትዎ በዚህ ሰዓት ይዘጋጃል።",
-                                  "avatar":  "የንግድ ፎቶ",
-                                  "avatarHelper":  "JPG፣ PNG ወይም WebP · ከ2 MB አይበልጥ",
-                                  "uploadAvatar":  "ፎቶ ስቀል",
-                                  "changeAvatar":  "ፎቶ ቀይር",
-                                  "removeAvatar":  "ፎቶ አስወግድ",
-                                  "avatarSizeError":  "ፎቶው ከ2 MB ማለፍ የለበትም።"
-                              },
-                     "settings":  {
-                                      "title":  "የማሳያ ቅንጅቶች",
-                                      "showProductImages":  "የምርት ምስሎችን አሳይ",
-                                      "showProductImagesHelper":  "በምርት ካርዶች ላይ ምስሎችን ያሳያሉ።"
-                                  }
-                 },
-    "products":  {
-                     "title":  "ምርቶች",
-                     "subtitle":  "የምርት ዝርዝርዎን እና ክምችትዎን ያስተዳድሩ።",
-                     "count":  "{{count}} ምርት",
-                     "count_other":  "{{count}} ምርቶች",
-                     "price":  "ETB {{price}}",
-                     "retry":  "እንደገና ሞክር",
-                     "addProduct":  "ምርት ጨምር",
-                     "import":  {
-                                    "button":  "ከ Excel አስገባ",
-                                    "title":  "ምርቶችን አስመጣ",
-                                    "subtitle":  "ብዙ ምርቶችን አንድ ጊዜ ለመጨምር Excel ወይም CSV ፋይል ስቀል።",
-                                    "downloadTemplate":  "ቅጽ አውርድ (.xlsx)",
-                                    "dropzone":  "ፋይሉን እዚህ ጣል ወይም ጠቅ አድርግ",
-                                    "browse":  "ፋይል ፈልግ",
-                                    "rows":  "ረድፎች ተገኝተዋል",
-                                    "willImport":  "የሚጨምሩ",
-                                    "willSkip":  "የሚዘለሉ",
-                                    "preview":  "ቅድመ-ዕይታ (የመጀመሪያ 5 ረድፎች)",
-                                    "moreRows":  "ተጨማሪ ረድፎች",
-                                    "noValidRows":  "ትክክለኛ ረድፍ አልተገኘም። ፋይሉ \u0027name\u0027 እና \u0027price\u0027 አምዶች ያካትት ። ",
-                                    "importBtn":  "{{count}} ምርቶችን አስገባ",
-                                    "importing":  "ምርቶችን እያስገባ ነው…",
-                                    "pleaseWait":  "ትንሽ ጊዜ ይፈልጋል። እባክዎ ይጠብቁ።",
-                                    "doneTitle":  "ከ{{total}} ምርቶች ውስጥ {{imported}} ተጨምሯል",
-                                    "skippedTitle":  "{{count}} ረድፎች ተዘለሉ",
-                                    "close":  "ተጠናቀቀ"
-                                },
-                     "empty":  {
-                                   "title":  "ምርት አልተጨመረም",
-                                   "desc":  "የምርት ዝርዝሩ ባዶ ነው። ለመጀመር ምርት ያክሉ።"
-                               },
-                     "col":  {
-                                 "name":  "ምርት",
-                                 "sku":  "SKU",
-                                 "price":  "ዋጋ (ETB)",
-                                 "stock":  "ክምችት",
-                                 "unit":  "መለኪያ",
-                                 "serviceName":  "አገልግሎት",
-                                 "servicePrice":  "ዋጋ (ብር)"
-                             },
-                     "form":  {
-                                  "titleAdd":  "ምርት ጨምር",
-                                  "titleEdit":  "ምርት አርትዕ",
-                                  "titleAddService":  "አገልግሎት ጨምር",
-                                  "titleEditService":  "አገልግሎት አርትዕ",
-                                  "name":  "የምርት ስም",
-                                  "sku":  "SKU",
-                                  "skuHelper":  "አማራጭ ነው።",
-                                  "sellingPrice":  "የሽያጭ ዋጋ",
-                                  "costPrice":  "የምርት ወጪ",
-                                  "costPriceHelper":  "አማራጭ ነው።",
-                                  "stock":  "ክምችት",
-                                  "unit":  "መለኪያ",
-                                  "unitHelper":  "ለምሳሌ፦ ቁርጥ፣ ኪ.ግ፣ ሊትር",
-                                  "trackStock":  "ክምችት ክትትል",
-                                  "trackStockHelper":  "ሲቃና ሽያጭ ሲካሄድ ክምችት ይቀነሳል እና ማስጠንቀቂያ ይሰጣል።",
-                                  "submitAdd":  "ምርት ጨምር",
-                                  "submitEdit":  "ለውጦችን አስቀምጥ",
-                                  "errors":  {
-                                                 "invalidPrice":  "ትክክለኛ ዋጋ ያስገቡ።",
-                                                 "invalidQty":  "ትክክለኛ መጠን ያስገቡ።"
-                                             },
-                                  "lowStockThreshold":  "ዝቅተኛ ክምችት ማስጠንቀቂያ",
-                                  "lowStockThresholdHelper":  "አማራጭ። ክምችቱ ወደዚህ ደረጃ ሲደርስ ያሳውቃል።",
-                                  "servicePrice":  "የአገልግሎት ዋጋ",
-                                  "serviceName":  "የአገልግሎት ስም",
-                                  "image":  "የምርት ፎቶ",
-                                  "uploadImage":  "ፎቶ ስቀል",
-                                  "changeImage":  "ፎቶ ቀይር",
-                                  "imageHelper":  "አማራጭ። PNG፣ JPG።",
-                                  "scanBarcode":  "ባርኮድ ቃኝ",
-                                  "barcodeNotFound":  "ባርኮድ አልተገኘም። ዳግም ሞክር።",
-                                  "barcodeManual":  "ቃኝት በዚህ መሣሪያ አይደገፍም። ባርኮዱን በእጅ ያስገቡ።",
-                                  "barcodeError":  "ቃኝት አልተሳካም። ባርኮዱን በእጅ ያስገቡ።",
-                                  "barcodeHelperManual":  "ባርኮዱን በእጅ ያስገቡ።",
-                                  "expirySection":  "የጊዜ ማብቂያ",
-                                  "expiryDate":  "የጊዜ ማብቂያ ቀን",
-                                  "expiryDateHelper":  "አማራጭ። ምርቱ መቼ ያልቃል?",
-                                  "expiryWarnDays":  "ከማብቂያ ስንት ቀን ቀደም ብሎ ያሳውቀኝ?",
-                                  "expiryWarnDaysHelper":  "ከምርቱ ማብቂያ በፊት ማስጠንቀቂያ ይታያል።",
-                                  "barcode":  "ባርኮድ",
-                                  "barcodeHelper":  "አማራጭ። ባርኮዱን ያስገቡ።",
-                                  "category":  "ምድብ",
-                                  "categoryNone":  "ምድብ የለም",
-                                  "categoryHelper":  "አማራጭ። ምርቶችን ለማደራጀት።",
-                                  "categoryHelperService":  "አማራጭ። አገልግሎቶችን ለማደራጀት።",
-                                  "serviceImage":  "የአገልግሎት ምስል",
-                                  "duration":  "ጊዜ (ደቂቃ)",
-                                  "durationHelper":  "አማራጭ። ይህ አገልግሎት ምን ያህል ጊዜ ይወስዳል?",
-                                  "durationPlaceholder":  "ለምሳሌ 60",
-                                  "unitCustomPlaceholder":  "ብጁ ዩኒት ይፃፉ...",
-                                  "units":  {
-                                                "pcs":  "ቁርጥ (pcs)",
-                                                "kg":  "ኪሎግራም (kg)",
-                                                "g":  "ግራም (g)",
-                                                "L":  "ሊትር (L)",
-                                                "ml":  "ሚሊሊትር (ml)",
-                                                "box":  "ሳጥን",
-                                                "pack":  "ፓኬት",
-                                                "pair":  "ጥንድ",
-                                                "bottle":  "ጠርሙስ",
-                                                "bag":  "ቦርሳ",
-                                                "roll":  "ሮሎ",
-                                                "sheet":  "ሉህ",
-                                                "cup":  "ኩባያ",
-                                                "glass":  "ብርጭቆ",
-                                                "plate":  "ሳህን",
-                                                "bowl":  "ጎድጓዳ",
-                                                "session":  "ሴሽን",
-                                                "job":  "ስራ",
-                                                "month":  "ወር",
-                                                "hour":  "ሰዓት",
-                                                "day":  "ቀን",
-                                                "m":  "ሜትር (m)",
-                                                "ft":  "ጫማ (ft)",
-                                                "m2":  "ካሬ ሜትር (m²)",
-                                                "m3":  "ኪዩቢክ ሜትር (m³)",
-                                                "ton":  "ቶን",
-                                                "piece":  "ቁርጥ",
-                                                "set":  "ስብስብ",
-                                                "point":  "ነጥብ",
-                                                "unit":  "ዩኒት",
-                                                "room":  "ክፍል",
-                                                "other":  "ሌላ (ብጁ)..."
-                                            }
-                              },
-                     "delete":  {
-                                    "title":  "ምርት ሰርዝ",
-                                    "desc":  "\"{{name}}\" ይሰረዝ? ይህ ተግባር ሊቀለበስ አይችልም።"
-                                },
-                     "actions":  {
-                                     "edit":  "{{name}} አርትዕ",
-                                     "delete":  "{{name}} ሰርዝ"
-                                 },
-                     "notifications":  {
-                                           "added":  "ምርት ታክሏል",
-                                           "updated":  "ምርት ተስተካክሏል",
-                                           "deleted":  "ምርት ተሰርዟል"
-                                       },
-                     "titleServices":  "አገልግሎቶች",
-                     "addService":  "አገልግሎት ጨምር",
-                     "countService":  "{{count}} አገልግሎት",
-                     "countService_other":  "{{count}} አገልግሎቶች",
-                     "emptyService":  {
-                                          "title":  "አገልግሎት አልተጨመረም",
-                                          "desc":  "ሽያጭ ለመመዝገብ የመጀመሪያ አገልግሎትዎን ያክሉ።"
-                                      },
-                     "categories":  {
-                                        "beverages":  "መጠጦች",
-                                        "food_snacks":  "ምግብ እና መክሰስ",
-                                        "household":  "የቤት ቁሳቁስ",
-                                        "clothing":  "ልብስ",
-                                        "electronics":  "ኤሌክትሮኒክስ",
-                                        "stationery":  "ቴምብር",
-                                        "medicine":  "መድሃኒት",
-                                        "cosmetics_beauty":  "ኮስሞቲክስ እና ውበት",
-                                        "baby_kids":  "ሕፃናት",
-                                        "skincare":  "የቆዳ እንክብካቤ",
-                                        "makeup":  "ሜካፕ",
-                                        "hair_care":  "የፀጉር እንክብካቤ",
-                                        "body_care":  "የሰውነት እንክብካቤ",
-                                        "fragrance":  "ሽቶ",
-                                        "nail_care":  "የጥፍር እንክብካቤ",
-                                        "supplements":  "ተጨማሪ ምግብ",
-                                        "accessories":  "ቁሳቁስ",
-                                        "hot_drinks":  "ሞቃት መጠጦች",
-                                        "cold_drinks":  "ቀዝቃዛ መጠጦች",
-                                        "juices":  "ጭማቂ",
-                                        "food":  "ምግብ",
-                                        "snacks":  "መክሰስ",
-                                        "combos":  "ኮምቦ",
-                                        "seasonal":  "ወቅታዊ",
-                                        "main_dishes":  "ዋና ምግቦች",
-                                        "sides":  "ተጨማሪ ምግቦች",
-                                        "drinks":  "መጠጦች",
-                                        "sandwiches_wraps":  "ሳንድዊች እና ሸምቤቆ",
-                                        "salads":  "ሰላጣ",
-                                        "desserts":  "ጣፋጭ",
-                                        "bread":  "ዳቦ",
-                                        "pastry":  "ፓስትሪ",
-                                        "cake":  "ኬክ",
-                                        "cookie_biscuit":  "ኩኪ እና ቢስኪት",
-                                        "savory":  "ጨዋ",
-                                        "repair":  "ጥገና",
-                                        "consultation":  "ምክር",
-                                        "installation":  "ጭነት",
-                                        "maintenance":  "ጥበቃ",
-                                        "subscription":  "ደንበኝነት",
-                                        "package":  "ፓኬጅ",
-                                        "hair":  "ፀጉር",
-                                        "nails":  "ጥፍር",
-                                        "skin":  "ቆዳ",
-                                        "massage":  "ማሳጅ",
-                                        "waxing":  "ዌክሲንግ",
-                                        "packages":  "ፓኬጆች",
-                                        "products":  "ምርቶች",
-                                        "berbere_spices":  "በርበሬ እና ቅመም",
-                                        "mitmita":  "ሚጥሚጣ",
-                                        "shiro":  "ሽሮ",
-                                        "legumes_grains":  "ጥራጥሬ እና ሰብል",
-                                        "oil_butter":  "ዘይት እና ቅቤ",
-                                        "herbs":  "ቅጠላቅጠሎች",
-                                        "ready_mixes":  "ዝግጁ ድብልቅ",
-                                        "income":  "ገቢ",
-                                        "savings":  "ቁጠባ",
-                                        "investment":  "ኢንቨስትመንት",
-                                        "other":  "ሌሎች",
-                                        "grains_legumes":  "እህልና ጥራጥሬ",
-                                        "cooking_essentials":  "የምግብ አስፈላጊዎች",
-                                        "dairy_eggs":  "ወተትና እንቁላል",
-                                        "personal_care":  "የግል ንፅህና",
-                                        "writing_supplies":  "የጽህፈት እቃዎች",
-                                        "notebooks_paper":  "ደብተርና ወረቀት",
-                                        "desk_supplies":  "የጠረጴዛ እቃዎች",
-                                        "filing_storage":  "ፋይሊንግና ማከማቻ",
-                                        "printing":  "ህትመት",
-                                        "art_craft":  "ጥበብና ዕደ-ጥበብ",
-                                        "office_equipment":  "የቢሮ መሳሪያ",
-                                        "phone_accessories":  "የስልክ መለዋወጫ",
-                                        "charging_cables":  "ቻርጀርና ኬብሎች",
-                                        "audio":  "ኦዲዮ",
-                                        "batteries_storage":  "ባትሪና ማከማቻ",
-                                        "computer_accessories":  "የኮምፒውተር መለዋወጫ",
-                                        "networking":  "ኔትወርኪንግ",
-                                        "mens_wear":  "የወንዶች ልብስ",
-                                        "womens_wear":  "የሴቶች ልብስ",
-                                        "traditional_wear":  "ባህላዊ ልብስ",
-                                        "childrens_wear":  "የህፃናት ልብስ",
-                                        "footwear":  "ጫማ",
-                                        "sportswear":  "የስፖርት ልብስ",
-                                        "cement_masonry":  "ሲሚንቶና ጡብ",
-                                        "steel_metal":  "ብረታ ብረት",
-                                        "wood_boards":  "እንጨትና ሰሌዳ",
-                                        "paint_coatings":  "ቀለምና ሽፋን",
-                                        "plumbing":  "ፕለምቢንግ",
-                                        "electrical":  "ኤሌክትሪካል",
-                                        "tools_fasteners":  "መሳሪያና ማያያዣ",
-                                        "safety":  "ደህንነት",
-                                        "espresso_drinks":  "የኤስፕሬሶ መጠጦች",
-                                        "tea_hot":  "ሻይና ሞቃት መጠጦች",
-                                        "smoothies":  "ስሙዚ",
-                                        "injera_dishes":  "ምግቦች ከእንጀራ ጋር",
-                                        "wot_stews":  "ወጥ",
-                                        "fasting_dishes":  "የጾም ምግቦች",
-                                        "grills":  "ፍርፍር",
-                                        "breakfast":  "ቁርስ",
-                                        "eggs_toasts":  "እንቁላልና ቶስት",
-                                        "shawarma":  "ሻዋርማ",
-                                        "ertib":  "እርጥብ",
-                                        "fresh_juices":  "ትኩስ ጭማቂ",
-                                        "electronics_repair":  "ኤሌክትሮኒክስ ጥገና",
-                                        "appliance_repair":  "የቤት መሳሪያ ጥገና",
-                                        "vehicle_repair":  "የተሸከርካሪ ጥገና",
-                                        "plumbing_repair":  "ፕለምቢንግ ጥገና",
-                                        "electrical_repair":  "ኤሌክትሪካል ጥገና",
-                                        "design":  "ዲዛይን",
-                                        "photography":  "ፎቶግራፊ",
-                                        "videography":  "ቪዲዮ ቀረፃ",
-                                        "content_creation":  "ይዘት ፍጠር",
-                                        "drafting":  "ቅርፅ ዕቅድ",
-                                        "project_management":  "ፕሮጀክት አስተዳደር",
-                                        "inspection":  "ፍተሻ",
-                                        "furniture_making":  "የቤት ዕቃ ስሪት",
-                                        "exterior_wash":  "ውጪ ማጠብ",
-                                        "interior_clean":  "ውስጥ ማጽዳት",
-                                        "full_detail":  "ሙሉ ዲቴይሊንግ",
-                                        "washing":  "ልብስ ማጠብ",
-                                        "dry_cleaning":  "ደረቅ ሳቢ",
-                                        "ironing":  "ልብስ ማጥረጥ",
-                                        "alterations":  "ልብስ ማስተካከያ",
-                                        "stitching":  "ስፌት",
-                                        "alteration":  "ማስተካከያ",
-                                        "embroidery":  "አሰፋ ጥበብ",
-                                        "design_consultation":  "የዲዛይን ምክር",
-                                        "beard_shave":  "ፂምና ላጭ",
-                                        "steam_sauna":  "ፋፋና ሳውና",
-                                        "whisky":  "ዊስኪ",
-                                        "vodka":  "ቮድካ",
-                                        "rum":  "ረም",
-                                        "gin":  "ጂን",
-                                        "brandy_cognac":  "ብራንዲ እና ኮኛክ",
-                                        "wine":  "ወይን",
-                                        "beer":  "ቢራ",
-                                        "tequila_spirits":  "ቴኪላ እና አልኮሆሎች",
-                                        "mixers_accessories":  "ሚክሰርና ተጨማሪ",
-                                        "bedroom_furniture":  "የመኝታ ቤት እቃ",
-                                        "living_room":  "የሳሎን እቃ",
-                                        "kitchen_furniture":  "የኩሽና እቃ",
-                                        "office_furniture":  "የቢሮ እቃ",
-                                        "outdoor_furniture":  "የውጭ እቃ",
-                                        "mattresses":  "ፍራሽ",
-                                        "curtains_blinds":  "መጋረጃ",
-                                        "decor":  "ማስጌጫ"
-                                    }
-                 },
-    "pos":  {
-                "title":  "የሽያጭ ነጥብ",
-                "search":  "ምርቶችን ይፈልጉ…",
-                "noResults":  "ምርት አልተገኘም።",
-                "stock":  "{{qty}} {{unit}} አለ",
-                "inCart":  "{{qty}} ሸቅላ ውስጥ",
-                "cart":  "ሸቅላ",
-                "cartEmpty":  "ሽያጭ ለመጀመር ምርቶችን ያክሉ።",
-                "cartEmptyService":  "አገልግሎቶችን ምረጡ።",
-                "clearCart":  "አጽዳ",
-                "tab": {
-                  "products": "ምርቶች",
-                  "services": "አገልግሎቶች"
-                },
-                "subtotal":  "ንዑስ ድምር",
-                "total":  "ጠቅላላ",
-                "checkout":  "ክፍያ ፈጽም",
-                "confirmSale":  "ሽያጩን አረጋግጥ",
-                "orderSummary":  "የትዕዛዝ ማጠቃለያ",
-                "paymentMethod":  "የክፍያ ዓይነት",
-                "decrease":  "ቀንስ",
-                "increase":  "ጨምር",
-                "remove":  "{{name}} አስወግድ",
-                "payment":  {
-                                "cash":  "ጥሬ ገንዘብ",
-                                "telebirr":  "Telebirr",
-                                "bank_transfer":  "የባንክ ዝውውር",
-                                "cbe_birr":  "CBE Birr"
-                            },
-                "checkoutResult":  {
-                                       "success":  "ሽያጩ ተመዝግቧል",
-                                       "successPending":  "ሽያጩ ተመዝግቧል። ክፍያ ይጠበቃል።",
-                                       "error":  "ሽያጩ አልተሳካም"
-                                   },
-                "customer":  "ደንበኛ",
-                "customerPlaceholder":  "ስም ይፃፉ ወይም ካሉ ደንበኞች ይፈልጉ…",
-                "notes":  "ማስታወሻ",
-                "notesPlaceholder":  "አማራጭ ማስታወሻ",
-                "customerSelectPrompt":  "— ካሉ ደንበኞች ይምረጡ —",
-                "customerNewPlaceholder":  "ወይም አዲስ ደንበኛ ስም ይፃፉ…",
-                "customerClear":  "ምርጫ አጥፋ",
-                "titleService":  "ሽያጭ ይመዝግቡ",
-                "cartService":  "የተመረጡ",
-                "quantity":  "መጠን",
-                "addCustomerOrNote":  "ደንበኛ ወይም ማስታወሻ ጨምር"
-            },
-    "sales":  {
-                  "title":  "የሽያጭ ታሪክ",
-                  "subtitle":  "ያለፉ ሽያጮችዎን ይመልከቱ።",
-                  "count":  "{{count}} ሽያጭ",
-                  "count_other":  "{{count}} ሽያጮች",
-                  "empty":  {
-                                "title":  "ሽያጭ የለም",
-                                "desc":  "ሽያጮች ሲጠናቀቁ እዚህ ይታያሉ።",
-                                "todayDesc":  "ዛሬ ምንም ሽያጭ አልተመዘገበም። አዲስ ሽያጭ ለመጀመር ጠቅ ያድርጉ።"
-                            },
-                  "col":  {
-                              "ref":  "ማጣቀሻ",
-                              "date":  "ቀን",
-                              "total":  "ጠቅላላ",
-                              "payment":  "ክፍያ",
-                              "status":  "ሁኔታ",
-                              "customer":  "ደንበኛ"
-                          },
-                  "view":  "ይመልከቱ",
-                  "payment":  {
-                                  "amount":  "መጠን",
-                                  "method":  "የክፍያ ዓይነት",
-                                  "date":  "የክፍያ ቀን",
-                                  "note":  "ማስታወሻ",
-                                  "noteHelper":  "አማራጭ።",
-                                  "submit":  "ክፍያ ምዝግብ",
-                                  "overpay":  "የገቡት መጠን ቀሪ ሒሳቡን ያልፋል።",
-                                  "col":  {
-                                              "date":  "ቀን",
-                                              "amount":  "መጠን",
-                                              "method":  "ዓይነት",
-                                              "note":  "ማስታወሻ"
-                                          }
-                              },
-                  "status":  {
-                                 "paid":  "ተከፍሏል",
-                                 "partial":  "በከፊል ተከፍሏል",
-                                 "pending":  "ያልተከፈለ",
-                                 "cancelled":  "ተሰርዟል"
-                             },
-                  "detail":  {
-                                 "product":  "ምርት",
-                                 "qty":  "መጠን",
-                                 "unitPrice":  "ዋጋ",
-                                 "lineTotal":  "ድምር",
-                                 "total":  "ጠቅላላ ድምር",
-                                 "customer":  "ደንበኛ",
-                                 "notes":  "ማስታወሻ"
-                             },
-                  "filter":  {
-                                 "today":  "ዛሬ",
-                                 "week":  "ይህ ሳምንት",
-                                 "month":  "ይህ ወር",
-                                 "all":  "ሁሉም"
-                             },
-                  "titleService":  "ሽያጮች",
-                  "emptyService":  {
-                                       "title":  "ምንም ሽያጭ አልተመዘገበም",
-                                       "desc":  "ለመጀመር የመጀመሪያ ሽያጭዎን ይመዝግቡ።"
-                                   },
-                  "markPaid":  "እንደ ተከፈለ ምልክት አድርግ",
-                  "markedPaid":  "ሽያጭ እንደ ተከፈለ ተምልክቷል",
-                  "recordPayment":  "ክፍያ ምዝግብ",
-                  "paymentRecorded":  "ክፍያ ተመዝግቧል",
-                  "viewFullReport":  "ሙሉ ሪፖርት ይመልከቱ",
-                  "balanceDue":  "ቀሪ ሒሳብ፦ {{amount}}",
-                  "amountPaid":  "እስካሁን ተከፍሏል፦ {{amount}}",
-                  "paymentHistory":  "የክፍያ ታሪክ",
-                  "noPayments":  "እስካሁን ምንም ክፍያ አልተመዘገበም።"
-              },
-    "validation":  {
-                       "required":  "ይህ መስክ አስፈላጊ ነው።",
-                       "email":  "ትክክለኛ ኢሜይል ያስገቡ።",
-                       "nameMin":  "ቢያንስ 2 ፊደሎች ያስፈልጋሉ።",
-                       "phone":  "ትክክለኛ ስልክ ቁጥር ያስገቡ።",
-                       "passwordMin":  "ቢያንስ 8 ቁምፊዎች ያስፈልጋሉ።",
-                       "passwordMatch":  "የይለፍ ቃሎቹ አይዛመዱም።"
-                   },
-    "common":  {
-                   "close":  "ዝጋ",
-                   "cancel":  "ሰርዝ",
-                   "save":  "አስቀምጥ",
-                   "confirm":  "አረጋግጥ",
-                   "delete":  "ሰርዝ",
-                   "loading":  "እየተጫነ ነው…",
-                   "openDialog":  "ሳጥን ክፈት",
-                   "showNotification":  "ማሳወቂያ",
-                   "selectPrompt":  "ይምረጡ…",
-                   "name":  "ስም",
-                   "amount":  "መጠን",
-                   "status":  "ሁኔታ",
-                   "date":  "ቀን",
-                   "back":  "ተመለስ",
-                   "optional":  "አማራጭ",
-                   "refresh":  "አድስ"
-               },
-    "status":  {
-                   "paid":  "ተከፍሏል",
-                   "pending":  "ይጠበቃል",
-                   "overdue":  "ጊዜው አልፏል",
-                   "draft":  "ረቂቅ"
-               },
-    "empty":  {
-                  "title":  "ምንም የለም",
-                  "desc":  "ሲጨምሩ እዚህ ይታያሉ።"
-              },
-    "notification":  {
-                         "saved":  {
-                                       "title":  "ተቀምጧል",
-                                       "desc":  "ለውጦቹ ተቀምጠዋል።"
-                                   },
-                         "error":  {
-                                       "title":  "ስህተት ተፈጥሯል",
-                                       "desc":  "እንደገና ይሞክሩ።"
-                                   }
-                     },
-    "overview":  {
-                     "period":  {
-                                    "today":  "ዛሬ",
-                                    "week":  "ባለፉት 7 ቀናት",
-                                    "month":  "በዚህ ወር"
-                                },
-                     "metric":  {
-                                    "revenue":  "ገቢ",
-                                    "expenses":  "ወጪ",
-                                    "cogs":  "የምርት ወጪ",
-                                    "grossProfit":  "ጠቅላላ ትርፍ",
-                                    "netProfit":  "የተጣራ ትርፍ",
-                                    "netLoss":  "ኪሳራ",
-                                    "pending":  "ያልተከፈለ ሒሳብ",
-                                    "pendingSub":  "እስካሁን ያልተቀበለ",
-                                    "unknown":  "—",
-                                    "partial":  "ከፊል መረጃ"
-                                },
-                     "cogsIncompleteNote":  "ለአንዳንድ ምርቶች የምርት ወጪ አልተመዘገበም። የትርፍ ስሌቱ ወጪ ለሚታወቁ ምርቶች ብቻ ነው።",
-                     "chart":  {
-                                   "revenueVsExpenses":  "ገቢ እና ወጪ",
-                                   "expenseBreakdown":  "ወጪ በምድብ"
-                               },
-                     "recentSales":  "የቅርብ ጊዜ ሽያጮች",
-                     "recentExpenses":  "የቅርብ ጊዜ ወጪዎች",
-                     "viewAll":  "ሁሉንም ይመልከቱ",
-                     "noSales":  "በዚህ ወቅት ሽያጭ የለም።",
-                     "noExpenses":  "በዚህ ወቅት ወጪ የለም።"
-                 },
-    "expenses":  {
-                     "title":  "ወጪዎች",
-                     "subtitle":  "የንግድ ወጪዎቻቸውን ይከታተሉ።",
-                     "count":  "{{count}} ወጪ",
-                     "count_other":  "{{count}} ወጪዎች",
-                     "filteredCount":  "{{count}} ከ{{total}} ወጪዎች",
-                     "addExpense":  "ወጪ ጨምር",
-                     "quick":  {
-                                   "pickCategory":  "ለምን አወጡ?",
-                                   "recordedAt":  "የተመዘገበበት ሰዓት፦",
-                                   "note":  "ማስታወሻ",
-                                   "noteHelper":  "አማራጭ — ለምሳሌ \u0027ለአበበ ተከፈለ\u0027",
-                                   "notePlaceholder":  "ማስታወሻ ጨምር…",
-                                   "add":  "ወጪ ጨምር"
-                               },
-                     "empty":  {
-                                   "title":  "ወጪ አልተጨመረም",
-                                   "desc":  "የመጀመሪያ ወጪዎን ያክሉ።",
-                                   "noResults":  "ምንም ወጪ አልተገኘም",
-                                   "noResultsDesc":  "ፍለጋዎን ያስተካክሉ።"
-                               },
-                     "col":  {
-                                 "title":  "ወጪ",
-                                 "category":  "ምድብ",
-                                 "date":  "ቀን",
-                                 "amount":  "መጠን (ETB)"
-                             },
-                     "categories":  {
-                                        "rent":  "ኪራይ",
-                                        "utilities":  "የአገልግሎት ክፍያዎች",
-                                        "transport":  "ትራንስፖርት",
-                                        "supplies":  "ቁሳቁስ",
-                                        "salaries":  "ደሞዝ",
-                                        "marketing":  "ማስታወቂያ",
-                                        "maintenance":  "ጥገና",
-                                        "other":  "ሌላ",
-                                        "food_ingredients":  "ምግብ እና ጥሬ ዕቃ",
-                                        "packaging":  "ማሸጊያ",
-                                        "bank_charges":  "የባንክ አገልግሎት ክፍያ",
-                                        "taxes_fees":  "ታክስ እና ቀረጥ",
-                                        "equipment":  "መሣሪያ",
-                                        "owner_withdrawal":  "የባለቤት ወጪ"
-                                    },
-                     "filter":  {
-                                    "search":  "ወጪዎችን ይፈልጉ…",
-                                    "category":  "ምድብ",
-                                    "allCategories":  "ሁሉም ምድቦች",
-                                    "from":  "ከቀን",
-                                    "to":  "እስከ ቀን"
-                                },
-                     "form":  {
-                                  "titleAdd":  "ወጪ ጨምር",
-                                  "titleEdit":  "ወጪ አርትዕ",
-                                  "title":  "ርዕስ",
-                                  "amount":  "መጠን",
-                                  "date":  "ቀን",
-                                  "category":  "ምድብ",
-                                  "description":  "ማብራሪያ",
-                                  "descriptionHelper":  "አማራጭ ማስታወሻ።",
-                                  "submitAdd":  "ወጪ ጨምር",
-                                  "submitEdit":  "ለውጦችን አስቀምጥ",
-                                  "errors":  {
-                                                 "invalidAmount":  "ከዜሮ በላይ የሆነ ትክክለኛ መጠን ያስገቡ።"
-                                             }
-                              },
-                     "delete":  {
-                                    "title":  "ወጪ ሰርዝ",
-                                    "desc":  "\"{{title}}\" ይሰረዝ? ይህ ተግባር ሊቀለበስ አይችልም።"
-                                },
-                     "actions":  {
-                                     "edit":  "{{title}} አርትዕ",
-                                     "delete":  "{{title}} ሰርዝ"
-                                 },
-                     "notifications":  {
-                                           "added":  "ወጪ ታክሏል",
-                                           "updated":  "ወጪ ተስተካክሏል",
-                                           "deleted":  "ወጪ ተሰርዟል"
-                                       }
-                 },
-    "reports":  {
-                    "title":  "ሪፖርቶች",
-                    "subtitle":  "ሽያጭ፣ ወጪ እና ትርፍዎን ይተንትኑ።",
-                    "period":  {
-                                   "custom":  "ልዩ ቀን"
-                               },
-                    "apply":  "ፈጽም",
-                    "section":  {
-                                    "profitSummary":  "የትርፍ ማጠቃለያ",
-                                    "salesSummary":  "የሽያጭ ማጠቃለያ",
-                                    "dailySales":  "ዕለታዊ ሽያጮች",
-                                    "monthlySales":  "ወርሃዊ ሽያጮች",
-                                    "topProductsByQty":  "ምርጥ ምርቶች በብዛት",
-                                    "topProductsByRevenue":  "ምርጥ ምርቶች በገቢ",
-                                    "expensesByCategory":  "ወጪ በምድብ",
-                                    "monthlyExpenses":  "ወርሃዊ ወጪዎች",
-                                    "dailyServices":  "ዕለታዊ አገልግሎቶች",
-                                    "monthlyServices":  "ወርሃዊ አገልግሎቶች",
-                                    "topServicesByQty":  "ምርጥ አገልግሎቶች በብዛት",
-                                    "topServicesByRevenue":  "ምርጥ አገልግሎቶች በገቢ",
-                                    "incomeBySource":  "ገቢ በምንጭ",
-                                    "dailyIncome":  "ዕለታዊ ገቢ",
-                                    "monthlyIncome":  "ወርሃዊ ገቢ"
-                                },
-                    "sales":  {
-                                  "paidTransactions":  "የተከፈሉ ግብይቶች",
-                                  "pendingTransactions":  "ያልተከፈሉ ግብይቶች",
-                                  "paymentMethod":  "የክፍያ ዓይነት",
-                                  "transactions":  "ግብይቶች",
-                                  "revenue":  "ገቢ"
-                              },
-                    "products":  {
-                                     "units":  "ክፍሎች"
-                                 },
-                    "expenses":  {
-                                     "entries":  "ሒሳቦች"
-                                 },
-                    "col":  {
-                                "date":  "ቀን",
-                                "month":  "ወር",
-                                "transactions":  "ግብይቶች",
-                                "revenue":  "ገቢ (ETB)",
-                                "amount":  "መጠን (ETB)"
-                            },
-                    "empty":  {
-                                  "title":  "ለዚህ ወቅት መረጃ የለም",
-                                  "desc":  "ሌላ ቀን ይምረጡ ወይም ሽያጮችን ይመዝግቡ።"
-                              },
-                    "tab":  {
-                                "summary":  "ማጠቃለያ",
-                                "sales":  "ሽያጭ",
-                                "services":  "አገልግሎቶች",
-                                "topProducts":  "ምርጥ ምርቶች",
-                                "topServices":  "ምርጥ አገልግሎቶች",
-                                "expenses":  "ወጪዎች",
-                                "income":  "ገቢ"
-                            },
-                    "metric":  {
-                                   "serviceRevenue":  "የአገልግሎት ገቢ",
-                                   "totalIncome":  "ጠቅላላ ገቢ"
-                               },
-                    "services":  {
-                                     "totalRecorded":  "ጠቅላላ የተመዘገቡ አገልግሎቶች"
-                                 }
-                },
-    "profileMenu":  {
-                        "openMenu":  "የመለያ ምናሌ",
-                        "editProfile":  "መለያ አርትዕ",
-                        "editBusiness":  "የንግድ መረጃ አርትዕ",
-                        "settings":  "ቅንብሮች",
-                        "signOut":  "ውጣ",
-                        "switchAccount":  "ወደ ሌላ መለያ ቀይር",
-                        "switchStaff":  "ሠራተኛ ቀይር",
-                        "staffActive":  "ንቁ፦ {{name}}",
-                        "subscription":  "ደንበኝነት እና ክፍያ",
-                        "advanced":  "የላቀ",
-                        "staff":  "ሠራተኞች",
-                        "myBusinesses":  "ንግዶቼ",
-                        "addBusiness":  "ሌላ ንግድ ጨምር"
-                    },
-    "footer":  {
-                   "tagline":  "ለኢትዮጵያ ንግዶች የተሠራ ቀላል የቢዝነስ አስተዳደር ሥርዓት።",
-                   "product":  "ምርት",
-                   "legal":  "ሕጋዊ",
-                   "support":  "ድጋፍ",
-                   "getStarted":  "ጀምር",
-                   "signIn":  "ይግቡ",
-                   "privacy":  "የግለኝነት ፖሊሲ",
-                   "terms":  "የአገልግሎት ውሎች",
-                   "contact":  "ያናግሩን",
-                   "helpSupport":  "እርዳታ እና ድጋፍ",
-                   "copyright":  "© {{year}} MELA። ሁሉም መብቶች የተጠበቁ ናቸው።"
-               },
-    "legal":  {
-                  "privacy":  {
-                                  "title":  "የግለኝነት ፖሊሲ",
-                                  "updated":  "የተዘመነበት ቀን፦ ህዳር 2026"
-                              },
-                  "terms":  {
-                                "title":  "የአገልግሎት ውሎች",
-                                "updated":  "የተዘመነበት ቀን፦ ህዳር 2026"
-                            },
-                  "contact":  {
-                                  "title":  "ያናግሩን",
-                                  "subtitle":  "ለመርዳት ዝግጁ ነን።",
-                                  "email":  "ኢሜይል",
-                                  "hours":  "የሥራ ሰዓት",
-                                  "hoursValue":  "ሰኞ – ዓርብ፣ ከጥዋቱ 3 ሰዓት – ከሰዓቱ 12 ሰዓት (UTC+3)",
-                                  "address":  "አድራሻ",
-                                  "addressValue":  "MELA Business Software፣ አዲስ አበባ፣ ኢትዮጵያ"
-                              }
-              },
-    "contacts":  {
-                     "searchPlaceholder":  "በስም ወይም ስልክ ቁጥር ይፈልጉ…",
-                     "noResults":  "ምንም አልተገኘም",
-                     "noResultsDesc":  "ሌላ ስም ወይም ስልክ ቁጥር ይሞክሩ።",
-                     "delete":  {
-                                    "title":  "ያጥፉ",
-                                    "desc":  "\"{{name}}\" ይጠፋ? ይህ ተግባር ሊቀለበስ አይችልም።"
-                                },
-                     "actions":  {
-                                     "edit":  "{{name}} አርትዕ",
-                                     "delete":  "{{name}} ሰርዝ"
-                                 },
-                     "form":  {
-                                  "name":  "ስም",
-                                  "phone":  "ስልክ ቁጥር",
-                                  "phoneHelper":  "የሀገር ኮድ ያካትቱ። ለምሳሌ +251…",
-                                  "email":  "ኢሜይል",
-                                  "address":  "አድራሻ",
-                                  "notes":  "ማስታወሻ",
-                                  "notesHelper":  "አማራጭ ነው።",
-                                  "submitAdd":  "ጨምር",
-                                  "submitEdit":  "ለውጦችን አስቀምጥ"
-                              }
-                 },
-    "customers":  {
-                      "title":  "ደንበኞች",
-                      "subtitle":  "የደንበኞችን ዝርዝር ያስተዳድሩ።",
-                      "count":  "{{count}} ደንበኛ",
-                      "count_other":  "{{count}} ደንበኞች",
-                      "add":  "ደንበኛ ጨምር",
-                      "empty":  {
-                                    "title":  "ደንበኛ አልተጨመረም",
-                                    "desc":  "የመጀመሪያ ደንበኛዎን ያክሉ።"
-                                },
-                      "form":  {
-                                   "titleAdd":  "ደንበኛ ጨምር",
-                                   "titleEdit":  "ደንበኛ አርትዕ",
-                                   "titleAddClient":  "ደንበኛ ጨምር",
-                                   "titleEditClient":  "ደንበኛ አርትዕ"
-                               },
-                      "notifications":  {
-                                            "added":  "ደንበኛ ታክሏል",
-                                            "updated":  "ደንበኛ ተስተካክሏል",
-                                            "deleted":  "ደንበኛ ተሰርዟል",
-                                            "addedClient":  "ደንበኛ ታክሏል",
-                                            "updatedClient":  "ደንበኛ ተዘምኗል",
-                                            "deletedClient":  "ደንበኛ ተሰርዟል"
-                                        },
-                      "titleClients":  "ደንበኞች",
-                      "addClient":  "ደንበኛ ጨምር",
-                      "countClient":  "{{count}} ደንበኛ",
-                      "countClient_other":  "{{count}} ደንበኞች",
-                      "emptyClient":  {
-                                          "title":  "ደንበኛ አልተጨመረም",
-                                          "desc":  "ለመጀመር የመጀመሪያ ደንበኛዎን ያክሉ።"
-                                      },
-                      "historyTitle":  "የግዢ ታሪክ",
-                      "historyTitleService":  "የአገልግሎት ታሪክ",
-                      "viewHistory":  "የ{{name}} ታሪክ",
-                      "noHistory":  "እስካሁን ምንም ግብይት የለም።",
-                      "pendingBalance":  "{{amount}} ሒሳብ አለ",
-                      "outstanding":  {
-                                          "totalLabel":  "ጠቅላላ ያልተከፈለ ሒሳብ",
-                                          "owesYou":  "{{count}} ደንበኛ ሒሳብ አለበት",
-                                          "owesYou_other":  "{{count}} ደንበኞች ሒሳብ አለባቸው",
-                                          "filterOwed":  "ሒሳብ ያለባቸው ደንበኞችን ብቻ አሳይ"
-                                      }
-                  },
-    "suppliers":  {
-                      "title":  "አቅራቢዎች",
-                      "subtitle":  "የአቅራቢዎችን ዝርዝር ያስተዳድሩ።",
-                      "count":  "{{count}} አቅራቢ",
-                      "count_other":  "{{count}} አቅራቢዎች",
-                      "add":  "አቅራቢ ጨምር",
-                      "outstanding":  {
-                                          "totalLabel":  "ለአቅራቢዎች ጠቅላላ ዕዳ",
-                                          "owesCount":  "{{count}} አቅራቢ ሒሳብ ይጠብቃል",
-                                          "owesCount_other":  "{{count}} አቅራቢዎች ሒሳብ ይጠብቃሉ",
-                                          "filterOwed":  "ሒሳብ ያለባቸው አቅራቢዎችን ብቻ አሳይ",
-                                          "balance":  "ቀሪ {{amount}}"
-                                      },
-                      "empty":  {
-                                    "title":  "አቅራቢ አልተጨመረም",
-                                    "desc":  "የመጀመሪያ አቅራቢዎን ያክሉ።"
-                                },
-                      "form":  {
-                                   "titleAdd":  "አቅራቢ ጨምር",
-                                   "titleEdit":  "አቅራቢ አርትዕ"
-                               },
-                      "notifications":  {
-                                            "added":  "አቅራቢ ታክሏል",
-                                            "updated":  "አቅራቢ ተስተካክሏል",
-                                            "deleted":  "አቅራቢ ተሰርዟል"
-                                        }
-                  },
-    "inventory":  {
-                      "title":  "የዕቃ ታሪክ",
-                      "subtitle":  "ሁሉም የዕቃ እንቅስቃሴዎቸን ይከታተሉ።",
-                      "count":  "{{count}} ከ{{total}} እንቅስቃሴዎች",
-                      "empty":  {
-                                    "title":  "የዕቃ እንቅስቃሴ የለም",
-                                    "desc":  "ሽያጭ ሲፈጽሙ ወይም ዕቃ ሲያስተካክሉ ራሱ ይመዘገባል።"
-                                },
-                      "col":  {
-                                  "product":  "ምርት",
-                                  "type":  "ዓይነት",
-                                  "change":  "ለውጥ",
-                                  "before":  "በፊት",
-                                  "after":  "በኋላ",
-                                  "reason":  "ምክንያት",
-                                  "date":  "ቀን"
-                              },
-                      "movementType":  {
-                                           "purchase":  "ግዢ",
-                                           "sale":  "ሽያጭ",
-                                           "adjustment":  "ማስተካከያ",
-                                           "return":  "መመለሻ",
-                                           "damaged":  "ጉዳት"
-                                       },
-                      "filter":  {
-                                     "allProducts":  "ሁሉም ምርቶች",
-                                     "allTypes":  "ሁሉም ዓይነቶች",
-                                     "product":  "በምርት ይጣሩ",
-                                     "type":  "በዓይነት ይጣሩ"
-                                 },
-                      "adjust":  {
-                                     "title":  "ዕቃ አስተካክል",
-                                     "ariaLabel":  "የ{{name}} ዕቃ አስተካክል",
-                                     "type":  "የማስተካከያ ዓይነት",
-                                     "currentStock":  "አሁን ያለ ዕቃ",
-                                     "quantity":  "መጠን",
-                                     "quantityHelper":  "የሚጨምሩ ወይም የሚቀንሱ መጠን ያስገቡ።",
-                                     "preview":  "ከማስተካከያ በኋላ ያለ ዕቃ፦",
-                                     "reason":  "ምክንያት",
-                                     "reasonHelper":  "አማራጭ ማስታወሻ።",
-                                     "confirm":  "ለውጥ አስቀምጥ",
-                                     "success":  "ዕቃ ተስተካክሏል",
-                                     "invalidQty":  "ከዜሮ በላይ ትክክለኛ መጠን ያስገቡ።",
-                                     "negativeStock":  "በቂ ዕቃ የለም። ያለ፦ {{available}}"
-                                 },
-                      "alerts":  {
-                                     "title":  "የዕቃ ማስጠንቀቂያዎች",
-                                     "outOfStock":  "ዕቃ አልቋል",
-                                     "lowStock":  "ዕቃ እያነሰ ነው",
-                                     "healthy":  "ዕቃ በቂ ነው",
-                                     "col":  {
-                                                 "product":  "ምርት",
-                                                 "stock":  "አሁን ያለ ዕቃ",
-                                                 "threshold":  "ወሰን",
-                                                 "shortage":  "ጉድለት",
-                                                 "suggested":  "የሚጠቆም ትዕዛዝ"
-                                             }
-                                 },
-                      "restock":  {
-                                      "button":  "ዕቃ ሙላ",
-                                      "title":  "ፈጣን ቀቤ",
-                                      "currentStock":  "አሁን ያለ ዕቃ፦",
-                                      "quantity":  "የሚቀበለው መጠን",
-                                      "unitCost":  "የምርት ወጪ",
-                                      "confirm":  "ዕቃ ቀበል",
-                                      "success":  "ዕቃ ተሞልቷል",
-                                      "defaultNote":  "ቀቤ: {{name}}"
-                                  }
-                  },
-    "purchases":  {
-                      "title":  "ግዢዎች",
-                      "subtitle":  "ከአቅራቢዎች ዕቃ ይቀበሉ።",
-                      "count":  "{{count}} ግዢ",
-                      "count_other":  "{{count}} ግዢዎች",
-                      "receive":  "ዕቃ ቀበል",
-                      "empty":  {
-                                    "title":  "ምንም ግዢ አልተመዘገበም",
-                                    "desc":  "ዕቃ ለመቀበልና ወጪ ለመከታተል ግዢ ይመዝግቡ።"
-                                },
-                      "col":  {
-                                  "date":  "ቀን",
-                                  "supplier":  "አቅራቢ",
-                                  "notes":  "ማስታወሻ",
-                                  "total":  "ጠቅላላ ወጪ"
-                              },
-                      "form":  {
-                                   "title":  "ዕቃ ቀበል",
-                                   "supplier":  "አቅራቢ",
-                                   "noSupplier":  "አቅራቢ የለም (ቀጥታ ግዢ)",
-                                   "date":  "የግዢ ቀን",
-                                   "items":  "የተቀቡ ምርቶች",
-                                   "product":  "ምርት",
-                                   "selectProduct":  "ምርት ይምረጡ…",
-                                   "qty":  "መጠን",
-                                   "qtyPlaceholder":  "መጠን",
-                                   "unitCost":  "የምርት ወጪ",
-                                   "costPlaceholder":  "ወጪ",
-                                   "addLine":  "ሌላ ምርት ጨምር",
-                                   "notes":  "ማስታወሻ",
-                                   "total":  "ጠቅላላ ወጪ",
-                                   "submit":  "ቀበል እና ዕቃ አዘምን",
-                                   "errors":  {
-                                                  "selectProduct":  "ለእያንዳንዱ ረድፍ ምርት ይምረጡ።",
-                                                  "invalidQty":  "ከዜሮ በላይ ትክክለኛ መጠን ያስገቡ።",
-                                                  "invalidCost":  "ትክክለኛ ወጪ ያስገቡ (0 ወይም ከዚያ በላይ)።",
-                                                  "duplicateProduct":  "ተመሳሳይ ምርት ሁለት ጊዜ ተጠቅሟል። መጠኖቹን ጥምሩ።"
-                                              }
-                               },
-                      "detail":  {
-                                     "title":  "ግዢ",
-                                     "product":  "ምርት",
-                                     "qty":  "መጠን",
-                                     "unitCost":  "የምርት ወጪ",
-                                     "lineTotal":  "ድምር",
-                                     "total":  "ጠቅላላ"
-                                 },
-                      "notifications":  {
-                                            "received":  "ዕቃ ተቀብሏል እና ክምችት ተዘምኗል"
-                                        },
-                      "paymentStatus":  {
-                                            "unpaid":  "ያልተከፈለ",
-                                            "partial":  "በከፊል ተከፍሏል",
-                                            "paid":  "ተከፍሏል"
-                                        },
-                      "outstanding":  {
-                                          "totalLabel":  "ለአቅራቢዎች ጠቅላላ ዕዳ",
-                                          "owesCount":  "{{count}} አቅራቢ ሒሳብ ይጠብቃል",
-                                          "owesCount_other":  "{{count}} አቅራቢዎች ሒሳብ ይጠብቃሉ",
-                                          "filterOwed":  "ሒሳብ ያለባቸው አቅራቢዎችን ብቻ አሳይ",
-                                          "balance":  "ቀሪ፦ {{amount}}"
-                                      },
-                      "payment":  {
-                                      "dialogTitle":  "ክፍያ ይመዝግቡ",
-                                      "amount":  "መጠን",
-                                      "method":  "የክፍያ ዓይነት",
-                                      "date":  "የክፍያ ቀን",
-                                      "note":  "ማስታወሻ",
-                                      "noteHelper":  "አማራጭ።",
-                                      "submit":  "ክፍያ ምዝግብ",
-                                      "success":  "ክፍያ ተመዝግቧል",
-                                      "balanceDue":  "ቀሪ ሒሳብ፦ {{amount}}",
-                                      "paidFull":  "ሙሉ ተከፍሏል",
-                                      "historyTitle":  "የክፍያ ታሪክ",
-                                      "noHistory":  "እስካሁን ምንም ክፍያ አልተመዘገበም።",
-                                      "overpay":  "የገቡት መጠን ቀሪ ሒሳቡን ያልፋል።",
-                                      "col":  {
-                                                  "date":  "ቀን",
-                                                  "amount":  "መጠን",
-                                                  "method":  "ዓይነት",
-                                                  "note":  "ማስታወሻ"
-                                              }
-                                  }
-                  },
-    "home":  {
-                 "todaySales":  "የዛሬ ሽያጭ",
-                 "todayIncome":  "የዛሬ ገቢ",
-                 "todayExpenses":  "የዛሬ ወጪ",
-                 "profit":  "ግምታዊ ትርፍ",
-                 "netProfitHint":  "ገቢ ሲቀነስ የምርት ወጪ እና የሥራ ወጪ",
-                 "newSale":  "አዲስ ሽያጭ",
-                 "quickExpense":  "ወጪ ጨምር",
-                 "quickSales":  "የሽያጭ ታሪክ",
-                 "quickReport":  "ሪፖርቶች",
-                 "quickSuppliers":  "አቅራቢዎች",
-                 "quickReceiveStock":  "ዕቃ ቀበል",
-                 "pendingBanner":  "{{amount}} ያልተከፈለ ሒሳብ አለ",
-                 "cogsMissingTitle":  "አንዳንድ ምርቶች የምርት ወጪ የላቸውም",
-                 "cogsMissingDesc":  "የትርፍ ስሌት ሙሉ አይደለም። ትክክለኛ ትርፍ ለማወቅ ምርቶቹ ላይ ወጪ ያስገቡ።",
-                 "lowStockBanner":  "{{count}} ምርት ዕቃ አነሰ",
-                 "moreDetails":  "ዝርዝር ትንታኔ ለማየት",
-                 "viewFullReport":  "ሙሉ ሪፖርት ይመልከቱ",
-                 "recentServices":  "የቅርብ ጊዜ ሽያጮች",
-                 "newServiceSale":  "ሽያጭ ይመዝግቡ",
-                 "quickActions":  "ፈጣን እርምጃዎች",
-                 "otherOptions":  "ሌሎች አማራጮች",
-                 "inventorySection":  "የዕቃ ዋጋ",
-                 "inventoryCostValue":  "የዕቃ ወጪ ዋጋ",
-                 "inventoryCostHint":  "አሁን ያለ ዕቃ × የመጨረሻ ግዢ ወጪ",
-                 "inventoryRetailValue":  "ሊሸጥ የሚችለው ዋጋ",
-                 "inventoryRetailHint":  "አሁን ያለ ዕቃ × አሁን ያለ የሽያጭ ዋጋ",
-                 "inventoryPartial":  "አንዳንድ ምርቶች ወጪ ዋጋ የላቸውም",
-                 "receivablesSection":  "ተቀቢ / ተከፋይ",
-                 "customersOwe":  "ደንበኞች ሒሳብ አለባቸው",
-                 "customersOweHint":  "ጠቅላላ ያልተከፈለ የደንበኛ ሒሳብ",
-                 "youOweSuppliers":  "ለአቅራቢዎች ዕዳ አለ",
-                 "youOweSuppliersHint":  "ጠቅላላ ያልተከፈለ የአቅራቢ ሒሳብ",
-                 "noneOutstanding":  "ምንም ያልተከፈለ የለም",
-                 "pendingRevenue":  "በመጠባበቅ ላይ ያሉ ክፍያዎች",
-                 "pendingRevenueHint":  "የተመዘገቡ ሽያጮች ግን ክፍያ ያልተሰበሰበ",
-                 "expiredBanner":  "{{count}} ምርት ጊዜው አልፏል — ያስወግዱ ወይም ያዘምኑ",
-                 "expiringBanner":  "{{count}} ምርት ሊያልቅ ነው",
-                 "grossProfitHint":  "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)",
-                 "todaySummary":  "ዛሬ: {{sales}} ገቢ · {{expenses}} ወጪ",
-                 "personalSummary":  "ገቢ: {{income}} · ወጪ: {{expenses}}",
-                 "addIncome":  "ገቢ ጨምር",
-                 "addExpense":  "ወጪ ጨምር",
-                 "closingIn":  "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
-             },
-    "stock":  {
-                  "title":  "ክምችት",
-                  "subtitle":  "ምርቶቻቸውን እና ዕቃ ደረጃዎቸን ያስተዳድሩ።",
-                  "products":  "ምርቶች",
-                  "search":  "ምርቶችን ይፈልጉ…",
-                  "showAll":  "ሁሉንም አሳይ",
-                  "viewHistory":  "የዕቃ ታሪክ",
-                  "viewPurchases":  "የግዢ ታሪክ",
-                  "manageProducts":  "ምርቶቸን ለማስተካከል?",
-                  "manageProductsLink":  "ምርቶችን ያስተዳድሩ",
-                  "manageSuppliers":  "አቅራቢዎችን ያስተዳድሩ →",
-                  "addService":  "አገልግሎት ጨምር",
-                  "emptyServices":  "አገልግሎት አልተጨመረም",
-                  "editServicePrices":  "የአገልግሎት ዝርዝር ለማስተካከል?",
-                  "select":  "ምረጥ",
-                  "selectAll":  "ሁሉንም ምረጥ",
-                  "deselectAll":  "ምርጫ አጥፋ",
-                  "selected":  "ተምርጧል",
-                  "duplicate":  "ቅዳ",
-                  "moveUp":  "ወደ ላይ ውሰድ",
-                  "moveDown":  "ወደ ታች ውሰድ",
-                  "reorder":  "ቅደም ቅርጽ ቀይር",
-                  "moveUpDown":  "ወደ ላይ / ወደ ታች",
-                  "copyOf":  "{{name}} (ቅጂ)",
-                  "noTracking":  "ክምችት አይከታተልም",
-                  "loadPresets":  "ቅድሚያ አገልግሎቶችን ጫን",
-                  "reseedDone":  "{{count}} አዲስ አገልግሎቶች ተጨምረዋል",
-                  "reseedUpToDate":  "ሁሉም ቅድሚያ አገልግሎቶች አሉ",
-                  "convertToService":  "ወደ አገልግሎቶች ቀይር",
-                  "convertToProduct":  "ወደ ምርቶች ቀይር",
-                  "currentlyService":  "ይህ አገልግሎት ነው",
-                  "currentlyProduct":  "ይህ ምርት ነው",
-                  "convertedToService":  "\"{{name}}\" ወደ አገልግሎቶች ተዛወረ",
-                  "convertedToProduct":  "\"{{name}}\" ወደ ምርቶች ተዛወረ"
-              },
-    "advanced":  {
-                     "title":  "የላቀ መሳሪያዎች"
-                 },
-    "more":  {
-                 "title":  "ተጨማሪ",
-                 "settings":  "የመለያ ቅንብሮች",
-                 "desc":  {
-                              "purchases":  "ከአቅራቢዎች ዕቃ ይቀበሉ",
-                              "customers":  "የደንበኞችን ዝርዝር ያስተዳድሩ",
-                              "suppliers":  "የአቅራቢዎችን ዝርዝር ያስተዳድሩ",
-                              "inventory":  "ሁሉም የዕቃ እንቅስቃሴ",
-                              "reports":  "ዝርዝር የፋይናንስ ሪፖርቶች",
-                              "products":  "ምርቶቸን እና ዋጋዎቸን አርትዕ",
-                              "settings":  "የመለያ እና ንግድ ቅንብሮች",
-                              "clients":  "የደንበኞቸን ዝርዝር ያስተዳድሩ",
-                              "stock":  "ዕቃ ደረጃዎቸን ይመልከቱ እና ያስተካክሉ",
-                              "staff":  "ሠራተኞቸን እና ፈቃዶቻቸውን ያስተዳድሩ",
-                              "clientsService":  "የደንበኞቸን ዝርዝር ያስተዳድሩ"
-                          }
-             },
-    "sync":  {
-                 "online":  "ኢንተርኔት አለ",
-                 "offline":  "ከኢንተርኔት ተቋርጧል",
-                 "syncing":  "እየተመሳሰለ ነው…",
-                 "pending":  "{{count}} በመጠበቅ ላይ",
-                 "failed":  "{{count}} አልተሳካም",
-                 "retryLabel":  "እንደገና ሞክር",
-                 "pendingLabel":  "{{count}} ያልተላኩ ግብይቶች",
-                 "savedOffline":  "ያለ ኢንተርኔት ተቀምጧል",
-                 "savedOfflineDesc":  "ኢንተርኔት ሲገኝ ራሱ ይምሳሰላል።"
-             },
-    "tour":  {
-                 "label":  "ጉብኝት · {{current}} ከ {{total}}",
-                 "ariaLabel":  "የመተግበሪያ ጉብኝት",
-                 "skip":  "ጉብኝቱን ዝለል",
-                 "next":  "ቀጥል",
-                 "finish":  "ጀምር",
-                 "goTo":  "ደረጃ",
-                 "retake":  "ጉብኝቱን እንደገና ጀምር",
-                 "steps":  {
-                               "home":  {
-                                            "title":  "የዕለት ዳሽቦርድ",
-                                            "body":  "MELA ሲከፍቱ የዛሬን ሽያጭ፣ ወጪ እና ትርፍ ወዲያው ያያሉ። ማንኛውን ካርድ ጠቅ ያድርጉ ለዝርዝር።"
-                                        },
-                               "pos":  {
-                                           "title":  "ሽያጭ ይመዝግቡ",
-                                           "body":  "ትልቁን አረንጓዴ ቁልፍ ጠቅ አድርገው ሽያጩን ይጀምሩ። ምርቶቹን ወይም አገልግሎቶቹን ይምረጡ፣ የክፍያ ዓይነት ይምረጡ፣ ያረጋግጡ — ቅጽበታዊ ነው።"
-                                       },
-                               "sales":  {
-                                             "title":  "የሽያጭ ታሪክ",
-                                             "body":  "ሁሉም ሽያጮች እዚህ ይቀመጣሉ። ሁኔታ (ተከፍሏል፣ ከፊል፣ ያልተከፈለ) ማየት፣ ብድር ሽያጭ ላይ ክፍያ መቀበል እና ማጣሪያ ማድረግ ይችላሉ።"
-                                         },
-                               "expenses":  {
-                                                "title":  "ወጪ ይከታተሉ",
-                                                "body":  "ኪራይ፣ ደሞዝ፣ ቁሳቁስ እና ሌሎች ወጪዎቹን ይዘርዝሩ። MELA ሁሉንም ተጠቅሞ ትክክለኛ ትርፍ ያሰላል።"
-                                            },
-                               "products":  {
-                                                "title":  "ምርቶች እና አገልግሎቶች",
-                                                "body":  "የሚሸጡትን ነገር እዚህ ያስገቡ። ሱቅ ከሆነ፦ ዋጋ፣ ወጪ እና ክምችት። አገልግሎት ከሆነ፦ ስም እና ዋጋ ብቻ። ዕቃ ሲቀንስ MELA ያሳውቅዎታል።"
-                                            },
-                               "customers":  {
-                                                 "title":  "ደንበኞች እና ደንበኛ",
-                                                 "body":  "ደንበኞቻቸውን ያስቀምጡ ሽያጮቻቸውን ለመከታተል። ብድር ካለ ሒሳቡ እዚህ እና ዳሽቦርዱ ላይ ይታያል።"
-                                             },
-                               "reports":  {
-                                               "title":  "ሪፖርቶች",
-                                               "body":  "ለማንኛውም ቀን ወይም ወር ገቢ፣ ወጪ፣ ትርፍ እና ምርጥ ምርቶችን ይመልከቱ። ንግድዎ እንዴት እንደሚሄድ ለመረዳት ጠቃሚ ነው።"
-                                           },
-                               "done":  {
-                                            "title":  "ዝግጁ ነዎት!",
-                                            "body":  "ምርቶቹን ወይም አገልግሎቶቹን በማስገባት ይጀምሩ፤ ከዚያ የመጀመሪያ ሽያጭዎን ይመዝግቡ። ጥያቄ ካለ ማንኛውም ማያ ላይ ያለውን (?) ምልክት ጠቅ ያድርጉ።"
-                                        }
-                           }
-             },
-    "businessTypes":  {
-                          "retail":  "ሱቅ",
-                          "retail_desc":  "ግሮሰሪ፣ ልብስ፣ ኤሌክትሮኒክስ፣ ኮስሞቲክስ፣ ባልቲና ያሉ ሱቆች",
-                          "cosmetics":  "ኮስሞቲክስ",
-                          "cosmetics_desc":  "የቆዳ እንክብካቤ፣ ሜካፕ፣ ውበት",
-                          "fnb":  "ምግብ እና መጠጥ",
-                          "fnb_desc":  "ሬስቶራንት፣ ካፌ፣ ዳቦ ቤቶች፣ ጭማቂ ቤቶች እና ምግብ",
-                          "fastfood":  "ፈጣን ምግብ / ሬስቶራንት",
-                          "fastfood_desc":  "ምርኮ ምግብ፣ ቴክ አዌይ",
-                          "bakery":  "ዳቦ ቤት / ፓስትሪ",
-                          "bakery_desc":  "ዳቦ፣ ፓስትሪ፣ ኬክ",
-                          "service":  "አገልግሎት",
-                          "service_desc":  "ጥገና፣ ሙያዊ አገልግሎቶች",
-                          "salon":  "የውበት ሳሎን እና ስፓ",
-                          "salon_desc":  "ፀጉር፣ ጥፍር፣ ማሳጅ፣ ስፓ እና የቆዳ ሕክምና",
-                          "salon_mens":  "የወንዶች ፀጉር ቤት",
-                          "salon_mens_desc":  "ፀጉር ቁርጥ፣ ጢም፣ ሽፋሽፍት እና ጸዳኝ",
-                          "salon_womens":  "የሴቶች የውበት ሳሎን",
-                          "salon_womens_desc":  "ፀጉር፣ ጥፍር፣ ቆዳ፣ ሜካፕ እና ውበት",
-                          "spa":  "ስፓ እና ዌልነስ ማዕከል",
-                          "spa_desc":  "ማሳጅ፣ የሰውነት ሕክምና፣ ትፍስት እና ዕረፍት",
-                          "baltina":  "ባልቲና / ቅመም ቤት",
-                          "baltina_desc":  "በርበሬ፣ ሽሮ፣ ሚጥሚጣ እና ዱቄቶች",
-                          "personal":  "ግል",
-                          "personal_desc":  "ገቢ፣ ወጪ እና በጀት ይከታተሉ",
-                          "newSaleLabel":  {
-                              "retail":  "አዲስ ሽያጭ",
-                              "cosmetics":  "አዲስ ሽያጭ",
-                              "fnb":  "አዲስ ትዕዛዝ",
-                              "fastfood":  "አዲስ ትዕዛዝ",
-                              "bakery":  "አዲስ ሽያጭ",
-                              "service":  "አገልግሎት ምዝግብ",
-                              "salon":  "አገልግሎት ምዝግብ",
-                              "salon_mens":  "አገልግሎት ምዝግብ",
-                              "salon_womens":  "አገልግሎት ምዝግብ",
-                              "spa":  "አገልግሎት ምዝግብ",
-                              "baltina":  "አዲስ ሽያጭ",
-                              "personal":  "አዲስ ሽያጭ"
-                          },
-                          "posCartLabel":  {
-                              "retail":  "ሸቅላ",
-                              "cosmetics":  "ሸቅላ",
-                              "fnb":  "ትዕዛዝ",
-                              "fastfood":  "ትዕዛዝ",
-                              "bakery":  "ሸቅላ",
-                              "service":  "የተመረጡ",
-                              "salon":  "የተመረጡ",
-                              "salon_mens":  "የተመረጡ",
-                              "salon_womens":  "የተመረጡ",
-                              "spa":  "የተመረጡ",
-                              "baltina":  "ሸቅላ",
-                              "personal":  "ሸቅላ"
-                          },
-                          "posSearchPlaceholder":  {
-                              "retail":  "ምርቶችን ይፈልጉ…",
-                              "cosmetics":  "ምርቶችን ይፈልጉ…",
-                              "fnb":  "ምናሌ ይፈልጉ…",
-                              "fastfood":  "ምናሌ ይፈልጉ…",
-                              "bakery":  "ምርቶችን ይፈልጉ…",
-                              "service":  "አገልግሎቶችን ይፈልጉ…",
-                              "salon":  "አገልግሎቶችን ይፈልጉ…",
-                              "salon_mens":  "አገልግሎቶችን ይፈልጉ…",
-                              "salon_womens":  "አገልግሎቶችን ይፈልጉ…",
-                              "spa":  "አገልግሎቶችን ይፈልጉ…",
-                              "baltina":  "ምርቶችን ይፈልጉ…",
-                              "personal":  "ምርቶችን ይፈልጉ…"
-                          },
-                          "stockPageTitle":  {
-                              "retail":  "ምርቶችና ክምችት",
-                              "cosmetics":  "ምርቶችና ክምችት",
-                              "fnb":  "ምናሌ",
-                              "fastfood":  "ምናሌ",
-                              "bakery":  "የጋገራ ምርቶች",
-                              "service":  "አገልግሎቶች",
-                              "salon":  "አገልግሎቶች እና ዋጋ",
-                              "salon_mens":  "አገልግሎቶች እና ዋጋ",
-                              "salon_womens":  "አገልግሎቶች እና ዋጋ",
-                              "spa":  "አገልግሎቶች እና ዋጋ",
-                              "baltina":  "ምርቶችና ክምችት",
-                              "personal":  "ምርቶች"
-                          },
-                          "stockLabel":  {
-                              "retail":  "ምርቶች",
-                              "cosmetics":  "ምርቶች",
-                              "fnb":  "የምናሌ ዕቃዎች",
-                              "fastfood":  "የምናሌ ዕቃዎች",
-                              "bakery":  "የጋገራ ምርቶች",
-                              "service":  "አገልግሎቶች",
-                              "salon":  "አገልግሎቶች",
-                              "salon_mens":  "አገልግሎቶች",
-                              "salon_womens":  "አገልግሎቶች",
-                              "spa":  "አገልግሎቶች",
-                              "baltina":  "ምርቶች",
-                              "personal":  "ምርቶች"
-                          },
-                          "stockEmptyDesc":  {
-                              "retail":  "ምርቶች ጨምሩ።",
-                              "cosmetics":  "የውበት ምርቶች ጨምሩ።",
-                              "fnb":  "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
-                              "fastfood":  "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
-                              "bakery":  "ምርቶችዎን ያስገቡ።",
-                              "service":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
-                              "salon":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
-                              "salon_mens":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
-                              "salon_womens":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
-                              "spa":  "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
-                              "baltina":  "ምርቶች ጨምሩ።",
-                              "personal":  "ምርቶች ጨምሩ።"
-                          },
-                          "customersLabel":  {
-                              "retail":  "ደንበኛ",
-                              "cosmetics":  "ደንበኛ",
-                              "fnb":  "ቋሚ ደንበኛ",
-                              "fastfood":  "ደንበኛ",
-                              "bakery":  "ደንበኛ",
-                              "service":  "ደምበኛ",
-                              "salon":  "ደምበኛ",
-                              "salon_mens":  "ደምበኛ",
-                              "salon_womens":  "ደምበኛ",
-                              "spa":  "ደምበኛ",
-                              "baltina":  "ደንበኛ",
-                              "personal":  "አድራሻ"
-                          },
-                          "subtypes":  {
-                              "service_repairs":  "ጥገናና ኤሌክትሮኒክስ",
-                              "service_repairs_desc":  "ስልክ፣ ላፕቶፕ፣ ቴሌቪዥን፣ ኤሌክትሪክ እና የቧምቧ ጥገና",
-                              "service_creative":  "ፈጠራ፣ ዲዛይን እና ማርኬቲንግ",
-                              "service_creative_desc":  "ግራፊክ ዲዛይን፣ ብራንዲንግ፣ ፎቶግራፊ፣ ቪዲዮ እና ዲጂታል ማርኬቲንግ",
-                              "service_architecture":  "ሕንፃ ዲዛይን፣ ምህንድስና እና ማጠናቀቂያ",
-                              "service_architecture_desc":  "ዲዛይን፣ ግንባታ፣ ፍኒሺንግ፣ ፈርኒሺንግ እና ሰርቬይ",
-                              "service_furniture":  "ካርፔንቴሪ እና እንጨት ሥራ",
-                              "service_furniture_desc":  "ካቢኔ፣ ሰገነት፣ አልጋ፣ ሶፋ እና ብጁ የቤት እቃ",
-                              "service_carwash":  "መኪና ማጠቢያ እና ካር ሰርቪስ",
-                              "service_carwash_desc":  "ካር ዋሽ፣ ቫኩም፣ ፖሊሽ እና ዲቴይሊንግ",
-                              "service_laundry":  "ልብስ ማጠቢያ እና ደራይ ክሊኒንግ",
-                              "service_laundry_desc":  "ማጠብ፣ ማስተካከል፣ ደራይ ክሊን እና ማድረስ",
-                              "service_tailoring":  "አልባሳት እና ልብስ ስፌት",
-                              "service_tailoring_desc":  "ብጁ ልብስ፣ ዩኒፎርም፣ ማሻሻያ እና ጥልፍ",
-                              "service_general":  "ሌሎች አገልግሎቶች",
-                              "service_general_desc":  "ምክር፣ ማድረሻ፣ ጽዳት እና ሌሎች",
-                              "fnb_coffeehouse":  "ቡናቤት (ጀበና ቤት)",
-                              "fnb_coffeehouse_desc":  "ጀበና ቡና፣ ማኪያቶ እና ኤስፕሬሶ",
-                              "fnb_cafe":  "ካፌ እና መጠጦች",
-                              "fnb_cafe_desc":  "ሙሉ ካፌ — ጭማቂ፣ ስሙዚ፣ ቀላል ምግብ እና መጠጦች",
-                              "fnb_bakery":  "ዳቦ ቤት / ፓስትሪ",
-                              "fnb_bakery_desc":  "ዳቦ፣ ፓስትሪ፣ ኬክ እና እንጀራ",
-                              "retail_grocery":  "ግሮሰሪ እና መጠጥ መሸጫ",
-                              "retail_grocery_desc":  "ምግብ፣ ቢራ፣ ወይን፣ ዊስኪ፣ አልኮሆሎች እና የቤት ቁሳቁስ",
-                              "retail_stationery":  "ቴምብር እና ቢሮ ቁሳቁስ",
-                              "retail_stationery_desc":  "ደብተር፣ ብዕር፣ ወረቀት፣ ማተሚያ እና ቢሮ ቁሳቁስ",
-                              "retail_electronics":  "ኤሌክትሮኒክስ እና ቁሳቁስ",
-                              "retail_electronics_desc":  "የስልክ ቁሳቁስ፣ ሽቦዎች፣ ባትሪ፣ ኤርፎን እና ትናንሽ ኤሌክትሮኒክስ",
-                              "retail_clothing":  "ልብስ እና ፋሽን",
-                              "retail_clothing_desc":  "የወንድ፣ የሴት እና የሕፃናት ልብስ፣ ጫማ እና ቁሳቁስ",
-                              "retail_hardware":  "ሃርድዌር እና የሕንፃ ቁሳቁስ",
-                              "retail_hardware_desc":  "መሳሪያዎች፣ ቀለም፣ ቧምቧ፣ ቀፎ፣ ሲሚንቶ",
-                              "retail_general":  "ጥቅላዊ ሸቀጣ ሸቀጥ",
-                              "retail_general_desc":  "ድብልቅ ምርቶች — አንድ ምድብ ውስጥ የማይወድቅ",
-                              "retail_cosmetics":  "ኮስሞቲክስ፣ ውበት እና ሽቶ ሱቅ",
-                              "retail_cosmetics_desc":  "የቆዳ እንክብካቤ፣ ሜካፕ፣ የፀጉር ምርቶች እና ሽቶዎች",
-                              "retail_baltina":  "ባልቲና / ቅመም ሱቅ",
-                              "retail_baltina_desc":  "የቅመም ድብልቆች፣ ሽሮ፣ በርበሬ እና ዱቂት",
-                              "retail_liquor":  "የአልኮሆል ሱቅ",
-                              "retail_liquor_desc":  "ዊስኪ፣ ቮድካ፣ ረም፣ ጂን፣ ቢራ፣ ወይን እና አልኮሆሎች",
-                              "retail_furniture":  "ቤት እቃ ሱቅ",
-                              "retail_furniture_desc":  "ሶፋ፣ አልጋ፣ ካቢኔ፣ ጠረጴዛ እና ብጁ ሥራዎች",
-                              "fastfood_ethiopian":  "ባህላዊ ምግብ",
-                              "fastfood_ethiopian_desc":  "እንጀራ፣ ወጥ፣ ጥብስ፣ የጾም ምግቦች",
-                              "fastfood_shawarma":  "ሻዋርማ እና ዕርጢብ",
-                              "fastfood_shawarma_desc":  "እንቁላል፣ ዳቦ፣ አቮካዶ፣ ድንች እና የስጋ ሸምቤቆ",
-                              "fastfood_burgerandpizza":  "በርገር፣ ፒዛ እና ሳንድዊች",
-                              "fastfood_burgerandpizza_desc":  "በርገር፣ ፒዛ፣ ሳንድዊች፣ ፓስታ እና ፈጣን ምግብ",
-                              "fastfood_juice":  "ጭማቂ ቤት",
-                              "fastfood_juice_desc":  "ትኩስ ጭማቂ፣ ስሙዚ፣ አቮካዶ፣ ቀዝቃዛ መጠጦች",
-                              "fastfood_breakfast":  "ቁርስ ቤት",
-                              "fastfood_breakfast_desc":  "እንቁላል፣ ፍርፍር፣ ፍትፍት እና የጠዋት ምግቦች",
-                              "fastfood_general":  "ጠቅላላ ሬስቶራንት",
-                              "fastfood_general_desc":  "ድብልቅ ምናሌ — አንድ ዓይነት ምግብ ብቻ ያልሆነ",
-                              "salon_mens":  "የወንዶች ፀጉር ቤት",
-                              "salon_mens_desc":  "ፀጉር ቁርጥ፣ ጢም፣ ሽፋሽፍት እና ጸዳኝ",
-                              "salon_womens":  "የሴቶች የውበት ሳሎን",
-                              "salon_womens_desc":  "ፀጉር፣ ጥፍር፣ ቆዳ፣ ሜካፕ እና ውበት",
-                              "spa":  "ስፓ እና ዌልነስ ማዕከል",
-                              "spa_desc":  "ማሳጅ፣ የሰውነት ሕክምና፣ ትፍስት እና ዕረፍት",
-                              "salon_general":  "የውበት ሳሎን እና ስፓ",
-                              "salon_general_desc":  "ፀጉር፣ ጥፍር፣ ቆዳ፣ ማሳጅ እና ስፓ ሕክምና"
-                          }
-                      },
-    "onboarding":  {
-                       "pickType":  {
-                                        "title":  "MELAን እንዴት ይጠቀሙበታል?",
-                                        "subtitle":  "ለንግድ ወይም ለግል — ይምረጡ።",
-                                        "continue":  "ቀጥል"
-                                    },
-                       "details":  {
-                                       "title":  "ንግድዎን ያቋቁሙ",
-                                       "subtitle":  "ሁለት ደቂቃ ያህል ይወስዳሉ።",
-                                       "back":  "ዓይነት ቀይር"
-                                   },
-                       "step":  "ደረጃ {{current}} ከ {{total}}",
-                       "stepLabel":  {
-                                         "1":  "አጠቃቀም",
-                                         "2":  "ዝርዝሮች",
-                                         "3":  "ስለእርስዎ"
-                                     },
-                       "step2":  {
-                                     "title":  "መለያዎን ይሰይሙ",
-                                     "subtitle":  "ምን ልንለው?",
-                                     "titleBusiness":  "ንግድዎን ይሰይሙ",
-                                     "subtitleBusiness":  "ንግድዎን ምን ልንለው?"
-                                 },
-                       "subtype":  {
-                                       "subtitle":  "ሥራዎን የሚገልጸውን ይምረጡ።",
-                                       "title":  {
-                                                     "service":  "ምን ዓይነት አገልግሎት ይሰጣሉ?",
-                                                     "fnb":  "ምን ዓይነት የምግብ እና መጠጥ ንግድ ያካሂዳሉ?",
-                                                     "retail":  "ምን ዓይነት ሱቅ ያካሂዳሉ?",
-                                                     "fastfood":  "ምን ዓይነት ምግብ ያቀርባሉ?",
-                                                     "salon":  "ምን ዓይነት የውበት ሥራ ያካሂዳሉ?"
-                                                 }
-                                   },
-                       "salonDetail":  {
-                                           "title":  "ምን ዓይነት ሳሎን?",
-                                           "subtitle":  "ሳሎንዎን የሚያሳይ ይምረጡ።"
-                                       },
-                       "step3":  {
-                                     "title":  "ስለእርስዎ",
-                                     "subtitle":  "ስለ ባለቤቱ ጥቂት ዝርዝሮች።"
-                                 },
-                       "fork":  {
-                                    "title":  "እንዴት ለመጀመር ይፈልጋሉ?",
-                                    "subtitle":  "ሌላኛውን ወደ ፊት ማከል ይቻላል።",
-                                    "personal":  {
-                                        "title":  "ግል ፋይናንስ",
-                                        "desc":  "ገቢ፣ ቁጠባ፣ ግቦች እና ወጪ ይከታተሉ። ንግድ አያስፈልግም።",
-                                        "cta":  "ከግል ጀምር"
-                                    },
-                                    "business":  {
-                                        "title":  "ንግድ ይመዝግቡ",
-                                        "desc":  "ሱቅ፣ ምግብ ቤት ወይም አገልግሎት ይክፈቱ።",
-                                        "cta":  "ንግድ ጨምር"
-                                    },
-                                    "yourName":  "ሙሉ ስምዎ",
-                                    "yourNameHelper":  "ለግል ቦታዎ ስያሜ ይጠቅማል።",
-                                    "starting":  "ቦታዎ እየተዘጋጀ ነው…"
-                                }
-                   },
-    "subscription":  {
-                         "title":  "ደንበኝነት",
-                         "subtitle":  "ዕቅድዎን፣ አጠቃቀምዎን እና ክፍያዎን ያስተዳድሩ።",
-                         "plan":  {
-                                      "free":  "ነፃ",
-                                      "premium":  "Premium"
-                                  },
-                         "status":  {
-                                        "free":  "ነፃ ዕቅድ",
-                                        "active":  "ንቁ",
-                                        "pending_payment":  "ክፍያ በመጠበቅ ላይ",
-                                        "grace":  "ማራዘሚያ ጊዜ",
-                                        "expired":  "ጊዜው አልፏል",
-                                        "cancelled":  "ተሰርዟል",
-                                        "unknown":  "አልታወቀም"
-                                    },
-                         "currentPlan":  {
-                                             "heading":  "አሁን ያለዎት ዕቅድ",
-                                             "periodEnd":  "አሁን ያለው ወቅት ያበቃል፦",
-                                             "periodEndSeeHistory":  "ከዚህ በታች ያለውን የክፍያ ታሪክ ይመልከቱ።",
-                                             "graceNotice":  "ደንበኝነትዎ ማራዘሚያ ጊዜ ላይ ነው። ያለ መቋረጥ ለመቀጠል እባክዎ ያድሱ።",
-                                             "pendingPaymentNotice":  "ክፍያዎ እየታየ ነው። ከጸደቀ በኋላ ሙሉ መዳረሻ ይሰጣሎታል።"
-                                         },
-                         "pricing":  {
-                                         "heading":  "ዕቅዶች",
-                                         "monthly":  "ወርሃዊ",
-                                         "yearly":  "ዓመታዊ",
-                                         "yearlySavings":  "~30% ቆጥቡ",
-                                         "freeForever":  "ሁልጊዜ ነፃ",
-                                         "perMonth":  "/ ወር",
-                                         "perYear":  "/ ዓመት",
-                                         "billingToggleLabel":  "የክፍያ ዑደት",
-                                         "upgrade":  "ወደ Premium አሳድጉ",
-                                         "currentPlanLabel":  "አሁን ያለ ዕቅድ"
-                                     },
-                         "features":  {
-                                          "products50":  "50 ምርቶች",
-                                          "sales100":  "100 ሽያጭ በወር",
-                                          "customers50":  "50 ደንበኞች",
-                                          "suppliers5":  "5 አቅራቢዎች",
-                                          "purchases10":  "10 ግዢዎች በወር",
-                                          "basicReports":  "መሠረታዊ ሪፖርቶች",
-                                          "history30":  "30 ቀን የዕቃ ታሪክ",
-                                          "unlimitedProducts":  "ያልተወሰኑ ምርቶች",
-                                          "unlimitedSales":  "ያልተወሰኑ ሽያጮች",
-                                          "unlimitedCustomers":  "ያልተወሰኑ ደንበኞች",
-                                          "unlimitedSuppliers":  "ያልተወሰኑ አቅራቢዎች",
-                                          "unlimitedPurchases":  "ያልተወሰኑ ግዢዎች",
-                                          "advancedReports":  "የላቀ ሪፖርቶች",
-                                          "fullHistory":  "ሙሉ የዕቃ ታሪክ (30 ቀን ገደብ የለም)",
-                                          "customDateReports":  "ሪፖርቶች ላይ ብጁ የቀን ክልል",
-                                          "paymentBreakdown":  "የክፍያ ዓይነት ሪፖርት",
-                                          "staffAccounts":  "ሠራተኛ መለያዎች ከሚና-ተኮር ፈቃድ ጋር",
-                                          "activityLog":  "የሥራ ታሪክ — ማን ምን እንዳደረገ ይወቁ",
-                                          "staffPin":  "የሠራተኛ PIN ፈቃድ (የይለፍ ቃል ማጋራት አያስፈልግም)",
-                                          "personal":  {
-                                              "unlimitedIncome":  "ያልተወሰነ ገቢ ምዝገባ",
-                                              "unlimitedExpenses":  "ያልተወሰነ ወጪ ክትትል",
-                                              "unlimitedGoals":  "ያልተወሰኑ ግቦች",
-                                              "unlimitedTasks":  "ያልተወሰኑ ተግባሮች",
-                                              "customDateReports":  "ብጁ ቀን ሪፖርቶች",
-                                              "fullHistory":  "ሙሉ የግብይት ታሪክ",
-                                              "advancedReports":  "ገቢ vs ወጪ ትንታኔ",
-                                              "goalTracking":  "የግብ ሂደት ትንታኔ",
-                                              "multiAccount":  "እስከ 3 መለያዎች",
-                                              "offlineAccess":  "ሙሉ ያለ ኢንተርኔት አገልግሎት",
-                                              "prioritySupport":  "ቅድሚያ ድጋፍ"
-                                          }
-                                      },
-                         "buckets":  {
-                                         "scale":  "ያለ ወሰን ያሳድጉ",
-                                         "insight":  "ጥልቅ የንግድ ትንታኔ",
-                                         "team":  "ቡድን እና ሥራ አሰባሰብ",
-                                         "personal":  {
-                                             "track":  "ሁሉንም ይከታተሉ",
-                                             "insight":  "ፋይናንስዎን ይረዱ",
-                                             "access":  "ሙሉ መዳረሻ"
-                                         }
-                                     },
-                         "billingCycleName":  {
-                             "1":  "ወርሃዊ",
-                             "3":  "3 ወር",
-                             "6":  "6 ወር",
-                             "12":  "ዓመታዊ"
-                         },
-                         "billingBadge":  {
-                             "popular":  "በጣም ታዋቂ",
-                             "most_popular":  "በጣም ታዋቂ",
-                             "best_value":  "ምርጥ ዋጋ"
-                         },
-                         "perMoShort":  "ወር",
-                         "months":  "ወራት",
-                         "form":  {
-                                      "heading":  "ክፍያ ያስገቡ",
-                                      "amount":  "የሚከፈለው መጠን",
-                                      "paymentMethod":  "የክፍያ ዓይነት",
-                                      "bankTransfer":  "የባንክ ዝውውር",
-                                      "txRef":  "የግብይት ማጣቀሻ",
-                                      "txRefHelper":  "ከTelebirr፣ CBE Birr ወይም የባንክ ዝውውር ያገኙትን ማጣቀሻ ቁጥር ያስገቡ (4–100 ቁምፊዎች)።",
-                                      "txRefError":  "የግብይት ማጣቀሻ ከ4 እስከ 100 ቁምፊዎች መሆን አለበት።",
-                                      "submit":  "ክፍያ ያስገቡ",
-                                      "submitSuccess":  "ክፍያ ቀርቧል — ለፍተሻ ይጠብቁ",
-                                      "submitError":  "ክፍያ ማስገባት አልተቻለም",
-                                      "submitErrorDesc":  "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
-                                      "payTo":  "ክፍያ ወደዚህ ይላኩ",
-                                      "accountName":  "የሒሳብ ስም",
-                                      "accountNum":  "የሒሳብ ቁጥር",
-                                      "bankName":  "ባንክ",
-                                      "phoneNumber":  "ስልክ ቁጥር",
-                                      "copy":  "ቅዳ",
-                                      "copied":  "ተቀድቷል!",
-                                      "extra":  "ተጨማሪ መረጃ",
-                                      "screenshot":  "የክፍያ ስክሪንሾት አያይዝ",
-                                      "screenshotHelper":  "ስክሪንሾቱን ወስደው እዚህ ይጫኑ።",
-                                      "screenshotRequired":  "እባክዎ የክፍያ ስክሪንሾት ያያይዙ።",
-                                      "screenshotUploadFailed":  "ስክሪንሾቱ ሊጫን አልቻለም። የ Supabase 0043 migration ያስኬዱ ከዚያ እንደገና ይሞክሩ።",
-                                      "uploadScreenshot":  "ስክሪንሾት ለመጫን ጠቅ ያድርጉ"
-                                  },
-                         "usage":  {
-                                       "heading":  "የነፃ ዕቅድ አጠቃቀም",
-                                       "products":  "ምርቶች",
-                                       "customers":  "ደንበኞች",
-                                       "suppliers":  "አቅራቢዎች",
-                                       "salesThisMonth":  "የዚህ ወር ሽያጮች",
-                                       "purchasesThisMonth":  "የዚህ ወር ግዢዎች"
-                                   },
-                         "history":  {
-                                         "heading":  "የክፍያ ታሪክ",
-                                         "empty":  {
-                                                       "title":  "የክፍያ ታሪክ የለም",
-                                                       "desc":  "የሚያስገቧቸው ክፍያዎች እዚህ ይታያሉ።"
-                                                   },
-                                         "col":  {
-                                                     "date":  "ቀን",
-                                                     "plan":  "ዕቅድ",
-                                                     "cycle":  "የክፍያ ዑደት",
-                                                     "amount":  "መጠን",
-                                                     "method":  "ዓይነት",
-                                                     "reference":  "ማጣቀሻ",
-                                                     "status":  "ሁኔታ"
-                                                 },
-                                         "paymentStatus":  {
-                                                               "pending":  "ይጠበቃል",
-                                                               "approved":  "ጸድቋል",
-                                                               "rejected":  "ተቀባይነት አላገኘም"
-                                                           }
-                                     },
-                         "upgradeRequired":  "ማሻሻያ ያስፈልጋል",
-                         "billingCycle":  {
-                             "monthly":  "ወርሃዊ",
-                             "yearly":  "ዓመታዊ",
-                             "quarterly":  "ሩብ ዓመታዊ",
-                             "biannual":  "6 ወር"
-                         },
-                         "reportsUpgradeDesc":  "የላቀ ሪፖርቶች በPremium ዕቅድ ይገኛሉ። ዝርዝር የሽያጭ ትንታኔ፣ የወጪ ክፍፍል እና ተጨማሪ ለማግኘት ያሻሽሉ።",
-                         "upgradeButton":  "ወደ Premium አሳድጉ",
-                         "productLimitReached":  "የምርት ገደቡ ደርሷል። ተጨማሪ ምርቶች ለማከል ያሻሽሉ።",
-                         "customerLimitReached":  "የደንበኛ ገደቡ ደርሷል። ተጨማሪ ደንበኞች ለማከል ያሻሽሉ።",
-                         "supplierLimitReached":  "የአቅራቢ ገደቡ ደርሷል። ተጨማሪ አቅራቢዎች ለማከል ያሻሽሉ።",
-                         "purchaseLimitReached":  "የወርሃዊ ግዢ ገደቡ ደርሷል። ያልተወሰኑ ግዢዎች ለማድረግ ያሻሽሉ።",
-                         "salesLimitWarning":  "በዚህ ወር {{used}} ከ{{max}} ሽያጮችን ተጠቅመዋል። ያልተወሰኑ ሽያጮች ለPremium ያሻሽሉ።",
-                         "tiers":  {
-                             "standard":  { "name":  "መደበኛ", "desc":  "ግል + 1 ንግድ", "slots":  "1 የንግድ ቦታ" },
-                             "pro":  { "name":  "ፕሮ", "desc":  "ግል + 2 ንግዶች", "slots":  "2 የንግድ ቦታዎች" },
-                             "premium":  { "name":  "ፕሪሚየም", "desc":  "ግል + 3 ንግዶች", "slots":  "3 የንግድ ቦታዎች" }
-                         },
-                         "billingCycleToggle":  { "monthly":  "ወርሃዊ", "yearly":  "ዓመታዊ (17% ቁጠባ)" },
-                         "upgradeNow":  "አሁን ያሻሽሉ",
-                         "currentPlan":  "የአሁኑ ፕላን",
-                         "downgradeDisabled":  "ወደ ታች ለመቀየር ድጋፍ ያነጋግሩ",
-                         "downgrade":  {
-                             "title":  "ንቁ ቦታዎችን አስተዳድር",
-                             "desc":  "{{plan}} ፕላን {{max}} ንቁ የንግድ ቦታ ይፈቅዳል። የትኞቹን ንቁ ማቆየት እንደሚፈልጉ ይምረጡ።",
-                             "dataNote":  "የቆሙ ንግዶች ሁሉንም ዳታቸውን እና ታሪካቸውን ያቆያሉ። ፕላን ሲያሻሽሉ ማንቃት ይቻላል።",
-                             "billingNote":  "የሂሳብ ፕላንዎን ለመቀየር ድጋፍ ያነጋግሩ ወይም የአሁኑ ጊዜ ሲጠናቀቅ ይጠብቁ።",
-                             "confirm":  "ለውጦችን ተግብር",
-                             "manageWorkspaces":  "ቦታዎችን አስተዳድር",
-                             "keepActive":  "ንቁ አቆይ",
-                             "willPause":  "ይቆማል",
-                             "personalAlways":  "ግል — ሁልጊዜ ንቁ"
-                         }
-                     },
-    "staff":  {
-                  "title":  "ሠራተኞች",
-                  "subtitle":  "{{count}} ንቁ ሠራተኛ",
-                  "subtitle_other":  "{{count}} ንቁ ሠራተኞች",
-                  "addStaff":  "ሠራተኛ ጨምር",
-                  "premiumRequired":  "Premium ያስፈልጋል",
-                  "premiumRequiredDesc":  "የሠራተኛ አስተዳደር በPremium ዕቅድ ይገኛል። ሠራተኞችን ለማከል ያሻሽሉ።",
-                  "accessRestricted":  "መዳረሻ ተገድቧል",
-                  "accessRestrictedDesc":  "ሠራተኞችን ለማስተዳደር ፈቃድ የለዎትም።",
-                  "deactivate":  "አቦ",
-                  "reactivate":  "ንቁ አድርግ",
-                  "remove":  "አስወግድ",
-                  "editPermissions":  "ፈቃዶችን አርትዕ",
-                  "role":  {
-                               "manager":  "ሥራ አስኪያጅ",
-                               "cashier":  "ካሽ",
-                               "inventory":  "የዕቃ ሠራተኛ",
-                               "accountant":  "ሒሳብ ሠራተኛ"
-                           },
-                  "status":  {
-                                 "active":  "ንቁ",
-                                 "deactivated":  "ታግዷል"
-                             },
-                  "permission":  {
-                                     "pos":  "የሽያጭ ነጥብ",
-                                     "cancel_sale":  "ሽያጭ ሰርዝ / ተመለስ",
-                                     "manage_products":  "ምርቶችን አስተዳድር",
-                                     "stock_adjustments":  "ዕቃ ማስተካከያ",
-                                     "receive_purchases":  "ግዢዎችን ተቀበል",
-                                     "manage_customers":  "ደንበኞችን አስተዳድር",
-                                     "manage_suppliers":  "አቅራቢዎችን አስተዳድር",
-                                     "manage_expenses":  "ወጪዎችን አስተዳድር",
-                                     "view_reports":  "ሪፖርቶችን ይመልከቱ",
-                                     "manage_staff":  "ሠራተኞችን አስተዳድር",
-                                     "manage_subscription":  "ደንበኝነት እና ክፍያ",
-                                     "manage_business_settings":  "የንግድ ቅንብሮች"
-                                 },
-                  "form":  {
-                               "titleAdd":  "ሠራተኛ ጨምር",
-                               "titleEditPerms":  "ለ {{name}} ፈቃዶችን አርትዕ",
-                               "name":  "ሙሉ ስም",
-                               "role":  "ሚና",
-                               "permissions":  "ፈቃዶች",
-                               "pin":  "4-አሃዝ PIN",
-                               "pinHelper":  "ሠራተኛው ወደ ሒሳቡ ለመቀየር ይህን PIN ይጠቀማል።",
-                               "pinError":  "PIN ትክክለኛ 4 አሃዞች መሆን አለበት።",
-                               "showPin":  "PIN አሳይ",
-                               "hidePin":  "PIN ደብቅ",
-                               "submit":  "ሠራተኛ ጨምር"
-                           },
-                  "delete":  {
-                                 "title":  "ሠራተኛ አስወግድ",
-                                 "desc":  "\"{{name}}\" ያስወግዱ? ሒሳባቸው ቋሚ ይሰረዛል።"
-                             },
-                  "empty":  {
-                                "title":  "ሠራተኛ አልተጨመረም",
-                                "desc":  "ሌሎቹ የንግድዎን ጉዳዮች እንዲያስተዳድሩ ሠራተኞችን ያክሉ።"
-                            },
-                  "notifications":  {
-                                        "added":  "ሠራተኛ ታክሏል",
-                                        "updated":  "ፈቃዶች ተዘምነዋል",
-                                        "deleted":  "ሠራተኛ ተወግዷል",
-                                        "deactivated":  "ሠራተኛ ታግዷል",
-                                        "reactivated":  "ሠራተኛ ንቁ ሆኗል"
-                                    },
-                  "switcher":  {
-                                   "title":  "መለያ ቀይር",
-                                   "ownerRole":  "ባለቤት (ሙሉ መዳረሻ)",
-                                   "enterPin":  "ለ {{name}} PIN ያስገቡ",
-                                   "wrongPin":  "PIN ትክክል አይደለም። እንደገና ይሞክሩ።",
-                                   "deleteDigit":  "አሃዝ ሰርዝ",
-                                   "noStaff":  "ምንም ንቁ ሠራተኞች የሉም።"
-                               },
-                  "activityLog":  {
-                                      "title":  "የቅርብ ጊዜ እንቅስቃሴ",
-                                      "empty":  "እስካሁን ምንም እንቅስቃሴ አልተመዘገበም።",
-                                      "owner":  "ባለቤት",
-                                      "unknownStaff":  "ያልታወቀ ሠራተኛ",
-                                      "action":  {
-                                                     "sale":  "ሽያጭ ተመዝግቧል",
-                                                     "expense":  "ወጪ ታክሏል",
-                                                     "stock_adjustment":  "ዕቃ ተስተካክሏል",
-                                                     "purchase":  "ግዢ ተቀብሏል",
-                                                     "sale_cancellation":  "ሽያጭ ተሰርዟል",
-                                                     "staff_created":  "ሠራተኛ ታክሏል",
-                                                     "staff_deactivated":  "ሠራተኛ ታግዷል",
-                                                     "staff_deleted":  "ሠራተኛ ተወግዷል"
-                                                 }
-                                  }
-              },
-    "dailyReport":  {
-                        "title":  "ዕለታዊ ሪፖርት",
-                        "pendingPayments":  "በመጠባበቅ ላይ ያሉ ክፍያዎች",
-                        "pendingDesc":  "ገና አልተሰበሰበም",
-                        "byPaymentMethod":  "በክፍያ ዓይነት",
-                        "transactions":  "ግብይቶች",
-                        "sales":  "ሽያጮች",
-                        "noSales":  "ዛሬ ምንም ሽያጭ አልተመዘገበም።",
-                        "expenses":  "ወጪዎች"
-                    },
-    "personal":  {
-                     "overview":  {
-                                      "todayTasks":  "የዛሬ ተግባሮች ({{count}})",
-                                      "activeGoals":  "ንቁ ግቦች ({{count}})",
-                                      "more":  "ተጨማሪ",
-                                      "noTasksToday":  "ዛሬ የሚሰሩ ተግባሮች የሉም — ቀኑ ያስደስትዎ።",
-                                      "tasksDueToday":  "ዛሬ የሚያልቁ",
-                                      "tasksDueTodayHint":  "ዛሬ የተቀጠሩ ተግባሮች",
-                                      "businessMoney":  "የንግድ ገንዘብ",
-                                      "businessMoneyDesc":  "መረጃ ብቻ። የንግዱ ሒሳብ ከግል ሒሳብዎ የተለየ ነው።",
-                                      "transfer":  "ዝውወር",
-                                      "receive":  "ተቀበል",
-                                      "recentTransfers":  "የቅርብ ጊዜ ዝውውሮች",
-                                      "fromBusiness":  "ከ {{name}}"
-                                  },
-                     "tasks":  {
-                                   "title":  "ተግባሮች",
-                                   "add":  "ተግባር ጨምር",
-                                   "edit":  "ተግባር አርትዕ",
-                                   "added":  "ተግባር ተጨምሯል",
-                                   "updated":  "ተግባር ተዘምኗል",
-                                   "deleted":  "ተግባር ተሰርዟል",
-                                   "markComplete":  "እንደ ተጠናቀቀ ምልክት አድርግ",
-                                   "markPending":  "እንደ ባዶ ምልክት አድርግ",
-                                   "completedSection":  "የተጠናቀቁ ({{count}})",
-                                   "empty":  { "title":  "ምንም ተግባር የለም", "desc":  "የመጀመሪያ ተግባርዎን ጨምሩ።" },
-                                   "delete":  { "title":  "ተግባር ሰርዝ", "desc":  "\"{{title}}\" ሰርዝ? ይህ ቀልብሶ አይመለስም።" },
-                                   "form":  {
-                                                "title":  "ርዕስ",
-                                                "notes":  "ማስታወሻ",
-                                                "priority":  "ቅድሚያ",
-                                                "dueDate":  "የቀነ ቀጠሮ",
-                                                "recurrence":  "ይደጋጋማል"
-                                            },
-                                   "priority":  { "low":  "ዝቅ", "medium":  "መካከለኛ", "high":  "ከፍ" },
-                                   "recurrence":  { "none":  "አይደጋጋምም", "daily":  "ዕለታዊ", "weekly":  "ሳምንታዊ", "monthly":  "ወርሃዊ" }
-                               },
-                     "goals":  {
-                                   "title":  "ግቦች",
-                                   "add":  "ግብ ጨምር",
-                                   "edit":  "ግብ አርትዕ",
-                                   "added":  "ግብ ተጨምሯል",
-                                   "updated":  "ግብ ተዘምኗል",
-                                   "deleted":  "ግብ ተሰርዟል",
-                                   "progressUpdated":  "ሂደት ተዘምኗል",
-                                   "updateProgress":  "ሂደት አዘምን",
-                                   "completedLabel":  "ተጠናቅቋል",
-                                   "completedNotif":  "ግብ ተሳካ: {{title}}",
-                                   "targetDate":  "ዒላማ ቀን",
-                                   "empty":  { "title":  "ምንም ግብ የለም", "desc":  "ግብ ያዘጋጁ እና እርምጃ በእርምጃ ይከታተሉ።" },
-                                   "delete":  { "title":  "ግብ ሰርዝ", "desc":  "\"{{title}}\" ሰርዝ?" },
-                                   "form":  {
-                                                "title":  "ርዕስ",
-                                                "kind":  "አይነት",
-                                                "target":  "ዒላማ ቁጥር",
-                                                "targetError":  "ከዜሮ በላይ የሆነ ቁጥር ያስገቡ።",
-                                                "unit":  "ዩኒት",
-                                                "unitPlaceholder":  "ኪሜ፣ መጽሐፍ፣ ኪሎ…",
-                                                "targetDate":  "ዒላማ ቀን",
-                                                "notes":  "ማስታወሻ",
-                                                "currentValue":  "አሁን ያለ ዋጋ ({{unit}})",
-                                                "financialHint":  "ለፋይናንሻል ግቦች ሂደቱን በራስዎ ያዘምኑ።"
-                                            },
-                                   "kind":  { "numeric":  "ቁጥራዊ", "financial":  "ፋይናንሻል (ብር)" }
-                               }
-                 },
-    "notifications":  {
-                          "title":  "ማሳወቂያዎች",
-                          "markAllRead":  "ሁሉንም እንደ ተነበበ ምልክት አድርግ",
-                          "unreadCount":  "{{count}} ያልተነበበ",
-                          "delete":  "ማሳወቂያ ሰርዝ",
-                          "clearAll":  "ሁሉንም ማሳወቂያዎች አጽዳ",
-                          "empty":  {
-                                        "title":  "ምንም ማሳወቂያ የለም",
-                                        "desc":  "ዕለታዊ Z-ሪፖርቶች፣ የክፍያ ዝማኔዎች፣ የክምችት ማስጠንቀቂያዎች እና የደንበኝነት ዜናዎች እዚህ ይታያሉ።"
-                                    },
-                          "timeAgo":  {
-                                          "justNow":  "አሁን ብቻ",
-                                          "minutesAgo":  "{{count}} ደቂቃ ሆነ",
-                                          "hoursAgo":  "{{count}} ሰዓት ሆነ",
-                                          "daysAgo":  "{{count}} ቀን ሆነ"
-                                      }
-                      },
-    "pwa":  {
-                "installTitle":  "MELA ጫን",
-                "installDesc":  "ለተሻለ ልምድ ወደ ቤት ማያ ፈጣን መዳረሻ ያክሉ።",
-                "install":  "ጫን"
-            },
-    "trial":  {
-                  "bannerDays":  "ከ30 ቀን ሙከራ {{count}} ቀን ቀርቷል — ሙሉ አገልግሎት ለማስቀጠል ያሻሽሉ",
-                  "bannerDays_other":  "ከ30 ቀን ሙከራ {{count}} ቀናት ቀርቷቸዋል — ሙሉ አገልግሎት ለማስቀጠል ያሻሽሉ",
-                  "graceWarning":  "ሙከራ ጊዜዎ አብቅቷል። ከ3 ቀናት በኋላ መዳረሻ ይዘጋጋል።",
-                  "expiredTitle":  "30 ቀን ነፃ ሙከራዎ አብቅቷል",
-                  "expiredDesc":  "MELAን ለንግድዎ ለማስቀጠል Premium ይደንቡ።",
-                  "subscribeNow":  "ወደ Premium ይደንቡ"
-              },
-    "income":  {
-                   "title":  "ገቢ",
-                   "subtitle":  "ገቢዎቸን እዚህ ይመዝግቡ።",
-                   "addIncome":  "ገቢ ጨምር",
-                   "totalIncome":  "ጠቅላላ ገቢ",
-                   "totalLabel":  "ጠቅላላ፦ {{amount}}",
-                   "entryCount_one":  "{{count}} ግቤት",
-                   "entryCount_other":  "{{count}} ግቤቶች",
-                   "pickSource":  "ገንዘቡ ከየት መጣ?",
-                   "amount":  "መጠን",
-                   "noteHelper":  "አማራጭ — ለምሳሌ \u0027የህዳር ደሞዝ\u0027",
-                   "notePlaceholder":  "ማስታወሻ ጨምር…",
-                   "deleteEntry":  "ሰርዝ",
-                   "sources":  {
-                                   "salary":  "ደሞዝ",
-                                   "freelance":  "ፍሪላንስ",
-                                   "business":  "ንግድ",
-                                   "rental":  "ኪራይ",
-                                   "investment":  "ኢንቨስትመንት",
-                                   "gift":  "ስጦታ",
-                                   "other":  "ሌላ"
-                               },
-                   "empty":  {
-                                 "title":  "ምንም ገቢ አልተመዘገበም",
-                                 "desc":  "\u0027ገቢ ጨምር\u0027 ይጫኑ።"
-                             },
-                   "notifications":  {
-                                         "added":  "ገቢ ተመዝግቧል",
-                                         "deleted":  "ተሰርዟል"
-                                     },
-                   "delete":  {
-                                  "title":  "ይሰርዙ?",
-                                  "desc":  "{{source}} — {{amount}} ቋሚ ይሰረዛል።"
-                              }
-               },
-    "selectBusiness":  {
-                           "title":  "ንግድ ይምረጡ",
-                           "subtitle":  "ማስተዳደር የሚፈልጉትን ንግድ ይምረጡ።",
-                           "addBusiness":  "ሌላ ንግድ ይመዝግቡ",
-                           "remaining_one":  "{{count}} ቦታ ቀርቷል",
-                           "remaining_other":  "{{count}} ቦታዎች ቀርቷቸዋል",
-                           "atLimit":  "በዚህ መለያ ከሦስት ንግዶች ማከል አይቻልም።",
-                           "continue":  "{{name}} ቀጥሉ"
-                       },
-    "workspaces":  {
-                       "title":  "የእርስዎ ቦታዎች",
-                       "subtitle":  "በግል እና ንግዶችዎ መካከል ቀይሩ",
-                       "personal":  "ግል",
-                       "businesses":  "ንግዶች",
-                       "addBusiness":  "ንግድ ጨምር",
-                       "slotsUsed":  "{{used}} ከ {{max}} የንግድ ቦታ ጥቅም ላይ ውሏል",
-                       "upgradeForMore":  "ተጨማሪ ንግዶች ለማከል ፕላንዎን ያሻሽሉ",
-                       "atLimit":  "የፕላንዎን የንግድ ወሰን ደርሰዋል።"
-                   },
-    "account":  {
-                    "profile":  "የመለያ መረጃ",
-                    "settings":  "የመለያ ቅንጅቶች",
-                    "subscription":  "ደንበኝነት እና ክፍያ",
-                    "plan":  {
-                                 "standard":  "መደበኛ",
-                                 "pro":  "ፕሮ",
-                                 "premium":  "ፕሪሚየም"
-                             }
-                },
-    "transfers":  {
-                      "title":  "የፈንድ ዝውውሮች",
-                      "subtitle":  "ከንግድዎ ወደ ግል ቦርሳዎ ገንዘብ ያስተላልፉ።",
-                      "initiateShort":  "ወደ ግል ዝውወር",
-                      "selectBusiness":  "ንግድ ይምረጡ",
-                      "selectBusinessPlaceholder":  "ንግድ ይምረጡ...",
-                      "amount":  "መጠን (ብር)",
-                      "note":  "ማስታወሻ (አማራጭ)",
-                      "notePlaceholder":  "ለምሳሌ፦ የሰኔ ደሞዝ",
-                      "date":  "የዝውውር ቀን",
-                      "confirm":  "ዝውውር አረጋግጥ",
-                      "balanceWarning":  "MELA ዝውውሩን ይመዘግባል ነገር ግን ትክክለኛ ቀሪ ሒሳብዎን ማረጋገጥ አይቻልም። ከማዘዋወርዎ በፊት ገንዘቡ መኖሩን ያረጋግጡ።",
-                      "success":  "ዝውውር ተመዝግቧል",
-                      "successDesc":  "የንግድ እና ግል መዝገቦቹ ተስተካክለዋል።",
-                      "failed":  "ዝውውሩ አልተሳካም",
-                      "invalidAmount":  "ከ0 በላይ ትክክለኛ መጠን ያስገቡ።",
-                      "invalidDate":  "የዝውውር ቀን ይምረጡ።",
-                      "needBusiness":  "ገንዘብ ለማስተላለፍ ቢያንስ አንድ የንግድ ቦታ ያስፈልጋል። መጀመሪያ ንግድ ይጨምሩ።",
-                      "loadError":  "ዝውውሮችን መጫን አልተቻለም",
-                      "history":  "የዝውውር ታሪክ",
-                      "historyEmpty":  "ምንም ዝውውር የለም።",
-                      "historyEmptyDesc":  "ከንግድ ቦታዎችዎ ወደ ግል ቦርሳዎ የሚላኩ ዝውውሮች እዚህ ይታያሉ።",
-                      "fromBusiness":  "ከ {{businessName}}",
-                      "toPersonal":  "ወደ ግል",
-                      "reverse":  "ቀልብስ",
-                      "reverseTitle":  "ዝውውር ቀልብስ",
-                      "reverseConfirm":  "ዝውውሩን ይቀለብሱ? ሁለቱም ወገኖች ይስተካከላሉ፣ ዋናው መዝገብ ይቀመጣል።",
-                      "reversalNote":  "ምክንያት (አማራጭ)",
-                      "reversed":  "ተቀልብሷል",
-                      "completed":  "ተጠናቅቋል",
-                      "col":  {
-                                  "date":  "ቀን",
-                                  "from":  "ምንጭ",
-                                  "amount":  "መጠን",
-                                  "status":  "ሁኔታ",
-                                  "action":  "እርምጃ"
-                              }
-                  }
+  "app": {
+    "name": "MELA",
+    "tagline": "ለኢትዮጵያ ንግዶች የተሠራ ቀላል የቢዝነስ አስተዳደር።",
+    "home": {
+      "editProfile": "መለያ አርትዕ",
+      "logout": "ውጣ",
+      "loadingProfile": "መለያዎ እየተጫነ ነው…"
+    }
+  },
+  "nav": {
+    "home": "መነሻ",
+    "products": "ምርቶች",
+    "pos": "ሽያጭ",
+    "sales": "ሽያጮች",
+    "expenses": "ወጪዎች",
+    "reports": "ሪፖርቶች",
+    "language": "ቋንቋ",
+    "customers": "ደንበኞች",
+    "suppliers": "አቅራቢዎች",
+    "inventory": "የዕቃ ታሪክ",
+    "purchases": "ግዢዎች",
+    "stock": "ክምችት",
+    "more": "ተጨማሪ",
+    "newSale": "አዲስ ሽያጭ",
+    "salesHistory": "የሽያጭ ታሪክ",
+    "subscription": "ደንበኝነት",
+    "staff": "ሠራተኞች",
+    "services": "አገልግሎቶች",
+    "newService": "አዲስ አገልግሎት",
+    "serviceHistory": "የአገልግሎት ታሪክ",
+    "clients": "ደንበኞች",
+    "contacts": "አድራሻ ደብተር",
+    "items": "ዕቃዎች",
+    "serviceCatalogue": "አገልግሎቶች",
+    "jobs": "ሥራዎች",
+    "newJob": "አዲስ ሥራ",
+    "jobHistory": "የሥራ ታሪክ",
+    "catalogue": "ካታሎግ",
+    "income": "ገቢ",
+    "budget": "ሪፖርቶች",
+    "menu": "ምናሌ",
+    "tasks": "ተግባሮች",
+    "goals": "ግቦች"
+  },
+  "welcome": {
+    "eyebrow": "ለኢትዮጵያ ንግዶች",
+    "title": "ንግድዎ በቁጥጥርዎ",
+    "subheading": "ንግድዎን ለማካሄድ የሚያስፈልጉ ሁሉም ነገሮች በአንድ ቦታ።",
+    "description": "ሽያጭ ይመዝግቡ፣ ወጪ ይከታተሉ፣ ክምችት ይቆጣጠሩ — ያለ ውስብስብ ሶፍትዌር የንግድዎን አፈጻጸም ይረዱ።",
+    "cta": "ጀምር",
+    "checks": [
+      "የሒሳብ ባለሙያ መሆን አያስፈልግም",
+      "ያለ ኢንተርኔት በማንኛውም መሣሪያ ይሠራል",
+      "በአማርኛ እና እንግሊዝኛ",
+      "ለኢትዮጵያ ንግዶች ተብሎ የተሠራ"
+    ],
+    "featuresEyebrow": "ሁሉም በአንድ ቦታ",
+    "featuresTitle": "ኢትዮጵያዊ ንግዶች እንዴት እንደሚሠሩ ተረድቶ የተሠራ",
+    "ctaTitle": "ዛሬ ይጀምሩ?",
+    "ctaSubtitle": "ከ5 ደቂቃ ባነሰ ጊዜ ይዋቀሩ። ክሬዲት ካርድ አያስፈልግም።",
+    "features": {
+      "sales": {
+        "title": "ሽያጭ እና ክፍያ",
+        "desc": "ሽያጭ ይመዝግቡ፣ የተለያዩ የክፍያ ዓይነቶችን ይቀበሉ፣ ያልተከፈለ የደንበኛ ሒሳብ ይከታተሉ።"
+      },
+      "inventory": {
+        "title": "ምርቶች እና ክምችት",
+        "desc": "ምርቶቻቸውን ያስተዳድሩ፣ ክምችት ይቆጣጠሩ፣ መቼ ዕቃ ማዘዝ እንዳለቦት ይወቁ።"
+      },
+      "expenses": {
+        "title": "ወጪ እና ትርፍ",
+        "desc": "የንግድ ወጪዎቻቸውን ይከታተሉ፣ ትርፍዎን ያሰሉ።"
+      },
+      "insights": {
+        "title": "የንግድ ትንታኔ",
+        "desc": "የዕለት አፈጻጸም፣ የሽያጭ አዝማሚያ እና ሪፖርቶችን ይመልከቱ።"
+      }
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "ይግቡ",
+      "email": "ኢሜይል",
+      "password": "የይለፍ ቃል",
+      "submit": "ይግቡ",
+      "submitting": "እየተገባ ነው…",
+      "toRegister": "መለያ የለዎትም? ይመዝገቡ",
+      "usePassword": "በኢሜይልና የይለፍ ቃል ይግቡ",
+      "showPassword": "የይለፍ ቃልን አሳይ",
+      "hidePassword": "የይለፍ ቃልን ደብቅ"
+    },
+    "register": {
+      "title": "መለያ ይፍጠሩ",
+      "email": "ኢሜይል",
+      "password": "የይለፍ ቃል",
+      "confirmPassword": "የይለፍ ቃልን ያረጋግጡ",
+      "submit": "መለያ ፍጠር",
+      "submitting": "እየተፈጠረ ነው…",
+      "toLogin": "መለያ አለዎት? ይግቡ",
+      "usePassword": "በኢሜይልና የይለፍ ቃል ተመዝገቡ"
+    },
+    "errors": {
+      "invalidCredentials": "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
+      "emailInUse": "ይህ ኢሜይል ቀደም ሲል ተመዝግቧል።",
+      "emailNotConfirmed": "ከመግባትዎ በፊት ኢሜይልዎን ያረጋግጡ።",
+      "generic": "ስህተት ተፈጥሯል። እንደገና ይሞክሩ።",
+      "businessLimitReached": "በአንድ መለያ ከሦስት ንግዶች መብለጥ አይቻልም።"
+    },
+    "google": "በGoogle ይቀጥሉ",
+    "or": "ወይም",
+    "forgotPassword": {
+      "link": "የይለፍ ቃልዎን ረሱ?",
+      "sending": "እየተላከ ነው…",
+      "enterEmailFirst": "አስቀድሞ ኢሜይልዎን ያስገቡ።",
+      "sentTitle": "ኢሜይልዎን ይፈትሹ",
+      "sentDesc": "ወደ {{email}} የመግቢያ ሊንክ ላክናል። ሊንኩን ጠቅ ያድርጉ — የይለፍ ቃል አያስፈልግም።"
+    }
+  },
+  "business": {
+    "create": {
+      "title": "ንግድዎን ያቋቁሙ",
+      "subtitle": "ጥቂት ደቂቃዎች ብቻ ይወስዳሉ።"
+    },
+    "edit": {
+      "title": "የንግድ መረጃ አርትዕ",
+      "subtitle": "የንግድዎን መረጃ ያስተካክሉ።",
+      "success": "መረጃ ተስተካክሏል",
+      "successDesc": "ለውጦቹ ተቀምጠዋል።",
+      "avatarSaveFailed": "መረጃ ተቀምጧል፣ ነገር ግን ፎቶው አልተቀመጠም። ፎቶ ሳምንቱ ቀጥሎ እንደገና ይሞክሩ።",
+      "avatarUploadFailed": "የፎቶ መስቀል አልተሳካም"
+    },
+    "delete": {
+      "dangerZone": "አደገኛ ቦታ",
+      "dangerDesc": "ይህን ንግድ ቋሚ ይሰርዙ። ይህ ተግባር ሊቀለበስ አይችልም።",
+      "lastBusinessWarning": "ይህ ብቸኛ ንግድዎ ነው። ከሰረዙ ወደ ምዝገባ ይመለሳሉ።",
+      "button": "{{name}} ሰርዝ",
+      "dialogTitle": "ይህን ንግድ ይሰርዙ?",
+      "willDelete": "ቋሚ የሚሰረዙ ነገሮች፦",
+      "willNotDelete": "የማይሰረዙ (ሒሳብዎ ላይ ይቀራሉ)፦",
+      "item": {
+        "profile": "የንግድ መረጃ እና ቅንብሮች",
+        "subscription": "ደንበኝነት እና የክፍያ ታሪክ",
+        "staff": "ሁሉም ሠራተኞች እና የእንቅስቃሴ ዝርዝር",
+        "payments": "የክፍያ ማስረጃዎች",
+        "products": "{{count}} ምርቶች",
+        "sales": "{{count}} ሽያጮች",
+        "expenses": "{{count}} ወጪዎች",
+        "customers": "{{count}} ደንበኞች"
+      },
+      "dataNote": "እነዚህ መዝገቦች በሒሳብዎ ይቀራሉ ነገር ግን ከዚህ ንግድ ማግኘት አይቻልም።",
+      "typeToConfirm": "ለማረጋገጥ የንግድ ስሙን ይፃፉ፦ \"{{name}}\"",
+      "nameMismatch": "ስሙ አይዛመድም።",
+      "confirmButton": "ቋሚ ሰርዝ",
+      "success": "ንግድ ተሰርዟል"
+    },
+    "createSuccess": {
+      "title": "ንግድ ተፈጥሯል",
+      "desc": "የንግድ መለያዎ ዝግጁ ነው።"
+    },
+    "form": {
+      "businessSectionTitle": "ስለ ንግድዎ",
+      "businessName": "የንግድ ስም",
+      "businessNameHelper": "ደንበኞችዎ የሚያውቁዎትን ስም።",
+      "accountName": "የመለያ ስም",
+      "accountNameHelper": "ለዚህ መለያ ስም ይስጡ — ለምሳሌ ስምዎን።",
+      "businessType": "የንግድ ዓይነት",
+      "businessSubtype": "የንግድ ምድብ",
+      "businessTypeHelper": "ንግድዎን የሚገልጽ ዓይነት ይምረጡ።",
+      "types": {
+        "retail": "ሱቅ",
+        "fnb": "ምግብ እና መጠጥ",
+        "fastfood": "ፈጣን ምግብ / ሬስቶራንት",
+        "bakery": "ዳቦ ቤት",
+        "service": "አገልግሎት",
+        "cosmetics": "ኮስሞቲክስ",
+        "salon": "የውበት ሳሎን እና ስፓ",
+        "baltina": "ባልቲና / ቅመም ቤት"
+      },
+      "ownerSectionTitle": "ስለ እርስዎ",
+      "ownerName": "ሙሉ ስም",
+      "ownerNameHelper": "የባለቤቱ ወይም ዋና ሓላፊ ስም።",
+      "phone": "ስልክ ቁጥር",
+      "phoneHelper": "የሀገር ኮድ ያካትቱ። ለምሳሌ +251…",
+      "language": "ቋንቋ",
+      "languageHelper": "በ MELA ውስጥ ጥቅም ላይ የሚውለው ቋንቋ።",
+      "submitCreate": "ንግድ ፍጠር",
+      "submitEdit": "ለውጦችን አስቀምጥ",
+      "submitting": "እየተቀመጠ ነው…",
+      "typeLocked": "ተቆልፏል",
+      "typeLockedHelper": "ምርቶች ወይም አገልግሎቶች ከጨመሩ በኋላ የንግድ ዓይነቱን መቀየር አይቻልም።",
+      "closingTime": "የዕለት መዘጊያ ሰዓት (ለዕለታዊ ሪፖርት ይጠቅማል)",
+      "closingTimeHelper": "የዕለታዊ ማጠቃለያ ሪፖርትዎ በዚህ ሰዓት ይዘጋጃል።",
+      "avatar": "የንግድ ፎቶ",
+      "avatarHelper": "JPG፣ PNG ወይም WebP · ከ2 MB አይበልጥ",
+      "uploadAvatar": "ፎቶ ስቀል",
+      "changeAvatar": "ፎቶ ቀይር",
+      "removeAvatar": "ፎቶ አስወግድ",
+      "avatarSizeError": "ፎቶው ከ2 MB ማለፍ የለበትም።"
+    },
+    "settings": {
+      "title": "የማሳያ ቅንጅቶች",
+      "showProductImages": "የምርት ምስሎችን አሳይ",
+      "showProductImagesHelper": "በምርት ካርዶች ላይ ምስሎችን ያሳያሉ።"
+    }
+  },
+  "products": {
+    "title": "ምርቶች",
+    "subtitle": "የምርት ዝርዝርዎን እና ክምችትዎን ያስተዳድሩ።",
+    "count": "{{count}} ምርት",
+    "count_other": "{{count}} ምርቶች",
+    "price": "ETB {{price}}",
+    "retry": "እንደገና ሞክር",
+    "addProduct": "ምርት ጨምር",
+    "import": {
+      "button": "ከ Excel አስገባ",
+      "title": "ምርቶችን አስመጣ",
+      "subtitle": "ብዙ ምርቶችን አንድ ጊዜ ለመጨምር Excel ወይም CSV ፋይል ስቀል።",
+      "downloadTemplate": "ቅጽ አውርድ (.xlsx)",
+      "dropzone": "ፋይሉን እዚህ ጣል ወይም ጠቅ አድርግ",
+      "browse": "ፋይል ፈልግ",
+      "rows": "ረድፎች ተገኝተዋል",
+      "willImport": "የሚጨምሩ",
+      "willSkip": "የሚዘለሉ",
+      "preview": "ቅድመ-ዕይታ (የመጀመሪያ 5 ረድፎች)",
+      "moreRows": "ተጨማሪ ረድፎች",
+      "noValidRows": "ትክክለኛ ረድፍ አልተገኘም። ፋይሉ 'name' እና 'price' አምዶች ያካትት ። ",
+      "importBtn": "{{count}} ምርቶችን አስገባ",
+      "importing": "ምርቶችን እያስገባ ነው…",
+      "pleaseWait": "ትንሽ ጊዜ ይፈልጋል። እባክዎ ይጠብቁ።",
+      "doneTitle": "ከ{{total}} ምርቶች ውስጥ {{imported}} ተጨምሯል",
+      "skippedTitle": "{{count}} ረድፎች ተዘለሉ",
+      "close": "ተጠናቀቀ"
+    },
+    "empty": {
+      "title": "ምርት አልተጨመረም",
+      "desc": "የምርት ዝርዝሩ ባዶ ነው። ለመጀመር ምርት ያክሉ።"
+    },
+    "col": {
+      "name": "ምርት",
+      "sku": "SKU",
+      "price": "ዋጋ (ETB)",
+      "stock": "ክምችት",
+      "unit": "መለኪያ",
+      "serviceName": "አገልግሎት",
+      "servicePrice": "ዋጋ (ብር)"
+    },
+    "form": {
+      "titleAdd": "ምርት ጨምር",
+      "titleEdit": "ምርት አርትዕ",
+      "titleAddService": "አገልግሎት ጨምር",
+      "titleEditService": "አገልግሎት አርትዕ",
+      "name": "የምርት ስም",
+      "sku": "SKU",
+      "skuHelper": "አማራጭ ነው።",
+      "sellingPrice": "የሽያጭ ዋጋ",
+      "costPrice": "የምርት ወጪ",
+      "costPriceHelper": "አማራጭ ነው።",
+      "stock": "ክምችት",
+      "unit": "መለኪያ",
+      "unitHelper": "ለምሳሌ፦ ቁርጥ፣ ኪ.ግ፣ ሊትር",
+      "trackStock": "ክምችት ክትትል",
+      "trackStockHelper": "ሲቃና ሽያጭ ሲካሄድ ክምችት ይቀነሳል እና ማስጠንቀቂያ ይሰጣል።",
+      "submitAdd": "ምርት ጨምር",
+      "submitEdit": "ለውጦችን አስቀምጥ",
+      "errors": {
+        "invalidPrice": "ትክክለኛ ዋጋ ያስገቡ።",
+        "invalidQty": "ትክክለኛ መጠን ያስገቡ።"
+      },
+      "lowStockThreshold": "ዝቅተኛ ክምችት ማስጠንቀቂያ",
+      "lowStockThresholdHelper": "አማራጭ። ክምችቱ ወደዚህ ደረጃ ሲደርስ ያሳውቃል።",
+      "servicePrice": "የአገልግሎት ዋጋ",
+      "serviceName": "የአገልግሎት ስም",
+      "image": "የምርት ፎቶ",
+      "uploadImage": "ፎቶ ስቀል",
+      "changeImage": "ፎቶ ቀይር",
+      "imageHelper": "አማራጭ። PNG፣ JPG።",
+      "scanBarcode": "ባርኮድ ቃኝ",
+      "barcodeNotFound": "ባርኮድ አልተገኘም። ዳግም ሞክር።",
+      "barcodeManual": "ቃኝት በዚህ መሣሪያ አይደገፍም። ባርኮዱን በእጅ ያስገቡ።",
+      "barcodeError": "ቃኝት አልተሳካም። ባርኮዱን በእጅ ያስገቡ።",
+      "barcodeHelperManual": "ባርኮዱን በእጅ ያስገቡ።",
+      "expirySection": "የጊዜ ማብቂያ",
+      "expiryDate": "የጊዜ ማብቂያ ቀን",
+      "expiryDateHelper": "አማራጭ። ምርቱ መቼ ያልቃል?",
+      "expiryWarnDays": "ከማብቂያ ስንት ቀን ቀደም ብሎ ያሳውቀኝ?",
+      "expiryWarnDaysHelper": "ከምርቱ ማብቂያ በፊት ማስጠንቀቂያ ይታያል።",
+      "barcode": "ባርኮድ",
+      "barcodeHelper": "አማራጭ። ባርኮዱን ያስገቡ።",
+      "category": "ምድብ",
+      "categoryNone": "ምድብ የለም",
+      "categoryHelper": "አማራጭ። ምርቶችን ለማደራጀት።",
+      "categoryHelperService": "አማራጭ። አገልግሎቶችን ለማደራጀት።",
+      "serviceImage": "የአገልግሎት ምስል",
+      "duration": "ጊዜ (ደቂቃ)",
+      "durationHelper": "አማራጭ። ይህ አገልግሎት ምን ያህል ጊዜ ይወስዳል?",
+      "durationPlaceholder": "ለምሳሌ 60",
+      "unitCustomPlaceholder": "ብጁ ዩኒት ይፃፉ...",
+      "units": {
+        "pcs": "ቁርጥ (pcs)",
+        "kg": "ኪሎግራም (kg)",
+        "g": "ግራም (g)",
+        "L": "ሊትር (L)",
+        "ml": "ሚሊሊትር (ml)",
+        "box": "ሳጥን",
+        "pack": "ፓኬት",
+        "pair": "ጥንድ",
+        "bottle": "ጠርሙስ",
+        "bag": "ቦርሳ",
+        "roll": "ሮሎ",
+        "sheet": "ሉህ",
+        "cup": "ኩባያ",
+        "glass": "ብርጭቆ",
+        "plate": "ሳህን",
+        "bowl": "ጎድጓዳ",
+        "session": "ሴሽን",
+        "job": "ስራ",
+        "month": "ወር",
+        "hour": "ሰዓት",
+        "day": "ቀን",
+        "m": "ሜትር (m)",
+        "ft": "ጫማ (ft)",
+        "m2": "ካሬ ሜትር (m²)",
+        "m3": "ኪዩቢክ ሜትር (m³)",
+        "ton": "ቶን",
+        "piece": "ቁርጥ",
+        "set": "ስብስብ",
+        "point": "ነጥብ",
+        "unit": "ዩኒት",
+        "room": "ክፍል",
+        "other": "ሌላ (ብጁ)..."
+      }
+    },
+    "delete": {
+      "title": "ምርት ሰርዝ",
+      "desc": "\"{{name}}\" ይሰረዝ? ይህ ተግባር ሊቀለበስ አይችልም።"
+    },
+    "actions": {
+      "edit": "{{name}} አርትዕ",
+      "delete": "{{name}} ሰርዝ"
+    },
+    "notifications": {
+      "added": "ምርት ታክሏል",
+      "updated": "ምርት ተስተካክሏል",
+      "deleted": "ምርት ተሰርዟል"
+    },
+    "titleServices": "አገልግሎቶች",
+    "addService": "አገልግሎት ጨምር",
+    "countService": "{{count}} አገልግሎት",
+    "countService_other": "{{count}} አገልግሎቶች",
+    "emptyService": {
+      "title": "አገልግሎት አልተጨመረም",
+      "desc": "ሽያጭ ለመመዝገብ የመጀመሪያ አገልግሎትዎን ያክሉ።"
+    },
+    "categories": {
+      "beverages": "መጠጦች",
+      "food_snacks": "ምግብ እና መክሰስ",
+      "household": "የቤት ቁሳቁስ",
+      "clothing": "ልብስ",
+      "electronics": "ኤሌክትሮኒክስ",
+      "stationery": "ቴምብር",
+      "medicine": "መድሃኒት",
+      "cosmetics_beauty": "ኮስሞቲክስ እና ውበት",
+      "baby_kids": "ሕፃናት",
+      "skincare": "የቆዳ እንክብካቤ",
+      "makeup": "ሜካፕ",
+      "hair_care": "የፀጉር እንክብካቤ",
+      "body_care": "የሰውነት እንክብካቤ",
+      "fragrance": "ሽቶ",
+      "nail_care": "የጥፍር እንክብካቤ",
+      "supplements": "ተጨማሪ ምግብ",
+      "accessories": "ቁሳቁስ",
+      "hot_drinks": "ሞቃት መጠጦች",
+      "cold_drinks": "ቀዝቃዛ መጠጦች",
+      "juices": "ጭማቂ",
+      "food": "ምግብ",
+      "snacks": "መክሰስ",
+      "combos": "ኮምቦ",
+      "seasonal": "ወቅታዊ",
+      "main_dishes": "ዋና ምግቦች",
+      "sides": "ተጨማሪ ምግቦች",
+      "drinks": "መጠጦች",
+      "sandwiches_wraps": "ሳንድዊች እና ሸምቤቆ",
+      "salads": "ሰላጣ",
+      "desserts": "ጣፋጭ",
+      "bread": "ዳቦ",
+      "pastry": "ፓስትሪ",
+      "cake": "ኬክ",
+      "cookie_biscuit": "ኩኪ እና ቢስኪት",
+      "savory": "ጨዋ",
+      "repair": "ጥገና",
+      "consultation": "ምክር",
+      "installation": "ጭነት",
+      "maintenance": "ጥበቃ",
+      "subscription": "ደንበኝነት",
+      "package": "ፓኬጅ",
+      "hair": "ፀጉር",
+      "nails": "ጥፍር",
+      "skin": "ቆዳ",
+      "massage": "ማሳጅ",
+      "waxing": "ዌክሲንግ",
+      "packages": "ፓኬጆች",
+      "products": "ምርቶች",
+      "berbere_spices": "በርበሬ እና ቅመም",
+      "mitmita": "ሚጥሚጣ",
+      "shiro": "ሽሮ",
+      "legumes_grains": "ጥራጥሬ እና ሰብል",
+      "oil_butter": "ዘይት እና ቅቤ",
+      "herbs": "ቅጠላቅጠሎች",
+      "ready_mixes": "ዝግጁ ድብልቅ",
+      "income": "ገቢ",
+      "savings": "ቁጠባ",
+      "investment": "ኢንቨስትመንት",
+      "other": "ሌሎች",
+      "grains_legumes": "እህልና ጥራጥሬ",
+      "cooking_essentials": "የምግብ አስፈላጊዎች",
+      "dairy_eggs": "ወተትና እንቁላል",
+      "personal_care": "የግል ንፅህና",
+      "writing_supplies": "የጽህፈት እቃዎች",
+      "notebooks_paper": "ደብተርና ወረቀት",
+      "desk_supplies": "የጠረጴዛ እቃዎች",
+      "filing_storage": "ፋይሊንግና ማከማቻ",
+      "printing": "ህትመት",
+      "art_craft": "ጥበብና ዕደ-ጥበብ",
+      "office_equipment": "የቢሮ መሳሪያ",
+      "phone_accessories": "የስልክ መለዋወጫ",
+      "charging_cables": "ቻርጀርና ኬብሎች",
+      "audio": "ኦዲዮ",
+      "batteries_storage": "ባትሪና ማከማቻ",
+      "computer_accessories": "የኮምፒውተር መለዋወጫ",
+      "networking": "ኔትወርኪንግ",
+      "mens_wear": "የወንዶች ልብስ",
+      "womens_wear": "የሴቶች ልብስ",
+      "traditional_wear": "ባህላዊ ልብስ",
+      "childrens_wear": "የህፃናት ልብስ",
+      "footwear": "ጫማ",
+      "sportswear": "የስፖርት ልብስ",
+      "cement_masonry": "ሲሚንቶና ጡብ",
+      "steel_metal": "ብረታ ብረት",
+      "wood_boards": "እንጨትና ሰሌዳ",
+      "paint_coatings": "ቀለምና ሽፋን",
+      "plumbing": "ፕለምቢንግ",
+      "electrical": "ኤሌክትሪካል",
+      "tools_fasteners": "መሳሪያና ማያያዣ",
+      "safety": "ደህንነት",
+      "espresso_drinks": "የኤስፕሬሶ መጠጦች",
+      "tea_hot": "ሻይና ሞቃት መጠጦች",
+      "smoothies": "ስሙዚ",
+      "injera_dishes": "ምግቦች ከእንጀራ ጋር",
+      "wot_stews": "ወጥ",
+      "fasting_dishes": "የጾም ምግቦች",
+      "grills": "ፍርፍር",
+      "breakfast": "ቁርስ",
+      "eggs_toasts": "እንቁላልና ቶስት",
+      "shawarma": "ሻዋርማ",
+      "ertib": "እርጥብ",
+      "fresh_juices": "ትኩስ ጭማቂ",
+      "electronics_repair": "ኤሌክትሮኒክስ ጥገና",
+      "appliance_repair": "የቤት መሳሪያ ጥገና",
+      "vehicle_repair": "የተሸከርካሪ ጥገና",
+      "plumbing_repair": "ፕለምቢንግ ጥገና",
+      "electrical_repair": "ኤሌክትሪካል ጥገና",
+      "design": "ዲዛይን",
+      "photography": "ፎቶግራፊ",
+      "videography": "ቪዲዮ ቀረፃ",
+      "content_creation": "ይዘት ፍጠር",
+      "drafting": "ቅርፅ ዕቅድ",
+      "project_management": "ፕሮጀክት አስተዳደር",
+      "inspection": "ፍተሻ",
+      "furniture_making": "የቤት ዕቃ ስሪት",
+      "exterior_wash": "ውጪ ማጠብ",
+      "interior_clean": "ውስጥ ማጽዳት",
+      "full_detail": "ሙሉ ዲቴይሊንግ",
+      "washing": "ልብስ ማጠብ",
+      "dry_cleaning": "ደረቅ ሳቢ",
+      "ironing": "ልብስ ማጥረጥ",
+      "alterations": "ልብስ ማስተካከያ",
+      "stitching": "ስፌት",
+      "alteration": "ማስተካከያ",
+      "embroidery": "አሰፋ ጥበብ",
+      "design_consultation": "የዲዛይን ምክር",
+      "beard_shave": "ፂምና ላጭ",
+      "steam_sauna": "ፋፋና ሳውና",
+      "whisky": "ዊስኪ",
+      "vodka": "ቮድካ",
+      "rum": "ረም",
+      "gin": "ጂን",
+      "brandy_cognac": "ብራንዲ እና ኮኛክ",
+      "wine": "ወይን",
+      "beer": "ቢራ",
+      "tequila_spirits": "ቴኪላ እና አልኮሆሎች",
+      "mixers_accessories": "ሚክሰርና ተጨማሪ",
+      "bedroom_furniture": "የመኝታ ቤት እቃ",
+      "living_room": "የሳሎን እቃ",
+      "kitchen_furniture": "የኩሽና እቃ",
+      "office_furniture": "የቢሮ እቃ",
+      "outdoor_furniture": "የውጭ እቃ",
+      "mattresses": "ፍራሽ",
+      "curtains_blinds": "መጋረጃ",
+      "decor": "ማስጌጫ"
+    }
+  },
+  "pos": {
+    "title": "የሽያጭ ነጥብ",
+    "search": "ምርቶችን ይፈልጉ…",
+    "noResults": "ምርት አልተገኘም።",
+    "stock": "{{qty}} {{unit}} አለ",
+    "inCart": "{{qty}} ሸቅላ ውስጥ",
+    "cart": "ሸቅላ",
+    "cartEmpty": "ሽያጭ ለመጀመር ምርቶችን ያክሉ።",
+    "cartEmptyService": "አገልግሎቶችን ምረጡ።",
+    "clearCart": "አጽዳ",
+    "tab": {
+      "products": "ምርቶች",
+      "services": "አገልግሎቶች"
+    },
+    "subtotal": "ንዑስ ድምር",
+    "total": "ጠቅላላ",
+    "checkout": "ክፍያ ፈጽም",
+    "confirmSale": "ሽያጩን አረጋግጥ",
+    "orderSummary": "የትዕዛዝ ማጠቃለያ",
+    "paymentMethod": "የክፍያ ዓይነት",
+    "decrease": "ቀንስ",
+    "increase": "ጨምር",
+    "remove": "{{name}} አስወግድ",
+    "payment": {
+      "cash": "ጥሬ ገንዘብ",
+      "telebirr": "Telebirr",
+      "bank_transfer": "የባንክ ዝውውር",
+      "cbe_birr": "CBE Birr"
+    },
+    "checkoutResult": {
+      "success": "ሽያጩ ተመዝግቧል",
+      "successPending": "ሽያጩ ተመዝግቧል። ክፍያ ይጠበቃል።",
+      "error": "ሽያጩ አልተሳካም"
+    },
+    "customer": "ደንበኛ",
+    "customerPlaceholder": "ስም ይፃፉ ወይም ካሉ ደንበኞች ይፈልጉ…",
+    "notes": "ማስታወሻ",
+    "notesPlaceholder": "አማራጭ ማስታወሻ",
+    "customerSelectPrompt": "— ካሉ ደንበኞች ይምረጡ —",
+    "customerNewPlaceholder": "ወይም አዲስ ደንበኛ ስም ይፃፉ…",
+    "customerClear": "ምርጫ አጥፋ",
+    "titleService": "ሽያጭ ይመዝግቡ",
+    "cartService": "የተመረጡ",
+    "quantity": "መጠን",
+    "addCustomerOrNote": "ደንበኛ ወይም ማስታወሻ ጨምር"
+  },
+  "sales": {
+    "title": "የሽያጭ ታሪክ",
+    "subtitle": "ያለፉ ሽያጮችዎን ይመልከቱ።",
+    "count": "{{count}} ሽያጭ",
+    "count_other": "{{count}} ሽያጮች",
+    "empty": {
+      "title": "ሽያጭ የለም",
+      "desc": "ሽያጮች ሲጠናቀቁ እዚህ ይታያሉ።",
+      "todayDesc": "ዛሬ ምንም ሽያጭ አልተመዘገበም። አዲስ ሽያጭ ለመጀመር ጠቅ ያድርጉ።"
+    },
+    "col": {
+      "ref": "ማጣቀሻ",
+      "date": "ቀን",
+      "total": "ጠቅላላ",
+      "payment": "ክፍያ",
+      "status": "ሁኔታ",
+      "customer": "ደንበኛ"
+    },
+    "view": "ይመልከቱ",
+    "payment": {
+      "amount": "መጠን",
+      "method": "የክፍያ ዓይነት",
+      "date": "የክፍያ ቀን",
+      "note": "ማስታወሻ",
+      "noteHelper": "አማራጭ።",
+      "submit": "ክፍያ ምዝግብ",
+      "overpay": "የገቡት መጠን ቀሪ ሒሳቡን ያልፋል።",
+      "col": {
+        "date": "ቀን",
+        "amount": "መጠን",
+        "method": "ዓይነት",
+        "note": "ማስታወሻ"
+      }
+    },
+    "status": {
+      "paid": "ተከፍሏል",
+      "partial": "በከፊል ተከፍሏል",
+      "pending": "ያልተከፈለ",
+      "cancelled": "ተሰርዟል"
+    },
+    "detail": {
+      "product": "ምርት",
+      "qty": "መጠን",
+      "unitPrice": "ዋጋ",
+      "lineTotal": "ድምር",
+      "total": "ጠቅላላ ድምር",
+      "customer": "ደንበኛ",
+      "notes": "ማስታወሻ"
+    },
+    "filter": {
+      "today": "ዛሬ",
+      "week": "ይህ ሳምንት",
+      "month": "ይህ ወር",
+      "all": "ሁሉም"
+    },
+    "titleService": "ሽያጮች",
+    "emptyService": {
+      "title": "ምንም ሽያጭ አልተመዘገበም",
+      "desc": "ለመጀመር የመጀመሪያ ሽያጭዎን ይመዝግቡ።"
+    },
+    "markPaid": "እንደ ተከፈለ ምልክት አድርግ",
+    "markedPaid": "ሽያጭ እንደ ተከፈለ ተምልክቷል",
+    "recordPayment": "ክፍያ ምዝግብ",
+    "paymentRecorded": "ክፍያ ተመዝግቧል",
+    "viewFullReport": "ሙሉ ሪፖርት ይመልከቱ",
+    "balanceDue": "ቀሪ ሒሳብ፦ {{amount}}",
+    "amountPaid": "እስካሁን ተከፍሏል፦ {{amount}}",
+    "paymentHistory": "የክፍያ ታሪክ",
+    "noPayments": "እስካሁን ምንም ክፍያ አልተመዘገበም።"
+  },
+  "validation": {
+    "required": "ይህ መስክ አስፈላጊ ነው።",
+    "email": "ትክክለኛ ኢሜይል ያስገቡ።",
+    "nameMin": "ቢያንስ 2 ፊደሎች ያስፈልጋሉ።",
+    "phone": "ትክክለኛ ስልክ ቁጥር ያስገቡ።",
+    "passwordMin": "ቢያንስ 8 ቁምፊዎች ያስፈልጋሉ።",
+    "passwordMatch": "የይለፍ ቃሎቹ አይዛመዱም።"
+  },
+  "common": {
+    "close": "ዝጋ",
+    "cancel": "ሰርዝ",
+    "save": "አስቀምጥ",
+    "confirm": "አረጋግጥ",
+    "delete": "ሰርዝ",
+    "loading": "እየተጫነ ነው…",
+    "openDialog": "ሳጥን ክፈት",
+    "showNotification": "ማሳወቂያ",
+    "selectPrompt": "ይምረጡ…",
+    "name": "ስም",
+    "amount": "መጠን",
+    "status": "ሁኔታ",
+    "date": "ቀን",
+    "back": "ተመለስ",
+    "optional": "አማራጭ",
+    "refresh": "አድስ"
+  },
+  "status": {
+    "paid": "ተከፍሏል",
+    "pending": "ይጠበቃል",
+    "overdue": "ጊዜው አልፏል",
+    "draft": "ረቂቅ"
+  },
+  "empty": {
+    "title": "ምንም የለም",
+    "desc": "ሲጨምሩ እዚህ ይታያሉ።"
+  },
+  "notification": {
+    "saved": {
+      "title": "ተቀምጧል",
+      "desc": "ለውጦቹ ተቀምጠዋል።"
+    },
+    "error": {
+      "title": "ስህተት ተፈጥሯል",
+      "desc": "እንደገና ይሞክሩ።"
+    }
+  },
+  "overview": {
+    "period": {
+      "today": "ዛሬ",
+      "week": "ባለፉት 7 ቀናት",
+      "month": "በዚህ ወር"
+    },
+    "metric": {
+      "revenue": "ገቢ",
+      "expenses": "ወጪ",
+      "cogs": "የምርት ወጪ",
+      "grossProfit": "ጠቅላላ ትርፍ",
+      "netProfit": "የተጣራ ትርፍ",
+      "netLoss": "ኪሳራ",
+      "pending": "ያልተከፈለ ሒሳብ",
+      "pendingSub": "እስካሁን ያልተቀበለ",
+      "unknown": "—",
+      "partial": "ከፊል መረጃ"
+    },
+    "cogsIncompleteNote": "ለአንዳንድ ምርቶች የምርት ወጪ አልተመዘገበም። የትርፍ ስሌቱ ወጪ ለሚታወቁ ምርቶች ብቻ ነው።",
+    "chart": {
+      "revenueVsExpenses": "ገቢ እና ወጪ",
+      "expenseBreakdown": "ወጪ በምድብ"
+    },
+    "recentSales": "የቅርብ ጊዜ ሽያጮች",
+    "recentExpenses": "የቅርብ ጊዜ ወጪዎች",
+    "viewAll": "ሁሉንም ይመልከቱ",
+    "noSales": "በዚህ ወቅት ሽያጭ የለም።",
+    "noExpenses": "በዚህ ወቅት ወጪ የለም።"
+  },
+  "expenses": {
+    "title": "ወጪዎች",
+    "subtitle": "የንግድ ወጪዎቻቸውን ይከታተሉ።",
+    "count": "{{count}} ወጪ",
+    "count_other": "{{count}} ወጪዎች",
+    "filteredCount": "{{count}} ከ{{total}} ወጪዎች",
+    "addExpense": "ወጪ ጨምር",
+    "quick": {
+      "pickCategory": "ለምን አወጡ?",
+      "recordedAt": "የተመዘገበበት ሰዓት፦",
+      "note": "ማስታወሻ",
+      "noteHelper": "አማራጭ — ለምሳሌ 'ለአበበ ተከፈለ'",
+      "notePlaceholder": "ማስታወሻ ጨምር…",
+      "add": "ወጪ ጨምር"
+    },
+    "empty": {
+      "title": "ወጪ አልተጨመረም",
+      "desc": "የመጀመሪያ ወጪዎን ያክሉ።",
+      "noResults": "ምንም ወጪ አልተገኘም",
+      "noResultsDesc": "ፍለጋዎን ያስተካክሉ።"
+    },
+    "col": {
+      "title": "ወጪ",
+      "category": "ምድብ",
+      "date": "ቀን",
+      "amount": "መጠን (ETB)"
+    },
+    "categories": {
+      "rent": "ኪራይ",
+      "utilities": "የአገልግሎት ክፍያዎች",
+      "transport": "ትራንስፖርት",
+      "supplies": "ቁሳቁስ",
+      "salaries": "ደሞዝ",
+      "marketing": "ማስታወቂያ",
+      "maintenance": "ጥገና",
+      "other": "ሌላ",
+      "food_ingredients": "ምግብ እና ጥሬ ዕቃ",
+      "packaging": "ማሸጊያ",
+      "bank_charges": "የባንክ አገልግሎት ክፍያ",
+      "taxes_fees": "ታክስ እና ቀረጥ",
+      "equipment": "መሣሪያ",
+      "owner_withdrawal": "የባለቤት ወጪ"
+    },
+    "filter": {
+      "search": "ወጪዎችን ይፈልጉ…",
+      "category": "ምድብ",
+      "allCategories": "ሁሉም ምድቦች",
+      "from": "ከቀን",
+      "to": "እስከ ቀን"
+    },
+    "form": {
+      "titleAdd": "ወጪ ጨምር",
+      "titleEdit": "ወጪ አርትዕ",
+      "title": "ርዕስ",
+      "amount": "መጠን",
+      "date": "ቀን",
+      "category": "ምድብ",
+      "description": "ማብራሪያ",
+      "descriptionHelper": "አማራጭ ማስታወሻ።",
+      "submitAdd": "ወጪ ጨምር",
+      "submitEdit": "ለውጦችን አስቀምጥ",
+      "errors": {
+        "invalidAmount": "ከዜሮ በላይ የሆነ ትክክለኛ መጠን ያስገቡ።"
+      }
+    },
+    "delete": {
+      "title": "ወጪ ሰርዝ",
+      "desc": "\"{{title}}\" ይሰረዝ? ይህ ተግባር ሊቀለበስ አይችልም።"
+    },
+    "actions": {
+      "edit": "{{title}} አርትዕ",
+      "delete": "{{title}} ሰርዝ"
+    },
+    "notifications": {
+      "added": "ወጪ ታክሏል",
+      "updated": "ወጪ ተስተካክሏል",
+      "deleted": "ወጪ ተሰርዟል"
+    }
+  },
+  "reports": {
+    "title": "ሪፖርቶች",
+    "subtitle": "ሽያጭ፣ ወጪ እና ትርፍዎን ይተንትኑ።",
+    "period": {
+      "custom": "ልዩ ቀን"
+    },
+    "apply": "ፈጽም",
+    "section": {
+      "profitSummary": "የትርፍ ማጠቃለያ",
+      "salesSummary": "የሽያጭ ማጠቃለያ",
+      "dailySales": "ዕለታዊ ሽያጮች",
+      "monthlySales": "ወርሃዊ ሽያጮች",
+      "topProductsByQty": "ምርጥ ምርቶች በብዛት",
+      "topProductsByRevenue": "ምርጥ ምርቶች በገቢ",
+      "expensesByCategory": "ወጪ በምድብ",
+      "monthlyExpenses": "ወርሃዊ ወጪዎች",
+      "dailyServices": "ዕለታዊ አገልግሎቶች",
+      "monthlyServices": "ወርሃዊ አገልግሎቶች",
+      "topServicesByQty": "ምርጥ አገልግሎቶች በብዛት",
+      "topServicesByRevenue": "ምርጥ አገልግሎቶች በገቢ",
+      "incomeBySource": "ገቢ በምንጭ",
+      "dailyIncome": "ዕለታዊ ገቢ",
+      "monthlyIncome": "ወርሃዊ ገቢ"
+    },
+    "sales": {
+      "paidTransactions": "የተከፈሉ ግብይቶች",
+      "pendingTransactions": "ያልተከፈሉ ግብይቶች",
+      "paymentMethod": "የክፍያ ዓይነት",
+      "transactions": "ግብይቶች",
+      "revenue": "ገቢ"
+    },
+    "products": {
+      "units": "ክፍሎች"
+    },
+    "expenses": {
+      "entries": "ሒሳቦች"
+    },
+    "col": {
+      "date": "ቀን",
+      "month": "ወር",
+      "transactions": "ግብይቶች",
+      "revenue": "ገቢ (ETB)",
+      "amount": "መጠን (ETB)"
+    },
+    "empty": {
+      "title": "ለዚህ ወቅት መረጃ የለም",
+      "desc": "ሌላ ቀን ይምረጡ ወይም ሽያጮችን ይመዝግቡ።"
+    },
+    "tab": {
+      "summary": "ማጠቃለያ",
+      "sales": "ሽያጭ",
+      "services": "አገልግሎቶች",
+      "topProducts": "ምርጥ ምርቶች",
+      "topServices": "ምርጥ አገልግሎቶች",
+      "expenses": "ወጪዎች",
+      "income": "ገቢ"
+    },
+    "metric": {
+      "serviceRevenue": "የአገልግሎት ገቢ",
+      "totalIncome": "ጠቅላላ ገቢ"
+    },
+    "services": {
+      "totalRecorded": "ጠቅላላ የተመዘገቡ አገልግሎቶች"
+    }
+  },
+  "profileMenu": {
+    "openMenu": "የመለያ ምናሌ",
+    "editProfile": "መለያ አርትዕ",
+    "editBusiness": "የንግድ መረጃ አርትዕ",
+    "settings": "ቅንብሮች",
+    "signOut": "ውጣ",
+    "switchAccount": "ወደ ሌላ መለያ ቀይር",
+    "switchStaff": "ሠራተኛ ቀይር",
+    "staffActive": "ንቁ፦ {{name}}",
+    "subscription": "ደንበኝነት እና ክፍያ",
+    "advanced": "የላቀ",
+    "staff": "ሠራተኞች",
+    "myBusinesses": "ንግዶቼ",
+    "addBusiness": "ሌላ ንግድ ጨምር"
+  },
+  "footer": {
+    "tagline": "ለኢትዮጵያ ንግዶች የተሠራ ቀላል የቢዝነስ አስተዳደር ሥርዓት።",
+    "product": "ምርት",
+    "legal": "ሕጋዊ",
+    "support": "ድጋፍ",
+    "getStarted": "ጀምር",
+    "signIn": "ይግቡ",
+    "privacy": "የግለኝነት ፖሊሲ",
+    "terms": "የአገልግሎት ውሎች",
+    "contact": "ያናግሩን",
+    "helpSupport": "እርዳታ እና ድጋፍ",
+    "copyright": "© {{year}} MELA። ሁሉም መብቶች የተጠበቁ ናቸው።"
+  },
+  "legal": {
+    "privacy": {
+      "title": "የግለኝነት ፖሊሲ",
+      "updated": "የተዘመነበት ቀን፦ ህዳር 2026"
+    },
+    "terms": {
+      "title": "የአገልግሎት ውሎች",
+      "updated": "የተዘመነበት ቀን፦ ህዳር 2026"
+    },
+    "contact": {
+      "title": "ያናግሩን",
+      "subtitle": "ለመርዳት ዝግጁ ነን።",
+      "email": "ኢሜይል",
+      "hours": "የሥራ ሰዓት",
+      "hoursValue": "ሰኞ – ዓርብ፣ ከጥዋቱ 3 ሰዓት – ከሰዓቱ 12 ሰዓት (UTC+3)",
+      "address": "አድራሻ",
+      "addressValue": "MELA Business Software፣ አዲስ አበባ፣ ኢትዮጵያ"
+    }
+  },
+  "contacts": {
+    "searchPlaceholder": "በስም ወይም ስልክ ቁጥር ይፈልጉ…",
+    "noResults": "ምንም አልተገኘም",
+    "noResultsDesc": "ሌላ ስም ወይም ስልክ ቁጥር ይሞክሩ።",
+    "delete": {
+      "title": "ያጥፉ",
+      "desc": "\"{{name}}\" ይጠፋ? ይህ ተግባር ሊቀለበስ አይችልም።"
+    },
+    "actions": {
+      "edit": "{{name}} አርትዕ",
+      "delete": "{{name}} ሰርዝ"
+    },
+    "form": {
+      "name": "ስም",
+      "phone": "ስልክ ቁጥር",
+      "phoneHelper": "የሀገር ኮድ ያካትቱ። ለምሳሌ +251…",
+      "email": "ኢሜይል",
+      "address": "አድራሻ",
+      "notes": "ማስታወሻ",
+      "notesHelper": "አማራጭ ነው።",
+      "submitAdd": "ጨምር",
+      "submitEdit": "ለውጦችን አስቀምጥ"
+    }
+  },
+  "customers": {
+    "title": "ደንበኞች",
+    "subtitle": "የደንበኞችን ዝርዝር ያስተዳድሩ።",
+    "count": "{{count}} ደንበኛ",
+    "count_other": "{{count}} ደንበኞች",
+    "add": "ደንበኛ ጨምር",
+    "empty": {
+      "title": "ደንበኛ አልተጨመረም",
+      "desc": "የመጀመሪያ ደንበኛዎን ያክሉ።"
+    },
+    "form": {
+      "titleAdd": "ደንበኛ ጨምር",
+      "titleEdit": "ደንበኛ አርትዕ",
+      "titleAddClient": "ደንበኛ ጨምር",
+      "titleEditClient": "ደንበኛ አርትዕ"
+    },
+    "notifications": {
+      "added": "ደንበኛ ታክሏል",
+      "updated": "ደንበኛ ተስተካክሏል",
+      "deleted": "ደንበኛ ተሰርዟል",
+      "addedClient": "ደንበኛ ታክሏል",
+      "updatedClient": "ደንበኛ ተዘምኗል",
+      "deletedClient": "ደንበኛ ተሰርዟል"
+    },
+    "titleClients": "ደንበኞች",
+    "addClient": "ደንበኛ ጨምር",
+    "countClient": "{{count}} ደንበኛ",
+    "countClient_other": "{{count}} ደንበኞች",
+    "emptyClient": {
+      "title": "ደንበኛ አልተጨመረም",
+      "desc": "ለመጀመር የመጀመሪያ ደንበኛዎን ያክሉ።"
+    },
+    "historyTitle": "የግዢ ታሪክ",
+    "historyTitleService": "የአገልግሎት ታሪክ",
+    "viewHistory": "የ{{name}} ታሪክ",
+    "noHistory": "እስካሁን ምንም ግብይት የለም።",
+    "pendingBalance": "{{amount}} ሒሳብ አለ",
+    "outstanding": {
+      "totalLabel": "ጠቅላላ ያልተከፈለ ሒሳብ",
+      "owesYou": "{{count}} ደንበኛ ሒሳብ አለበት",
+      "owesYou_other": "{{count}} ደንበኞች ሒሳብ አለባቸው",
+      "filterOwed": "ሒሳብ ያለባቸው ደንበኞችን ብቻ አሳይ"
+    }
+  },
+  "suppliers": {
+    "title": "አቅራቢዎች",
+    "subtitle": "የአቅራቢዎችን ዝርዝር ያስተዳድሩ።",
+    "count": "{{count}} አቅራቢ",
+    "count_other": "{{count}} አቅራቢዎች",
+    "add": "አቅራቢ ጨምር",
+    "outstanding": {
+      "totalLabel": "ለአቅራቢዎች ጠቅላላ ዕዳ",
+      "owesCount": "{{count}} አቅራቢ ሒሳብ ይጠብቃል",
+      "owesCount_other": "{{count}} አቅራቢዎች ሒሳብ ይጠብቃሉ",
+      "filterOwed": "ሒሳብ ያለባቸው አቅራቢዎችን ብቻ አሳይ",
+      "balance": "ቀሪ {{amount}}"
+    },
+    "empty": {
+      "title": "አቅራቢ አልተጨመረም",
+      "desc": "የመጀመሪያ አቅራቢዎን ያክሉ።"
+    },
+    "form": {
+      "titleAdd": "አቅራቢ ጨምር",
+      "titleEdit": "አቅራቢ አርትዕ"
+    },
+    "notifications": {
+      "added": "አቅራቢ ታክሏል",
+      "updated": "አቅራቢ ተስተካክሏል",
+      "deleted": "አቅራቢ ተሰርዟል"
+    }
+  },
+  "inventory": {
+    "title": "የዕቃ ታሪክ",
+    "subtitle": "ሁሉም የዕቃ እንቅስቃሴዎቸን ይከታተሉ።",
+    "count": "{{count}} ከ{{total}} እንቅስቃሴዎች",
+    "empty": {
+      "title": "የዕቃ እንቅስቃሴ የለም",
+      "desc": "ሽያጭ ሲፈጽሙ ወይም ዕቃ ሲያስተካክሉ ራሱ ይመዘገባል።"
+    },
+    "col": {
+      "product": "ምርት",
+      "type": "ዓይነት",
+      "change": "ለውጥ",
+      "before": "በፊት",
+      "after": "በኋላ",
+      "reason": "ምክንያት",
+      "date": "ቀን"
+    },
+    "movementType": {
+      "purchase": "ግዢ",
+      "sale": "ሽያጭ",
+      "adjustment": "ማስተካከያ",
+      "return": "መመለሻ",
+      "damaged": "ጉዳት"
+    },
+    "filter": {
+      "allProducts": "ሁሉም ምርቶች",
+      "allTypes": "ሁሉም ዓይነቶች",
+      "product": "በምርት ይጣሩ",
+      "type": "በዓይነት ይጣሩ"
+    },
+    "adjust": {
+      "title": "ዕቃ አስተካክል",
+      "ariaLabel": "የ{{name}} ዕቃ አስተካክል",
+      "type": "የማስተካከያ ዓይነት",
+      "currentStock": "አሁን ያለ ዕቃ",
+      "quantity": "መጠን",
+      "quantityHelper": "የሚጨምሩ ወይም የሚቀንሱ መጠን ያስገቡ።",
+      "preview": "ከማስተካከያ በኋላ ያለ ዕቃ፦",
+      "reason": "ምክንያት",
+      "reasonHelper": "አማራጭ ማስታወሻ።",
+      "confirm": "ለውጥ አስቀምጥ",
+      "success": "ዕቃ ተስተካክሏል",
+      "invalidQty": "ከዜሮ በላይ ትክክለኛ መጠን ያስገቡ።",
+      "negativeStock": "በቂ ዕቃ የለም። ያለ፦ {{available}}"
+    },
+    "alerts": {
+      "title": "የዕቃ ማስጠንቀቂያዎች",
+      "outOfStock": "ዕቃ አልቋል",
+      "lowStock": "ዕቃ እያነሰ ነው",
+      "healthy": "ዕቃ በቂ ነው",
+      "col": {
+        "product": "ምርት",
+        "stock": "አሁን ያለ ዕቃ",
+        "threshold": "ወሰን",
+        "shortage": "ጉድለት",
+        "suggested": "የሚጠቆም ትዕዛዝ"
+      }
+    },
+    "restock": {
+      "button": "ዕቃ ሙላ",
+      "title": "ፈጣን ቀቤ",
+      "currentStock": "አሁን ያለ ዕቃ፦",
+      "quantity": "የሚቀበለው መጠን",
+      "unitCost": "የምርት ወጪ",
+      "confirm": "ዕቃ ቀበል",
+      "success": "ዕቃ ተሞልቷል",
+      "defaultNote": "ቀቤ: {{name}}"
+    }
+  },
+  "purchases": {
+    "title": "ግዢዎች",
+    "subtitle": "ከአቅራቢዎች ዕቃ ይቀበሉ።",
+    "count": "{{count}} ግዢ",
+    "count_other": "{{count}} ግዢዎች",
+    "receive": "ዕቃ ቀበል",
+    "empty": {
+      "title": "ምንም ግዢ አልተመዘገበም",
+      "desc": "ዕቃ ለመቀበልና ወጪ ለመከታተል ግዢ ይመዝግቡ።"
+    },
+    "col": {
+      "date": "ቀን",
+      "supplier": "አቅራቢ",
+      "notes": "ማስታወሻ",
+      "total": "ጠቅላላ ወጪ"
+    },
+    "form": {
+      "title": "ዕቃ ቀበል",
+      "supplier": "አቅራቢ",
+      "noSupplier": "አቅራቢ የለም (ቀጥታ ግዢ)",
+      "date": "የግዢ ቀን",
+      "items": "የተቀቡ ምርቶች",
+      "product": "ምርት",
+      "selectProduct": "ምርት ይምረጡ…",
+      "qty": "መጠን",
+      "qtyPlaceholder": "መጠን",
+      "unitCost": "የምርት ወጪ",
+      "costPlaceholder": "ወጪ",
+      "addLine": "ሌላ ምርት ጨምር",
+      "notes": "ማስታወሻ",
+      "total": "ጠቅላላ ወጪ",
+      "submit": "ቀበል እና ዕቃ አዘምን",
+      "errors": {
+        "selectProduct": "ለእያንዳንዱ ረድፍ ምርት ይምረጡ።",
+        "invalidQty": "ከዜሮ በላይ ትክክለኛ መጠን ያስገቡ።",
+        "invalidCost": "ትክክለኛ ወጪ ያስገቡ (0 ወይም ከዚያ በላይ)።",
+        "duplicateProduct": "ተመሳሳይ ምርት ሁለት ጊዜ ተጠቅሟል። መጠኖቹን ጥምሩ።"
+      }
+    },
+    "detail": {
+      "title": "ግዢ",
+      "product": "ምርት",
+      "qty": "መጠን",
+      "unitCost": "የምርት ወጪ",
+      "lineTotal": "ድምር",
+      "total": "ጠቅላላ"
+    },
+    "notifications": {
+      "received": "ዕቃ ተቀብሏል እና ክምችት ተዘምኗል"
+    },
+    "paymentStatus": {
+      "unpaid": "ያልተከፈለ",
+      "partial": "በከፊል ተከፍሏል",
+      "paid": "ተከፍሏል"
+    },
+    "outstanding": {
+      "totalLabel": "ለአቅራቢዎች ጠቅላላ ዕዳ",
+      "owesCount": "{{count}} አቅራቢ ሒሳብ ይጠብቃል",
+      "owesCount_other": "{{count}} አቅራቢዎች ሒሳብ ይጠብቃሉ",
+      "filterOwed": "ሒሳብ ያለባቸው አቅራቢዎችን ብቻ አሳይ",
+      "balance": "ቀሪ፦ {{amount}}"
+    },
+    "payment": {
+      "dialogTitle": "ክፍያ ይመዝግቡ",
+      "amount": "መጠን",
+      "method": "የክፍያ ዓይነት",
+      "date": "የክፍያ ቀን",
+      "note": "ማስታወሻ",
+      "noteHelper": "አማራጭ።",
+      "submit": "ክፍያ ምዝግብ",
+      "success": "ክፍያ ተመዝግቧል",
+      "balanceDue": "ቀሪ ሒሳብ፦ {{amount}}",
+      "paidFull": "ሙሉ ተከፍሏል",
+      "historyTitle": "የክፍያ ታሪክ",
+      "noHistory": "እስካሁን ምንም ክፍያ አልተመዘገበም።",
+      "overpay": "የገቡት መጠን ቀሪ ሒሳቡን ያልፋል።",
+      "col": {
+        "date": "ቀን",
+        "amount": "መጠን",
+        "method": "ዓይነት",
+        "note": "ማስታወሻ"
+      }
+    }
+  },
+  "home": {
+    "todaySales": "የዛሬ ሽያጭ",
+    "todayIncome": "የዛሬ ገቢ",
+    "todayExpenses": "የዛሬ ወጪ",
+    "profit": "ግምታዊ ትርፍ",
+    "netProfitHint": "ገቢ ሲቀነስ የምርት ወጪ እና የሥራ ወጪ",
+    "newSale": "አዲስ ሽያጭ",
+    "quickExpense": "ወጪ ጨምር",
+    "quickSales": "የሽያጭ ታሪክ",
+    "quickReport": "ሪፖርቶች",
+    "quickSuppliers": "አቅራቢዎች",
+    "quickReceiveStock": "ዕቃ ቀበል",
+    "pendingBanner": "{{amount}} ያልተከፈለ ሒሳብ አለ",
+    "cogsMissingTitle": "አንዳንድ ምርቶች የምርት ወጪ የላቸውም",
+    "cogsMissingDesc": "የትርፍ ስሌት ሙሉ አይደለም። ትክክለኛ ትርፍ ለማወቅ ምርቶቹ ላይ ወጪ ያስገቡ።",
+    "lowStockBanner": "{{count}} ምርት ዕቃ አነሰ",
+    "moreDetails": "ዝርዝር ትንታኔ ለማየት",
+    "viewFullReport": "ሙሉ ሪፖርት ይመልከቱ",
+    "recentServices": "የቅርብ ጊዜ ሽያጮች",
+    "newServiceSale": "ሽያጭ ይመዝግቡ",
+    "quickActions": "ፈጣን እርምጃዎች",
+    "otherOptions": "ሌሎች አማራጮች",
+    "inventorySection": "የዕቃ ዋጋ",
+    "inventoryCostValue": "የዕቃ ወጪ ዋጋ",
+    "inventoryCostHint": "አሁን ያለ ዕቃ × የመጨረሻ ግዢ ወጪ",
+    "inventoryRetailValue": "ሊሸጥ የሚችለው ዋጋ",
+    "inventoryRetailHint": "አሁን ያለ ዕቃ × አሁን ያለ የሽያጭ ዋጋ",
+    "inventoryPartial": "አንዳንድ ምርቶች ወጪ ዋጋ የላቸውም",
+    "receivablesSection": "ተቀቢ / ተከፋይ",
+    "customersOwe": "ደንበኞች ሒሳብ አለባቸው",
+    "customersOweHint": "ጠቅላላ ያልተከፈለ የደንበኛ ሒሳብ",
+    "youOweSuppliers": "ለአቅራቢዎች ዕዳ አለ",
+    "youOweSuppliersHint": "ጠቅላላ ያልተከፈለ የአቅራቢ ሒሳብ",
+    "noneOutstanding": "ምንም ያልተከፈለ የለም",
+    "pendingRevenue": "በመጠባበቅ ላይ ያሉ ክፍያዎች",
+    "pendingRevenueHint": "የተመዘገቡ ሽያጮች ግን ክፍያ ያልተሰበሰበ",
+    "expiredBanner": "{{count}} ምርት ጊዜው አልፏል — ያስወግዱ ወይም ያዘምኑ",
+    "expiringBanner": "{{count}} ምርት ሊያልቅ ነው",
+    "grossProfitHint": "ወጪ ሲቀነስ ጠቅላላ ትርፍ (ያለ ሥራ ወጪ)",
+    "todaySummary": "ዛሬ: {{sales}} ገቢ · {{expenses}} ወጪ",
+    "personalSummary": "ገቢ: {{income}} · ወጪ: {{expenses}}",
+    "addIncome": "ገቢ ጨምር",
+    "addExpense": "ወጪ ጨምር",
+    "closingIn": "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
+  },
+  "stock": {
+    "title": "ክምችት",
+    "subtitle": "ምርቶቻቸውን እና ዕቃ ደረጃዎቸን ያስተዳድሩ።",
+    "products": "ምርቶች",
+    "search": "ምርቶችን ይፈልጉ…",
+    "showAll": "ሁሉንም አሳይ",
+    "viewHistory": "የዕቃ ታሪክ",
+    "viewPurchases": "የግዢ ታሪክ",
+    "manageProducts": "ምርቶቸን ለማስተካከል?",
+    "manageProductsLink": "ምርቶችን ያስተዳድሩ",
+    "manageSuppliers": "አቅራቢዎችን ያስተዳድሩ →",
+    "addService": "አገልግሎት ጨምር",
+    "emptyServices": "አገልግሎት አልተጨመረም",
+    "editServicePrices": "የአገልግሎት ዝርዝር ለማስተካከል?",
+    "select": "ምረጥ",
+    "selectAll": "ሁሉንም ምረጥ",
+    "deselectAll": "ምርጫ አጥፋ",
+    "selected": "ተምርጧል",
+    "duplicate": "ቅዳ",
+    "moveUp": "ወደ ላይ ውሰድ",
+    "moveDown": "ወደ ታች ውሰድ",
+    "reorder": "ቅደም ቅርጽ ቀይር",
+    "moveUpDown": "ወደ ላይ / ወደ ታች",
+    "copyOf": "{{name}} (ቅጂ)",
+    "noTracking": "ክምችት አይከታተልም",
+    "loadPresets": "ቅድሚያ አገልግሎቶችን ጫን",
+    "reseedDone": "{{count}} አዲስ አገልግሎቶች ተጨምረዋል",
+    "reseedUpToDate": "ሁሉም ቅድሚያ አገልግሎቶች አሉ",
+    "convertToService": "ወደ አገልግሎቶች ቀይር",
+    "convertToProduct": "ወደ ምርቶች ቀይር",
+    "currentlyService": "ይህ አገልግሎት ነው",
+    "currentlyProduct": "ይህ ምርት ነው",
+    "convertedToService": "\"{{name}}\" ወደ አገልግሎቶች ተዛወረ",
+    "convertedToProduct": "\"{{name}}\" ወደ ምርቶች ተዛወረ"
+  },
+  "advanced": {
+    "title": "የላቀ መሳሪያዎች"
+  },
+  "more": {
+    "title": "ተጨማሪ",
+    "settings": "የመለያ ቅንብሮች",
+    "desc": {
+      "purchases": "ከአቅራቢዎች ዕቃ ይቀበሉ",
+      "customers": "የደንበኞችን ዝርዝር ያስተዳድሩ",
+      "suppliers": "የአቅራቢዎችን ዝርዝር ያስተዳድሩ",
+      "inventory": "ሁሉም የዕቃ እንቅስቃሴ",
+      "reports": "ዝርዝር የፋይናንስ ሪፖርቶች",
+      "products": "ምርቶቸን እና ዋጋዎቸን አርትዕ",
+      "settings": "የመለያ እና ንግድ ቅንብሮች",
+      "clients": "የደንበኞቸን ዝርዝር ያስተዳድሩ",
+      "stock": "ዕቃ ደረጃዎቸን ይመልከቱ እና ያስተካክሉ",
+      "staff": "ሠራተኞቸን እና ፈቃዶቻቸውን ያስተዳድሩ",
+      "clientsService": "የደንበኞቸን ዝርዝር ያስተዳድሩ"
+    }
+  },
+  "sync": {
+    "online": "ኢንተርኔት አለ",
+    "offline": "ከኢንተርኔት ተቋርጧል",
+    "syncing": "እየተመሳሰለ ነው…",
+    "pending": "{{count}} በመጠበቅ ላይ",
+    "failed": "{{count}} አልተሳካም",
+    "retryLabel": "እንደገና ሞክር",
+    "pendingLabel": "{{count}} ያልተላኩ ግብይቶች",
+    "savedOffline": "ያለ ኢንተርኔት ተቀምጧል",
+    "savedOfflineDesc": "ኢንተርኔት ሲገኝ ራሱ ይምሳሰላል።"
+  },
+  "tour": {
+    "label": "ጉብኝት · {{current}} ከ {{total}}",
+    "ariaLabel": "የመተግበሪያ ጉብኝት",
+    "skip": "ጉብኝቱን ዝለል",
+    "next": "ቀጥል",
+    "finish": "ጀምር",
+    "goTo": "ደረጃ",
+    "retake": "ጉብኝቱን እንደገና ጀምር",
+    "steps": {
+      "home": {
+        "title": "የዕለት ዳሽቦርድ",
+        "body": "MELA ሲከፍቱ የዛሬን ሽያጭ፣ ወጪ እና ትርፍ ወዲያው ያያሉ። ማንኛውን ካርድ ጠቅ ያድርጉ ለዝርዝር።"
+      },
+      "pos": {
+        "title": "ሽያጭ ይመዝግቡ",
+        "body": "ትልቁን አረንጓዴ ቁልፍ ጠቅ አድርገው ሽያጩን ይጀምሩ። ምርቶቹን ወይም አገልግሎቶቹን ይምረጡ፣ የክፍያ ዓይነት ይምረጡ፣ ያረጋግጡ — ቅጽበታዊ ነው።"
+      },
+      "sales": {
+        "title": "የሽያጭ ታሪክ",
+        "body": "ሁሉም ሽያጮች እዚህ ይቀመጣሉ። ሁኔታ (ተከፍሏል፣ ከፊል፣ ያልተከፈለ) ማየት፣ ብድር ሽያጭ ላይ ክፍያ መቀበል እና ማጣሪያ ማድረግ ይችላሉ።"
+      },
+      "expenses": {
+        "title": "ወጪ ይከታተሉ",
+        "body": "ኪራይ፣ ደሞዝ፣ ቁሳቁስ እና ሌሎች ወጪዎቹን ይዘርዝሩ። MELA ሁሉንም ተጠቅሞ ትክክለኛ ትርፍ ያሰላል።"
+      },
+      "products": {
+        "title": "ምርቶች እና አገልግሎቶች",
+        "body": "የሚሸጡትን ነገር እዚህ ያስገቡ። ሱቅ ከሆነ፦ ዋጋ፣ ወጪ እና ክምችት። አገልግሎት ከሆነ፦ ስም እና ዋጋ ብቻ። ዕቃ ሲቀንስ MELA ያሳውቅዎታል።"
+      },
+      "customers": {
+        "title": "ደንበኞች እና ደንበኛ",
+        "body": "ደንበኞቻቸውን ያስቀምጡ ሽያጮቻቸውን ለመከታተል። ብድር ካለ ሒሳቡ እዚህ እና ዳሽቦርዱ ላይ ይታያል።"
+      },
+      "reports": {
+        "title": "ሪፖርቶች",
+        "body": "ለማንኛውም ቀን ወይም ወር ገቢ፣ ወጪ፣ ትርፍ እና ምርጥ ምርቶችን ይመልከቱ። ንግድዎ እንዴት እንደሚሄድ ለመረዳት ጠቃሚ ነው።"
+      },
+      "done": {
+        "title": "ዝግጁ ነዎት!",
+        "body": "ምርቶቹን ወይም አገልግሎቶቹን በማስገባት ይጀምሩ፤ ከዚያ የመጀመሪያ ሽያጭዎን ይመዝግቡ። ጥያቄ ካለ ማንኛውም ማያ ላይ ያለውን (?) ምልክት ጠቅ ያድርጉ።"
+      }
+    }
+  },
+  "businessTypes": {
+    "retail": "ሱቅ",
+    "retail_desc": "ግሮሰሪ፣ ልብስ፣ ኤሌክትሮኒክስ፣ ኮስሞቲክስ፣ ባልቲና ያሉ ሱቆች",
+    "cosmetics": "ኮስሞቲክስ",
+    "cosmetics_desc": "የቆዳ እንክብካቤ፣ ሜካፕ፣ ውበት",
+    "fnb": "ምግብ እና መጠጥ",
+    "fnb_desc": "ሬስቶራንት፣ ካፌ፣ ዳቦ ቤቶች፣ ጭማቂ ቤቶች እና ምግብ",
+    "fastfood": "ፈጣን ምግብ / ሬስቶራንት",
+    "fastfood_desc": "ምርኮ ምግብ፣ ቴክ አዌይ",
+    "bakery": "ዳቦ ቤት / ፓስትሪ",
+    "bakery_desc": "ዳቦ፣ ፓስትሪ፣ ኬክ",
+    "service": "አገልግሎት",
+    "service_desc": "ጥገና፣ ሙያዊ አገልግሎቶች",
+    "salon": "የውበት ሳሎን እና ስፓ",
+    "salon_desc": "ፀጉር፣ ጥፍር፣ ማሳጅ፣ ስፓ እና የቆዳ ሕክምና",
+    "salon_mens": "የወንዶች ፀጉር ቤት",
+    "salon_mens_desc": "ፀጉር ቁርጥ፣ ጢም፣ ሽፋሽፍት እና ጸዳኝ",
+    "salon_womens": "የሴቶች የውበት ሳሎን",
+    "salon_womens_desc": "ፀጉር፣ ጥፍር፣ ቆዳ፣ ሜካፕ እና ውበት",
+    "spa": "ስፓ እና ዌልነስ ማዕከል",
+    "spa_desc": "ማሳጅ፣ የሰውነት ሕክምና፣ ትፍስት እና ዕረፍት",
+    "baltina": "ባልቲና / ቅመም ቤት",
+    "baltina_desc": "በርበሬ፣ ሽሮ፣ ሚጥሚጣ እና ዱቄቶች",
+    "personal": "ግል",
+    "personal_desc": "ገቢ፣ ወጪ እና በጀት ይከታተሉ",
+    "newSaleLabel": {
+      "retail": "አዲስ ሽያጭ",
+      "cosmetics": "አዲስ ሽያጭ",
+      "fnb": "አዲስ ትዕዛዝ",
+      "fastfood": "አዲስ ትዕዛዝ",
+      "bakery": "አዲስ ሽያጭ",
+      "service": "አገልግሎት ምዝግብ",
+      "salon": "አገልግሎት ምዝግብ",
+      "salon_mens": "አገልግሎት ምዝግብ",
+      "salon_womens": "አገልግሎት ምዝግብ",
+      "spa": "አገልግሎት ምዝግብ",
+      "baltina": "አዲስ ሽያጭ",
+      "personal": "አዲስ ሽያጭ"
+    },
+    "posCartLabel": {
+      "retail": "ሸቅላ",
+      "cosmetics": "ሸቅላ",
+      "fnb": "ትዕዛዝ",
+      "fastfood": "ትዕዛዝ",
+      "bakery": "ሸቅላ",
+      "service": "የተመረጡ",
+      "salon": "የተመረጡ",
+      "salon_mens": "የተመረጡ",
+      "salon_womens": "የተመረጡ",
+      "spa": "የተመረጡ",
+      "baltina": "ሸቅላ",
+      "personal": "ሸቅላ"
+    },
+    "posSearchPlaceholder": {
+      "retail": "ምርቶችን ይፈልጉ…",
+      "cosmetics": "ምርቶችን ይፈልጉ…",
+      "fnb": "ምናሌ ይፈልጉ…",
+      "fastfood": "ምናሌ ይፈልጉ…",
+      "bakery": "ምርቶችን ይፈልጉ…",
+      "service": "አገልግሎቶችን ይፈልጉ…",
+      "salon": "አገልግሎቶችን ይፈልጉ…",
+      "salon_mens": "አገልግሎቶችን ይፈልጉ…",
+      "salon_womens": "አገልግሎቶችን ይፈልጉ…",
+      "spa": "አገልግሎቶችን ይፈልጉ…",
+      "baltina": "ምርቶችን ይፈልጉ…",
+      "personal": "ምርቶችን ይፈልጉ…"
+    },
+    "stockPageTitle": {
+      "retail": "ምርቶችና ክምችት",
+      "cosmetics": "ምርቶችና ክምችት",
+      "fnb": "ምናሌ",
+      "fastfood": "ምናሌ",
+      "bakery": "የጋገራ ምርቶች",
+      "service": "አገልግሎቶች",
+      "salon": "አገልግሎቶች እና ዋጋ",
+      "salon_mens": "አገልግሎቶች እና ዋጋ",
+      "salon_womens": "አገልግሎቶች እና ዋጋ",
+      "spa": "አገልግሎቶች እና ዋጋ",
+      "baltina": "ምርቶችና ክምችት",
+      "personal": "ምርቶች"
+    },
+    "stockLabel": {
+      "retail": "ምርቶች",
+      "cosmetics": "ምርቶች",
+      "fnb": "የምናሌ ዕቃዎች",
+      "fastfood": "የምናሌ ዕቃዎች",
+      "bakery": "የጋገራ ምርቶች",
+      "service": "አገልግሎቶች",
+      "salon": "አገልግሎቶች",
+      "salon_mens": "አገልግሎቶች",
+      "salon_womens": "አገልግሎቶች",
+      "spa": "አገልግሎቶች",
+      "baltina": "ምርቶች",
+      "personal": "ምርቶች"
+    },
+    "stockEmptyDesc": {
+      "retail": "ምርቶች ጨምሩ።",
+      "cosmetics": "የውበት ምርቶች ጨምሩ።",
+      "fnb": "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
+      "fastfood": "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
+      "bakery": "ምርቶችዎን ያስገቡ።",
+      "service": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+      "salon": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+      "salon_mens": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+      "salon_womens": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+      "spa": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
+      "baltina": "ምርቶች ጨምሩ።",
+      "personal": "ምርቶች ጨምሩ።"
+    },
+    "customersLabel": {
+      "retail": "ደንበኛ",
+      "cosmetics": "ደንበኛ",
+      "fnb": "ቋሚ ደንበኛ",
+      "fastfood": "ደንበኛ",
+      "bakery": "ደንበኛ",
+      "service": "ደምበኛ",
+      "salon": "ደምበኛ",
+      "salon_mens": "ደምበኛ",
+      "salon_womens": "ደምበኛ",
+      "spa": "ደምበኛ",
+      "baltina": "ደንበኛ",
+      "personal": "አድራሻ"
+    },
+    "subtypes": {
+      "service_repairs": "ጥገናና ኤሌክትሮኒክስ",
+      "service_repairs_desc": "ስልክ፣ ላፕቶፕ፣ ቴሌቪዥን፣ ኤሌክትሪክ እና የቧምቧ ጥገና",
+      "service_creative": "ፈጠራ፣ ዲዛይን እና ማርኬቲንግ",
+      "service_creative_desc": "ግራፊክ ዲዛይን፣ ብራንዲንግ፣ ፎቶግራፊ፣ ቪዲዮ እና ዲጂታል ማርኬቲንግ",
+      "service_architecture": "ሕንፃ ዲዛይን፣ ምህንድስና እና ማጠናቀቂያ",
+      "service_architecture_desc": "ዲዛይን፣ ግንባታ፣ ፍኒሺንግ፣ ፈርኒሺንግ እና ሰርቬይ",
+      "service_furniture": "ካርፔንቴሪ እና እንጨት ሥራ",
+      "service_furniture_desc": "ካቢኔ፣ ሰገነት፣ አልጋ፣ ሶፋ እና ብጁ የቤት እቃ",
+      "service_carwash": "መኪና ማጠቢያ እና ካር ሰርቪስ",
+      "service_carwash_desc": "ካር ዋሽ፣ ቫኩም፣ ፖሊሽ እና ዲቴይሊንግ",
+      "service_laundry": "ልብስ ማጠቢያ እና ደራይ ክሊኒንግ",
+      "service_laundry_desc": "ማጠብ፣ ማስተካከል፣ ደራይ ክሊን እና ማድረስ",
+      "service_tailoring": "አልባሳት እና ልብስ ስፌት",
+      "service_tailoring_desc": "ብጁ ልብስ፣ ዩኒፎርም፣ ማሻሻያ እና ጥልፍ",
+      "service_general": "ሌሎች አገልግሎቶች",
+      "service_general_desc": "ምክር፣ ማድረሻ፣ ጽዳት እና ሌሎች",
+      "fnb_coffeehouse": "ቡናቤት (ጀበና ቤት)",
+      "fnb_coffeehouse_desc": "ጀበና ቡና፣ ማኪያቶ እና ኤስፕሬሶ",
+      "fnb_cafe": "ካፌ እና መጠጦች",
+      "fnb_cafe_desc": "ሙሉ ካፌ — ጭማቂ፣ ስሙዚ፣ ቀላል ምግብ እና መጠጦች",
+      "fnb_bakery": "ዳቦ ቤት / ፓስትሪ",
+      "fnb_bakery_desc": "ዳቦ፣ ፓስትሪ፣ ኬክ እና እንጀራ",
+      "retail_grocery": "ግሮሰሪ እና መጠጥ መሸጫ",
+      "retail_grocery_desc": "ምግብ፣ ቢራ፣ ወይን፣ ዊስኪ፣ አልኮሆሎች እና የቤት ቁሳቁስ",
+      "retail_stationery": "ቴምብር እና ቢሮ ቁሳቁስ",
+      "retail_stationery_desc": "ደብተር፣ ብዕር፣ ወረቀት፣ ማተሚያ እና ቢሮ ቁሳቁስ",
+      "retail_electronics": "ኤሌክትሮኒክስ እና ቁሳቁስ",
+      "retail_electronics_desc": "የስልክ ቁሳቁስ፣ ሽቦዎች፣ ባትሪ፣ ኤርፎን እና ትናንሽ ኤሌክትሮኒክስ",
+      "retail_clothing": "ልብስ እና ፋሽን",
+      "retail_clothing_desc": "የወንድ፣ የሴት እና የሕፃናት ልብስ፣ ጫማ እና ቁሳቁስ",
+      "retail_hardware": "ሃርድዌር እና የሕንፃ ቁሳቁስ",
+      "retail_hardware_desc": "መሳሪያዎች፣ ቀለም፣ ቧምቧ፣ ቀፎ፣ ሲሚንቶ",
+      "retail_general": "ጥቅላዊ ሸቀጣ ሸቀጥ",
+      "retail_general_desc": "ድብልቅ ምርቶች — አንድ ምድብ ውስጥ የማይወድቅ",
+      "retail_cosmetics": "ኮስሞቲክስ፣ ውበት እና ሽቶ ሱቅ",
+      "retail_cosmetics_desc": "የቆዳ እንክብካቤ፣ ሜካፕ፣ የፀጉር ምርቶች እና ሽቶዎች",
+      "retail_baltina": "ባልቲና / ቅመም ሱቅ",
+      "retail_baltina_desc": "የቅመም ድብልቆች፣ ሽሮ፣ በርበሬ እና ዱቂት",
+      "retail_liquor": "የአልኮሆል ሱቅ",
+      "retail_liquor_desc": "ዊስኪ፣ ቮድካ፣ ረም፣ ጂን፣ ቢራ፣ ወይን እና አልኮሆሎች",
+      "retail_furniture": "ቤት እቃ ሱቅ",
+      "retail_furniture_desc": "ሶፋ፣ አልጋ፣ ካቢኔ፣ ጠረጴዛ እና ብጁ ሥራዎች",
+      "fastfood_ethiopian": "ባህላዊ ምግብ",
+      "fastfood_ethiopian_desc": "እንጀራ፣ ወጥ፣ ጥብስ፣ የጾም ምግቦች",
+      "fastfood_shawarma": "ሻዋርማ እና ዕርጢብ",
+      "fastfood_shawarma_desc": "እንቁላል፣ ዳቦ፣ አቮካዶ፣ ድንች እና የስጋ ሸምቤቆ",
+      "fastfood_burgerandpizza": "በርገር፣ ፒዛ እና ሳንድዊች",
+      "fastfood_burgerandpizza_desc": "በርገር፣ ፒዛ፣ ሳንድዊች፣ ፓስታ እና ፈጣን ምግብ",
+      "fastfood_juice": "ጭማቂ ቤት",
+      "fastfood_juice_desc": "ትኩስ ጭማቂ፣ ስሙዚ፣ አቮካዶ፣ ቀዝቃዛ መጠጦች",
+      "fastfood_breakfast": "ቁርስ ቤት",
+      "fastfood_breakfast_desc": "እንቁላል፣ ፍርፍር፣ ፍትፍት እና የጠዋት ምግቦች",
+      "fastfood_general": "ጠቅላላ ሬስቶራንት",
+      "fastfood_general_desc": "ድብልቅ ምናሌ — አንድ ዓይነት ምግብ ብቻ ያልሆነ",
+      "salon_mens": "የወንዶች ፀጉር ቤት",
+      "salon_mens_desc": "ፀጉር ቁርጥ፣ ጢም፣ ሽፋሽፍት እና ጸዳኝ",
+      "salon_womens": "የሴቶች የውበት ሳሎን",
+      "salon_womens_desc": "ፀጉር፣ ጥፍር፣ ቆዳ፣ ሜካፕ እና ውበት",
+      "spa": "ስፓ እና ዌልነስ ማዕከል",
+      "spa_desc": "ማሳጅ፣ የሰውነት ሕክምና፣ ትፍስት እና ዕረፍት",
+      "salon_general": "የውበት ሳሎን እና ስፓ",
+      "salon_general_desc": "ፀጉር፣ ጥፍር፣ ቆዳ፣ ማሳጅ እና ስፓ ሕክምና"
+    }
+  },
+  "onboarding": {
+    "pickType": {
+      "title": "MELAን እንዴት ይጠቀሙበታል?",
+      "subtitle": "ለንግድ ወይም ለግል — ይምረጡ።",
+      "continue": "ቀጥል"
+    },
+    "details": {
+      "title": "ንግድዎን ያቋቁሙ",
+      "subtitle": "ሁለት ደቂቃ ያህል ይወስዳሉ።",
+      "back": "ዓይነት ቀይር"
+    },
+    "step": "ደረጃ {{current}} ከ {{total}}",
+    "stepLabel": {
+      "1": "አጠቃቀም",
+      "2": "ዝርዝሮች",
+      "3": "ስለእርስዎ"
+    },
+    "step2": {
+      "title": "መለያዎን ይሰይሙ",
+      "subtitle": "ምን ልንለው?",
+      "titleBusiness": "ንግድዎን ይሰይሙ",
+      "subtitleBusiness": "ንግድዎን ምን ልንለው?"
+    },
+    "subtype": {
+      "subtitle": "ሥራዎን የሚገልጸውን ይምረጡ።",
+      "title": {
+        "service": "ምን ዓይነት አገልግሎት ይሰጣሉ?",
+        "fnb": "ምን ዓይነት የምግብ እና መጠጥ ንግድ ያካሂዳሉ?",
+        "retail": "ምን ዓይነት ሱቅ ያካሂዳሉ?",
+        "fastfood": "ምን ዓይነት ምግብ ያቀርባሉ?",
+        "salon": "ምን ዓይነት የውበት ሥራ ያካሂዳሉ?"
+      }
+    },
+    "salonDetail": {
+      "title": "ምን ዓይነት ሳሎን?",
+      "subtitle": "ሳሎንዎን የሚያሳይ ይምረጡ።"
+    },
+    "step3": {
+      "title": "ስለእርስዎ",
+      "subtitle": "ስለ ባለቤቱ ጥቂት ዝርዝሮች።"
+    },
+    "fork": {
+      "title": "እንዴት ለመጀመር ይፈልጋሉ?",
+      "subtitle": "ሌላኛውን ወደ ፊት ማከል ይቻላል።",
+      "personal": {
+        "title": "ግል ፋይናንስ",
+        "desc": "ገቢ፣ ቁጠባ፣ ግቦች እና ወጪ ይከታተሉ። ንግድ አያስፈልግም።",
+        "cta": "ከግል ጀምር"
+      },
+      "business": {
+        "title": "ንግድ ይመዝግቡ",
+        "desc": "ሱቅ፣ ምግብ ቤት ወይም አገልግሎት ይክፈቱ።",
+        "cta": "ንግድ ጨምር"
+      },
+      "yourName": "ሙሉ ስምዎ",
+      "yourNameHelper": "ለግል ቦታዎ ስያሜ ይጠቅማል።",
+      "starting": "ቦታዎ እየተዘጋጀ ነው…"
+    }
+  },
+  "subscription": {
+    "title": "ደንበኝነት",
+    "subtitle": "ዕቅድዎን፣ አጠቃቀምዎን እና ክፍያዎን ያስተዳድሩ።",
+    "plan": {
+      "free": "ነፃ",
+      "premium": "Premium"
+    },
+    "status": {
+      "free": "ነፃ ዕቅድ",
+      "active": "ንቁ",
+      "pending_payment": "ክፍያ በመጠበቅ ላይ",
+      "grace": "ማራዘሚያ ጊዜ",
+      "expired": "ጊዜው አልፏል",
+      "cancelled": "ተሰርዟል",
+      "unknown": "አልታወቀም"
+    },
+    "currentPlan": "የአሁኑ ፕላን",
+    "pricing": {
+      "heading": "ዕቅዶች",
+      "monthly": "ወርሃዊ",
+      "yearly": "ዓመታዊ",
+      "yearlySavings": "~30% ቆጥቡ",
+      "freeForever": "ሁልጊዜ ነፃ",
+      "perMonth": "/ ወር",
+      "perYear": "/ ዓመት",
+      "billingToggleLabel": "የክፍያ ዑደት",
+      "upgrade": "ወደ Premium አሳድጉ",
+      "currentPlanLabel": "አሁን ያለ ዕቅድ"
+    },
+    "features": {
+      "products50": "50 ምርቶች",
+      "sales100": "100 ሽያጭ በወር",
+      "customers50": "50 ደንበኞች",
+      "suppliers5": "5 አቅራቢዎች",
+      "purchases10": "10 ግዢዎች በወር",
+      "basicReports": "መሠረታዊ ሪፖርቶች",
+      "history30": "30 ቀን የዕቃ ታሪክ",
+      "unlimitedProducts": "ያልተወሰኑ ምርቶች",
+      "unlimitedSales": "ያልተወሰኑ ሽያጮች",
+      "unlimitedCustomers": "ያልተወሰኑ ደንበኞች",
+      "unlimitedSuppliers": "ያልተወሰኑ አቅራቢዎች",
+      "unlimitedPurchases": "ያልተወሰኑ ግዢዎች",
+      "advancedReports": "የላቀ ሪፖርቶች",
+      "fullHistory": "ሙሉ የዕቃ ታሪክ (30 ቀን ገደብ የለም)",
+      "customDateReports": "ሪፖርቶች ላይ ብጁ የቀን ክልል",
+      "paymentBreakdown": "የክፍያ ዓይነት ሪፖርት",
+      "staffAccounts": "ሠራተኛ መለያዎች ከሚና-ተኮር ፈቃድ ጋር",
+      "activityLog": "የሥራ ታሪክ — ማን ምን እንዳደረገ ይወቁ",
+      "staffPin": "የሠራተኛ PIN ፈቃድ (የይለፍ ቃል ማጋራት አያስፈልግም)",
+      "personal": {
+        "unlimitedIncome": "ያልተወሰነ ገቢ ምዝገባ",
+        "unlimitedExpenses": "ያልተወሰነ ወጪ ክትትል",
+        "unlimitedGoals": "ያልተወሰኑ ግቦች",
+        "unlimitedTasks": "ያልተወሰኑ ተግባሮች",
+        "customDateReports": "ብጁ ቀን ሪፖርቶች",
+        "fullHistory": "ሙሉ የግብይት ታሪክ",
+        "advancedReports": "ገቢ vs ወጪ ትንታኔ",
+        "goalTracking": "የግብ ሂደት ትንታኔ",
+        "multiAccount": "እስከ 3 መለያዎች",
+        "offlineAccess": "ሙሉ ያለ ኢንተርኔት አገልግሎት",
+        "prioritySupport": "ቅድሚያ ድጋፍ"
+      }
+    },
+    "buckets": {
+      "scale": "ያለ ወሰን ያሳድጉ",
+      "insight": "ጥልቅ የንግድ ትንታኔ",
+      "team": "ቡድን እና ሥራ አሰባሰብ",
+      "personal": {
+        "track": "ሁሉንም ይከታተሉ",
+        "insight": "ፋይናንስዎን ይረዱ",
+        "access": "ሙሉ መዳረሻ"
+      }
+    },
+    "billingCycleName": {
+      "1": "ወርሃዊ",
+      "3": "3 ወር",
+      "6": "6 ወር",
+      "12": "ዓመታዊ"
+    },
+    "billingBadge": {
+      "popular": "በጣም ታዋቂ",
+      "most_popular": "በጣም ታዋቂ",
+      "best_value": "ምርጥ ዋጋ"
+    },
+    "perMoShort": "ወር",
+    "months": "ወራት",
+    "form": {
+      "heading": "ክፍያ ያስገቡ",
+      "amount": "የሚከፈለው መጠን",
+      "paymentMethod": "የክፍያ ዓይነት",
+      "bankTransfer": "የባንክ ዝውውር",
+      "txRef": "የግብይት ማጣቀሻ",
+      "txRefHelper": "ከTelebirr፣ CBE Birr ወይም የባንክ ዝውውር ያገኙትን ማጣቀሻ ቁጥር ያስገቡ (4–100 ቁምፊዎች)።",
+      "txRefError": "የግብይት ማጣቀሻ ከ4 እስከ 100 ቁምፊዎች መሆን አለበት።",
+      "submit": "ክፍያ ያስገቡ",
+      "submitSuccess": "ክፍያ ቀርቧል — ለፍተሻ ይጠብቁ",
+      "submitError": "ክፍያ ማስገባት አልተቻለም",
+      "submitErrorDesc": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+      "payTo": "ክፍያ ወደዚህ ይላኩ",
+      "accountName": "የሒሳብ ስም",
+      "accountNum": "የሒሳብ ቁጥር",
+      "bankName": "ባንክ",
+      "phoneNumber": "ስልክ ቁጥር",
+      "copy": "ቅዳ",
+      "copied": "ተቀድቷል!",
+      "extra": "ተጨማሪ መረጃ",
+      "screenshot": "የክፍያ ስክሪንሾት አያይዝ",
+      "screenshotHelper": "ስክሪንሾቱን ወስደው እዚህ ይጫኑ።",
+      "screenshotRequired": "እባክዎ የክፍያ ስክሪንሾት ያያይዙ።",
+      "screenshotUploadFailed": "ስክሪንሾቱ ሊጫን አልቻለም። የ Supabase 0043 migration ያስኬዱ ከዚያ እንደገና ይሞክሩ።",
+      "uploadScreenshot": "ስክሪንሾት ለመጫን ጠቅ ያድርጉ"
+    },
+    "usage": {
+      "heading": "የነፃ ዕቅድ አጠቃቀም",
+      "products": "ምርቶች",
+      "customers": "ደንበኞች",
+      "suppliers": "አቅራቢዎች",
+      "salesThisMonth": "የዚህ ወር ሽያጮች",
+      "purchasesThisMonth": "የዚህ ወር ግዢዎች"
+    },
+    "history": {
+      "heading": "የክፍያ ታሪክ",
+      "empty": {
+        "title": "የክፍያ ታሪክ የለም",
+        "desc": "የሚያስገቧቸው ክፍያዎች እዚህ ይታያሉ።"
+      },
+      "col": {
+        "date": "ቀን",
+        "plan": "ዕቅድ",
+        "cycle": "የክፍያ ዑደት",
+        "amount": "መጠን",
+        "method": "ዓይነት",
+        "reference": "ማጣቀሻ",
+        "status": "ሁኔታ"
+      },
+      "paymentStatus": {
+        "pending": "ይጠበቃል",
+        "approved": "ጸድቋል",
+        "rejected": "ተቀባይነት አላገኘም"
+      }
+    },
+    "upgradeRequired": "ማሻሻያ ያስፈልጋል",
+    "billingCycle": {
+      "monthly": "ወርሃዊ",
+      "yearly": "ዓመታዊ",
+      "quarterly": "ሩብ ዓመታዊ",
+      "biannual": "6 ወር"
+    },
+    "reportsUpgradeDesc": "የላቀ ሪፖርቶች በPremium ዕቅድ ይገኛሉ። ዝርዝር የሽያጭ ትንታኔ፣ የወጪ ክፍፍል እና ተጨማሪ ለማግኘት ያሻሽሉ።",
+    "upgradeButton": "ወደ Premium አሳድጉ",
+    "productLimitReached": "የምርት ገደቡ ደርሷል። ተጨማሪ ምርቶች ለማከል ያሻሽሉ።",
+    "customerLimitReached": "የደንበኛ ገደቡ ደርሷል። ተጨማሪ ደንበኞች ለማከል ያሻሽሉ።",
+    "supplierLimitReached": "የአቅራቢ ገደቡ ደርሷል። ተጨማሪ አቅራቢዎች ለማከል ያሻሽሉ።",
+    "purchaseLimitReached": "የወርሃዊ ግዢ ገደቡ ደርሷል። ያልተወሰኑ ግዢዎች ለማድረግ ያሻሽሉ።",
+    "salesLimitWarning": "በዚህ ወር {{used}} ከ{{max}} ሽያጮችን ተጠቅመዋል። ያልተወሰኑ ሽያጮች ለPremium ያሻሽሉ።",
+    "tiers": {
+      "standard": {
+        "name": "መደበኛ",
+        "desc": "ግል + 1 ንግድ",
+        "slots": "1 የንግድ ቦታ"
+      },
+      "pro": {
+        "name": "ፕሮ",
+        "desc": "ግል + 2 ንግዶች",
+        "slots": "2 የንግድ ቦታዎች"
+      },
+      "premium": {
+        "name": "ፕሪሚየም",
+        "desc": "ግል + 3 ንግዶች",
+        "slots": "3 የንግድ ቦታዎች"
+      }
+    },
+    "billingCycleToggle": {
+      "monthly": "ወርሃዊ",
+      "yearly": "ዓመታዊ (17% ቁጠባ)"
+    },
+    "upgradeNow": "አሁን ያሻሽሉ",
+    "downgradeDisabled": "ወደ ታች ለመቀየር ድጋፍ ያነጋግሩ",
+    "downgrade": {
+      "title": "ንቁ ቦታዎችን አስተዳድር",
+      "desc": "{{plan}} ፕላን {{max}} ንቁ የንግድ ቦታ ይፈቅዳል። የትኞቹን ንቁ ማቆየት እንደሚፈልጉ ይምረጡ።",
+      "dataNote": "የቆሙ ንግዶች ሁሉንም ዳታቸውን እና ታሪካቸውን ያቆያሉ። ፕላን ሲያሻሽሉ ማንቃት ይቻላል።",
+      "billingNote": "የሂሳብ ፕላንዎን ለመቀየር ድጋፍ ያነጋግሩ ወይም የአሁኑ ጊዜ ሲጠናቀቅ ይጠብቁ።",
+      "confirm": "ለውጦችን ተግብር",
+      "manageWorkspaces": "ቦታዎችን አስተዳድር",
+      "keepActive": "ንቁ አቆይ",
+      "willPause": "ይቆማል",
+      "personalAlways": "ግል — ሁልጊዜ ንቁ"
+    }
+  },
+  "staff": {
+    "title": "ሠራተኞች",
+    "subtitle": "{{count}} ንቁ ሠራተኛ",
+    "subtitle_other": "{{count}} ንቁ ሠራተኞች",
+    "addStaff": "ሠራተኛ ጨምር",
+    "premiumRequired": "Premium ያስፈልጋል",
+    "premiumRequiredDesc": "የሠራተኛ አስተዳደር በPremium ዕቅድ ይገኛል። ሠራተኞችን ለማከል ያሻሽሉ።",
+    "accessRestricted": "መዳረሻ ተገድቧል",
+    "accessRestrictedDesc": "ሠራተኞችን ለማስተዳደር ፈቃድ የለዎትም።",
+    "deactivate": "አቦ",
+    "reactivate": "ንቁ አድርግ",
+    "remove": "አስወግድ",
+    "editPermissions": "ፈቃዶችን አርትዕ",
+    "role": {
+      "manager": "ሥራ አስኪያጅ",
+      "cashier": "ካሽ",
+      "inventory": "የዕቃ ሠራተኛ",
+      "accountant": "ሒሳብ ሠራተኛ"
+    },
+    "status": {
+      "active": "ንቁ",
+      "deactivated": "ታግዷል"
+    },
+    "permission": {
+      "pos": "የሽያጭ ነጥብ",
+      "cancel_sale": "ሽያጭ ሰርዝ / ተመለስ",
+      "manage_products": "ምርቶችን አስተዳድር",
+      "stock_adjustments": "ዕቃ ማስተካከያ",
+      "receive_purchases": "ግዢዎችን ተቀበል",
+      "manage_customers": "ደንበኞችን አስተዳድር",
+      "manage_suppliers": "አቅራቢዎችን አስተዳድር",
+      "manage_expenses": "ወጪዎችን አስተዳድር",
+      "view_reports": "ሪፖርቶችን ይመልከቱ",
+      "manage_staff": "ሠራተኞችን አስተዳድር",
+      "manage_subscription": "ደንበኝነት እና ክፍያ",
+      "manage_business_settings": "የንግድ ቅንብሮች"
+    },
+    "form": {
+      "titleAdd": "ሠራተኛ ጨምር",
+      "titleEditPerms": "ለ {{name}} ፈቃዶችን አርትዕ",
+      "name": "ሙሉ ስም",
+      "role": "ሚና",
+      "permissions": "ፈቃዶች",
+      "pin": "4-አሃዝ PIN",
+      "pinHelper": "ሠራተኛው ወደ ሒሳቡ ለመቀየር ይህን PIN ይጠቀማል።",
+      "pinError": "PIN ትክክለኛ 4 አሃዞች መሆን አለበት።",
+      "showPin": "PIN አሳይ",
+      "hidePin": "PIN ደብቅ",
+      "submit": "ሠራተኛ ጨምር"
+    },
+    "delete": {
+      "title": "ሠራተኛ አስወግድ",
+      "desc": "\"{{name}}\" ያስወግዱ? ሒሳባቸው ቋሚ ይሰረዛል።"
+    },
+    "empty": {
+      "title": "ሠራተኛ አልተጨመረም",
+      "desc": "ሌሎቹ የንግድዎን ጉዳዮች እንዲያስተዳድሩ ሠራተኞችን ያክሉ።"
+    },
+    "notifications": {
+      "added": "ሠራተኛ ታክሏል",
+      "updated": "ፈቃዶች ተዘምነዋል",
+      "deleted": "ሠራተኛ ተወግዷል",
+      "deactivated": "ሠራተኛ ታግዷል",
+      "reactivated": "ሠራተኛ ንቁ ሆኗል"
+    },
+    "switcher": {
+      "title": "መለያ ቀይር",
+      "ownerRole": "ባለቤት (ሙሉ መዳረሻ)",
+      "enterPin": "ለ {{name}} PIN ያስገቡ",
+      "wrongPin": "PIN ትክክል አይደለም። እንደገና ይሞክሩ።",
+      "deleteDigit": "አሃዝ ሰርዝ",
+      "noStaff": "ምንም ንቁ ሠራተኞች የሉም።"
+    },
+    "activityLog": {
+      "title": "የቅርብ ጊዜ እንቅስቃሴ",
+      "empty": "እስካሁን ምንም እንቅስቃሴ አልተመዘገበም።",
+      "owner": "ባለቤት",
+      "unknownStaff": "ያልታወቀ ሠራተኛ",
+      "action": {
+        "sale": "ሽያጭ ተመዝግቧል",
+        "expense": "ወጪ ታክሏል",
+        "stock_adjustment": "ዕቃ ተስተካክሏል",
+        "purchase": "ግዢ ተቀብሏል",
+        "sale_cancellation": "ሽያጭ ተሰርዟል",
+        "staff_created": "ሠራተኛ ታክሏል",
+        "staff_deactivated": "ሠራተኛ ታግዷል",
+        "staff_deleted": "ሠራተኛ ተወግዷል"
+      }
+    }
+  },
+  "dailyReport": {
+    "title": "ዕለታዊ ሪፖርት",
+    "pendingPayments": "በመጠባበቅ ላይ ያሉ ክፍያዎች",
+    "pendingDesc": "ገና አልተሰበሰበም",
+    "byPaymentMethod": "በክፍያ ዓይነት",
+    "transactions": "ግብይቶች",
+    "sales": "ሽያጮች",
+    "noSales": "ዛሬ ምንም ሽያጭ አልተመዘገበም።",
+    "expenses": "ወጪዎች"
+  },
+  "personal": {
+    "overview": {
+      "todayTasks": "የዛሬ ተግባሮች ({{count}})",
+      "activeGoals": "ንቁ ግቦች ({{count}})",
+      "more": "ተጨማሪ",
+      "noTasksToday": "ዛሬ የሚሰሩ ተግባሮች የሉም — ቀኑ ያስደስትዎ።",
+      "tasksDueToday": "ዛሬ የሚያልቁ",
+      "tasksDueTodayHint": "ዛሬ የተቀጠሩ ተግባሮች",
+      "businessMoney": "የንግድ ገንዘብ",
+      "businessMoneyDesc": "መረጃ ብቻ። የንግዱ ሒሳብ ከግል ሒሳብዎ የተለየ ነው።",
+      "transfer": "ዝውወር",
+      "receive": "ተቀበል",
+      "recentTransfers": "የቅርብ ጊዜ ዝውውሮች",
+      "fromBusiness": "ከ {{name}}"
+    },
+    "tasks": {
+      "title": "ተግባሮች",
+      "add": "ተግባር ጨምር",
+      "edit": "ተግባር አርትዕ",
+      "added": "ተግባር ተጨምሯል",
+      "updated": "ተግባር ተዘምኗል",
+      "deleted": "ተግባር ተሰርዟል",
+      "markComplete": "እንደ ተጠናቀቀ ምልክት አድርግ",
+      "markPending": "እንደ ባዶ ምልክት አድርግ",
+      "completedSection": "የተጠናቀቁ ({{count}})",
+      "empty": {
+        "title": "ምንም ተግባር የለም",
+        "desc": "የመጀመሪያ ተግባርዎን ጨምሩ።"
+      },
+      "delete": {
+        "title": "ተግባር ሰርዝ",
+        "desc": "\"{{title}}\" ሰርዝ? ይህ ቀልብሶ አይመለስም።"
+      },
+      "form": {
+        "title": "ርዕስ",
+        "notes": "ማስታወሻ",
+        "priority": "ቅድሚያ",
+        "dueDate": "የቀነ ቀጠሮ",
+        "recurrence": "ይደጋጋማል"
+      },
+      "priority": {
+        "low": "ዝቅ",
+        "medium": "መካከለኛ",
+        "high": "ከፍ"
+      },
+      "recurrence": {
+        "none": "አይደጋጋምም",
+        "daily": "ዕለታዊ",
+        "weekly": "ሳምንታዊ",
+        "monthly": "ወርሃዊ"
+      }
+    },
+    "goals": {
+      "title": "ግቦች",
+      "add": "ግብ ጨምር",
+      "edit": "ግብ አርትዕ",
+      "added": "ግብ ተጨምሯል",
+      "updated": "ግብ ተዘምኗል",
+      "deleted": "ግብ ተሰርዟል",
+      "progressUpdated": "ሂደት ተዘምኗል",
+      "updateProgress": "ሂደት አዘምን",
+      "completedLabel": "ተጠናቅቋል",
+      "completedNotif": "ግብ ተሳካ: {{title}}",
+      "targetDate": "ዒላማ ቀን",
+      "empty": {
+        "title": "ምንም ግብ የለም",
+        "desc": "ግብ ያዘጋጁ እና እርምጃ በእርምጃ ይከታተሉ።"
+      },
+      "delete": {
+        "title": "ግብ ሰርዝ",
+        "desc": "\"{{title}}\" ሰርዝ?"
+      },
+      "form": {
+        "title": "ርዕስ",
+        "kind": "አይነት",
+        "target": "ዒላማ ቁጥር",
+        "targetError": "ከዜሮ በላይ የሆነ ቁጥር ያስገቡ።",
+        "unit": "ዩኒት",
+        "unitPlaceholder": "ኪሜ፣ መጽሐፍ፣ ኪሎ…",
+        "targetDate": "ዒላማ ቀን",
+        "notes": "ማስታወሻ",
+        "currentValue": "አሁን ያለ ዋጋ ({{unit}})",
+        "financialHint": "ለፋይናንሻል ግቦች ሂደቱን በራስዎ ያዘምኑ።"
+      },
+      "kind": {
+        "numeric": "ቁጥራዊ",
+        "financial": "ፋይናንሻል (ብር)"
+      }
+    }
+  },
+  "notifications": {
+    "title": "ማሳወቂያዎች",
+    "markAllRead": "ሁሉንም እንደ ተነበበ ምልክት አድርግ",
+    "unreadCount": "{{count}} ያልተነበበ",
+    "delete": "ማሳወቂያ ሰርዝ",
+    "clearAll": "ሁሉንም ማሳወቂያዎች አጽዳ",
+    "empty": {
+      "title": "ምንም ማሳወቂያ የለም",
+      "desc": "ዕለታዊ Z-ሪፖርቶች፣ የክፍያ ዝማኔዎች፣ የክምችት ማስጠንቀቂያዎች እና የደንበኝነት ዜናዎች እዚህ ይታያሉ።"
+    },
+    "timeAgo": {
+      "justNow": "አሁን ብቻ",
+      "minutesAgo": "{{count}} ደቂቃ ሆነ",
+      "hoursAgo": "{{count}} ሰዓት ሆነ",
+      "daysAgo": "{{count}} ቀን ሆነ"
+    }
+  },
+  "pwa": {
+    "installTitle": "MELA ጫን",
+    "installDesc": "ለተሻለ ልምድ ወደ ቤት ማያ ፈጣን መዳረሻ ያክሉ።",
+    "install": "ጫን"
+  },
+  "trial": {
+    "bannerDays": "ከ30 ቀን ሙከራ {{count}} ቀን ቀርቷል — ሙሉ አገልግሎት ለማስቀጠል ያሻሽሉ",
+    "bannerDays_other": "ከ30 ቀን ሙከራ {{count}} ቀናት ቀርቷቸዋል — ሙሉ አገልግሎት ለማስቀጠል ያሻሽሉ",
+    "graceWarning": "ሙከራ ጊዜዎ አብቅቷል። ከ3 ቀናት በኋላ መዳረሻ ይዘጋጋል።",
+    "expiredTitle": "30 ቀን ነፃ ሙከራዎ አብቅቷል",
+    "expiredDesc": "MELAን ለንግድዎ ለማስቀጠል Premium ይደንቡ።",
+    "subscribeNow": "ወደ Premium ይደንቡ"
+  },
+  "income": {
+    "title": "ገቢ",
+    "subtitle": "ገቢዎቸን እዚህ ይመዝግቡ።",
+    "addIncome": "ገቢ ጨምር",
+    "totalIncome": "ጠቅላላ ገቢ",
+    "totalLabel": "ጠቅላላ፦ {{amount}}",
+    "entryCount_one": "{{count}} ግቤት",
+    "entryCount_other": "{{count}} ግቤቶች",
+    "pickSource": "ገንዘቡ ከየት መጣ?",
+    "amount": "መጠን",
+    "noteHelper": "አማራጭ — ለምሳሌ 'የህዳር ደሞዝ'",
+    "notePlaceholder": "ማስታወሻ ጨምር…",
+    "deleteEntry": "ሰርዝ",
+    "sources": {
+      "salary": "ደሞዝ",
+      "freelance": "ፍሪላንስ",
+      "business": "ንግድ",
+      "rental": "ኪራይ",
+      "investment": "ኢንቨስትመንት",
+      "gift": "ስጦታ",
+      "other": "ሌላ"
+    },
+    "empty": {
+      "title": "ምንም ገቢ አልተመዘገበም",
+      "desc": "'ገቢ ጨምር' ይጫኑ።"
+    },
+    "notifications": {
+      "added": "ገቢ ተመዝግቧል",
+      "deleted": "ተሰርዟል"
+    },
+    "delete": {
+      "title": "ይሰርዙ?",
+      "desc": "{{source}} — {{amount}} ቋሚ ይሰረዛል።"
+    }
+  },
+  "selectBusiness": {
+    "title": "ንግድ ይምረጡ",
+    "subtitle": "ማስተዳደር የሚፈልጉትን ንግድ ይምረጡ።",
+    "addBusiness": "ሌላ ንግድ ይመዝግቡ",
+    "remaining_one": "{{count}} ቦታ ቀርቷል",
+    "remaining_other": "{{count}} ቦታዎች ቀርቷቸዋል",
+    "atLimit": "በዚህ መለያ ከሦስት ንግዶች ማከል አይቻልም።",
+    "continue": "{{name}} ቀጥሉ"
+  },
+  "workspaces": {
+    "title": "የእርስዎ ቦታዎች",
+    "subtitle": "በግል እና ንግዶችዎ መካከል ቀይሩ",
+    "personal": "ግል",
+    "businesses": "ንግዶች",
+    "addBusiness": "ንግድ ጨምር",
+    "slotsUsed": "{{used}} ከ {{max}} የንግድ ቦታ ጥቅም ላይ ውሏል",
+    "upgradeForMore": "ተጨማሪ ንግዶች ለማከል ፕላንዎን ያሻሽሉ",
+    "atLimit": "የፕላንዎን የንግድ ወሰን ደርሰዋል።"
+  },
+  "account": {
+    "profile": "የመለያ መረጃ",
+    "settings": "የመለያ ቅንጅቶች",
+    "subscription": "ደንበኝነት እና ክፍያ",
+    "plan": {
+      "standard": "መደበኛ",
+      "pro": "ፕሮ",
+      "premium": "ፕሪሚየም"
+    }
+  },
+  "transfers": {
+    "title": "የፈንድ ዝውውሮች",
+    "subtitle": "ከንግድዎ ወደ ግል ቦርሳዎ ገንዘብ ያስተላልፉ።",
+    "initiateShort": "ወደ ግል ዝውወር",
+    "selectBusiness": "ንግድ ይምረጡ",
+    "selectBusinessPlaceholder": "ንግድ ይምረጡ...",
+    "amount": "መጠን (ብር)",
+    "note": "ማስታወሻ (አማራጭ)",
+    "notePlaceholder": "ለምሳሌ፦ የሰኔ ደሞዝ",
+    "date": "የዝውውር ቀን",
+    "confirm": "ዝውውር አረጋግጥ",
+    "balanceWarning": "MELA ዝውውሩን ይመዘግባል ነገር ግን ትክክለኛ ቀሪ ሒሳብዎን ማረጋገጥ አይቻልም። ከማዘዋወርዎ በፊት ገንዘቡ መኖሩን ያረጋግጡ።",
+    "success": "ዝውውር ተመዝግቧል",
+    "successDesc": "የንግድ እና ግል መዝገቦቹ ተስተካክለዋል።",
+    "failed": "ዝውውሩ አልተሳካም",
+    "invalidAmount": "ከ0 በላይ ትክክለኛ መጠን ያስገቡ።",
+    "invalidDate": "የዝውውር ቀን ይምረጡ።",
+    "needBusiness": "ገንዘብ ለማስተላለፍ ቢያንስ አንድ የንግድ ቦታ ያስፈልጋል። መጀመሪያ ንግድ ይጨምሩ።",
+    "loadError": "ዝውውሮችን መጫን አልተቻለም",
+    "history": "የዝውውር ታሪክ",
+    "historyEmpty": "ምንም ዝውውር የለም።",
+    "historyEmptyDesc": "ከንግድ ቦታዎችዎ ወደ ግል ቦርሳዎ የሚላኩ ዝውውሮች እዚህ ይታያሉ።",
+    "fromBusiness": "ከ {{businessName}}",
+    "toPersonal": "ወደ ግል",
+    "reverse": "ቀልብስ",
+    "reverseTitle": "ዝውውር ቀልብስ",
+    "reverseConfirm": "ዝውውሩን ይቀለብሱ? ሁለቱም ወገኖች ይስተካከላሉ፣ ዋናው መዝገብ ይቀመጣል።",
+    "reversalNote": "ምክንያት (አማራጭ)",
+    "reversed": "ተቀልብሷል",
+    "completed": "ተጠናቅቋል",
+    "col": {
+      "date": "ቀን",
+      "from": "ምንጭ",
+      "amount": "መጠን",
+      "status": "ሁኔታ",
+      "action": "እርምጃ"
+    }
+  }
 }

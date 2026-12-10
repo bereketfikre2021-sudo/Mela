@@ -97,7 +97,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (cachedBizList && cachedBizList.length > 0) {
         setBusinesses(cachedBizList)
         const savedId = cachedProfile?.active_business_id
-        const active  = cachedBizList.find(b => b.id === savedId) ?? cachedBizList[0]
+        const active  = cachedBizList.find(b => b.id === savedId)
+          ?? cachedBizList.find(b => b.type === 'personal')
+          ?? cachedBizList[0]
         setActiveBusiness_(active)
         setProfileStatus('loaded')
         return
@@ -122,7 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (cachedBizList && cachedBizList.length > 0) {
         setBusinesses(cachedBizList)
         const savedId = cachedProfile?.active_business_id
-        const active  = cachedBizList.find(b => b.id === savedId) ?? cachedBizList[0]
+        const active  = cachedBizList.find(b => b.id === savedId)
+          ?? cachedBizList.find(b => b.type === 'personal')
+          ?? cachedBizList[0]
         setActiveBusiness_(active)
         setProfileStatus('loaded')
         return
@@ -152,7 +156,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const cachedProfile = await cacheGet<UserProfile>(`${CACHE_KEY_USER_PROFILE}_${userId}`)
         setBusinesses(cachedBizList)
         const savedId = cachedProfile?.active_business_id
-        const active  = cachedBizList.find(b => b.id === savedId) ?? cachedBizList[0]
+        const active  = cachedBizList.find(b => b.id === savedId)
+          ?? cachedBizList.find(b => b.type === 'personal')
+          ?? cachedBizList[0]
         setActiveBusiness_(active)
         setProfileStatus('loaded')
         return
@@ -163,7 +169,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const savedId = profileResult.data?.active_business_id
-    const active  = bizList.find(b => b.id === savedId) ?? bizList[0]
+    const active  = bizList.find(b => b.id === savedId)
+      ?? bizList.find(b => b.type === 'personal')
+      ?? bizList[0]
     setActiveBusiness_(active)
     setProfileStatus('loaded')
   }, [])

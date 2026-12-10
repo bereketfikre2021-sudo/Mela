@@ -71,8 +71,14 @@ export function EditBusinessProfilePage() {
     if (avatarFile) {
       const { url, error: uploadError } = await uploadBusinessAvatar(avatarFile, user.id, profile.id)
       if (uploadError) {
-        // Storage upload failed — still try to save the rest of the form
+        // Surface the storage failure immediately — a silent continue made
+        // avatar updates look like they "did nothing".
         avatarUploadFailed = true
+        notify({
+          tone: 'danger',
+          title: t('business.edit.avatarUploadFailed', 'Photo upload failed'),
+          description: uploadError.message,
+        })
       } else {
         avatarUrl = url
       }

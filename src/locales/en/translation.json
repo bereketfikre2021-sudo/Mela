@@ -127,7 +127,8 @@
       "subtitle": "Update your business details.",
       "success": "Profile updated",
       "successDesc": "Your business profile was saved.",
-      "avatarSaveFailed": "Profile saved, but the photo could not be updated. Please try changing the photo again."
+      "avatarSaveFailed": "Profile saved, but the photo could not be updated. Please try changing the photo again.",
+      "avatarUploadFailed": "Photo upload failed"
     },
     "delete": {
       "dangerZone": "Danger zone",
@@ -1541,13 +1542,7 @@
       "cancelled": "Cancelled",
       "unknown": "Unknown"
     },
-    "currentPlan": {
-      "heading": "Your current plan",
-      "periodEnd": "Current period ends:",
-      "periodEndSeeHistory": "See payment history below.",
-      "graceNotice": "Your subscription is in a grace period. Please renew to maintain access.",
-      "pendingPaymentNotice": "Your payment is pending review. Access will be activated after approval."
-    },
+    "currentPlan": "Current Plan",
     "pricing": {
       "heading": "Plans",
       "monthly": "Monthly",
@@ -1707,7 +1702,6 @@
       "yearly": "Yearly (Save 17%)"
     },
     "upgradeNow": "Upgrade Now",
-    "currentPlan": "Current Plan",
     "downgradeDisabled": "Contact support to downgrade",
     "downgrade": {
       "title": "Manage active workspaces",
