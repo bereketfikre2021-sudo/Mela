@@ -38,6 +38,9 @@ import { Button } from '../design-system/Button'
 import { Skeleton } from '../design-system/LoadingState'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { useAuth } from '../modules/auth/AuthContext'
+import { BusinessAvatar } from '../components/BusinessAvatar'
+import { getFundTransfers } from '../modules/subscriptions/api'
+import type { FundTransfer } from '../modules/subscriptions/types'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { type FinancialSummary, getFinancialSummary } from '../modules/overview/financials'
 import { periodRange } from '../modules/overview/dateRange'
@@ -163,7 +166,7 @@ function InfoRow({
 export function OverviewPage() {
   const { t }    = useTranslation()
   const navigate = useNavigate()
-  const { profile, activeBusiness, user } = useAuth()
+  const { profile, activeBusiness, user, businesses } = useAuth()
   const effType    = getEffectiveType(profile?.type, profile?.subtype)
   const bizConfig = getBusinessConfig(effType)
   const { products } = useProducts()
@@ -181,6 +184,7 @@ export function OverviewPage() {
   // Personal: tasks due today + active goals
   const [todayTasks,   setTodayTasks]   = useState<Task[]>([])
   const [activeGoals,  setActiveGoals]  = useState<Goal[]>([])
+  const [incomingTransfers, setIncomingTransfers] = useState<FundTransfer[]>([])
 
   const { notifications } = useAppNotifications()
 
@@ -283,6 +287,11 @@ export function OverviewPage() {
     goalsGetAll(user.id).then(all => {
       setActiveGoals(all.filter(g => !g.completed))
     }).catch(() => {})
+    if (isPersonal) {
+      getFundTransfers(null, 10).then(({ data }) => {
+        if (data) setIncomingTransfers(data.filter(t => t.status === 'completed'))
+      }).catch(() => {})
+    }
   }, [isPersonal, user])
 
   // Low-stock products
@@ -390,9 +399,21 @@ export function OverviewPage() {
         )}
       </div>
 
+      {/* ── Transfer to Personal button — business only ─────────────────────── */}
+      {!isPersonal && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => navigate('/app/transfers')}
+            className="text-xs font-medium text-primary border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary-soft transition-colors"
+          >
+            {t('transfers.initiateShort')}
+          </button>
+        </div>
+      )}
+
       {/* ── Stat cards ──────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* 1. Revenue / Income */}
+      <div className="grid grid-cols-2 gap-3">        {/* 1. Revenue / Income */}
         <StatCard
           icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
           iconBg="bg-primary-soft"
@@ -569,6 +590,61 @@ export function OverviewPage() {
                 </div>
               )
             })}
+          </div>
+        </div>
+      )}
+
+      {/* ── Connected businesses (informational) ─── */}
+      {isPersonal && businesses.filter(b => b.type !== 'personal').length > 0 && (
+        <div className="rounded-xl border border-border bg-surface px-4 py-3">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-sm font-semibold text-text">{t('personal.overview.businessMoney')}</p>
+              <p className="text-xs text-secondary mt-0.5">{t('personal.overview.businessMoneyDesc')}</p>
+            </div>
+            <button onClick={() => navigate('/app/transfers')} className="text-xs text-primary font-medium hover:underline">
+              {t('personal.overview.transfer')}
+            </button>
+          </div>
+          <div className="space-y-2">
+            {businesses.filter(b => b.type !== 'personal').map(biz => (
+              <div key={biz.id} className="flex items-center justify-between gap-3 py-2 border-t border-border first:border-t-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <BusinessAvatar business={biz} size="sm" />
+                  <span className="text-sm text-text truncate">{biz.name}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/app/transfers')}
+                  className="shrink-0 text-xs font-medium text-primary border border-primary/30 rounded-lg px-2.5 py-1 hover:bg-primary-soft transition-colors"
+                >
+                  {t('personal.overview.receive')}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── Personal: incoming transfers ─────────────────────────────────── */}
+      {isPersonal && incomingTransfers.length > 0 && (
+        <div className="rounded-xl border border-border bg-surface px-4 py-3">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm font-semibold text-text">{t('personal.overview.recentTransfers')}</p>
+            <button onClick={() => navigate('/app/transfers')} className="text-xs text-primary font-medium hover:underline">
+              {t('overview.viewAll')}
+            </button>
+          </div>
+          <div className="space-y-2">
+            {incomingTransfers.slice(0, 3).map(tx => (
+              <div key={tx.id} className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm text-text truncate">{t('personal.overview.fromBusiness', { name: tx.business_name })}</p>
+                  <p className="text-xs text-secondary">{tx.transfer_date}</p>
+                </div>
+                <span className="shrink-0 text-sm font-semibold text-success">+ETB {tx.amount.toLocaleString('en-ET')}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}

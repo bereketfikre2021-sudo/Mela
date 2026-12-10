@@ -31,10 +31,12 @@ type ProfileStatus = 'loading' | 'loaded' | 'error'
 interface AuthContextValue {
   status:         AuthStatus
   user:           User | null
-  // All businesses owned by this user (up to 3)
+  // All businesses owned by this user (all types including personal)
   businesses:     Business[]
   // The currently active business (selected by the user)
   activeBusiness: Business | null
+  // The personal workspace for this account (auto-provisioned)
+  personalWorkspace: Business | null
   profileStatus:  ProfileStatus
   // Switch the active business – persists to cloud via user_profiles
   switchBusiness: (businessId: string) => Promise<void>
@@ -55,13 +57,16 @@ export function useAuth(): AuthContextValue {
 }
 
 /**
- * AuthProvider – multi-business edition.
+ * AuthProvider – multi-business edition + personal workspace.
  *
  * Owns four concerns:
  *  1. Session    – reflects whether Supabase has a session.
  *  2. Businesses – the full list of businesses owned by the signed-in user.
  *  3. Active     – which business is currently selected (synced to cloud).
  *  4. Language   – applies and persists the active business's language setting.
+ *
+ * Personal workspace is always provisioned server-side. It is identified by
+ * user_profiles.personal_workspace_id and exposed as `personalWorkspace`.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status,         setStatus]         = useState<AuthStatus>('loading')
@@ -299,6 +304,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       businesses,
       activeBusiness,
+      personalWorkspace: businesses.find(b => b.type === 'personal') ?? null,
       profileStatus,
       switchBusiness,
       deleteBusiness,

@@ -134,6 +134,7 @@ export async function getReportData(range: DateRange, isPersonal = false, busine
 
   let expensesQ = supabase.from('expenses').select('*')
     .gte('expense_date', range.fromDate).lte('expense_date', range.toDate)
+    .neq('category', 'owner_withdrawal')
     .order('expense_date', { ascending: false }).limit(10000)
   if (businessId) expensesQ = expensesQ.eq('business_id', businessId)
 
@@ -216,6 +217,8 @@ export async function getReportData(range: DateRange, isPersonal = false, busine
   // ── Expenses by category ──────────────────────────────────────────────────
   const catMap = new Map<string, ExpenseCategorySummary>()
   for (const exp of allExpenses) {
+    // Skip owner withdrawal entries — these are equity drawings, not operating expenses
+    if (exp.category === 'owner_withdrawal') continue
     const row = catMap.get(exp.category) ?? { category: exp.category as ExpenseCategory, totalAmount: 0, transactionCount: 0 }
     row.totalAmount += exp.amount; row.transactionCount++
     catMap.set(exp.category, row)

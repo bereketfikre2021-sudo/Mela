@@ -633,7 +633,8 @@
     "status": "Status",
     "date": "Date",
     "back": "Back",
-    "optional": "optional"
+    "optional": "optional",
+    "refresh": "Refresh"
   },
   "status": {
     "paid": "Paid",
@@ -739,7 +740,8 @@
       "packaging": "Packaging",
       "bank_charges": "Bank Charges",
       "taxes_fees": "Taxes & Fees",
-      "equipment": "Equipment"
+      "equipment": "Equipment",
+      "owner_withdrawal": "Owner Withdrawal"
     },
     "filter": {
       "search": "Search expenses…",
@@ -1504,6 +1506,23 @@
     "step3": {
       "title": "About you",
       "subtitle": "A few details about the owner."
+    },
+    "fork": {
+      "title": "How would you like to start?",
+      "subtitle": "You can always add the other later.",
+      "personal": {
+        "title": "Personal Finance",
+        "desc": "Track your income, savings, goals and expenses. No business needed.",
+        "cta": "Start with Personal"
+      },
+      "business": {
+        "title": "Register a Business",
+        "desc": "Set up Retail, F&B or Services and start tracking sales.",
+        "cta": "Add a Business"
+      },
+      "yourName": "Your name",
+      "yourNameHelper": "Used to personalize your personal workspace.",
+      "starting": "Setting up your workspace…"
     }
   },
   "subscription": {
@@ -1665,7 +1684,42 @@
     "customerLimitReached": "Customer limit reached. Upgrade to add more customers.",
     "supplierLimitReached": "Supplier limit reached. Upgrade to add more suppliers.",
     "purchaseLimitReached": "Monthly purchase limit reached. Upgrade for unlimited purchases.",
-    "salesLimitWarning": "You have used {{used}} of {{max}} sales this month. Upgrade to Premium for unlimited sales."
+    "salesLimitWarning": "You have used {{used}} of {{max}} sales this month. Upgrade to Premium for unlimited sales.",
+    "tiers": {
+      "standard": {
+        "name": "Standard",
+        "desc": "Personal finance + 1 business",
+        "slots": "1 business workspace"
+      },
+      "pro": {
+        "name": "Pro",
+        "desc": "Personal finance + 2 businesses",
+        "slots": "2 business workspaces"
+      },
+      "premium": {
+        "name": "Premium",
+        "desc": "Personal finance + 3 businesses",
+        "slots": "3 business workspaces"
+      }
+    },
+    "billingCycleToggle": {
+      "monthly": "Monthly",
+      "yearly": "Yearly (Save 17%)"
+    },
+    "upgradeNow": "Upgrade Now",
+    "currentPlan": "Current Plan",
+    "downgradeDisabled": "Contact support to downgrade",
+    "downgrade": {
+      "title": "Manage active workspaces",
+      "desc": "The {{plan}} plan allows {{max}} active business workspace(s). Select which to keep active.",
+      "dataNote": "Paused businesses keep all their data and history. You can reactivate them when you upgrade.",
+      "billingNote": "To change your billing plan, contact support or wait for your current period to expire.",
+      "confirm": "Apply changes",
+      "manageWorkspaces": "Manage Workspaces",
+      "keepActive": "Keep active",
+      "willPause": "Will be paused",
+      "personalAlways": "Personal — always active"
+    }
   },
   "staff": {
     "title": "Staff",
@@ -1774,7 +1828,13 @@
       "more": "more",
       "noTasksToday": "Nothing due today — enjoy your day.",
       "tasksDueToday": "Due today",
-      "tasksDueTodayHint": "Tasks with today's due date"
+      "tasksDueTodayHint": "Tasks with today's due date",
+      "businessMoney": "Business Money",
+      "businessMoneyDesc": "Informational. Business balances are separate from your personal money.",
+      "transfer": "Transfer",
+      "receive": "Receive",
+      "recentTransfers": "Recent Transfers",
+      "fromBusiness": "From {{name}}"
     },
     "tasks": {
       "title": "Tasks",
@@ -1924,5 +1984,63 @@
     "remaining_other": "{{count}} slots left",
     "atLimit": "You have reached the 3-business limit for this account.",
     "continue": "Continue with {{name}}"
+  },
+  "workspaces": {
+    "title": "Your Workspaces",
+    "subtitle": "Switch between Personal and your businesses",
+    "personal": "Personal",
+    "businesses": "Businesses",
+    "addBusiness": "Add Business",
+    "slotsUsed": "{{used}} of {{max}} business slots used",
+    "upgradeForMore": "Upgrade your plan to add more businesses",
+    "atLimit": "You've reached your plan's business limit."
+  },
+  "account": {
+    "profile": "Account Profile",
+    "settings": "Account Settings",
+    "subscription": "Subscription & Billing",
+    "plan": {
+      "standard": "Standard",
+      "pro": "Pro",
+      "premium": "Premium"
+    }
+  },
+  "transfers": {
+    "title": "Fund Transfers",
+    "subtitle": "Transfer money from your business to your personal wallet.",
+    "initiateShort": "Transfer to Personal",
+    "selectBusiness": "Select business",
+    "selectBusinessPlaceholder": "Choose a business...",
+    "amount": "Amount (ETB)",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. Owner salary for June",
+    "date": "Transfer date",
+    "confirm": "Confirm Transfer",
+    "balanceWarning": "MELA records this transfer but cannot verify your actual cash balance. Please confirm funds are available before transferring.",
+    "success": "Transfer recorded",
+    "successDesc": "Both your business and personal records have been updated.",
+    "failed": "Transfer failed",
+    "invalidAmount": "Enter a valid amount greater than 0.",
+    "invalidDate": "Select a transfer date.",
+    "needBusiness": "You need at least one business workspace to transfer funds. Add a business first.",
+    "loadError": "Could not load transfers",
+    "history": "Transfer History",
+    "historyEmpty": "No transfers yet.",
+    "historyEmptyDesc": "Transfers from your business workspaces to your personal wallet will appear here.",
+    "fromBusiness": "From {{businessName}}",
+    "toPersonal": "To Personal",
+    "reverse": "Reverse",
+    "reverseTitle": "Reverse Transfer",
+    "reverseConfirm": "Reverse this transfer? Both sides will be corrected and the original records preserved.",
+    "reversalNote": "Reason (optional)",
+    "reversed": "Reversed",
+    "completed": "Completed",
+    "col": {
+      "date": "Date",
+      "from": "From",
+      "amount": "Amount",
+      "status": "Status",
+      "action": "Action"
+    }
   }
 }

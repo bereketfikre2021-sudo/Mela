@@ -57,6 +57,7 @@ const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string;
   taxes_fees:       { icon: CircleDollarSign,  colour: 'bg-red-100 text-red-700',       label: 'Taxes & Fees'      },
   equipment:        { icon: Zap,               colour: 'bg-cyan-100 text-cyan-700',     label: 'Equipment'         },
   other:            { icon: HandCoins,         colour: 'bg-gray-100 text-gray-700',     label: 'Other'             },
+  owner_withdrawal: { icon: Banknote,          colour: 'bg-rose-100 text-rose-700',     label: 'Owner Withdrawal'  },
 }
 
 // Extra personal-finance tiles that map to existing categories

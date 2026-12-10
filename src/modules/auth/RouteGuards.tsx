@@ -54,6 +54,10 @@ export function RequireBusiness({ children }: { children: ReactNode }) {
 
 /**
  * Gate for the onboarding route (creating the FIRST business).
+ *
+ * Personal workspace is auto-provisioned server-side on first business insert.
+ * After the user completes onboarding, businesses.length > 0 and they are
+ * redirected to /app without re-entering this route.
  */
 export function RequireProfile({ children }: { children: ReactNode }) {
   const { status, profileStatus, businesses } = useAuth()

@@ -194,12 +194,25 @@ export function mapAuthError(t: (key: string) => string, message: string): strin
 
 /** Delete a business row. Cascades to subscriptions, staff, and payment_submissions.
  *  Products, sales, expenses etc. are keyed to owner_id and are NOT deleted.
- *  RLS requires owner_id = auth.uid(). */
+ *  RLS requires owner_id = auth.uid().
+ *  Personal workspaces cannot be deleted. */
 export async function deleteBusiness(
   id: string,
   userId: string
 ): Promise<{ error: { message: string } | null }> {
   if (!supabase) return { error: { message: clientUnavailableError().error.message } }
+
+  // Guard: personal workspace cannot be deleted.
+  const { data: bizData } = await supabase
+    .from('businesses')
+    .select('type')
+    .eq('id', id)
+    .eq('owner_id', userId)
+    .maybeSingle()
+  if (bizData?.type === 'personal') {
+    return { error: { message: 'Personal workspace cannot be deleted.' } }
+  }
+
   const { error } = await supabase
     .from('businesses')
     .delete()

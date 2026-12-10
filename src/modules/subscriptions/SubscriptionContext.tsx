@@ -1,8 +1,12 @@
 /**
- * SubscriptionContext — Phase 11 Stage 2.
+ * SubscriptionContext — Phase 11 Stage 2 + Account Architecture.
  *
  * Provides plan entitlements and usage-based can* helpers to the whole app.
  * The DB enforces limits atomically; these helpers are UI-only feedback.
+ *
+ * Account-level entitlements (how many businesses) come from account_subscriptions.
+ * Per-workspace entitlements (products, sales, etc.) come from the existing
+ * per-business subscriptions table, preserved for backward compat.
  */
 import {
   createContext,
@@ -16,8 +20,16 @@ import {
 
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
-import { getPlanLimits, getSubscription } from './api'
-import type { PlanLimits, SubscriptionPlan, SubscriptionStatus } from './types'
+import { getAccountBillingOptions, getAccountSubscription, getPlanLimits, getSubscription } from './api'
+import type {
+  AccountBillingOption,
+  AccountPlan,
+  AccountSubscription,
+  PlanLimits,
+  SubscriptionPlan,
+  SubscriptionStatus,
+} from './types'
+import { ACCOUNT_PLAN_BUSINESS_LIMITS as BISLIMITS } from './types'
 
 // ── Usage counts ──────────────────────────────────────────────────────────────
 
@@ -58,6 +70,14 @@ export interface SubscriptionContextValue {
   trialDaysLeft: number     // 0 when expired
   trialExpired: boolean     // trial ended AND no paid subscription
   isBlocked: boolean        // trial+grace both expired, no paid plan → hard block
+  // ── Account-level subscription ────────────────────────────────────────────
+  accountPlan: AccountPlan
+  accountStatus: SubscriptionStatus | null
+  accountSub: AccountSubscription | null
+  maxBusinesses: number          // max non-personal workspaces for current account plan
+  activeBusinessCount: number    // current non-personal workspaces (for limit display)
+  canAddBusiness: boolean        // accountPlan allows at least one more business
+  accountBillingOptions: AccountBillingOption[]
 }
 
 const SAFE_DEFAULTS: SubscriptionContextValue = {
@@ -78,6 +98,13 @@ const SAFE_DEFAULTS: SubscriptionContextValue = {
   trialDaysLeft: 0,
   trialExpired: false,
   isBlocked: false,
+  accountPlan: 'standard',
+  accountStatus: null,
+  accountSub: null,
+  maxBusinesses: 1,
+  activeBusinessCount: 0,
+  canAddBusiness: true,
+  accountBillingOptions: [],
 }
 
 const SubscriptionContext = createContext<SubscriptionContextValue>(SAFE_DEFAULTS)
@@ -129,7 +156,7 @@ async function fetchMonthlyCount(
 // ── Provider ──────────────────────────────────────────────────────────────────
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
-  const { status: authStatus, user, activeBusiness } = useAuth()
+  const { status: authStatus, user, activeBusiness, businesses } = useAuth()
 
   const [plan, setPlan] = useState<SubscriptionPlan>('free')
   const [status, setStatus] = useState<SubscriptionStatus | null>(null)
@@ -137,6 +164,10 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [usage, setUsage] = useState<UsageCounts>(DEFAULT_USAGE)
   const [loading, setLoading] = useState(false)
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null)
+
+  // Account-level subscription state
+  const [accountSub, setAccountSub] = useState<AccountSubscription | null>(null)
+  const [accountBillingOptions, setAccountBillingOptions] = useState<AccountBillingOption[]>([])
 
   // If supabase is not configured, bail out with safe defaults immediately.
   if (!supabase) {
@@ -147,13 +178,12 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const load = useCallback(async (businessId: string) => {
+  const load = useCallback(async (businessId: string, userId: string) => {
     setLoading(true)
     try {
-      // 1. Fetch subscription row for this specific business
+      // 1. Fetch per-business subscription (backward compat for workspace feature limits)
       const { data: sub, error: subErr } = await getSubscription(businessId)
       if (subErr) {
-        // Failed to fetch — fall back to free defaults
         setPlan('free')
         setStatus(null)
         setLimits(null)
@@ -163,7 +193,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
       const resolvedPlan: SubscriptionPlan = sub?.plan ?? 'free'
       const resolvedStatus: SubscriptionStatus | null = sub?.status ?? null
-
       setPlan(resolvedPlan)
       setStatus(resolvedStatus)
       setTrialEndsAt(sub?.trial_ends_at ?? null)
@@ -175,7 +204,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       // 3. Fetch usage counts
       const startOfMonth = startOfCurrentMonth()
       const endOfMonth = endOfCurrentMonth()
-
       const [products, customers, suppliers, salesThisMonth, purchasesThisMonth] =
         await Promise.all([
           fetchTableCount('products', businessId),
@@ -184,31 +212,39 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
           fetchMonthlyCount('sales', startOfMonth, endOfMonth, businessId),
           fetchMonthlyCount('purchases', startOfMonth, endOfMonth, businessId),
         ])
-
       setUsage({ products, customers, suppliers, salesThisMonth, purchasesThisMonth })
+
+      // 4. Fetch account-level subscription
+      const { data: acctSub } = await getAccountSubscription(userId)
+      setAccountSub(acctSub)
     } finally {
       setLoading(false)
     }
   }, [])
 
+  // Load billing options once on mount
+  useEffect(() => {
+    getAccountBillingOptions().then(opts => setAccountBillingOptions(opts))
+  }, [])
+
   // Load on mount and whenever the active business changes
   useEffect(() => {
     if (authStatus === 'authenticated' && user && activeBusiness) {
-      void load(activeBusiness.id)
+      void load(activeBusiness.id, user.id)
     } else if (authStatus === 'unauthenticated') {
-      // Reset to defaults when signed out
       setPlan('free')
       setStatus(null)
       setLimits(null)
       setUsage(DEFAULT_USAGE)
       setTrialEndsAt(null)
+      setAccountSub(null)
       setLoading(false)
     }
   }, [authStatus, user, activeBusiness, load])
 
   const refresh = useCallback(async () => {
-    if (activeBusiness) await load(activeBusiness.id)
-  }, [activeBusiness, load])
+    if (activeBusiness && user) await load(activeBusiness.id, user.id)
+  }, [activeBusiness, user, load])
 
   // isActive: premium AND in an access-granting status
   const isActive = plan === 'premium' && (status === 'active' || status === 'grace')
@@ -256,6 +292,23 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   const hasAdvancedReports = (isInTrial || isActive) ? true : (limits?.advanced_reports ?? false)
 
+  // ── Account-level entitlements ─────────────────────────────────────────────
+  const accountPlan: AccountPlan = (() => {
+    if (!accountSub) return 'standard'
+    // During trial, treat as premium (3 biz slots)
+    const trialEndTime = accountSub.trial_ends_at ? new Date(accountSub.trial_ends_at).getTime() : 0
+    if (trialEndTime > now) return 'premium'
+    if (accountSub.status === 'active' || accountSub.status === 'grace') return accountSub.plan
+    return 'standard'
+  })()
+  const accountStatus = accountSub?.status ?? null
+  const maxBusinesses = BISLIMITS[accountPlan]
+  // Count active non-personal businesses from the businesses array
+  const activeBusinessCount = (businesses ?? []).filter(
+    b => b.type !== 'personal' && (b as { is_active?: boolean }).is_active !== false
+  ).length
+  const canAddBusiness = activeBusinessCount < maxBusinesses
+
   const value = useMemo<SubscriptionContextValue>(
     () => ({
       plan,
@@ -275,6 +328,13 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       trialDaysLeft,
       trialExpired,
       isBlocked,
+      accountPlan,
+      accountStatus,
+      accountSub,
+      maxBusinesses,
+      activeBusinessCount,
+      canAddBusiness,
+      accountBillingOptions,
     }),
     [
       plan, status, isActive, limits, loading, refresh,
@@ -282,6 +342,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       canAddSaleThisMonth, canAddPurchaseThisMonth,
       hasAdvancedReports, usage,
       isInTrial, trialDaysLeft, trialExpired, isBlocked,
+      accountPlan, accountStatus, accountSub,
+      maxBusinesses, activeBusinessCount, canAddBusiness, accountBillingOptions,
     ]
   )
 

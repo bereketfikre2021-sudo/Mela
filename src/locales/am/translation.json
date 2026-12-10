@@ -639,7 +639,8 @@
                    "status":  "ሁኔታ",
                    "date":  "ቀን",
                    "back":  "ተመለስ",
-                   "optional":  "አማራጭ"
+                   "optional":  "አማራጭ",
+                   "refresh":  "አድስ"
                },
     "status":  {
                    "paid":  "ተከፍሏል",
@@ -730,7 +731,8 @@
                                         "packaging":  "ማሸጊያ",
                                         "bank_charges":  "የባንክ አገልግሎት ክፍያ",
                                         "taxes_fees":  "ታክስ እና ቀረጥ",
-                                        "equipment":  "መሣሪያ"
+                                        "equipment":  "መሣሪያ",
+                                        "owner_withdrawal":  "የባለቤት ወጪ"
                                     },
                      "filter":  {
                                     "search":  "ወጪዎችን ይፈልጉ…",
@@ -1510,7 +1512,24 @@
                        "step3":  {
                                      "title":  "ስለእርስዎ",
                                      "subtitle":  "ስለ ባለቤቱ ጥቂት ዝርዝሮች።"
-                                 }
+                                 },
+                       "fork":  {
+                                    "title":  "እንዴት ለመጀመር ይፈልጋሉ?",
+                                    "subtitle":  "ሌላኛውን ወደ ፊት ማከል ይቻላል።",
+                                    "personal":  {
+                                        "title":  "ግል ፋይናንስ",
+                                        "desc":  "ገቢ፣ ቁጠባ፣ ግቦች እና ወጪ ይከታተሉ። ንግድ አያስፈልግም።",
+                                        "cta":  "ከግል ጀምር"
+                                    },
+                                    "business":  {
+                                        "title":  "ንግድ ይመዝግቡ",
+                                        "desc":  "ሱቅ፣ ምግብ ቤት ወይም አገልግሎት ይክፈቱ።",
+                                        "cta":  "ንግድ ጨምር"
+                                    },
+                                    "yourName":  "ሙሉ ስምዎ",
+                                    "yourNameHelper":  "ለግል ቦታዎ ስያሜ ይጠቅማል።",
+                                    "starting":  "ቦታዎ እየተዘጋጀ ነው…"
+                                }
                    },
     "subscription":  {
                          "title":  "ደንበኝነት",
@@ -1672,7 +1691,27 @@
                          "customerLimitReached":  "የደንበኛ ገደቡ ደርሷል። ተጨማሪ ደንበኞች ለማከል ያሻሽሉ።",
                          "supplierLimitReached":  "የአቅራቢ ገደቡ ደርሷል። ተጨማሪ አቅራቢዎች ለማከል ያሻሽሉ።",
                          "purchaseLimitReached":  "የወርሃዊ ግዢ ገደቡ ደርሷል። ያልተወሰኑ ግዢዎች ለማድረግ ያሻሽሉ።",
-                         "salesLimitWarning":  "በዚህ ወር {{used}} ከ{{max}} ሽያጮችን ተጠቅመዋል። ያልተወሰኑ ሽያጮች ለPremium ያሻሽሉ።"
+                         "salesLimitWarning":  "በዚህ ወር {{used}} ከ{{max}} ሽያጮችን ተጠቅመዋል። ያልተወሰኑ ሽያጮች ለPremium ያሻሽሉ።",
+                         "tiers":  {
+                             "standard":  { "name":  "መደበኛ", "desc":  "ግል + 1 ንግድ", "slots":  "1 የንግድ ቦታ" },
+                             "pro":  { "name":  "ፕሮ", "desc":  "ግል + 2 ንግዶች", "slots":  "2 የንግድ ቦታዎች" },
+                             "premium":  { "name":  "ፕሪሚየም", "desc":  "ግል + 3 ንግዶች", "slots":  "3 የንግድ ቦታዎች" }
+                         },
+                         "billingCycleToggle":  { "monthly":  "ወርሃዊ", "yearly":  "ዓመታዊ (17% ቁጠባ)" },
+                         "upgradeNow":  "አሁን ያሻሽሉ",
+                         "currentPlan":  "የአሁኑ ፕላን",
+                         "downgradeDisabled":  "ወደ ታች ለመቀየር ድጋፍ ያነጋግሩ",
+                         "downgrade":  {
+                             "title":  "ንቁ ቦታዎችን አስተዳድር",
+                             "desc":  "{{plan}} ፕላን {{max}} ንቁ የንግድ ቦታ ይፈቅዳል። የትኞቹን ንቁ ማቆየት እንደሚፈልጉ ይምረጡ።",
+                             "dataNote":  "የቆሙ ንግዶች ሁሉንም ዳታቸውን እና ታሪካቸውን ያቆያሉ። ፕላን ሲያሻሽሉ ማንቃት ይቻላል።",
+                             "billingNote":  "የሂሳብ ፕላንዎን ለመቀየር ድጋፍ ያነጋግሩ ወይም የአሁኑ ጊዜ ሲጠናቀቅ ይጠብቁ።",
+                             "confirm":  "ለውጦችን ተግብር",
+                             "manageWorkspaces":  "ቦታዎችን አስተዳድር",
+                             "keepActive":  "ንቁ አቆይ",
+                             "willPause":  "ይቆማል",
+                             "personalAlways":  "ግል — ሁልጊዜ ንቁ"
+                         }
                      },
     "staff":  {
                   "title":  "ሠራተኞች",
@@ -1781,7 +1820,13 @@
                                       "more":  "ተጨማሪ",
                                       "noTasksToday":  "ዛሬ የሚሰሩ ተግባሮች የሉም — ቀኑ ያስደስትዎ።",
                                       "tasksDueToday":  "ዛሬ የሚያልቁ",
-                                      "tasksDueTodayHint":  "ዛሬ የተቀጠሩ ተግባሮች"
+                                      "tasksDueTodayHint":  "ዛሬ የተቀጠሩ ተግባሮች",
+                                      "businessMoney":  "የንግድ ገንዘብ",
+                                      "businessMoneyDesc":  "መረጃ ብቻ። የንግዱ ሒሳብ ከግል ሒሳብዎ የተለየ ነው።",
+                                      "transfer":  "ዝውወር",
+                                      "receive":  "ተቀበል",
+                                      "recentTransfers":  "የቅርብ ጊዜ ዝውውሮች",
+                                      "fromBusiness":  "ከ {{name}}"
                                   },
                      "tasks":  {
                                    "title":  "ተግባሮች",
@@ -1907,5 +1952,63 @@
                            "remaining_other":  "{{count}} ቦታዎች ቀርቷቸዋል",
                            "atLimit":  "በዚህ መለያ ከሦስት ንግዶች ማከል አይቻልም።",
                            "continue":  "{{name}} ቀጥሉ"
-                       }
+                       },
+    "workspaces":  {
+                       "title":  "የእርስዎ ቦታዎች",
+                       "subtitle":  "በግል እና ንግዶችዎ መካከል ቀይሩ",
+                       "personal":  "ግል",
+                       "businesses":  "ንግዶች",
+                       "addBusiness":  "ንግድ ጨምር",
+                       "slotsUsed":  "{{used}} ከ {{max}} የንግድ ቦታ ጥቅም ላይ ውሏል",
+                       "upgradeForMore":  "ተጨማሪ ንግዶች ለማከል ፕላንዎን ያሻሽሉ",
+                       "atLimit":  "የፕላንዎን የንግድ ወሰን ደርሰዋል።"
+                   },
+    "account":  {
+                    "profile":  "የመለያ መረጃ",
+                    "settings":  "የመለያ ቅንጅቶች",
+                    "subscription":  "ደንበኝነት እና ክፍያ",
+                    "plan":  {
+                                 "standard":  "መደበኛ",
+                                 "pro":  "ፕሮ",
+                                 "premium":  "ፕሪሚየም"
+                             }
+                },
+    "transfers":  {
+                      "title":  "የፈንድ ዝውውሮች",
+                      "subtitle":  "ከንግድዎ ወደ ግል ቦርሳዎ ገንዘብ ያስተላልፉ።",
+                      "initiateShort":  "ወደ ግል ዝውወር",
+                      "selectBusiness":  "ንግድ ይምረጡ",
+                      "selectBusinessPlaceholder":  "ንግድ ይምረጡ...",
+                      "amount":  "መጠን (ብር)",
+                      "note":  "ማስታወሻ (አማራጭ)",
+                      "notePlaceholder":  "ለምሳሌ፦ የሰኔ ደሞዝ",
+                      "date":  "የዝውውር ቀን",
+                      "confirm":  "ዝውውር አረጋግጥ",
+                      "balanceWarning":  "MELA ዝውውሩን ይመዘግባል ነገር ግን ትክክለኛ ቀሪ ሒሳብዎን ማረጋገጥ አይቻልም። ከማዘዋወርዎ በፊት ገንዘቡ መኖሩን ያረጋግጡ።",
+                      "success":  "ዝውውር ተመዝግቧል",
+                      "successDesc":  "የንግድ እና ግል መዝገቦቹ ተስተካክለዋል።",
+                      "failed":  "ዝውውሩ አልተሳካም",
+                      "invalidAmount":  "ከ0 በላይ ትክክለኛ መጠን ያስገቡ።",
+                      "invalidDate":  "የዝውውር ቀን ይምረጡ።",
+                      "needBusiness":  "ገንዘብ ለማስተላለፍ ቢያንስ አንድ የንግድ ቦታ ያስፈልጋል። መጀመሪያ ንግድ ይጨምሩ።",
+                      "loadError":  "ዝውውሮችን መጫን አልተቻለም",
+                      "history":  "የዝውውር ታሪክ",
+                      "historyEmpty":  "ምንም ዝውውር የለም።",
+                      "historyEmptyDesc":  "ከንግድ ቦታዎችዎ ወደ ግል ቦርሳዎ የሚላኩ ዝውውሮች እዚህ ይታያሉ።",
+                      "fromBusiness":  "ከ {{businessName}}",
+                      "toPersonal":  "ወደ ግል",
+                      "reverse":  "ቀልብስ",
+                      "reverseTitle":  "ዝውውር ቀልብስ",
+                      "reverseConfirm":  "ዝውውሩን ይቀለብሱ? ሁለቱም ወገኖች ይስተካከላሉ፣ ዋናው መዝገብ ይቀመጣል።",
+                      "reversalNote":  "ምክንያት (አማራጭ)",
+                      "reversed":  "ተቀልብሷል",
+                      "completed":  "ተጠናቅቋል",
+                      "col":  {
+                                  "date":  "ቀን",
+                                  "from":  "ምንጭ",
+                                  "amount":  "መጠን",
+                                  "status":  "ሁኔታ",
+                                  "action":  "እርምጃ"
+                              }
+                  }
 }

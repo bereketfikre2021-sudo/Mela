@@ -68,14 +68,14 @@ function simulateCreate(parentType: ParentBusinessType, subtype: string | null) 
 
 // ── Main test suite ──────────────────────────────────────────────────────────
 
-describe('ALL_BUSINESS_TYPES — 4 simplified parent categories', () => {
-  it('exports exactly 4 types', () => {
-    expect(ALL_BUSINESS_TYPES).toHaveLength(4)
+describe('ALL_BUSINESS_TYPES — 3 user-selectable categories (personal is auto-provisioned)', () => {
+  it('exports exactly 3 types', () => {
+    expect(ALL_BUSINESS_TYPES).toHaveLength(3)
   })
 
-  it('contains retail, fnb, service, personal in order', () => {
+  it('contains retail, fnb, service (personal is auto-provisioned)', () => {
     const types = ALL_BUSINESS_TYPES.map(c => c.type)
-    expect(types).toEqual(['retail', 'fnb', 'service', 'personal'])
+    expect(types).toEqual(['retail', 'fnb', 'service'])
   })
 
   it('every parent type passes the DB check constraint', () => {

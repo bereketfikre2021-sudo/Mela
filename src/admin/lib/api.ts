@@ -15,6 +15,7 @@ import type {
   AdminBusiness, AdminPaymentSubmission, AdminPlanLimits,
   AdminStaffMember, AdminSubscription, SiteSetting,
   BillingOption, BillingOptionInput,
+  AccountSubscriptionAdmin, AdminBusinessWithStatus,
 } from './types'
 
 // ── Billing Options ──────────────────────────────────────────────────────────
@@ -443,4 +444,95 @@ export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | nu
   }
 
   return { data: rows, error: null }
+}
+
+// ── Account-level subscriptions ───────────────────────────────────────────────
+
+/** Fetch the account_subscriptions row for a user. */
+export async function getAccountSubscriptionForOwner(
+  ownerId: string
+): Result<AccountSubscriptionAdmin | null> {
+  if (!db) return noClient()
+  const { data, error } = await db
+    .from('account_subscriptions')
+    .select('*')
+    .eq('owner_id', ownerId)
+    .maybeSingle()
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AccountSubscriptionAdmin | null, error: null }
+}
+
+/** Activate or change the account-level subscription for a user (admin use). */
+export async function activateAccountSubscriptionAdmin(
+  ownerId: string,
+  plan: 'standard' | 'pro' | 'premium',
+  billingCycle: 'monthly' | 'yearly',
+  durationDays?: number
+): Promise<{ error: { message: string } | null }> {
+  if (!db) return { error: { message: 'Not configured' } }
+
+  const periodEnd = new Date()
+  periodEnd.setDate(periodEnd.getDate() + (durationDays ?? (billingCycle === 'yearly' ? 365 : 30)))
+
+  const { error } = await db
+    .from('account_subscriptions')
+    .upsert({
+      owner_id:             ownerId,
+      plan,
+      status:               'active',
+      billing_cycle:        billingCycle,
+      current_period_start: new Date().toISOString(),
+      current_period_end:   periodEnd.toISOString(),
+      trial_ends_at:        null,
+      grace_ends_at:        null,
+      updated_at:           new Date().toISOString(),
+    }, { onConflict: 'owner_id' })
+
+  return { error: error ? { message: error.message } : null }
+}
+
+/** Extend account subscription by N days. */
+export async function extendAccountSubscription(
+  ownerId: string,
+  extraDays: number
+): Promise<{ error: { message: string } | null }> {
+  if (!db) return { error: { message: 'Not configured' } }
+
+  // Fetch current expiry first
+  const { data: existing } = await db
+    .from('account_subscriptions')
+    .select('current_period_end, status')
+    .eq('owner_id', ownerId)
+    .maybeSingle()
+
+  const baseDate = existing?.current_period_end
+    ? new Date(existing.current_period_end)
+    : new Date()
+
+  if (baseDate < new Date()) baseDate.setTime(new Date().getTime()) // if expired, extend from now
+  baseDate.setDate(baseDate.getDate() + extraDays)
+
+  const { error } = await db
+    .from('account_subscriptions')
+    .update({
+      current_period_end: baseDate.toISOString(),
+      status:             'active',
+      grace_ends_at:      null,
+      updated_at:         new Date().toISOString(),
+    })
+    .eq('owner_id', ownerId)
+
+  return { error: error ? { message: error.message } : null }
+}
+
+/** Get all businesses for an owner including is_active flag. */
+export async function getBusinessesWithStatusForOwner(ownerId: string): Result<AdminBusinessWithStatus[]> {
+  if (!db) return noClient()
+  const { data, error } = await db
+    .from('businesses')
+    .select('id, name, type, subtype, owner_id, is_active, created_at')
+    .eq('owner_id', ownerId)
+    .order('created_at', { ascending: true })
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AdminBusinessWithStatus[], error: null }
 }

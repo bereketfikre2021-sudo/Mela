@@ -1,16 +1,27 @@
 /**
  * ProfileMenu – top-bar profile avatar + dropdown.
  *
- * Shows owner initials as an avatar. On click opens a dropdown with:
- *  - Owner name + active business name (read-only header)
- *  - My Businesses section: lists all owned businesses with a switch action
- *  - Edit profile / Subscription / Staff links
- *  - Sign out
+ * Three sections:
+ *  1. ACCOUNT PROFILE – email, plan badge, settings/billing links
+ *  2. WORKSPACES      – personal workspace + businesses list with switch
+ *  3. ACTIONS         – staff, tour, sign out
  */
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Building2, Check, ChevronDown, CreditCard, HelpCircle, LogOut, Plus, Settings, Star, UserCog, Users2 } from 'lucide-react'
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  CreditCard,
+  HelpCircle,
+  Home,
+  LogOut,
+  Plus,
+  Settings,
+  UserCog,
+  Users2,
+} from 'lucide-react'
 import { useAuth } from '../modules/auth/AuthContext'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useStaff } from '../modules/staff/StaffContext'
@@ -18,7 +29,6 @@ import { listStaff } from '../modules/staff/api'
 import { StaffSwitcher } from './StaffSwitcher'
 import { BusinessAvatar } from './BusinessAvatar'
 import { resetTour } from './TourOverlay'
-import { supabase } from '../lib/supabase'
 import type { StaffMember } from '../modules/staff/types'
 
 function initials(name: string): string {
@@ -30,34 +40,37 @@ function initials(name: string): string {
     .join('')
 }
 
+/** Small colored chip showing the account plan. */
+function PlanBadge({ plan }: { plan: 'standard' | 'pro' | 'premium' }) {
+  const label =
+    plan === 'premium' ? 'Premium' :
+    plan === 'pro'     ? 'Pro'     :
+                         'Standard'
+
+  const cls =
+    plan === 'premium' ? 'bg-warning-soft text-warning' :
+    plan === 'pro'     ? 'bg-primary-soft text-primary'  :
+                         'bg-background text-secondary border border-border'
+
+  return (
+    <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${cls}`}>
+      {label}
+    </span>
+  )
+}
+
 export function ProfileMenu() {
   const { t }      = useTranslation()
   const navigate   = useNavigate()
-  const { businesses, activeBusiness, user, switchBusiness, signOut } = useAuth()
-  const { isActive }           = useSubscription()
+  const { businesses, activeBusiness, personalWorkspace, user, switchBusiness, signOut } = useAuth()
+  const { isActive, accountPlan, maxBusinesses, activeBusinessCount, canAddBusiness } = useSubscription()
   const { currentStaffMember } = useStaff()
 
   const [open,         setOpen]         = useState(false)
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [staffList,    setStaffList]    = useState<StaffMember[]>([])
   const [switching,    setSwitching]    = useState<string | null>(null)
-  const [subPlanMap,   setSubPlanMap]   = useState<Record<string, 'premium' | 'free'>>({})
 
-  // Load per-business subscription plan for badges
-  useEffect(() => {
-    if (!supabase || businesses.length === 0) return
-    supabase.from('subscriptions')
-      .select('business_id, plan, status')
-      .in('business_id', businesses.map(b => b.id))
-      .then(({ data }) => {
-        const map: Record<string, 'premium' | 'free'> = {}
-        for (const row of data ?? []) {
-          map[row.business_id] = (row.plan === 'premium' && (row.status === 'active' || row.status === 'grace'))
-            ? 'premium' : 'free'
-        }
-        setSubPlanMap(map)
-      })
-  }, [businesses])
   const rootRef = useRef<HTMLDivElement>(null)
 
   // Load staff list when Premium is active
@@ -85,7 +98,6 @@ export function ProfileMenu() {
   }, [open])
 
   const ownerName    = activeBusiness?.owner_name ?? user?.email ?? ''
-  const businessName = activeBusiness?.name ?? ''
   const displayName  = currentStaffMember ? currentStaffMember.name : ownerName
   const avatarText   = initials(displayName) || '?'
 
@@ -95,12 +107,11 @@ export function ProfileMenu() {
   }
 
   async function handleSwitchBusiness(id: string) {
-    if (id === activeBusiness?.id) return
+    if (id === activeBusiness?.id) { setOpen(false); return }
     setSwitching(id)
     await switchBusiness(id)
     setSwitching(null)
     setOpen(false)
-    // Stay on current page – the new business context is now active
     navigate('/app', { replace: true })
   }
 
@@ -114,8 +125,8 @@ export function ProfileMenu() {
     setSwitcherOpen(true)
   }
 
-  const canAddMore = businesses.length < 3
-  const hasMultiple = businesses.length > 1
+  // Split businesses into personal vs non-personal
+  const nonPersonalBusinesses = businesses.filter(b => b.type !== 'personal')
 
   return (
     <>
@@ -139,83 +150,149 @@ export function ProfileMenu() {
         {open && (
           <div
             role="menu"
-            className="absolute right-0 top-full z-50 mt-1.5 w-72 overflow-hidden rounded-xl border border-border bg-surface shadow-layer"
+            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-layer"
           >
-            {/* Header – owner + active business */}
-            <div className="border-b border-border px-4 py-3">
-              <p className="truncate text-sm font-semibold text-text">{ownerName}</p>
-              {businessName && (
-                <p className="mt-0.5 truncate text-xs text-secondary">{businessName}</p>
-              )}
-              {user?.email && (
-                <p className="mt-0.5 truncate text-xs text-muted">{user.email}</p>
-              )}
-              {currentStaffMember && (
-                <p className="mt-1 truncate text-xs font-medium text-primary">
-                  {t('profileMenu.staffActive', { name: currentStaffMember.name })}
-                </p>
-              )}
+            {/* ── ACCOUNT PROFILE ───────────────────────────────────────── */}
+            <div className="border-b border-border px-4 py-3 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-text">{ownerName}</p>
+                  {user?.email && (
+                    <p className="mt-0.5 truncate text-xs text-muted">{user.email}</p>
+                  )}
+                  {currentStaffMember && (
+                    <p className="mt-1 truncate text-xs font-medium text-primary">
+                      {t('profileMenu.staffActive', { name: currentStaffMember.name })}
+                    </p>
+                  )}
+                </div>
+                <PlanBadge plan={accountPlan} />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => go('/app/profile')}
+                  className="flex-1 rounded-md border border-border bg-background py-1.5 text-center text-xs font-medium text-text transition-colors hover:bg-surface hover:border-primary/40"
+                >
+                  {t('profileMenu.settings')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go('/app/subscription')}
+                  className="flex-1 rounded-md border border-border bg-background py-1.5 text-center text-xs font-medium text-text transition-colors hover:bg-surface hover:border-primary/40"
+                >
+                  {t('profileMenu.subscription')}
+                </button>
+              </div>
             </div>
 
-            {/* ── My Businesses ───────────────────────────────────────── */}
-            {(hasMultiple || canAddMore) && (
-              <div className="border-b border-border py-2">
-                <p className="px-4 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
-                  {t('profileMenu.myBusinesses')}
-                </p>
-                {businesses.map(biz => {
-                  const isActive  = biz.id === activeBusiness?.id
-                  const isLoading = switching === biz.id
-                  return (
-                    <button
-                      key={biz.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => void handleSwitchBusiness(biz.id)}
-                      disabled={isActive || isLoading}
-                      className={[
-                        'flex w-full items-center gap-3 px-4 py-2 text-sm text-left transition-colors',
-                        isActive
-                          ? 'bg-primary-soft text-primary cursor-default'
-                          : 'text-text hover:bg-background',
-                      ].join(' ')}
-                    >
-                      <BusinessAvatar business={biz} size="sm" />
-                      <span className="min-w-0 flex-1 truncate font-medium">{biz.name}</span>
-                      {subPlanMap[biz.id] === 'premium' && (
-                        <Star className="h-3 w-3 shrink-0 text-warning fill-warning" aria-label="Premium" />
-                      )}
-                      {isLoading && (
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                      )}
-                      {isActive && !isLoading && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      )}
-                    </button>
-                  )
-                })}
+            {/* ── WORKSPACES ─────────────────────────────────────────────── */}
+            <div className="border-b border-border py-2">
+              <p className="px-4 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                Workspaces
+              </p>
 
-                {/* Add another business */}
-                {canAddMore && (
+              {/* Personal subsection */}
+              <div className="px-3 pb-1">
+                <p className="px-1 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted/70">
+                  Personal
+                </p>
+                {personalWorkspace ? (
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => go('/onboarding/new')}
-                    className="flex w-full items-center gap-3 px-4 py-2 text-sm text-secondary transition-colors hover:bg-background hover:text-primary text-left"
+                    onClick={() => void handleSwitchBusiness(personalWorkspace.id)}
+                    disabled={switching === personalWorkspace.id}
+                    className={[
+                      'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm text-left transition-colors',
+                      personalWorkspace.id === activeBusiness?.id
+                        ? 'bg-primary-soft text-primary'
+                        : 'text-text hover:bg-background',
+                    ].join(' ')}
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-dashed border-current">
-                      <Plus className="h-3.5 w-3.5" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background border border-border text-secondary">
+                      <Home className="h-4 w-4" />
                     </span>
-                    <span className="font-medium">{t('profileMenu.addBusiness')}</span>
-                    <span className="ml-auto text-xs text-muted">
-                      {t('selectBusiness.remaining', { count: 3 - businesses.length })}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{personalWorkspace.name}</span>
+                      <span className="block truncate text-xs text-muted">Personal Finance</span>
                     </span>
+                    {switching === personalWorkspace.id ? (
+                      <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                    ) : personalWorkspace.id === activeBusiness?.id ? (
+                      <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    ) : null}
                   </button>
-                )}
+                ) : null}
               </div>
-            )}
 
-            {/* ── Settings actions ────────────────────────────────────── */}
+              {/* Businesses subsection */}
+              {(nonPersonalBusinesses.length > 0 || canAddBusiness) && (
+                <div className="px-3 pt-1">
+                  <p className="px-1 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted/70">
+                    Businesses
+                  </p>
+                  {nonPersonalBusinesses.map(biz => {
+                    const isCurrent = biz.id === activeBusiness?.id
+                    const isLoading = switching === biz.id
+                    return (
+                      <button
+                        key={biz.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => void handleSwitchBusiness(biz.id)}
+                        disabled={isLoading}
+                        className={[
+                          'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm text-left transition-colors',
+                          isCurrent
+                            ? 'bg-primary-soft text-primary'
+                            : 'text-text hover:bg-background',
+                        ].join(' ')}
+                      >
+                        <BusinessAvatar business={biz} size="sm" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{biz.name}</span>
+                          {biz.subtype && (
+                            <span className="block truncate text-xs text-muted">{biz.subtype}</span>
+                          )}
+                        </span>
+                        {isLoading ? (
+                          <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                        ) : isCurrent ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-primary fill-primary/20" />
+                        ) : null}
+                      </button>
+                    )
+                  })}
+
+                  {/* Slot count */}
+                  <p className="px-2 pt-1 text-xs text-muted">
+                    {activeBusinessCount} / {maxBusinesses} businesses
+                  </p>
+
+                  {/* Add business */}
+                  {canAddBusiness ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => go('/onboarding/new')}
+                      className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-secondary transition-colors hover:bg-background hover:text-primary text-left"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-dashed border-current">
+                        <Plus className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="font-medium">{t('profileMenu.addBusiness')}</span>
+                    </button>
+                  ) : (
+                    <p className="px-2 pb-1 text-xs text-muted">
+                      Upgrade to add more businesses
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* ── ACTIONS ────────────────────────────────────────────────── */}
             <div className="py-1">
               <MenuItem
                 icon={<Settings className="h-4 w-4" />}
@@ -239,14 +316,6 @@ export function ProfileMenu() {
                   icon={<UserCog className="h-4 w-4" />}
                   label={t('profileMenu.switchStaff')}
                   onClick={openSwitcher}
-                />
-              )}
-              {/* Show all-businesses page when user has only 1 (to add more) */}
-              {!hasMultiple && canAddMore && (
-                <MenuItem
-                  icon={<Building2 className="h-4 w-4" />}
-                  label={t('profileMenu.addBusiness')}
-                  onClick={() => go('/onboarding/new')}
                 />
               )}
             </div>

@@ -1,8 +1,26 @@
 /**
- * Subscription types — Phase 11 Stage 2.
+ * Subscription types — Phase 11 Stage 2 + Account Architecture.
  */
 
+/** Legacy per-business plan (kept for backward compat with existing subscription rows). */
 export type SubscriptionPlan = 'free' | 'premium'
+
+/** Account-level plan — governs how many businesses the owner can have active. */
+export type AccountPlan = 'standard' | 'pro' | 'premium'
+
+/** Maximum business workspaces per account plan (excluding Personal). */
+export const ACCOUNT_PLAN_BUSINESS_LIMITS: Record<AccountPlan, number> = {
+  standard: 1,
+  pro:      2,
+  premium:  3,
+}
+
+/** Monthly and yearly prices in ETB. Single source of truth synced with DB seeds. */
+export const ACCOUNT_PLAN_PRICES: Record<AccountPlan, { monthly: number; yearly: number }> = {
+  standard: { monthly: 500,  yearly: 5000  },
+  pro:      { monthly: 800,  yearly: 8000  },
+  premium:  { monthly: 1200, yearly: 12000 },
+}
 
 /** Public billing option returned by get_active_billing_options() RPC. */
 export interface BillingOptionPublic {
@@ -76,4 +94,59 @@ export interface PaymentSubmissionInput {
   payment_method: string
   transaction_reference: string
   screenshot_url?: string | null
+}
+
+// ── Account-level subscription ────────────────────────────────────────────────
+
+export interface AccountSubscription {
+  id: string
+  owner_id: string
+  plan: AccountPlan
+  status: SubscriptionStatus
+  trial_ends_at: string | null
+  current_period_start: string | null
+  current_period_end: string | null
+  grace_ends_at: string | null
+  billing_cycle: 'monthly' | 'yearly' | null
+  created_at: string
+  updated_at: string
+}
+
+/** Billing option for the account-level subscription (Standard/Pro/Premium × Monthly/Yearly). */
+export interface AccountBillingOption {
+  id: string
+  plan: AccountPlan
+  billing_cycle: 'monthly' | 'yearly'
+  price_etb: number
+  is_featured: boolean
+  display_order: number
+  badge_text: string | null
+}
+
+// ── Fund transfers ─────────────────────────────────────────────────────────────
+
+export interface FundTransfer {
+  id: string
+  business_id: string
+  business_name: string
+  personal_workspace_id: string
+  amount: number
+  currency: string
+  source_account: string | null
+  destination_account: string | null
+  transfer_date: string   // date string YYYY-MM-DD
+  note: string | null
+  status: 'completed' | 'reversed'
+  reversal_of: string | null
+  created_at: string
+}
+
+export interface FundTransferInput {
+  business_id: string
+  amount: number
+  transfer_date?: string
+  note?: string | null
+  source_account?: string | null
+  destination_account?: string | null
+  idempotency_key?: string
 }

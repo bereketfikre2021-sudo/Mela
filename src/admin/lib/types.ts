@@ -120,3 +120,27 @@ export interface AdminProduct {
   unit: string; category: string | null; image_url: string | null
   barcode: string | null; sort_order: number; created_at: string; updated_at: string
 }
+
+export interface AccountSubscriptionAdmin {
+  id: string
+  owner_id: string
+  plan: 'standard' | 'pro' | 'premium'
+  status: 'active' | 'pending_payment' | 'grace' | 'expired' | 'cancelled'
+  billing_cycle: 'monthly' | 'yearly' | null
+  trial_ends_at: string | null
+  current_period_start: string | null
+  current_period_end: string | null
+  grace_ends_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminBusinessWithStatus {
+  id: string
+  name: string
+  type: string
+  subtype: string | null
+  owner_id: string
+  is_active: boolean
+  created_at: string
+}

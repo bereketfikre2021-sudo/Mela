@@ -1,6 +1,10 @@
 /**
  * Financial calculation service — Phase 3.2 / 3.3.
  *
+ * Owner withdrawals (category='owner_withdrawal') are excluded from operating
+ * expenses — they are equity drawings, not costs. The expenses query filters
+ * them out at the DB level via .neq('category', 'owner_withdrawal').
+ *
  * Profit model (F1 — correct daily profit):
  *  - Revenue     = Σ sale.total for PAID sales in the period (scoped by sold_at).
  *  - COGS        = Σ sale_items.unit_cost * quantity for PAID sales where
@@ -120,6 +124,7 @@ export async function getFinancialSummary(range: DateRange, businessId?: string)
     .select('*')
     .gte('expense_date', range.fromDate)
     .lte('expense_date', range.toDate)
+    .neq('category', 'owner_withdrawal')
     .order('expense_date', { ascending: false })
     .limit(10000)
   if (businessId) expensesQ = expensesQ.eq('business_id', businessId)

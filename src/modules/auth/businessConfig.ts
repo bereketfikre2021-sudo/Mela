@@ -36,6 +36,8 @@ export type BusinessType =
  * Simplified parent categories shown at onboarding.
  * The business record stores one of these in `businesses.type`;
  * the specific choice lives in `businesses.subtype`.
+ *
+ * 'personal' is auto-provisioned and never shown in the category picker.
  */
 export type ParentBusinessType = 'retail' | 'fnb' | 'service' | 'personal'
 
@@ -829,12 +831,12 @@ export function getBusinessConfig(type: string): BusinessConfig {
 export const ALL_TYPE_CONFIGS: Record<BusinessType, BusinessConfig> = CONFIGS
 
 /**
- * Main categories shown at onboarding — the 4 simplified parents.
- * Ordered: Retail, Food & Beverage, Services, Personal.
+ * Main categories shown at onboarding step 1 — the 3 selectable business parents.
+ * Personal is intentionally excluded: it is auto-provisioned at step 0 and must
+ * never appear as a user-selectable category here.
  */
 export const ALL_BUSINESS_TYPES: (Omit<BusinessConfig, 'type'> & { type: ParentBusinessType })[] = [
-  { ...CONFIGS.retail,   type: 'retail'  },
-  { ...CONFIGS.fnb,      type: 'fnb'     },
-  { ...CONFIGS.service,  type: 'service' },
-  { ...CONFIGS.personal, type: 'personal' },
+  { ...CONFIGS.retail,  type: 'retail'  },
+  { ...CONFIGS.fnb,     type: 'fnb'     },
+  { ...CONFIGS.service, type: 'service' },
 ]

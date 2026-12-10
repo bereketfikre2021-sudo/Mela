@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, Check, User } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
 import { Input } from '../design-system/Input'
@@ -24,8 +24,9 @@ import {
 import { supportedLanguages } from '../locales/i18n'
 import type { BusinessInput } from '../modules/auth/types'
 
-// Step 1.5 for types with sub-types; step 1.75 for salon detail picker
-type Step = 1 | 1.5 | 1.75 | 2 | 3
+// Step 0 is the welcome fork — only shown for first-time registration (addingNew === false).
+// Step 1.5 for types with sub-types; step 1.75 for salon detail picker.
+type Step = 0 | 1 | 1.5 | 1.75 | 2 | 3
 
 const TOTAL_STEPS = 3  // progress bar always shows 3 steps
 
@@ -81,7 +82,8 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   // Pre-fill owner details from the first existing business (if adding a new one)
   const existingBusiness = businesses[0] ?? null
 
-  const [step,        setStep]       = useState<Step>(1)
+  // addingNew skips step 0 and goes straight to the business type picker (step 1)
+  const [step,        setStep]       = useState<Step>(addingNew ? 1 : 0)
   const [bizType,     setBizType]    = useState<ParentBusinessType>('retail')
   const [subtype,     setSubtype]    = useState<Subtype | null>(null)
   const [bizName,     setBizName]    = useState('')
@@ -95,6 +97,12 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const [closingTime, setClosingTime] = useState('')
   const [errors,      setErrors]     = useState<Record<string, string>>({})
   const [submitting,  setSubmitting] = useState(false)
+
+  // Personal option on step 0: name input pre-filled from Google profile or email
+  const defaultPersonalName =
+    user?.user_metadata?.full_name as string | undefined ??
+    user?.email?.split('@')[0] ?? ''
+  const [personalName, setPersonalName] = useState(defaultPersonalName)
 
   const languageOptions = supportedLanguages.map(l => ({ value: l.code, label: l.label }))
   const hasSubtypes     = TYPES_WITH_SUBTYPES.includes(bizType)
@@ -152,6 +160,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   }
 
   function back() {
+    if (step === 1)    { if (!addingNew) setStep(0); return }
     if (step === 1.5)  { setStep(1); return }
     if (step === 1.75) { setStep(1.5); return }
     if (step === 2)    { setStep(showSalonDetail ? 1.75 : hasSubtypes ? 1.5 : 1); return }
@@ -243,6 +252,47 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     }
   }
 
+  // Personal workspace quick-create (step 0 Option A)
+  async function handleCreatePersonal() {
+    if (personalName.trim().length < 2) {
+      setErrors({ personalName: t('validation.nameMin') })
+      return
+    }
+    if (!user) return
+    setSubmitting(true)
+    setErrors({})
+
+    const input: BusinessInput = {
+      name:         personalName.trim(),
+      type:         'personal',
+      subtype:      null,
+      owner_name:   personalName.trim(),
+      phone:        '',
+      language,
+      closing_time: null,
+    }
+
+    const { error } = await createBusiness(input, user.id)
+
+    if (error && /duplicate|unique|constraint/i.test(error.message)) {
+      await refreshProfile()
+      setSubmitting(false)
+      navigate('/app')
+      return
+    }
+
+    if (error) {
+      notify({ tone: 'danger', title: t('auth.errors.generic'), description: friendlyError(error) })
+      setSubmitting(false)
+      return
+    }
+
+    notify({ tone: 'success', title: t('business.createSuccess.title'), description: t('business.createSuccess.desc') })
+    await refreshProfile()
+    setSubmitting(false)
+    navigate('/app')
+  }
+
   if (!user) {
     return (
       <div className="flex min-h-[60dvh] items-center justify-center">
@@ -253,7 +303,83 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-8 md:py-12">
-      <ProgressBar current={step} total={TOTAL_STEPS} />
+      {/* Progress bar hidden on the welcome fork (step 0) */}
+      {step !== 0 && <ProgressBar current={step} total={TOTAL_STEPS} />}
+
+      {/* ── Step 0: Welcome fork (first-time registration only) ────────── */}
+      {step === 0 && (
+        <div>
+          <h1 className="text-2xl font-bold text-text">
+            {t('onboarding.welcome.title', 'How would you like to start?')}
+          </h1>
+          <p className="mt-1 text-sm text-secondary">
+            {t('onboarding.welcome.subtitle', 'You can always add more workspaces later.')}
+          </p>
+
+          <div className="mt-8 flex flex-col gap-4">
+            {/* Option A — Personal Finance */}
+            <div className="rounded-xl border-2 border-border bg-surface p-5 hover:border-primary/50 transition-colors">
+              <div className="flex items-start gap-4">
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <User className="h-5 w-5" />
+                </span>
+                <div className="flex-1">
+                  <h2 className="text-base font-semibold text-text">
+                    {t('onboarding.welcome.optionA.title', 'Personal Finance')}
+                  </h2>
+                  <p className="mt-0.5 text-sm text-secondary">
+                    {t('onboarding.welcome.optionA.desc', 'Track your personal income, savings and expenses. No business registration needed.')}
+                  </p>
+                  <div className="mt-4">
+                    <Input
+                      label={t('onboarding.welcome.optionA.nameLabel', 'Your name')}
+                      value={personalName}
+                      onChange={e => setPersonalName(e.target.value)}
+                      error={errors.personalName}
+                      autoComplete="name"
+                      maxLength={100}
+                    />
+                    <Button
+                      size="lg"
+                      fullWidth
+                      className="mt-3"
+                      loading={submitting}
+                      onClick={() => void handleCreatePersonal()}
+                    >
+                      {t('onboarding.welcome.optionA.cta', 'Start Personal Finance')}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Option B — Add a Business */}
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="rounded-xl border-2 border-border bg-surface p-5 text-left hover:border-primary/50 hover:bg-background transition-all"
+            >
+              <div className="flex items-start gap-4">
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Building2 className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-base font-semibold text-text">
+                    {t('onboarding.welcome.optionB.title', 'Add a Business')}
+                  </h2>
+                  <p className="mt-0.5 text-sm text-secondary">
+                    {t('onboarding.welcome.optionB.desc', 'Register your Retail, F&B or Services business. You can add personal finance later.')}
+                  </p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+                    {t('onboarding.welcome.optionB.cta', 'Set up business')}
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Step 1: Choose business type ───────────────────────────────── */}
       {step === 1 && (
@@ -302,11 +428,17 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
             })}
           </div>
 
-          <Button size="lg" fullWidth className="mt-8"
-            trailingIcon={<ArrowRight className="h-4 w-4" />}
-            onClick={next}>
-            {t('onboarding.pickType.continue')}
-          </Button>
+          <div className="mt-8 flex gap-3">
+            {/* Back goes to step 0 for new registrations; addingNew has no back */}
+            {!addingNew && (
+              <Button variant="ghost" size="lg" leadingIcon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
+                {t('common.back')}
+              </Button>
+            )}
+            <Button size="lg" fullWidth trailingIcon={<ArrowRight className="h-4 w-4" />} onClick={next}>
+              {t('onboarding.pickType.continue')}
+            </Button>
+          </div>
         </div>
       )}
 

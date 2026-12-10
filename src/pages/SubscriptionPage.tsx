@@ -1,12 +1,11 @@
 /**
- * SubscriptionPage — Phase 11 Stage 3.
+ * SubscriptionPage — Account-level 3-tier pricing (Standard / Pro / Premium).
  *
  * Sections:
- *   1. Current plan card
- *   2. Pricing table with monthly/yearly toggle
- *   3. Payment submission form (shown when upgrading)
- *   4. Free plan usage display (progress bars)
- *   5. Payment history table
+ *   1. Current plan card        — shows accountPlan from SubscriptionContext
+ *   2. Pricing table            — 3-tier × Monthly/Yearly toggle
+ *   3. Payment submission form  — shown when upgrading
+ *   4. Payment history table
  */
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, CreditCard, Upload } from 'lucide-react'
@@ -19,9 +18,10 @@ import { useNotification } from '../design-system/Notification'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
-import { getPaymentHistory, submitPayment, getSiteSettingsPublic, getActiveBillingOptions } from '../modules/subscriptions/api'
+import { getPaymentHistory, submitAccountPayment, getSiteSettingsPublic, setBusinessActive } from '../modules/subscriptions/api'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
-import type { BillingOptionPublic, PaymentSubmission } from '../modules/subscriptions/types'
+import { ACCOUNT_PLAN_PRICES, ACCOUNT_PLAN_BUSINESS_LIMITS } from '../modules/subscriptions/types'
+import type { AccountBillingOption, AccountPlan, PaymentSubmission } from '../modules/subscriptions/types'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -33,75 +33,88 @@ function fmtDate(iso: string) {
   })
 }
 
-// Fallback prices — overridden by site_settings loaded at runtime
-const DEFAULT_PRICES: Record<string, number> = {
-  monthly:   299,
-  quarterly: 799,
-  biannual:  1499,
-  yearly:    2499,
+// ── Plan meta ─────────────────────────────────────────────────────────────────
+
+interface PlanMeta {
+  plan: AccountPlan
+  label: string
+  businessDesc: string
+  badge?: string
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────────
+const PLAN_META: PlanMeta[] = [
+  { plan: 'standard', label: 'Standard', businessDesc: 'Personal + 1 Business' },
+  { plan: 'pro',      label: 'Pro',      businessDesc: 'Personal + 2 Businesses', badge: 'Most popular' },
+  { plan: 'premium',  label: 'Premium',  businessDesc: 'Personal + 3 Businesses' },
+]
 
+const PLAN_ORDER: AccountPlan[] = ['standard', 'pro', 'premium']
+
+// ── Payment status badge ──────────────────────────────────────────────────────
+
+function PaymentStatusBadge({ status }: { status: 'pending' | 'approved' | 'rejected' }) {
+  const { t } = useTranslation()
+  const tone =
+    status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning'
+  return (
+    <StatusBadge tone={tone} dot>
+      {t(`subscription.history.paymentStatus.${status}`)}
+    </StatusBadge>
+  )
+}
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function SubscriptionPage() {
   const { t } = useTranslation()
-  const { user, activeBusiness, profile } = useAuth()
-  const isPersonal = profile?.type === 'personal'
-  const { plan, status, isActive, loading: subLoading, refresh } =
-    useSubscription()
+  const { user, activeBusiness, businesses, refreshProfile } = useAuth()
+  const {
+    accountPlan,
+    accountStatus,
+    accountBillingOptions,
+    loading: subLoading,
+    refresh,
+  } = useSubscription()
   const { notify } = useNotification()
 
-  // Billing options — loaded from DB, falls back to DEFAULT_PRICES
-  const [billingOptions, setBillingOptions] = useState<BillingOptionPublic[]>([])
-  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null)
+  // Billing cycle toggle shared across all plan cards
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly')
 
-  const selectedOption = billingOptions.find(o => o.id === selectedOptionId) ?? billingOptions[0] ?? null
-  const baseMonthlyPrice = billingOptions.find(o => o.duration_months === 1)?.price_etb ?? billingOptions[0]?.price_etb ?? 399
+  // Which plan the user clicked "Upgrade" on
+  const [upgradingPlan, setUpgradingPlan] = useState<AccountPlan | null>(null)
 
-  // Payment form visibility
-  const [showForm, setShowForm] = useState(false)
+  // Downgrade wizard state
+  const [downgradingTo,       setDowngradingTo]       = useState<AccountPlan | null>(null)
+  const [downgradeSelections, setDowngradeSelections] = useState<Record<string, boolean>>({})
+  const [downgradeSubmitting, setDowngradeSubmitting] = useState(false)
+  const [downgradeMsg,        setDowngradeMsg]        = useState('')
 
   // Payment form state
-  const [paymentMethod, setPaymentMethod] = useState<
-    'telebirr' | 'cbe_birr' | 'bank_transfer'
-  >('telebirr')
-  const [submitting, setSubmitting] = useState(false)
-  const [screenshot, setScreenshot] = useState<File | null>(null)
+  const [paymentMethod, setPaymentMethod] = useState<'telebirr' | 'cbe_birr' | 'bank_transfer'>('telebirr')
+  const [submitting,    setSubmitting]    = useState(false)
+  const [screenshot,    setScreenshot]    = useState<File | null>(null)
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null)
-  const [screenshotError, setScreenshotError] = useState('')
+  const [screenshotError,   setScreenshotError]   = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [copiedKey,  setCopiedKey]  = useState<string | null>(null)
 
-  // Payment account details loaded dynamically from site_settings via paymentMethods state above
-
-  async function copyToClipboard(text: string, key: string) {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopiedKey(key)
-      setTimeout(() => setCopiedKey(null), 2000)
-    } catch {
-      // fallback silent fail
-    }
-  }
-
-  // ── Load payment methods from site_settings ───────────────────────────────
+  // Payment methods loaded from site_settings
   const [paymentMethods, setPaymentMethods] = useState<Array<{
     id: string; label: string; holder: string; number: string; extra: string;
     enabled: boolean; imageUrl: string;
   }>>([
-    { id: 'telebirr',      label: 'Telebirr',       holder: 'Bereket Fikre', number: '', extra: '',                            enabled: true, imageUrl: '' },
-    { id: 'cbe_birr',      label: 'CBE Birr',        holder: 'Bereket Fikre', number: '', extra: '',                            enabled: true, imageUrl: '' },
-    { id: 'bank_transfer', label: 'Bank Transfer',   holder: 'Bereket Fikre', number: '', extra: 'Commercial Bank of Ethiopia', enabled: true, imageUrl: '' },
+    { id: 'telebirr',      label: 'Telebirr',     holder: 'Bereket Fikre', number: '', extra: '',                            enabled: true, imageUrl: '' },
+    { id: 'cbe_birr',      label: 'CBE Birr',     holder: 'Bereket Fikre', number: '', extra: '',                            enabled: true, imageUrl: '' },
+    { id: 'bank_transfer', label: 'Bank Transfer', holder: 'Bereket Fikre', number: '', extra: 'Commercial Bank of Ethiopia', enabled: true, imageUrl: '' },
   ])
+
+  // Payment history
+  const [history,        setHistory]       = useState<PaymentSubmission[]>([])
+  const [historyLoading, setHistoryLoading] = useState(false)
+  const [historyError,   setHistoryError]  = useState('')
 
   useEffect(() => {
     getSiteSettingsPublic().then(settings => {
-      // Load prices from site_settings (admin can update without code deploy)
-      const loaded: Record<string, number> = { ...DEFAULT_PRICES }
-      if (settings.price_monthly)   loaded.monthly   = parseFloat(settings.price_monthly)
       if (settings.payment_methods_json) {
         try {
           const methods = JSON.parse(settings.payment_methods_json)
@@ -109,48 +122,93 @@ export function SubscriptionPage() {
         } catch { /* use defaults */ }
       }
     })
-
-    // Load dynamic billing options from DB
-    getActiveBillingOptions().then(opts => {
-      if (opts.length > 0) {
-        setBillingOptions(opts)
-        // Auto-select featured option or first
-        const featured = opts.find(o => o.is_featured)
-        setSelectedOptionId((featured ?? opts[0]).id)
-      }
-    })
   }, [])
 
-  // Payment history
-  const [history, setHistory] = useState<PaymentSubmission[]>([])
-  const [historyLoading, setHistoryLoading] = useState(false)
-  const [historyError, setHistoryError] = useState('')
-
-  // Load payment history
   useEffect(() => {
     if (!user) return
     setHistoryLoading(true)
     void getPaymentHistory(activeBusiness?.id ?? '').then(({ data, error }) => {
       setHistoryLoading(false)
       if (error) {
-        console.error('[getPaymentHistory]', error.message)
         setHistoryError(t('notification.error.desc'))
         return
       }
       setHistory(data ?? [])
     })
-  }, [activeBusiness])
+  }, [activeBusiness, user])
 
-  // Show form when a premium cycle is chosen
-  function handleSelectPremium() {
-    setShowForm(true)
+  async function copyToClipboard(text: string, key: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedKey(key)
+      setTimeout(() => setCopiedKey(null), 2000)
+    } catch { /* silent */ }
+  }
+
+  // Find the billing option row for a given plan + cycle
+  function findOption(plan: AccountPlan, cycle: 'monthly' | 'yearly'): AccountBillingOption | undefined {
+    return accountBillingOptions.find(o => o.plan === plan && o.billing_cycle === cycle)
+  }
+
+  // Price to display — live from DB if available, fallback to hardcoded constant
+  function displayPrice(plan: AccountPlan): number {
+    const opt = findOption(plan, billingCycle)
+    if (opt) return opt.price_etb
+    return ACCOUNT_PLAN_PRICES[plan][billingCycle]
+  }
+
+  function handleClickUpgrade(plan: AccountPlan) {
+    setUpgradingPlan(plan)
     setScreenshot(null)
     setScreenshotPreview(null)
     setScreenshotError('')
   }
 
-  // Validate and submit payment
+  // ── Downgrade wizard ─────────────────────────────────────────────────────
+  // Opens the workspace-selection wizard for a lower-tier plan. Pre-selects
+  // the first N active businesses (N = the target plan's slot count) so the
+  // user starts from a valid selection and adjusts from there.
+  function handleClickDowngrade(plan: AccountPlan) {
+    const newMax = ACCOUNT_PLAN_BUSINESS_LIMITS[plan]
+    const nonPersonal = businesses.filter(b => b.type !== 'personal' && b.is_active !== false)
+    const initial: Record<string, boolean> = {}
+    nonPersonal.forEach((b, i) => { initial[b.id] = i < newMax })
+    setDowngradeSelections(initial)
+    setDowngradingTo(plan)
+    setDowngradeMsg('')
+  }
+
+  async function handleConfirmDowngrade() {
+    if (!downgradingTo) return
+    const newMax = ACCOUNT_PLAN_BUSINESS_LIMITS[downgradingTo]
+    const activeCount = Object.values(downgradeSelections).filter(Boolean).length
+    if (activeCount > newMax) {
+      setDowngradeMsg(`Select at most ${newMax} business${newMax > 1 ? 'es' : ''} to keep active.`)
+      return
+    }
+    if (activeCount < 1 && businesses.some(b => b.type !== 'personal')) {
+      setDowngradeMsg('You must keep at least 1 business active, or keep using Personal only.')
+      return
+    }
+    setDowngradeSubmitting(true)
+    const errors: string[] = []
+    for (const [bizId, active] of Object.entries(downgradeSelections)) {
+      const { error } = await setBusinessActive(bizId, active)
+      if (error) errors.push(error.message)
+    }
+    setDowngradeSubmitting(false)
+    if (errors.length > 0) {
+      setDowngradeMsg(`Some changes failed: ${errors[0]}`)
+      return
+    }
+    setDowngradeMsg('Active workspaces updated. Your plan billing changes at the end of the current period.')
+    await refreshProfile()
+    await refresh()
+    setTimeout(() => { setDowngradingTo(null); setDowngradeMsg('') }, 4000)
+  }
+
   async function handleSubmitPayment() {
+    if (!upgradingPlan) return
     if (!screenshot) {
       setScreenshotError(t('subscription.form.screenshotRequired'))
       return
@@ -158,7 +216,7 @@ export function SubscriptionPage() {
     if (!user) return
     setSubmitting(true)
 
-    // 1. Upload screenshot to Supabase Storage
+    // Upload screenshot
     let screenshotUrl: string | null = null
     try {
       const { supabase } = await import('../lib/supabase')
@@ -169,7 +227,6 @@ export function SubscriptionPage() {
           .from('payment-screenshots')
           .upload(path, screenshot, { upsert: true, contentType: screenshot.type })
         if (uploadError) {
-          console.error('[screenshot upload]', uploadError.message)
           setScreenshotError(t('subscription.form.screenshotUploadFailed'))
           setSubmitting(false)
           return
@@ -179,46 +236,40 @@ export function SubscriptionPage() {
           .getPublicUrl(path)
         screenshotUrl = urlData.publicUrl
       }
-    } catch (e) {
-      console.error('[screenshot upload exception]', e)
+    } catch {
       setScreenshotError(t('subscription.form.screenshotUploadFailed'))
       setSubmitting(false)
       return
     }
 
-    const amount = selectedOption?.price_etb ?? baseMonthlyPrice
+    const opt = findOption(upgradingPlan, billingCycle)
     const txReference = `${screenshot.name}_${Date.now()}`
-    // Derive billing_cycle string from duration_months for the NOT NULL column
-    const months = selectedOption?.duration_months ?? 1
-    const billingCycle =
-      months >= 12 ? 'yearly'   :
-      months >= 6  ? 'biannual' :
-      months >= 3  ? 'quarterly': 'monthly'
-    const { error } = await submitPayment(activeBusiness?.id ?? '', user?.id ?? '', {
-      plan: 'premium',
-      billing_cycle:     billingCycle,
-      billing_option_id: selectedOption?.id,
-      amount_etb: amount,
-      payment_method: paymentMethod,
-      transaction_reference: txReference,
-      screenshot_url: screenshotUrl,
-    })
-    setSubmitting(false)
-    if (error) {
-      console.error('[submitPayment]', error.message)
-      notify({
-        tone: 'danger',
-        title: t('subscription.form.submitError'),
-        description: t('subscription.form.submitErrorDesc'),
-      })
+
+    if (!opt) {
+      // No DB option found — show error rather than submitting with no ID
+      notify({ tone: 'danger', title: t('subscription.form.submitError'), description: 'Billing option not found. Please try again.' })
+      setSubmitting(false)
       return
     }
-    notify({
-      tone: 'success',
-      title: t('subscription.form.submitSuccess'),
+
+    const { error } = await submitAccountPayment({
+      account_billing_option_id: opt.id,
+      payment_method:            paymentMethod,
+      transaction_reference:     txReference,
+      screenshot_url:            screenshotUrl,
     })
-    setShowForm(false)
+
+    setSubmitting(false)
+    if (error) {
+      notify({ tone: 'danger', title: t('subscription.form.submitError'), description: error.message })
+      return
+    }
+
+    notify({ tone: 'success', title: t('subscription.form.submitSuccess') })
+    setUpgradingPlan(null)
     setScreenshot(null)
+    setScreenshotPreview(null)
+
     // Refresh history
     if (activeBusiness) {
       const { data } = await getPaymentHistory(activeBusiness.id)
@@ -227,7 +278,7 @@ export function SubscriptionPage() {
     await refresh()
   }
 
-  // ── Loading skeleton ────────────────────────────────────────────────────────
+  // ── Loading skeleton ──────────────────────────────────────────────────────
   if (subLoading) {
     return (
       <div className="py-6 md:py-10">
@@ -243,9 +294,8 @@ export function SubscriptionPage() {
     )
   }
 
-  // ── Derived display values ──────────────────────────────────────────────────
-  const planName = plan === 'premium' ? t('subscription.plan.premium') : t('subscription.plan.free')
-  const premiumPrice = selectedOption?.price_etb ?? baseMonthlyPrice
+  const currentPlanIdx  = PLAN_ORDER.indexOf(accountPlan)
+  const accountPlanLabel = PLAN_META.find(m => m.plan === accountPlan)?.label ?? accountPlan
 
   function statusBadgeTone(s: string | null): 'success' | 'warning' | 'danger' | 'neutral' {
     if (s === 'active') return 'success'
@@ -256,236 +306,244 @@ export function SubscriptionPage() {
   }
 
   function statusLabel(s: string | null): string {
-    if (!s) return plan === 'free' ? t('subscription.status.free') : t('subscription.status.unknown')
-    return t(`subscription.status.${s}`)
+    if (!s) return t('subscription.status.free', 'Active')
+    return t(`subscription.status.${s}`, s)
   }
-
-  // freeFeatures removed — Free plan removed (trial methodology)
-
-  // Premium benefits — different copy for personal vs business users
-  const premiumBuckets: { heading: string; items: string[] }[] = isPersonal ? [
-    {
-      heading: t('subscription.buckets.personal.track'),
-      items: [
-        t('subscription.features.personal.unlimitedIncome'),
-        t('subscription.features.personal.unlimitedExpenses'),
-        t('subscription.features.personal.unlimitedGoals'),
-        t('subscription.features.personal.unlimitedTasks'),
-      ],
-    },
-    {
-      heading: t('subscription.buckets.personal.insight'),
-      items: [
-        t('subscription.features.personal.customDateReports'),
-        t('subscription.features.personal.fullHistory'),
-        t('subscription.features.personal.advancedReports'),
-        t('subscription.features.personal.goalTracking'),
-      ],
-    },
-    {
-      heading: t('subscription.buckets.personal.access'),
-      items: [
-        t('subscription.features.personal.multiAccount'),
-        t('subscription.features.personal.offlineAccess'),
-        t('subscription.features.personal.prioritySupport'),
-      ],
-    },
-  ] : [
-    {
-      heading: t('subscription.buckets.scale'),
-      items: [
-        t('subscription.features.unlimitedProducts'),
-        t('subscription.features.unlimitedSales'),
-        t('subscription.features.unlimitedCustomers'),
-        t('subscription.features.unlimitedSuppliers'),
-        t('subscription.features.unlimitedPurchases'),
-      ],
-    },
-    {
-      heading: t('subscription.buckets.insight'),
-      items: [
-        t('subscription.features.customDateReports'),
-        t('subscription.features.paymentBreakdown'),
-        t('subscription.features.fullHistory'),
-        t('subscription.features.advancedReports'),
-      ],
-    },
-    {
-      heading: t('subscription.buckets.team'),
-      items: [
-        t('subscription.features.staffAccounts'),
-        t('subscription.features.activityLog'),
-        t('subscription.features.staffPin'),
-      ],
-    },
-  ]
-
-  // Flat list kept for backward compat — not currently rendered
-  // const premiumFeatures = premiumBuckets.flatMap(b => b.items)
-
-  const isCurrentFree = plan === 'free'
-  const isCurrentSelected = isActive && selectedOption !== null
 
   return (
     <div className="py-6 md:py-10">
 
-      {/* ── Page header ──────────────────────────────────────────────────── */}
+      {/* ── Page header ──────────────────────────────────────────────── */}
       <div className="mb-8">
         <h1 className="heading text-2xl md:text-3xl">{t('subscription.title')}</h1>
         <p className="mt-1 text-sm text-secondary">{t('subscription.subtitle')}</p>
       </div>
 
-      {/* ── Section 1: Current plan card ─────────────────────────────────── */}
+      {/* ── Section 1: Current plan card ─────────────────────────────── */}
       <section aria-labelledby="current-plan-heading" className="mb-8">
         <div className="rounded-xl border border-border bg-surface p-5">
           <h2 id="current-plan-heading" className="mb-3 text-sm font-medium text-secondary uppercase tracking-wide">
             {t('subscription.currentPlan.heading')}
           </h2>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xl font-bold text-text">{planName}</span>
-            <StatusBadge tone={statusBadgeTone(status)} dot>
-              {statusLabel(status)}
+            <span className="text-xl font-bold text-text">{accountPlanLabel}</span>
+            <StatusBadge tone={statusBadgeTone(accountStatus)} dot>
+              {statusLabel(accountStatus)}
             </StatusBadge>
           </div>
-
-          {/* Free plan price */}
-          {isCurrentFree && (
-            <p className="mt-2 text-2xl font-semibold text-figures">ETB 0</p>
-          )}
-
-          {/* Premium period */}
-          {plan === 'premium' && (
-            <div className="mt-3 space-y-1 text-sm text-secondary">
-              {status === 'active' && (
-                <p>
-                  {t('subscription.currentPlan.periodEnd')}{' '}
-                  <span className="font-medium text-text">
-                    {/* current_period_end not directly in context; shown via history */}
-                    {t('subscription.currentPlan.periodEndSeeHistory')}
-                  </span>
-                </p>
-              )}
-              {status === 'grace' && (
-                <p className="text-warning">
-                  {t('subscription.currentPlan.graceNotice')}
-                </p>
-              )}
-              {status === 'pending_payment' && (
-                <p className="text-warning">
-                  {t('subscription.currentPlan.pendingPaymentNotice')}
-                </p>
-              )}
-            </div>
-          )}
+          <p className="mt-1.5 text-sm text-secondary">
+            {PLAN_META.find(m => m.plan === accountPlan)?.businessDesc}
+          </p>
         </div>
       </section>
 
-      {/* ── Section 2: Pricing ───────────────────────────────────────────── */}
+      {/* ── Section 2: Pricing ───────────────────────────────────────── */}
       <section aria-labelledby="pricing-heading" className="mb-8">
         <h2 id="pricing-heading" className="mb-4 text-lg font-semibold text-text">
           {t('subscription.pricing.heading')}
         </h2>
 
-        {/* Billing duration pills — full width row */}
-        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {billingOptions.map(opt => {
-            const isSelected = opt.id === selectedOptionId
-            const monthlyEff = Math.round(opt.price_etb / opt.duration_months)
-            const savings = baseMonthlyPrice > 0 && opt.duration_months > 1
-              ? Math.round(((baseMonthlyPrice * opt.duration_months - opt.price_etb) / (baseMonthlyPrice * opt.duration_months)) * 100)
-              : 0
+        {/* Billing cycle toggle */}
+        <div className="mb-6 inline-flex rounded-xl border border-border bg-surface p-1">
+          {(['monthly', 'yearly'] as const).map(cycle => (
+            <button
+              key={cycle}
+              type="button"
+              onClick={() => setBillingCycle(cycle)}
+              className={[
+                'relative flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all',
+                billingCycle === cycle
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-secondary hover:text-text',
+              ].join(' ')}
+            >
+              {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
+              {cycle === 'yearly' && (
+                <span className={[
+                  'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
+                  billingCycle === 'yearly'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-success/15 text-success',
+                ].join(' ')}>
+                  Save 17%
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* 3 plan cards */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {PLAN_META.map(meta => {
+            const price       = displayPrice(meta.plan)
+            const isCurrent   = accountPlan === meta.plan
+            const planIdx     = PLAN_ORDER.indexOf(meta.plan)
+            const isDowngrade = planIdx < currentPlanIdx
+            const isLoading   = accountBillingOptions.length === 0
+
             return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSelectedOptionId(opt.id)}
+              <div
+                key={meta.plan}
                 className={[
-                  'relative flex flex-col items-start rounded-xl border-2 p-3 text-left transition-all',
-                  isSelected
+                  'relative flex flex-col rounded-xl border-2 overflow-hidden',
+                  isCurrent
                     ? 'border-primary bg-primary-soft'
-                    : 'border-border bg-surface hover:border-primary/40',
+                    : 'border-border bg-surface',
                 ].join(' ')}
               >
-                {opt.is_featured && (
-                  <span className="mb-1.5 inline-block rounded-full bg-success px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wide">
-                    {opt.badge_text ? t(`subscription.billingBadge.${opt.badge_text.toLowerCase().replace(/\s+/g, '_')}`, opt.badge_text) : t('subscription.billingBadge.popular')}
-                  </span>
+                {/* Popular badge */}
+                {meta.badge && (
+                  <div className="bg-primary px-4 py-1.5 text-center">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-white">
+                      {meta.badge}
+                    </span>
+                  </div>
                 )}
-                <span className={`text-xs font-semibold ${isSelected ? 'text-primary' : 'text-secondary'}`}>
-                  {t(`subscription.billingCycleName.${opt.duration_months}`, opt.name)}
-                </span>
-                <span className={`text-lg font-bold ${isSelected ? 'text-text' : 'text-text'}`}>
-                  ETB {opt.price_etb.toLocaleString('en-ET')}
-                </span>
-                <span className="text-[11px] text-secondary">
-                  ≈ ETB {monthlyEff}/{t('subscription.perMoShort')}
-                  {savings > 0 && <span className="ml-1.5 font-semibold text-success">–{savings}%</span>}
-                </span>
-                {isSelected && (
-                  <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
-                    <Check className="h-2.5 w-2.5 text-white" />
-                  </span>
-                )}
-              </button>
+
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-widest text-secondary">
+                        {meta.plan}
+                      </p>
+                      <p className="mt-0.5 text-sm text-secondary">{meta.businessDesc}</p>
+                    </div>
+                    {isCurrent && (
+                      <StatusBadge tone="success" dot>Current</StatusBadge>
+                    )}
+                  </div>
+
+                  {/* Price */}
+                  <div className="mt-4">
+                    {isLoading ? (
+                      <Skeleton className="h-8 w-32" />
+                    ) : (
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl font-bold text-text">
+                          ETB {price.toLocaleString('en-ET')}
+                        </span>
+                        <span className="text-sm text-secondary">
+                          /{billingCycle === 'monthly' ? 'mo' : 'yr'}
+                        </span>
+                      </div>
+                    )}
+                    {billingCycle === 'yearly' && (
+                      <span className="mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
+                        Save 17%
+                      </span>
+                    )}
+                  </div>
+
+                  {/* CTA */}
+                  <div className="mt-auto pt-5">
+                    {isCurrent ? (
+                      <div className="flex items-center justify-center gap-1.5 rounded-lg bg-primary/10 py-2 text-sm font-medium text-primary">
+                        <Check className="h-4 w-4" /> Current plan
+                      </div>
+                    ) : isDowngrade ? (
+                      <button
+                        type="button"
+                        onClick={() => handleClickDowngrade(meta.plan)}
+                        className="w-full rounded-lg border border-border bg-surface py-2 text-sm font-medium text-secondary transition-colors hover:border-primary/40 hover:text-primary"
+                      >
+                        {t('subscription.downgrade.manageWorkspaces', 'Manage Workspaces')}
+                      </button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        fullWidth
+                        onClick={() => handleClickUpgrade(meta.plan)}
+                      >
+                        Upgrade
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
             )
           })}
         </div>
-
-        {/* Premium plan card */}
-        <div className="rounded-xl border-2 border-primary bg-surface overflow-hidden">
-          {/* Card header */}
-          <div className="bg-primary px-5 py-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary-soft">
-                  {t('subscription.plan.premium')}
-                </p>
-                <p className="mt-1 text-3xl font-bold text-white">
-                  ETB {premiumPrice.toLocaleString('en-ET')}
-                </p>
-                <p className="mt-0.5 text-sm text-primary-soft/80">
-                  {selectedOption
-                    ? t('subscription.billingCycleName.' + selectedOption.duration_months, `${selectedOption.duration_months} ${t('subscription.months')}`)
-                    : t('subscription.pricing.perMonth')}
-                </p>
-              </div>
-              {isCurrentSelected && (
-                <StatusBadge tone="success" dot>{t('subscription.pricing.currentPlanLabel')}</StatusBadge>
-              )}
-            </div>
-          </div>
-
-          {/* Benefits */}
-          <div className="divide-y divide-border">
-            {premiumBuckets.map(bucket => (
-              <div key={bucket.heading} className="px-5 py-4">
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-primary">
-                  {bucket.heading}
-                </p>
-                <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                  {bucket.items.map(item => (
-                    <li key={item} className="flex items-center gap-2 text-sm text-text">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px]">✓</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          {/* CTA */}
-          {!isCurrentSelected && (
-            <div className="px-5 pb-5 pt-2">
-              <Button variant="primary" fullWidth onClick={handleSelectPremium} disabled={isActive}>
-                {t('subscription.pricing.upgrade')}
-              </Button>
-            </div>
-          )}
-        </div>
       </section>
 
-      {showForm && !isActive && (
+      {/* ── Downgrade wizard: choose which workspaces stay active ──────── */}
+      {downgradingTo && (
+        <section aria-labelledby="downgrade-heading" className="mb-8">
+          <div className="rounded-xl border border-warning/40 bg-warning-soft p-5">
+            <h2 id="downgrade-heading" className="mb-1 text-base font-semibold text-text">
+              {t('subscription.downgrade.title', 'Manage active workspaces')}
+            </h2>
+            <p className="mb-4 text-sm text-secondary">
+              {t('subscription.downgrade.desc', {
+                plan: PLAN_META.find(m => m.plan === downgradingTo)?.label ?? downgradingTo,
+                max: ACCOUNT_PLAN_BUSINESS_LIMITS[downgradingTo],
+              })}
+            </p>
+            <p className="mb-3 text-xs text-secondary">
+              {t('subscription.downgrade.dataNote')}
+            </p>
+            <div className="mb-4 space-y-2">
+              {businesses.filter(b => b.type !== 'personal').map(biz => {
+                const checked   = downgradeSelections[biz.id] ?? false
+                const newMax    = ACCOUNT_PLAN_BUSINESS_LIMITS[downgradingTo]
+                const activeCnt = Object.values(downgradeSelections).filter(Boolean).length
+                const wouldExceed = !checked && activeCnt >= newMax
+                return (
+                  <label key={biz.id} className={[
+                    'flex items-center gap-3 rounded-xl border p-3 transition-colors',
+                    checked ? 'cursor-pointer border-primary bg-primary-soft' : 'cursor-pointer border-border bg-surface',
+                    wouldExceed ? 'opacity-50 cursor-not-allowed' : '',
+                  ].join(' ')}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={wouldExceed && !checked}
+                      onChange={e => setDowngradeSelections(prev => ({ ...prev, [biz.id]: e.target.checked }))}
+                      className="h-4 w-4 rounded border-border text-primary"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-text">{biz.name}</p>
+                      <p className="text-xs text-secondary">{biz.subtype ?? biz.type}</p>
+                    </div>
+                    {checked
+                      ? <span className="shrink-0 text-xs font-medium text-primary">{t('subscription.downgrade.keepActive', 'Keep active')}</span>
+                      : <span className="shrink-0 text-xs text-muted">{t('subscription.downgrade.willPause', 'Will be paused')}</span>}
+                  </label>
+                )
+              })}
+              {businesses.filter(b => b.type === 'personal').length > 0 && (
+                <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary-soft/50 p-3">
+                  <Check className="h-4 w-4 shrink-0 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-text">
+                      {businesses.find(b => b.type === 'personal')?.name}
+                    </p>
+                    <p className="text-xs text-secondary">{t('subscription.downgrade.personalAlways', 'Personal — always active')}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+            {downgradeMsg && (
+              <p className={`mb-3 text-sm ${downgradeMsg.startsWith('Some') || downgradeMsg.startsWith('Select') || downgradeMsg.startsWith('You must') ? 'text-danger' : 'text-secondary'}`}>
+                {downgradeMsg}
+              </p>
+            )}
+            <p className="mb-3 text-xs text-muted">
+              {t('subscription.downgrade.billingNote')}
+            </p>
+            <div className="flex gap-3">
+              <Button loading={downgradeSubmitting} onClick={() => void handleConfirmDowngrade()}>
+                {t('subscription.downgrade.confirm', 'Apply changes')}
+              </Button>
+              <Button variant="ghost" onClick={() => { setDowngradingTo(null); setDowngradeMsg('') }}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Section 3: Payment form (shown when upgrading) ───────────── */}
+      {upgradingPlan && (
         <section aria-labelledby="payment-form-heading" className="mb-8">
           <div className="rounded-xl border border-border bg-surface p-5">
             <h2 id="payment-form-heading" className="mb-4 text-lg font-semibold text-text">
@@ -493,20 +551,18 @@ export function SubscriptionPage() {
             </h2>
 
             <div className="flex flex-col gap-5 max-w-md">
-              {/* Amount */}
+              {/* Amount summary */}
               <div className="rounded-lg border border-border bg-background px-4 py-3">
                 <p className="text-xs text-secondary">{t('subscription.form.amount')}</p>
                 <p className="text-xl font-bold text-figures">
-                  ETB {premiumPrice.toLocaleString('en-ET')}
+                  ETB {displayPrice(upgradingPlan).toLocaleString('en-ET')}
                   <span className="ml-1 text-sm font-normal text-secondary">
-                    {selectedOption
-                      ? `${selectedOption.duration_months} month${selectedOption.duration_months > 1 ? 's' : ''}`
-                      : t('subscription.pricing.perMonth')}
+                    / {billingCycle === 'monthly' ? 'month' : 'year'} — {PLAN_META.find(m => m.plan === upgradingPlan)?.label}
                   </span>
                 </p>
               </div>
 
-              {/* Step 1: Payment method grid */}
+              {/* Payment method grid */}
               <div>
                 <p className="mb-3 text-sm font-medium text-text">{t('subscription.form.paymentMethod')}</p>
                 <div className="grid grid-cols-3 gap-2">
@@ -522,7 +578,6 @@ export function SubscriptionPage() {
                           : 'border-border bg-surface hover:border-primary/40 hover:bg-background',
                       ].join(' ')}
                     >
-                      {/* Logo — image or letter fallback */}
                       <div className="flex h-12 w-12 items-center justify-center rounded-xl overflow-hidden border border-border bg-white">
                         {m.imageUrl ? (
                           <img src={m.imageUrl} alt={m.label} className="h-full w-full object-contain" />
@@ -541,13 +596,12 @@ export function SubscriptionPage() {
                 </div>
               </div>
 
-              {/* Step 2: Reveal account details — account number only copyable */}
+              {/* Account details */}
               {(() => {
                 const selected = paymentMethods.find(m => m.id === paymentMethod)
                 if (!selected) return null
                 return (
                   <div className="rounded-2xl border border-border bg-background overflow-hidden">
-                    {/* Header */}
                     <div className="flex items-center gap-3 border-b border-border px-4 py-3"
                       style={{ background: 'linear-gradient(to right, var(--color-primary-soft), transparent)' }}>
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-border bg-white">
@@ -562,9 +616,7 @@ export function SubscriptionPage() {
                         <p className="text-sm font-bold text-text">{selected.label}</p>
                       </div>
                     </div>
-                    {/* Account info */}
                     <div className="divide-y divide-border px-4">
-                      {/* Account holder — display only, no copy */}
                       {selected.holder && (
                         <div className="flex items-center justify-between gap-2 py-3">
                           <div>
@@ -573,7 +625,6 @@ export function SubscriptionPage() {
                           </div>
                         </div>
                       )}
-                      {/* Extra info (bank name) — display only */}
                       {selected.extra && (
                         <div className="flex items-center justify-between gap-2 py-3">
                           <div>
@@ -584,7 +635,6 @@ export function SubscriptionPage() {
                           </div>
                         </div>
                       )}
-                      {/* Account / phone number — copyable */}
                       {selected.number && (
                         <div className="flex items-center justify-between gap-2 py-3">
                           <div>
@@ -613,7 +663,7 @@ export function SubscriptionPage() {
                 )
               })()}
 
-              {/* Step 3: Screenshot upload */}
+              {/* Screenshot upload */}
               <div>
                 <p className="mb-1.5 text-sm font-medium text-text">{t('subscription.form.screenshot')}</p>
                 <p className="mb-3 text-xs text-secondary">{t('subscription.form.screenshotHelper')}</p>
@@ -622,7 +672,7 @@ export function SubscriptionPage() {
                     const f = e.target.files?.[0] ?? null
                     setScreenshot(f)
                     setScreenshotError('')
-                    if (f) { const url = URL.createObjectURL(f); setScreenshotPreview(url) }
+                    if (f) setScreenshotPreview(URL.createObjectURL(f))
                     else setScreenshotPreview(null)
                   }}
                 />
@@ -658,7 +708,7 @@ export function SubscriptionPage() {
                   {t('subscription.form.submit')}
                 </Button>
                 <Button variant="ghost" disabled={submitting}
-                  onClick={() => { setShowForm(false); setScreenshot(null); setScreenshotPreview(null) }}>
+                  onClick={() => { setUpgradingPlan(null); setScreenshot(null); setScreenshotPreview(null) }}>
                   {t('common.cancel')}
                 </Button>
               </div>
@@ -667,9 +717,7 @@ export function SubscriptionPage() {
         </section>
       )}
 
-      {/* ── Section 4: Usage display (Free plan) ─── REMOVED (trial methodology replaces plan limits) */}
-
-      {/* ── Section 5: Payment history ────────────────────────────────────── */}
+      {/* ── Section 4: Payment history ────────────────────────────────── */}
       <section aria-labelledby="history-heading">
         <h2 id="history-heading" className="mb-4 text-lg font-semibold text-text">
           {t('subscription.history.heading')}
@@ -716,7 +764,7 @@ export function SubscriptionPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {history.map((row) => (
+                {history.map(row => (
                   <TableRow key={row.id}>
                     <TableCell className="whitespace-nowrap text-secondary">
                       {fmtDate(row.submitted_at)}
@@ -747,22 +795,5 @@ export function SubscriptionPage() {
         )}
       </section>
     </div>
-  )
-}
-
-// ── Payment status badge ──────────────────────────────────────────────────────
-
-function PaymentStatusBadge({
-  status,
-}: {
-  status: 'pending' | 'approved' | 'rejected'
-}) {
-  const { t } = useTranslation()
-  const tone =
-    status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning'
-  return (
-    <StatusBadge tone={tone} dot>
-      {t(`subscription.history.paymentStatus.${status}`)}
-    </StatusBadge>
   )
 }

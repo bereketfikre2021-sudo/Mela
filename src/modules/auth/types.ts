@@ -19,6 +19,8 @@ export interface Business {
   closing_time: string | null
   avatar_url: string | null
   show_product_images: boolean
+  /** Whether this workspace is active within the owner's plan limits */
+  is_active: boolean
   created_at: string
   updated_at: string
 }
@@ -36,6 +38,7 @@ export interface BusinessInput {
 export interface UserProfile {
   user_id: string
   active_business_id: string | null
+  personal_workspace_id: string | null
   created_at: string
   updated_at: string
 }

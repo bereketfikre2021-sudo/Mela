@@ -12,10 +12,15 @@ import {
   getProductsForOwner, adminUpdateProduct, adminDeleteProduct,
   adminUpdateBusiness, adminCreateProduct,
   getSalesForOwner, getExpensesForOwner,
+  getAccountSubscriptionForOwner,
+  activateAccountSubscriptionAdmin,
+  extendAccountSubscription,
+  getBusinessesWithStatusForOwner,
 } from '../lib/api'
 import type {
   AdminBusiness, AdminSubscription, AdminPaymentSubmission,
   AdminStaffMember,
+  AccountSubscriptionAdmin, AdminBusinessWithStatus,
 } from '../lib/types'
 import type { AdminProduct as AP } from '../lib/api'
 import { AdminBtn, AdminInput, AdminSelect, Badge } from '../components/AdminTable'
@@ -109,6 +114,18 @@ export function UserDetailPage() {
   const [addMsg,       setAddMsg]       = useState('')
   const [addSaving,    setAddSaving]    = useState(false)
 
+  // Account subscription
+  const [acctSub,        setAcctSub]        = useState<AccountSubscriptionAdmin | null>(null)
+  const [bizWithStatus,  setBizWithStatus]   = useState<AdminBusinessWithStatus[]>([])
+  const [acctPlanNew,    setAcctPlanNew]     = useState<'standard' | 'pro' | 'premium'>('standard')
+  const [acctCycleNew,   setAcctCycleNew]    = useState<'monthly' | 'yearly'>('monthly')
+  const [acctDaysNew,    setAcctDaysNew]     = useState(30)
+  const [acctMsg,        setAcctMsg]         = useState('')
+  const [acctSaving,     setAcctSaving]      = useState(false)
+  const [extendDays,     setExtendDays]      = useState(30)
+  const [extendMsg,      setExtendMsg]       = useState('')
+  const [extendSaving,   setExtendSaving]    = useState(false)
+
   useEffect(() => {
     if (!ownerId) return
     setLoading(true)
@@ -123,7 +140,9 @@ export function UserDetailPage() {
       getProductsForOwner(ownerId),
       getSalesForOwner(ownerId),
       getExpensesForOwner(ownerId),
-    ]).then(([b, bizList, s, p, st, a, prod, sales, expenses]) => {
+      getAccountSubscriptionForOwner(ownerId),
+      getBusinessesWithStatusForOwner(ownerId),
+    ]).then(([b, bizList, s, p, st, a, prod, sales, expenses, acctSubRes, bizStatusRes]) => {
       if (b.data)       setBiz(b.data)
       else              setError(b.error?.message ?? 'Failed to load')
       if (bizList.data) {
@@ -138,6 +157,8 @@ export function UserDetailPage() {
       if (prod.data) setProducts(prod.data as AP[])
       if (sales.data)   setSalesStats(sales.data)
       if (expenses.data)setExpenseStats(expenses.data)
+      if (acctSubRes?.data)   setAcctSub(acctSubRes.data)
+      if (bizStatusRes?.data) setBizWithStatus(bizStatusRes.data)
       setLoading(false)
     })
   }, [ownerId])
@@ -212,6 +233,30 @@ export function UserDetailPage() {
     if (e) { setEditMsg(`Error: ${e.message}`); return }
     setProducts(prev => prev.filter(p => p.id !== id))
     setDeleteId(null)
+  }
+
+  async function handleActivateAccountSub() {
+    if (!ownerId) return
+    setAcctSaving(true)
+    const { error: e } = await activateAccountSubscriptionAdmin(ownerId, acctPlanNew, acctCycleNew, acctDaysNew)
+    setAcctSaving(false)
+    if (e) { setAcctMsg(`Error: ${e.message}`); return }
+    setAcctMsg('✓ Account subscription activated.')
+    const { data } = await getAccountSubscriptionForOwner(ownerId)
+    if (data) setAcctSub(data)
+    setTimeout(() => setAcctMsg(''), 3000)
+  }
+
+  async function handleExtendAccountSub() {
+    if (!ownerId) return
+    setExtendSaving(true)
+    const { error: e } = await extendAccountSubscription(ownerId, extendDays)
+    setExtendSaving(false)
+    if (e) { setExtendMsg(`Error: ${e.message}`); return }
+    setExtendMsg(`✓ Extended by ${extendDays} days.`)
+    const { data } = await getAccountSubscriptionForOwner(ownerId)
+    if (data) setAcctSub(data)
+    setTimeout(() => setExtendMsg(''), 3000)
   }
 
   async function handleAddProduct() {
@@ -476,8 +521,78 @@ export function UserDetailPage() {
       {/* ── Subscription ─────────────────────────────────────────────────────── */}
       {activeTab === 'subscription' && (
         <div className="space-y-4">
+          {/* Account-level subscription (new architecture) */}
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-5">
+            <h2 className="mb-3 text-sm font-semibold text-blue-900">Account Subscription (account-level)</h2>
+            {acctSub ? (
+              <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4 mb-4">
+                <div><p className="text-xs text-blue-500">Plan</p><p className="font-semibold capitalize">{acctSub.plan}</p></div>
+                <div><p className="text-xs text-blue-500">Status</p><p className="font-semibold capitalize">{acctSub.status}</p></div>
+                <div><p className="text-xs text-blue-500">Expires</p><p className="font-semibold">{fmtDate(acctSub.current_period_end ?? null)}</p></div>
+                <div><p className="text-xs text-blue-500">Cycle</p><p className="font-semibold capitalize">{acctSub.billing_cycle ?? '—'}</p></div>
+              </div>
+            ) : (
+              <p className="mb-4 text-sm text-blue-500">No account subscription row yet — the user may not have completed onboarding under the new architecture.</p>
+            )}
+
+            {/* Workspaces active/paused overview */}
+            {bizWithStatus.length > 0 && (
+              <div className="mb-4">
+                <p className="mb-2 text-xs font-semibold uppercase text-blue-600">Workspaces</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {bizWithStatus.map(b => (
+                    <div key={b.id} className={`rounded-lg border p-2 text-xs ${b.is_active ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50'}`}>
+                      <p className="truncate font-medium text-gray-800">{b.name}</p>
+                      <p className="capitalize text-gray-400">{b.subtype ?? b.type}</p>
+                      <span className={`mt-1 inline-block rounded-full px-1.5 py-0.5 font-semibold ${b.type === 'personal' ? 'bg-blue-100 text-blue-700' : b.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'}`}>
+                        {b.type === 'personal' ? 'Personal' : b.is_active ? 'Active' : 'Paused'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Activate / change account plan */}
+            <div className="mb-3 border-t border-blue-200 pt-4">
+              <p className="mb-2 text-xs font-semibold uppercase text-blue-700">Activate / change account plan</p>
+              <div className="flex flex-wrap items-end gap-3">
+                <AdminSelect label="Plan" value={acctPlanNew} onChange={v => setAcctPlanNew(v as typeof acctPlanNew)}
+                  options={[
+                    { value: 'standard', label: 'Standard (1 biz)' },
+                    { value: 'pro',      label: 'Pro (2 biz)'      },
+                    { value: 'premium',  label: 'Premium (3 biz)'  },
+                  ]} />
+                <AdminSelect label="Cycle" value={acctCycleNew} onChange={v => setAcctCycleNew(v as typeof acctCycleNew)}
+                  options={[{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-blue-600">Duration (days)</label>
+                  <input type="number" value={acctDaysNew} onChange={e => setAcctDaysNew(Number(e.target.value))} min={1} max={3650}
+                    className="h-9 w-24 rounded-lg border border-blue-200 px-3 text-sm focus:outline-none" />
+                </div>
+                <AdminBtn onClick={() => void handleActivateAccountSub()} disabled={acctSaving}>
+                  {acctSaving ? 'Saving…' : '✓ Activate'}
+                </AdminBtn>
+              </div>
+              {acctMsg && <p className={`mt-2 text-xs ${acctMsg.startsWith('Error') ? 'text-red-600' : 'text-green-700'}`}>{acctMsg}</p>}
+            </div>
+
+            {/* Extend expiry */}
+            <div className="border-t border-blue-200 pt-4">
+              <p className="mb-2 text-xs font-semibold uppercase text-blue-700">Extend expiry</p>
+              <div className="flex flex-wrap items-end gap-3">
+                <AdminSelect label="Add days" value={String(extendDays)} onChange={v => setExtendDays(Number(v))}
+                  options={[7, 14, 30, 60, 90, 180, 365].map(d => ({ value: String(d), label: `${d} days` }))} />
+                <AdminBtn onClick={() => void handleExtendAccountSub()} disabled={extendSaving || !acctSub}>
+                  {extendSaving ? 'Extending…' : 'Extend'}
+                </AdminBtn>
+              </div>
+              {extendMsg && <p className={`mt-2 text-xs ${extendMsg.startsWith('Error') ? 'text-red-600' : 'text-green-700'}`}>{extendMsg}</p>}
+            </div>
+          </div>
+
           <div className="rounded-xl border border-gray-200 bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Current subscription</h2>
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Current subscription (legacy per-business)</h2>
             {sub ? (
               <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <div><p className="text-xs text-gray-400">Plan</p><p className="font-semibold capitalize">{sub.plan}</p></div>
