@@ -18,6 +18,7 @@ import { useNotification } from '../design-system/Notification'
 import { useAuth } from '../modules/auth/AuthContext'
 import type { PaymentMethod, PaymentStatus, SalePayment, SaleWithItems } from '../modules/retail/types'
 import { Breadcrumb } from '../components/Breadcrumb'
+import { InvoiceButton } from '../components/InvoiceButton'
 
 type Period = 'today' | 'week' | 'month' | 'all'
 
@@ -56,7 +57,7 @@ function startOf(period: Period): Date | null {
 export function SalesPage() {
   const { t }       = useTranslation()
   const navigate    = useNavigate()
-  const { user }    = useAuth()
+  const { user, profile, activeBusiness }    = useAuth()
   const { notify }  = useNotification()
   const { sales, status, errorMessage, reload } = useSales()
   const [period,    setPeriod]    = useState<Period>('today')
@@ -257,6 +258,53 @@ export function SalesPage() {
         title={selected?.sale_number ?? ''} closeLabel={t('common.close')}>
         {selected && (
           <div className="flex flex-col gap-4">
+            {/* Invoice action row */}
+            <div className="flex items-center justify-between">
+              <StatusBadge tone={statusTone(selected.payment_status)} dot>
+                {t(`sales.status.${selected.payment_status}`)}
+              </StatusBadge>
+              <div className="flex items-center gap-2">
+                {/* Request payment — pending/partial sales only */}
+                {(selected.payment_status === 'pending' || selected.payment_status === 'partial') && (() => {
+                  const balance = selected.total - (selected.amount_paid ?? 0)
+                  const canShare = typeof navigator !== 'undefined' && 'share' in navigator
+                  const phone = activeBusiness?.phone ?? profile?.phone ?? null
+                  const bizName = profile?.name ?? ''
+                  const msg = [
+                    `Dear ${selected.customer_name ?? 'Customer'},`,
+                    '',
+                    `Payment request from ${bizName}.`,
+                    `Amount due: ETB ${balance.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    `Reference: ${selected.sale_number}`,
+                    phone ? `Pay to: ${phone}` : '',
+                    '',
+                    'Thank you!',
+                  ].filter(Boolean).join('\n')
+
+                  async function requestPayment() {
+                    if (canShare) {
+                      try { await navigator.share({ title: `Payment request — ${selected!.sale_number}`, text: msg }) } catch { /* cancelled */ }
+                    } else {
+                      await navigator.clipboard.writeText(msg).catch(() => {})
+                    }
+                  }
+
+                  return (
+                    <button type="button" onClick={() => void requestPayment()}
+                      className="flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors">
+                      {canShare ? '↗ Request payment' : '📋 Copy request'}
+                    </button>
+                  )
+                })()}
+                <InvoiceButton
+                  sale={selected}
+                  businessName={profile?.name ?? ''}
+                  businessPhone={activeBusiness?.phone ?? null}
+                  size="sm"
+                />
+              </div>
+            </div>
+
             {/* Meta */}
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
@@ -265,16 +313,7 @@ export function SalesPage() {
               </div>
               <div>
                 <dt className="text-secondary">{t('sales.col.payment')}</dt>
-                {/* Issue 3: use pos.payment.* key */}
                 <dd className="font-medium">{t(`pos.payment.${selected.payment_method}`)}</dd>
-              </div>
-              <div>
-                <dt className="text-secondary">{t('sales.col.status')}</dt>
-                <dd>
-                  <StatusBadge tone={statusTone(selected.payment_status)} dot>
-                    {t(`sales.status.${selected.payment_status}`)}
-                  </StatusBadge>
-                </dd>
               </div>
               {selected.customer_name && (
                 <div>

@@ -18,9 +18,10 @@ export interface Purchase {
   owner_id: string
   supplier_id: string | null
   supplier_name: string
-  purchase_date: string      // ISO date YYYY-MM-DD
+  purchase_date: string         // ISO date YYYY-MM-DD
+  payment_due_date: string | null // ISO date — credit terms due date
   total_cost: number
-  amount_paid: number        // F2: amount already paid toward this purchase (0 until migration 0021 is applied)
+  amount_paid: number
   notes: string | null
   idempotency_key: string
   created_at: string
@@ -44,6 +45,7 @@ export interface ReceivePurchasePayload {
   business_id?: string
   supplier_id: string | null
   purchase_date: string
+  payment_due_date?: string | null
   notes: string | null
   idempotency_key: string
   items: { product_id: string; quantity: number; unit_cost: number }[]

@@ -20,6 +20,8 @@ import { useCustomers } from '../modules/customers/useCustomers'
 import { isStockTrackingDisabled, isServiceItem, isUnlimitedStock } from '../modules/retail/types'
 import type { CartItem, PaymentMethod } from '../modules/retail/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
+import { ReceiptSheet, type ReceiptData } from '../components/ReceiptSheet'
+import { BarcodeScanButton } from '../components/BarcodeScanner'
 
 /** Generate a simple sale reference: S-YYYYMMDD-XXXX */
 function genSaleNumber(): string {
@@ -57,6 +59,8 @@ export function PosPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [submitting, setSubmitting] = useState(false)
   const [salesBannerDismissed, setSalesBannerDismissed] = useState(false)
+  // Receipt shown after a successful sale
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null)
 
   // Customer fields
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
@@ -80,6 +84,7 @@ export function PosPage() {
     setCustomCustomerName('')
     setNotes('')
     setCustomerExpanded(false)
+    setReceipt(null)
     setCheckoutOpen(true)
   }
 
@@ -173,6 +178,17 @@ export function PosPage() {
 
   const subtotal = cart.reduce((s, c) => s + c.product.selling_price * c.quantity, 0)
 
+  // ── Barcode scan ───────────────────────────────────────────────────────────
+  function handleBarcodeDetected(barcode: string) {
+    const product = products.find(p => p.barcode === barcode && p.selling_price > 0)
+    if (!product) {
+      setSearch(barcode) // fall back to search with the scanned value
+      return
+    }
+    addToCart(product.id)
+    notify({ tone: 'success', title: `${product.name} added` })
+  }
+
   // ── Checkout ───────────────────────────────────────────────────────────────
   async function handleCheckout() {
     if (!user || cart.length === 0) return
@@ -205,7 +221,7 @@ export function PosPage() {
       return
     }
 
-    const { data, error } = await completeSale(payload)
+    const { error } = await completeSale(payload)
     setSubmitting(false)
 
     if (error) {
@@ -221,14 +237,25 @@ export function PosPage() {
       notify({ tone: 'danger', title: t('pos.checkoutResult.error'), description: friendlyError(error) })
       return
     }
-    const isPending = data?.payment_status === 'pending'
-    notify({
-      tone: isPending ? 'warning' : 'success',
-      title: isPending ? t('pos.checkoutResult.successPending') : t('pos.checkoutResult.success'),
+
+    // ── Success: build receipt and show it in the dialog ──────────────────
+    const resolvedName = selectedCustomerId
+      ? (customers.find(c => c.id === selectedCustomerId)?.name ?? null)
+      : (customCustomerName.trim() || null)
+
+    setReceipt({
+      saleNumber:    payload.sale_number,
+      soldAt:        new Date(),
+      items:         [...cart],          // snapshot before clear
+      total:         subtotal,
+      paymentMethod,
+      customerName:  resolvedName,
+      notes:         notes.trim() || null,
+      businessName:  profile?.name ?? '',
+      businessPhone: activeBusiness?.phone ?? null,
     })
     clearCart()
-    setCheckoutOpen(false)
-    await reloadProducts()
+    void reloadProducts()
   }
 
   // Show payment selector for all business types — service businesses also use Telebirr/CBE Birr
@@ -313,13 +340,17 @@ export function PosPage() {
               </div>
             )}
 
-            <Input
-              placeholder={t(`businessTypes.posSearchPlaceholder.${effType}`)}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              aria-label={t(`businessTypes.posSearchPlaceholder.${effType}`)}
-            />
-
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <Input
+                  placeholder={t(`businessTypes.posSearchPlaceholder.${effType}`)}
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  aria-label={t(`businessTypes.posSearchPlaceholder.${effType}`)}
+                />
+              </div>
+              <BarcodeScanButton onDetected={handleBarcodeDetected} />
+            </div>
             {filtered.length === 0 ? (
               <p className="mt-6 text-center text-sm text-secondary">
                 {search ? t('pos.noResults') : t('products.empty.title')}
@@ -481,23 +512,32 @@ export function PosPage() {
       {/* ── Checkout dialog ────────────────────────────────────────────────── */}
       <Dialog
         open={checkoutOpen}
-        onOpenChange={open => { if (!open && !submitting) setCheckoutOpen(false) }}
-        title={t('pos.checkout')}
-        closeLabel={t('common.cancel')}
+        onOpenChange={open => { if (!open && !submitting) { setCheckoutOpen(false); setReceipt(null) } }}
+        title={receipt ? t('pos.checkoutResult.success') : t('pos.checkout')}
+        closeLabel={receipt ? t('common.close') : t('common.cancel')}
         footer={
-          <>
-            <Button variant="ghost" onClick={() => setCheckoutOpen(false)} disabled={submitting}>
-              {t('common.cancel')}
+          receipt ? (
+            <Button fullWidth onClick={() => { setCheckoutOpen(false); setReceipt(null) }}>
+              {t('pos.newSale')}
             </Button>
-            <Button loading={submitting} onClick={() => void handleCheckout()}>
-              {t('pos.confirmSale')}
-            </Button>
-          </>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => setCheckoutOpen(false)} disabled={submitting}>
+                {t('common.cancel')}
+              </Button>
+              <Button loading={submitting} onClick={() => void handleCheckout()}>
+                {t('pos.confirmSale')}
+              </Button>
+            </>
+          )
         }
       >
-        <div className="flex flex-col gap-4">
-          {/* Order summary */}
-          <div className="rounded-lg border border-border bg-background p-3">
+        {receipt ? (
+          <ReceiptSheet receipt={receipt} />
+        ) : (
+          <div className="flex flex-col gap-4">
+            {/* Order summary */}
+            <div className="rounded-lg border border-border bg-background p-3">
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-secondary">
               {t('pos.orderSummary')}
             </p>
@@ -621,7 +661,8 @@ export function PosPage() {
               />
             </div>
           )}
-        </div>
+          </div>
+        )}
       </Dialog>
     </>
   )

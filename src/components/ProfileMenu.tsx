@@ -14,9 +14,9 @@ import {
   CheckCircle2,
   ChevronDown,
   HelpCircle,
-  Home,
   LogOut,
   Plus,
+  User,
   UserCog,
   Users2,
 } from 'lucide-react'
@@ -208,9 +208,17 @@ export function ProfileMenu() {
                         : 'text-text hover:bg-background',
                     ].join(' ')}
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background border border-border text-secondary">
-                      <Home className="h-4 w-4" />
-                    </span>
+                    {personalWorkspace.avatar_url ? (
+                      <img
+                        src={personalWorkspace.avatar_url}
+                        alt={personalWorkspace.name}
+                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-border"
+                      />
+                    ) : (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background border border-border text-secondary">
+                        <User className="h-4 w-4" />
+                      </span>
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{personalWorkspace.name}</span>
                       <span className="block truncate text-xs text-muted">Personal Finance</span>

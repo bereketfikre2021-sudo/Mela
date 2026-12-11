@@ -15,6 +15,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -91,13 +92,25 @@ async function checkIsAdmin(userId: string): Promise<boolean> {
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AdminAuthStatus>('loading')
   const [user,   setUser]   = useState<User | null>(null)
+  // Track denial separately so the sign-out triggered by verify() doesn't
+  // clobber the 'denied' status back to 'unauthenticated' before the user
+  // sees the "Access denied" message on the login page.
+  const deniedRef = useRef(false)
 
   const verify = useCallback(async (u: User) => {
     const ok = await checkIsAdmin(u.id)
-    setUser(u)
-    setStatus(ok ? 'admin' : 'denied')
-    if (!ok) {
+    setUser(ok ? u : null)
+    if (ok) {
+      deniedRef.current = false
+      setStatus('admin')
+    } else {
+      // Set denied BEFORE sign-out so the flag is in place when
+      // onAuthStateChange fires with no session.
+      deniedRef.current = true
+      setStatus('denied')
       await db?.auth.signOut({ scope: 'local' })
+      // Status remains 'denied' — the onAuthStateChange handler below
+      // checks deniedRef before resetting to 'unauthenticated'.
     }
   }, [])
 
@@ -113,7 +126,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         }
       } else {
         setUser(null)
-        setStatus('unauthenticated')
+        // Don't overwrite 'denied' with 'unauthenticated' — the denied state
+        // should persist so the login page can show the access-denied message.
+        if (!deniedRef.current) {
+          setStatus('unauthenticated')
+        }
       }
     })
 
@@ -151,6 +168,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!db) return
+    deniedRef.current = false
     // 403 means the session is already invalid server-side — treat as success
     const { error } = await db.auth.signOut({ scope: 'local' })
     if (error && error.status !== 403) {

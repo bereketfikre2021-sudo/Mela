@@ -17,7 +17,8 @@ export function AdminLoginPage() {
 
         {status === 'denied' && (
           <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-            Access denied. Your account is not authorised as an admin.
+            <p className="font-semibold">Access denied.</p>
+            <p className="mt-1">Your account is not registered as an admin. Contact the system administrator to add your user ID to the <code className="font-mono text-xs">admin_users</code> table.</p>
           </div>
         )}
 

@@ -63,6 +63,7 @@ export function PurchasesPage() {
   const [createOpen,  setCreateOpen]  = useState(false)
   const [supplierId,  setSupplierId]  = useState('')
   const [purchDate,   setPurchDate]   = useState(todayISO())
+  const [dueDate,     setDueDate]     = useState('')
   const [notes,       setNotes]       = useState('')
   const [lines,       setLines]       = useState<PurchaseLineInput[]>([
     { product_id: '', quantity: '', unit_cost: '' },
@@ -121,6 +122,7 @@ export function PurchasesPage() {
   function resetForm() {
     setSupplierId('')
     setPurchDate(todayISO())
+    setDueDate('')
     setNotes('')
     setLines([{ product_id: '', quantity: '', unit_cost: '' }])
   }
@@ -145,12 +147,13 @@ export function PurchasesPage() {
     if (err) { notify({ tone: 'danger', title: err }); return }
 
     const payload = {
-      owner_id:        user.id,
-      business_id:     activeBusiness?.id,
-      supplier_id:     supplierId || null,
-      purchase_date:   purchDate,
-      notes:           notes.trim() || null,
-      idempotency_key: idempotencyKey,
+      owner_id:          user.id,
+      business_id:       activeBusiness?.id,
+      supplier_id:       supplierId || null,
+      purchase_date:     purchDate,
+      payment_due_date:  dueDate || null,
+      notes:             notes.trim() || null,
+      idempotency_key:   idempotencyKey,
       items: lines.map(l => ({
         product_id: l.product_id,
         quantity:   parseFloat(l.quantity),
@@ -346,6 +349,42 @@ export function PurchasesPage() {
             }
           />
         ) : (
+          <>
+            {/* Overdue banner */}
+            {(() => {
+              const today = todayISO()
+              const overdue = purchases.filter(p =>
+                p.payment_due_date &&
+                p.payment_due_date < today &&
+                (p.amount_paid ?? 0) < p.total_cost
+              )
+              if (overdue.length === 0) return null
+              return (
+                <div className="mb-4 rounded-2xl border border-danger/25 bg-danger-soft px-4 py-3 space-y-1">
+                  <p className="text-sm font-bold text-danger">
+                    {overdue.length} overdue supplier payment{overdue.length !== 1 ? 's' : ''}
+                  </p>
+                  <div className="space-y-1">
+                    {overdue.map(p => {
+                      const balance = p.total_cost - (p.amount_paid ?? 0)
+                      const daysLate = Math.floor(
+                        (new Date(today).getTime() - new Date(p.payment_due_date!).getTime()) / 86_400_000
+                      )
+                      return (
+                        <div key={p.id} className="flex items-center justify-between text-xs">
+                          <span className="text-text">
+                            {p.supplier_name} · due {fmtDate(p.payment_due_date!)}
+                            <span className="ml-1 text-danger">({daysLate}d late)</span>
+                          </span>
+                          <span className="font-bold text-danger tabular-nums">{fmtETB(balance)}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })()}
+
           <div className="overflow-x-auto rounded-xl border border-border">
             <Table>
               <TableHeader>
@@ -361,6 +400,8 @@ export function PurchasesPage() {
               <TableBody>
                 {purchases.map(p => {
                   const pStatus = purchasePaymentStatus(p.total_cost, p.amount_paid ?? 0)
+                  const today = todayISO()
+                  const isOverdue = p.payment_due_date && p.payment_due_date < today && pStatus !== 'paid'
                   return (
                     <TableRow key={p.id}>
                       <TableCell>{fmtDate(p.purchase_date)}</TableCell>
@@ -370,11 +411,23 @@ export function PurchasesPage() {
                       </TableCell>
                       <TableCell className="text-right text-figures">{fmtETB(p.total_cost)}</TableCell>
                       <TableCell>
-                        <StatusBadge
-                          tone={pStatus === 'paid' ? 'success' : pStatus === 'partial' ? 'warning' : 'neutral'}
-                          dot>
-                          {t(`purchases.paymentStatus.${pStatus}`)}
-                        </StatusBadge>
+                        <div className="space-y-1">
+                          <StatusBadge
+                            tone={pStatus === 'paid' ? 'success' : pStatus === 'partial' ? 'warning' : 'neutral'}
+                            dot>
+                            {t(`purchases.paymentStatus.${pStatus}`)}
+                          </StatusBadge>
+                          {isOverdue && (
+                            <span className="block text-[10px] font-bold text-danger">
+                              Overdue {fmtDate(p.payment_due_date!)}
+                            </span>
+                          )}
+                          {p.payment_due_date && !isOverdue && pStatus !== 'paid' && (
+                            <span className="block text-[10px] text-secondary">
+                              Due {fmtDate(p.payment_due_date)}
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <button type="button" onClick={() => void openDetail(p.id)}
@@ -388,6 +441,7 @@ export function PurchasesPage() {
               </TableBody>
             </Table>
           </div>
+          </>
         )}
       </div>
 
@@ -414,6 +468,19 @@ export function PurchasesPage() {
               value={supplierId} onChange={e => setSupplierId(e.target.value)} />
             <DatePicker label={t('purchases.form.date')}
               value={purchDate} onChange={setPurchDate} />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <DatePicker
+              label="Payment due date"
+              value={dueDate}
+              onChange={setDueDate}
+            />
+            <div className="flex items-end pb-0.5">
+              <p className="text-xs text-secondary leading-snug">
+                Set a due date to track credit terms and get overdue alerts.
+                Leave blank for cash-on-delivery.
+              </p>
+            </div>
           </div>
 
           <div>

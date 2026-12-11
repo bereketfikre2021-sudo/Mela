@@ -218,7 +218,7 @@ begin
   -- is excluded from profit calculations in reports.
   insert into public.expenses (
     owner_id, business_id, title, category, amount, expense_date,
-    note, fund_transfer_id, is_owner_withdrawal
+    description, fund_transfer_id, is_owner_withdrawal
   )
   values (
     v_owner_id, p_business_id,
@@ -346,7 +346,7 @@ begin
   -- Personal side: reverse the income by inserting a corrective expense
   insert into public.expenses (
     owner_id, business_id, title, category, amount, expense_date,
-    note, fund_transfer_id
+    description, fund_transfer_id
   )
   values (
     v_owner_id, v_transfer.personal_workspace_id,

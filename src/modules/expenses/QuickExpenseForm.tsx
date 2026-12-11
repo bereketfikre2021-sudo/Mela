@@ -39,8 +39,10 @@ import {
 } from 'lucide-react'
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
-import { EXPENSE_CATEGORIES, type ExpenseCategory, type ExpenseInput } from './types'
+import { EXPENSE_CATEGORIES, EXPENSE_RECURRENCES, RECURRENCE_LABEL, type ExpenseCategory, type ExpenseInput, type ExpenseRecurrence } from './types'
 import type { LucideIcon } from 'lucide-react'
+import { ReceiptPhotoUpload } from '../../components/ReceiptPhotoUpload'
+import { useAuth } from '../auth/AuthContext'
 
 // ── Category icon + colour map ────────────────────────────────────────────────
 const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string; label: string }> = {
@@ -93,13 +95,15 @@ export function QuickExpenseForm({
   onSubmit, onCancel, submitting, personalMode = false,
 }: QuickExpenseFormProps) {
   const { t } = useTranslation()
+  const { user } = useAuth()
 
   const [step,         setStep]        = useState<'category' | 'amount'>('category')
   const [category,     setCategory]    = useState<ExpenseCategory | null>(null)
-  // For personal extras we store an override label
   const [categoryLabel, setCategoryLabel] = useState<string>('')
   const [amount,       setAmount]      = useState('')
   const [note,         setNote]        = useState('')
+  const [receiptUrl,   setReceiptUrl]  = useState<string | null>(null)
+  const [recurrence,   setRecurrence]  = useState<ExpenseRecurrence>('none')
   const [amountError,  setAmountError] = useState('')
   const [capturedAt]                   = useState(() => new Date())
 
@@ -154,12 +158,19 @@ export function QuickExpenseForm({
     const capDate = capturedAt
     const expenseDate = `${capDate.getFullYear()}-${String(capDate.getMonth()+1).padStart(2,'0')}-${String(capDate.getDate()).padStart(2,'0')}`
 
+    // Compute next_due_date for recurring expenses
+    const { nextRecurrenceDate } = await import('./types')
+    const nextDue = recurrence !== 'none' ? nextRecurrenceDate(expenseDate, recurrence) : null
+
     await onSubmit({
       title:        categoryLabel || t(`expenses.categories.${category}`),
       amount:       parseFloat(n.toFixed(2)),
       category,
       description:  note.trim() || null,
       expense_date: expenseDate,
+      receipt_url:  receiptUrl,
+      recurrence,
+      next_due_date: nextDue,
     })
   }
 
@@ -254,7 +265,43 @@ export function QuickExpenseForm({
         placeholder={t('expenses.quick.notePlaceholder')}
       />
 
-      {/* Actions */}
+      {/* Receipt photo */}
+      {user && (
+        <ReceiptPhotoUpload
+          value={receiptUrl}
+          onUploaded={setReceiptUrl}
+          onClear={() => setReceiptUrl(null)}
+          ownerId={user.id}
+        />
+      )}
+
+      {/* Recurrence */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-secondary">Repeats <span className="font-normal text-muted">(optional)</span></p>
+        <div className="flex flex-wrap gap-1.5">
+          {EXPENSE_RECURRENCES.map(r => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setRecurrence(r)}
+              className={[
+                'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all',
+                recurrence === r
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border bg-background text-secondary hover:border-primary/40 hover:text-text',
+              ].join(' ')}
+            >
+              {RECURRENCE_LABEL[r]}
+            </button>
+          ))}
+        </div>
+        {recurrence !== 'none' && (
+          <p className="text-xs text-primary">
+            ↻ Reminds you to record this {RECURRENCE_LABEL[recurrence].toLowerCase()}
+          </p>
+        )}
+      </div>
+
       <div className="flex gap-2 pt-1">
         <Button type="button" variant="ghost" onClick={handleBack} disabled={submitting} fullWidth>
           {t('common.back')}

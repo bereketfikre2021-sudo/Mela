@@ -142,6 +142,13 @@ export function StockPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkMode,    setBulkMode]    = useState(false)
 
+  // Bulk restock state
+  const [bulkRestockOpen, setBulkRestockOpen] = useState(false)
+  const [bulkRestockQty,  setBulkRestockQty]  = useState('10')
+  const [bulkRestockChecked, setBulkRestockChecked] = useState<Set<string>>(new Set())
+  const [bulkRestockOverrides, setBulkRestockOverrides] = useState<Record<string, string>>({})
+  const [bulkRestockSubmitting, setBulkRestockSubmitting] = useState(false)
+
   const filtered = products.filter(p => {
     const q = debouncedSearch.trim().toLowerCase()
     if (q && !p.name.toLowerCase().includes(q) && !(p.sku?.toLowerCase().includes(q))) return false
@@ -350,6 +357,36 @@ export function StockPage() {
     await reload()
   }
 
+  async function handleBulkRestockConfirm() {
+    if (!user || bulkRestockChecked.size === 0) return
+    setBulkRestockSubmitting(true)
+    let failed = 0
+    for (const productId of bulkRestockChecked) {
+      const qtyStr = bulkRestockOverrides[productId] ?? bulkRestockQty
+      const qty = parseFloat(qtyStr)
+      if (isNaN(qty) || qty <= 0) { failed++; continue }
+      const { error } = await adjustStock({
+        owner_id:        user.id,
+        product_id:      productId,
+        movement_type:   'purchase',
+        quantity_change: qty,
+        reason:          'Bulk restock',
+      })
+      if (error) failed++
+    }
+    setBulkRestockSubmitting(false)
+    if (failed > 0) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: `${failed} product(s) failed to update.` })
+    } else {
+      notify({ tone: 'success', title: t('inventory.adjust.success') })
+    }
+    setBulkRestockOpen(false)
+    setBulkRestockChecked(new Set())
+    setBulkRestockOverrides({})
+    setBulkRestockQty('10')
+    await reload()
+  }
+
   // ── Reseed preset services ─────────────────────────────────────────────────
   // Adds any preset services that don't already exist by name.
   // Safe to run on existing businesses — never deletes or overwrites.
@@ -440,6 +477,19 @@ export function StockPage() {
                 loading={reseedSubmitting}
                 onClick={() => void handleReseedPresets()}>
                 {t('stock.loadPresets')}
+              </Button>
+            )}
+            {/* Bulk Restock — physical product businesses only */}
+            {!bizConfig.isServiceBased && products.filter(p => !isServiceItem(p)).length > 0 && (
+              <Button size="sm" variant="secondary"
+                leadingIcon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => {
+                  setBulkRestockChecked(new Set())
+                  setBulkRestockOverrides({})
+                  setBulkRestockQty('10')
+                  setBulkRestockOpen(true)
+                }}>
+                {t('stock.bulkRestock', 'Bulk Restock')}
               </Button>
             )}
             {products.length > 0 && (
@@ -660,13 +710,25 @@ export function StockPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-text truncate">{p.name}</p>
                     <div className="mt-0.5 flex items-center gap-3">
-                      {/* Service: show price only. Product: show stock + price */}
+                      {/* Service: show price only. Product: show stock + price + margin */}
                       {svc ? (
                         <span className="text-xs text-secondary">{fmtPrice(p.selling_price)}</span>
                       ) : (
                         <>
                           <StockIndicator status={st} qty={p.stock_quantity} unit={p.unit} />
                           <span className="text-xs text-secondary">{fmtPrice(p.selling_price)}</span>
+                          {p.cost_price != null && p.cost_price > 0 && (() => {
+                            const margin = Math.round(((p.selling_price - p.cost_price) / p.selling_price) * 100)
+                            return (
+                              <span className={`text-[10px] font-semibold rounded-md px-1.5 py-0.5 ${
+                                margin >= 30 ? 'bg-success-soft text-success'
+                                : margin >= 10 ? 'bg-warning-soft text-warning'
+                                : 'bg-danger-soft text-danger'
+                              }`}>
+                                {margin}% margin
+                              </span>
+                            )
+                          })()}
                         </>
                       )}
                     </div>
@@ -923,6 +985,113 @@ export function StockPage() {
           onDone={async () => { setImportOpen(false); await reload() }}
           onCancel={() => setImportOpen(false)}
         />
+      </Dialog>
+
+      {/* ── Bulk Restock dialog ────────────────────────────────────────────── */}
+      <Dialog
+        open={bulkRestockOpen}
+        onOpenChange={o => { if (!o && !bulkRestockSubmitting) { setBulkRestockOpen(false) } }}
+        title={t('stock.bulkRestock', 'Bulk Restock')}
+        closeLabel={t('common.cancel')}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setBulkRestockOpen(false)} disabled={bulkRestockSubmitting}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              loading={bulkRestockSubmitting}
+              disabled={bulkRestockChecked.size === 0}
+              onClick={() => void handleBulkRestockConfirm()}
+            >
+              {t('inventory.restock.confirm')} ({bulkRestockChecked.size})
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {/* Global quantity input */}
+          <div className="rounded-xl border border-border bg-background px-4 py-3">
+            <Input
+              label={t('inventory.restock.quantity') + ' ' + t('stock.bulkRestockQtyHint', '(applies to all checked products unless overridden)')}
+              inputMode="decimal"
+              value={bulkRestockQty}
+              onChange={e => setBulkRestockQty(e.target.value)}
+              placeholder="10"
+            />
+          </div>
+
+          {/* Select all / deselect all */}
+          <div className="flex items-center gap-3 text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                const physicalProducts = products.filter(p => !isServiceItem(p) && !bizConfig.isServiceBased)
+                setBulkRestockChecked(prev =>
+                  prev.size === physicalProducts.length
+                    ? new Set()
+                    : new Set(physicalProducts.map(p => p.id))
+                )
+              }}
+              className="font-medium text-primary hover:underline"
+            >
+              {bulkRestockChecked.size === products.filter(p => !isServiceItem(p) && !bizConfig.isServiceBased).length
+                ? t('stock.deselectAll')
+                : t('stock.selectAll')}
+            </button>
+            {bulkRestockChecked.size > 0 && (
+              <span className="text-secondary">{bulkRestockChecked.size} {t('stock.selected')}</span>
+            )}
+          </div>
+
+          {/* Product list */}
+          <div className="divide-y divide-border rounded-xl border border-border overflow-hidden max-h-80 overflow-y-auto">
+            {products
+              .filter(p => !isServiceItem(p) && !bizConfig.isServiceBased)
+              .map(p => {
+                const checked = bulkRestockChecked.has(p.id)
+                const override = bulkRestockOverrides[p.id] ?? ''
+                return (
+                  <div key={p.id} className="flex items-center gap-3 bg-surface px-3 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => {
+                        setBulkRestockChecked(prev => {
+                          const next = new Set(prev)
+                          next.has(p.id) ? next.delete(p.id) : next.add(p.id)
+                          return next
+                        })
+                      }}
+                      className="h-4 w-4 rounded accent-primary shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-text truncate">{p.name}</p>
+                      <p className="text-xs text-secondary">
+                        {t('inventory.restock.currentStock')}{' '}
+                        <span className="font-medium text-text">{fmtQty(p.stock_quantity)} {p.unit}</span>
+                      </p>
+                    </div>
+                    {/* Per-product quantity override */}
+                    <div className="w-20 shrink-0">
+                      <input
+                        type="number"
+                        min="0.01"
+                        step="any"
+                        placeholder={bulkRestockQty || '10'}
+                        value={override}
+                        onChange={e => setBulkRestockOverrides(prev => ({
+                          ...prev,
+                          [p.id]: e.target.value,
+                        }))}
+                        className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-text placeholder:text-muted focus:border-primary focus:outline-none"
+                        aria-label={`Quantity for ${p.name}`}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+          </div>
+        </div>
       </Dialog>
     </>
   )

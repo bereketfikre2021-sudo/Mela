@@ -22,15 +22,18 @@ import {
   Receipt,
   TrendingDown,
   TrendingUp,
+  Wallet,
 } from 'lucide-react'
 
 import { Button }          from '../design-system/Button'
+import { Input }           from '../design-system/Input'
 import { Skeleton }        from '../design-system/LoadingState'
 import { StatusBadge }     from '../design-system/StatusBadge'
 import { useAuth }         from '../modules/auth/AuthContext'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { getFinancialSummary } from '../modules/overview/financials'
 import type { FinancialSummary } from '../modules/overview/financials'
+import { getDrawerState, setDrawerState, type DrawerState } from '../lib/cashDrawer'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -114,6 +117,22 @@ export function DailyReportPage() {
   const [data,   setData]   = useState<FinancialSummary | null>(null)
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const [errMsg, setErrMsg] = useState('')
+
+  // ── Cash drawer ────────────────────────────────────────────────────────────
+  const bizId = activeBusiness?.id ?? 'default'
+  const [drawer,        setDrawer]        = useState<DrawerState | null>(() => getDrawerState(bizId, dateStr))
+  const [openingInput,  setOpeningInput]  = useState('')
+  const [countInput,    setCountInput]    = useState('')
+  const [drawerEditing, setDrawerEditing] = useState(false)
+
+  function saveOpening() {
+    const n = parseFloat(openingInput)
+    if (isNaN(n) || n < 0) return
+    const state = setDrawerState(bizId, dateStr, n)
+    setDrawer(state)
+    setDrawerEditing(false)
+    setOpeningInput('')
+  }
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -204,6 +223,116 @@ export function DailyReportPage() {
           tone={isLoss ? 'danger' : 'success'}
         />
       </div>
+
+      {/* ── Cash drawer / shift reconciliation ── */}
+      {!isService && (() => {
+        const cashSales = s.sales
+          .filter(sale => sale.payment_method === 'cash' && sale.payment_status !== 'cancelled')
+          .reduce((sum, sale) => sum + sale.total, 0)
+        const cashExpenses = s.expenses.reduce((sum, e) => sum + e.amount, 0)
+        const opening = drawer?.openingBalance ?? 0
+        const expected = opening + cashSales - cashExpenses
+        const counted  = parseFloat(countInput)
+        const diff     = !isNaN(counted) ? counted - expected : null
+
+        return (
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary flex items-center gap-2">
+                <Wallet className="h-4 w-4" aria-hidden="true" />
+                Cash Drawer
+              </h2>
+              {drawer && !drawerEditing && (
+                <button type="button" onClick={() => setDrawerEditing(true)}
+                  className="text-xs font-medium text-primary hover:underline">
+                  Edit opening
+                </button>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              {/* Opening balance row */}
+              <div className="px-4 py-3">
+                {drawer && !drawerEditing ? (
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-secondary">Opening cash</span>
+                    <span className="text-sm font-semibold tabular-nums text-text">{fmtETB(drawer.openingBalance)}</span>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-text">
+                      {drawer ? 'Edit opening cash' : 'Set opening cash'}
+                    </p>
+                    <p className="text-xs text-secondary">How much cash was in the drawer at the start of the day?</p>
+                    <div className="flex gap-2">
+                      <Input
+                        inputMode="decimal"
+                        placeholder="0.00"
+                        value={openingInput}
+                        onChange={e => setOpeningInput(e.target.value)}
+                      />
+                      <Button size="sm" onClick={saveOpening} disabled={!openingInput}>
+                        Save
+                      </Button>
+                      {drawerEditing && (
+                        <Button size="sm" variant="ghost" onClick={() => setDrawerEditing(false)}>
+                          Cancel
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Cash sales today */}
+              {drawer && (
+                <>
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-sm text-secondary">Cash sales today</span>
+                    <span className="text-sm font-semibold tabular-nums text-success">+{fmtETB(cashSales)}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-sm text-secondary">Cash expenses today</span>
+                    <span className="text-sm font-semibold tabular-nums text-danger">−{fmtETB(cashExpenses)}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-4 py-3 bg-background">
+                    <span className="text-sm font-bold text-text">Expected in drawer</span>
+                    <span className="text-sm font-bold tabular-nums text-text">{fmtETB(expected)}</span>
+                  </div>
+
+                  {/* Count & close */}
+                  <div className="px-4 py-3 space-y-2">
+                    <p className="text-sm font-medium text-text">Count actual cash</p>
+                    <Input
+                      inputMode="decimal"
+                      placeholder="Enter counted amount…"
+                      value={countInput}
+                      onChange={e => setCountInput(e.target.value)}
+                    />
+                    {diff !== null && (
+                      <div className={`flex items-center justify-between rounded-xl px-3 py-2 ${
+                        Math.abs(diff) < 0.01
+                          ? 'bg-success-soft'
+                          : diff > 0 ? 'bg-primary-soft' : 'bg-danger-soft'
+                      }`}>
+                        <span className="text-xs font-semibold text-secondary">
+                          {Math.abs(diff) < 0.01 ? 'Exact match ✓' : diff > 0 ? 'Cash over' : 'Cash short'}
+                        </span>
+                        <span className={`text-sm font-bold tabular-nums ${
+                          Math.abs(diff) < 0.01 ? 'text-success'
+                            : diff > 0 ? 'text-primary' : 'text-danger'
+                        }`}>
+                          {diff > 0 ? '+' : ''}{fmtETB(diff)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        )
+      })()}
 
       {/* ── Pending payments banner ── */}
       {s.pendingRevenue > 0 && (

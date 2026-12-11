@@ -1,50 +1,84 @@
+/**
+ * ReportsPage — redesigned 2026.
+ *
+ * Personal workspace: a personal finance dashboard — income vs expenses,
+ * savings rate, income by source, expense breakdown, task completion,
+ * and goal progress. No sale/product tables.
+ *
+ * Business workspace: redesigned analytics with the same data as before
+ * but a cleaner layout — prominent KPI tiles, proportional bars,
+ * grouped sections with inline charts.
+ */
 import { useEffect, useState } from 'react'
-import { DatePicker } from '../design-system/DatePicker'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  BarChart2,
+  CheckSquare,
+  CreditCard,
+  Target,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+  Layers,
+  Receipt,
+} from 'lucide-react'
 
 import { Button } from '../design-system/Button'
 import { EmptyState } from '../design-system/EmptyState'
 import { Skeleton } from '../design-system/LoadingState'
+import { DatePicker } from '../design-system/DatePicker'
 import { type Period, periodRange } from '../modules/overview/dateRange'
 import { type ReportData, getReportData } from '../modules/reports/reportData'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useAuth } from '../modules/auth/AuthContext'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { Breadcrumb } from '../components/Breadcrumb'
+import { ExportButton } from '../components/ExportButton'
+import { xlsxETB } from '../lib/exportXlsx'
+import { tasksGetAll, goalsGetAll } from '../modules/personal/db'
+import type { Task, Goal } from '../modules/personal/types'
 
-// ── Formatting ────────────────────────────────────────────────────────────────
+// ── Helpers ────────────────────────────────────────────────────────────────
 
 function fmtETB(n: number) {
   return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
-
+function fmtETBCompact(n: number) {
+  if (Math.abs(n) >= 1_000_000) return `ETB ${(n / 1_000_000).toFixed(1)}M`
+  if (Math.abs(n) >= 1_000)     return `ETB ${(n / 1_000).toFixed(1)}K`
+  return `ETB ${n.toFixed(0)}`
+}
 function fmtQty(n: number) {
   return n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)
 }
-
 function fmtMonth(yyyyMM: string) {
   const [y, m] = yyyyMM.split('-')
   return new Date(Number(y), Number(m) - 1, 1)
     .toLocaleDateString('en-ET', { year: 'numeric', month: 'long' })
 }
-
 function fmtDate(yyyyMMDD: string) {
   const [y, m, d] = yyyyMMDD.split('-')
   return new Date(Number(y), Number(m) - 1, Number(d))
     .toLocaleDateString('en-ET', { month: 'short', day: 'numeric' })
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────────
+// ── Shared primitives ──────────────────────────────────────────────────────
 
-function ProportionBar({ value, max, label }: { value: number; max: number; label: string }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0
+/** Horizontal proportional bar with optional label on the right. */
+function Bar({
+  value, max, label, color = 'bg-primary',
+}: {
+  value: number; max: number; label?: string; color?: string
+}) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2.5">
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-soft">
         <div
-          className="h-full rounded-full bg-primary transition-all"
+          className={`h-full rounded-full transition-all duration-500 ${color}`}
           style={{ width: `${pct}%` }}
           role="meter"
           aria-label={label}
@@ -53,44 +87,169 @@ function ProportionBar({ value, max, label }: { value: number; max: number; labe
           aria-valuemax={100}
         />
       </div>
-      <span className="w-10 shrink-0 text-right text-xs text-secondary">{pct}%</span>
+      <span className="w-9 shrink-0 text-right text-xs tabular-nums text-secondary">{pct}%</span>
     </div>
   )
 }
 
-function SummaryRow({ label, value, muted, danger, sub }: {
-  label: string; value: string; muted?: boolean; danger?: boolean; sub?: string
+/** KPI tile used in the summary grid. */
+function KpiTile({
+  label, value, sub, icon, variant = 'default',
+}: {
+  label: string
+  value: string
+  sub?: string
+  icon?: React.ReactNode
+  variant?: 'default' | 'primary' | 'success' | 'danger' | 'warning'
 }) {
+  const styles = {
+    default:  'bg-surface border border-border',
+    primary:  'bg-primary text-white',
+    success:  'bg-success-soft border border-success/20',
+    danger:   'bg-danger-soft border border-danger/20',
+    warning:  'bg-warning-soft border border-warning/20',
+  }
+  const labelColor = {
+    default:  'text-secondary',
+    primary:  'text-white/70',
+    success:  'text-success/70',
+    danger:   'text-danger/70',
+    warning:  'text-warning/70',
+  }
+  const valueColor = {
+    default:  'text-text',
+    primary:  'text-white',
+    success:  'text-success',
+    danger:   'text-danger',
+    warning:  'text-warning',
+  }
+  const subColor = {
+    default:  'text-muted',
+    primary:  'text-white/60',
+    success:  'text-success/60',
+    danger:   'text-danger/60',
+    warning:  'text-warning/60',
+  }
+  return (
+    <div className={`rounded-2xl p-4 ${styles[variant]}`}>
+      {icon && <div className="mb-2">{icon}</div>}
+      <p className={`text-[10px] font-bold uppercase tracking-widest ${labelColor[variant]}`}>{label}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums leading-tight ${valueColor[variant]}`}>{value}</p>
+      {sub && <p className={`mt-0.5 text-xs ${subColor[variant]}`}>{sub}</p>}
+    </div>
+  )
+}
+
+/** Row in a data section. */
+function DataRow({
+  label, value, sub, tone,
+}: {
+  label: string; value: string; sub?: string; tone?: 'danger' | 'success' | 'warning' | 'muted'
+}) {
+  const vc = tone === 'danger' ? 'text-danger' : tone === 'success' ? 'text-success' : tone === 'warning' ? 'text-warning' : tone === 'muted' ? 'text-muted' : 'text-text'
   return (
     <div className="flex items-baseline justify-between gap-4 px-4 py-3">
       <span className="text-sm text-text">{label}</span>
-      <div className="text-right shrink-0">
-        <span className={['text-sm text-figures font-semibold', danger ? 'text-danger' : muted ? 'text-muted' : 'text-text'].join(' ')}>
-          {value}
-        </span>
+      <div className="shrink-0 text-right">
+        <span className={`text-sm font-semibold tabular-nums ${vc}`}>{value}</span>
         {sub && <p className="mt-0.5 text-xs text-secondary">{sub}</p>}
       </div>
     </div>
   )
 }
 
-function ReportTable({ head, children }: { head: React.ReactNode; children: React.ReactNode }) {
+/** Section container with optional title. */
+function Section({ title, children, action }: { title?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-      <table className="w-full text-sm">
-        <thead><tr className="border-b border-border bg-background">{head}</tr></thead>
-        <tbody className="divide-y divide-border">{children}</tbody>
-      </table>
+    <div className="space-y-2">
+      {title && (
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="text-[10px] font-bold uppercase tracking-widest text-secondary">{title}</h2>
+          {action}
+        </div>
+      )}
+      {children}
     </div>
   )
 }
 
-function Th({ children, right }: { children: React.ReactNode; right?: boolean }) {
-  return <th className={`px-4 py-3 text-xs font-medium uppercase tracking-wide text-secondary ${right ? 'text-right' : 'text-left'}`}>{children}</th>
+/** Period pill selector. */
+const PERIODS: { id: Exclude<Period, 'custom'>; label: string }[] = [
+  { id: 'today', label: 'Today'    },
+  { id: 'week',  label: '7 days'   },
+  { id: 'month', label: 'Month'    },
+]
+
+function PeriodSelector({
+  period,
+  onChange,
+}: {
+  period: Period
+  onChange: (p: Period) => void
+}) {
+  return (
+    <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
+      {PERIODS.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onChange(id)}
+          className={[
+            'shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150',
+            period === id
+              ? 'bg-primary text-white shadow-sm'
+              : 'bg-surface border border-border text-secondary hover:text-text hover:border-primary/30',
+          ].join(' ')}
+        >
+          {label}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange('custom')}
+        className={[
+          'shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150',
+          period === 'custom'
+            ? 'bg-primary text-white shadow-sm'
+            : 'bg-surface border border-border text-secondary hover:text-text hover:border-primary/30',
+        ].join(' ')}
+      >
+        Custom
+      </button>
+    </div>
+  )
 }
 
-function Td({ children, right, figures }: { children: React.ReactNode; right?: boolean; figures?: boolean }) {
-  return <td className={`px-4 py-3 ${right ? 'text-right' : ''} ${figures ? 'text-figures' : ''}`}>{children}</td>
+/** Tab strip. */
+function TabStrip<T extends string>({
+  tabs,
+  active,
+  onChange,
+}: {
+  tabs: { id: T; label: string; icon?: React.ReactNode }[]
+  active: T
+  onChange: (id: T) => void
+}) {
+  return (
+    <div className="flex gap-1 overflow-x-auto scrollbar-none rounded-2xl border border-border bg-background p-1">
+      {tabs.map(tab => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => onChange(tab.id)}
+          className={[
+            'shrink-0 flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150',
+            active === tab.id
+              ? 'bg-surface text-text shadow-sm border border-border'
+              : 'text-secondary hover:text-text',
+          ].join(' ')}
+        >
+          {tab.icon && <span className="opacity-70">{tab.icon}</span>}
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function UpgradePrompt({ navigate }: { navigate: (path: string) => void }) {
@@ -104,29 +263,752 @@ function UpgradePrompt({ navigate }: { navigate: (path: string) => void }) {
   )
 }
 
-// ── Period selector ───────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+// PERSONAL REPORTS
+// ══════════════════════════════════════════════════════════════════════════════
 
-const PRESET_PERIODS: { id: Exclude<Period, 'custom'>; labelKey: string }[] = [
-  { id: 'today', labelKey: 'overview.period.today' },
-  { id: 'week',  labelKey: 'overview.period.week'  },
-  { id: 'month', labelKey: 'overview.period.month' },
-]
+type PersonalTab = 'overview' | 'cashflow' | 'goals' | 'expenses'
 
-// ── Tab definitions ───────────────────────────────────────────────────────────
+function PersonalReports({
+  r,
+  hasAdvancedReports,
+  navigate,
+  tasks,
+  goals,
+}: {
+  r: ReportData
+  hasAdvancedReports: boolean
+  navigate: (p: string) => void
+  tasks: Task[]
+  goals: Goal[]
+}) {
+  const { t } = useTranslation()
+  const [tab, setTab] = useState<PersonalTab>('overview')
 
-type TabId = 'summary' | 'income' | 'services' | 'breakdown' | 'expenses'
+  const totalIncome   = r.paidRevenue
+  const totalExpenses = r.totalExpenses
+  const balance       = totalIncome - totalExpenses
+  const savingsRate   = totalIncome > 0 ? Math.round((balance / totalIncome) * 100) : null
+  const maxExpCat     = r.expensesByCategory[0]?.totalAmount ?? 1
+  const maxIncSrc     = r.incomeBySource[0]?.totalAmount ?? 1
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+  // Task stats
+  const doneTasks    = tasks.filter(t => t.completed)
+  const pendingTasks = tasks.filter(t => !t.completed)
+  const highPriority = pendingTasks.filter(t => t.priority === 'high')
+
+  // Goal stats
+  const activeGoals    = goals.filter(g => !g.completed)
+  const completedGoals = goals.filter(g => g.completed)
+  const nearGoals      = activeGoals.filter(g => {
+    const p = g.target_value > 0 ? (g.current_value / g.target_value) : 0
+    return p >= 0.75
+  })
+
+  const personalTabs: { id: PersonalTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'overview',  label: 'Overview',  icon: <BarChart2 className="h-3.5 w-3.5" /> },
+    { id: 'cashflow',  label: 'Cash Flow', icon: <Wallet className="h-3.5 w-3.5" />   },
+    { id: 'goals',     label: 'Goals',     icon: <Target className="h-3.5 w-3.5" />   },
+    { id: 'expenses',  label: 'Expenses',  icon: <Receipt className="h-3.5 w-3.5" />  },
+  ]
+
+  return (
+    <div className="space-y-5">
+      <TabStrip tabs={personalTabs} active={tab} onChange={setTab} />
+
+      {/* ── OVERVIEW ──────────────────────────────────────────────────────── */}
+      {tab === 'overview' && (
+        <div className="space-y-5">
+          {/* KPI grid */}
+          <div className="grid grid-cols-2 gap-3">
+            <KpiTile
+              variant="primary"
+              label="Total Income"
+              value={fmtETBCompact(totalIncome)}
+              icon={<TrendingUp className="h-4 w-4 text-white/80" />}
+            />
+            <KpiTile
+              variant="danger"
+              label="Total Expenses"
+              value={fmtETBCompact(totalExpenses)}
+              icon={<TrendingDown className="h-4 w-4 text-danger/80" />}
+            />
+            <KpiTile
+              variant={balance >= 0 ? 'success' : 'danger'}
+              label={balance >= 0 ? 'Surplus' : 'Deficit'}
+              value={fmtETBCompact(Math.abs(balance))}
+              sub={balance >= 0 ? 'Money saved' : 'Overspent'}
+            />
+            <KpiTile
+              variant={savingsRate !== null && savingsRate >= 20 ? 'success' : savingsRate !== null && savingsRate < 0 ? 'danger' : 'warning'}
+              label="Savings Rate"
+              value={savingsRate !== null ? `${savingsRate}%` : '—'}
+              sub={savingsRate !== null && savingsRate >= 20 ? 'Great job' : savingsRate !== null && savingsRate >= 0 ? 'Room to save more' : 'Spending over income'}
+            />
+          </div>
+
+          {/* Income vs expenses visual balance */}
+          {(totalIncome > 0 || totalExpenses > 0) && (
+            <Section title="Income vs Expenses">
+              <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
+                {/* Stacked bar */}
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs text-secondary mb-1">
+                    <span>Income</span>
+                    <span className="tabular-nums font-semibold text-text">{fmtETBCompact(totalIncome)}</span>
+                  </div>
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-primary-soft">
+                    <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: '100%' }} />
+                  </div>
+                  <div className="flex justify-between text-xs text-secondary mt-3 mb-1">
+                    <span>Expenses</span>
+                    <span className="tabular-nums font-semibold text-text">{fmtETBCompact(totalExpenses)}</span>
+                  </div>
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-danger-soft">
+                    <div
+                      className="h-full rounded-full bg-danger transition-all duration-500"
+                      style={{ width: `${totalIncome > 0 ? Math.min(100, Math.round((totalExpenses / totalIncome) * 100)) : 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </Section>
+          )}
+
+          {/* Top income sources */}
+          {r.incomeBySource.length > 0 && (
+            <Section title="Income Sources">
+              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                {r.incomeBySource.slice(0, 5).map(src => (
+                  <div key={src.source} className="px-4 py-3 space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-medium text-text">{t(`income.sources.${src.source}`)}</span>
+                      <div className="text-right shrink-0">
+                        <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(src.totalAmount)}</span>
+                        <span className="ml-2 text-xs text-muted">{src.transactionCount}×</span>
+                      </div>
+                    </div>
+                    <Bar value={src.totalAmount} max={maxIncSrc} label={t(`income.sources.${src.source}`)} color="bg-primary" />
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {/* Task snapshot */}
+          <Section
+            title="Tasks"
+            action={
+              <button type="button" onClick={() => navigate('/app/tasks')}
+                className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                View all <ArrowRight className="h-3 w-3" />
+              </button>
+            }
+          >
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: 'Pending',     value: String(pendingTasks.length),  variant: pendingTasks.length > 0 ? 'warning' as const : 'default' as const },
+                { label: 'High priority', value: String(highPriority.length), variant: highPriority.length > 0 ? 'danger' as const : 'default' as const },
+                { label: 'Completed',   value: String(doneTasks.length),     variant: 'success' as const },
+              ].map(item => (
+                <div key={item.label} className={[
+                  'rounded-2xl p-3 text-center',
+                  item.variant === 'warning' ? 'bg-warning-soft border border-warning/20' :
+                  item.variant === 'danger'  ? 'bg-danger-soft border border-danger/20' :
+                  item.variant === 'success' ? 'bg-success-soft border border-success/20' :
+                  'bg-surface border border-border',
+                ].join(' ')}>
+                  <p className={[
+                    'text-2xl font-bold tabular-nums',
+                    item.variant === 'warning' ? 'text-warning' :
+                    item.variant === 'danger'  ? 'text-danger' :
+                    item.variant === 'success' ? 'text-success' :
+                    'text-text',
+                  ].join(' ')}>{item.value}</p>
+                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary">{item.label}</p>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          {totalIncome === 0 && totalExpenses === 0 && (
+            <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+              <p className="text-sm font-semibold text-text">No data for this period</p>
+              <p className="mt-1 text-sm text-secondary">Record income or expenses to see your overview.</p>
+              <div className="mt-4 flex justify-center gap-2">
+                <Button size="sm" onClick={() => navigate('/app/income')} leadingIcon={<TrendingUp className="h-3.5 w-3.5" />}>
+                  Add income
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/app/expenses')} leadingIcon={<TrendingDown className="h-3.5 w-3.5" />}>
+                  Add expense
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── CASH FLOW ─────────────────────────────────────────────────────── */}
+      {tab === 'cashflow' && (
+        <div className="space-y-5">
+          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
+            <>
+              {/* Daily breakdown */}
+              {(r.dailyIncome.length > 0 || r.dailySales.length > 0) && (
+                <Section title="Day by day">
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {/* Merge daily income + daily expenses by date */}
+                    {(() => {
+                      // Build a unified day map
+                      const days = new Map<string, { income: number; expenses: number }>()
+                      for (const d of r.dailyIncome) {
+                        const row = days.get(d.date) ?? { income: 0, expenses: 0 }
+                        row.income += d.totalAmount
+                        days.set(d.date, row)
+                      }
+                      // Pull expense daily totals from raw expenses
+                      for (const e of r.expenses) {
+                        const row = days.get(e.expense_date) ?? { income: 0, expenses: 0 }
+                        row.expenses += e.amount
+                        days.set(e.expense_date, row)
+                      }
+                      const sorted = [...days.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+                      if (sorted.length === 0) return (
+                        <div className="px-4 py-8 text-center">
+                          <p className="text-sm text-secondary">No cash flow data</p>
+                        </div>
+                      )
+                      return sorted.slice(0, 14).map(([date, { income, expenses }]) => {
+                        const net = income - expenses
+                        return (
+                          <div key={date} className="flex items-center gap-3 px-4 py-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-text">{fmtDate(date)}</p>
+                              <div className="mt-1 flex gap-3 text-xs text-secondary">
+                                {income > 0 && <span className="text-success">+{fmtETBCompact(income)}</span>}
+                                {expenses > 0 && <span className="text-danger">−{fmtETBCompact(expenses)}</span>}
+                              </div>
+                            </div>
+                            <span className={`shrink-0 text-sm font-bold tabular-nums ${net >= 0 ? 'text-success' : 'text-danger'}`}>
+                              {net >= 0 ? '+' : ''}{fmtETBCompact(net)}
+                            </span>
+                          </div>
+                        )
+                      })
+                    })()}
+                  </div>
+                </Section>
+              )}
+
+              {/* Monthly summary */}
+              {r.monthlyIncome.length > 0 && (
+                <Section title="Monthly">
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {r.monthlyIncome.map(mo => {
+                      const monthExpenses = r.monthlyExpenses.find(e => e.month === mo.month)?.totalAmount ?? 0
+                      const net = mo.totalAmount - monthExpenses
+                      return (
+                        <div key={mo.month} className="px-4 py-3">
+                          <div className="flex items-center justify-between gap-3 mb-2">
+                            <span className="text-sm font-semibold text-text">{fmtMonth(mo.month)}</span>
+                            <span className={`text-sm font-bold tabular-nums ${net >= 0 ? 'text-success' : 'text-danger'}`}>
+                              {net >= 0 ? '+' : ''}{fmtETBCompact(net)}
+                            </span>
+                          </div>
+                          <div className="flex gap-3 text-xs text-secondary">
+                            <span>In: <span className="font-semibold text-text">{fmtETBCompact(mo.totalAmount)}</span></span>
+                            <span>Out: <span className="font-semibold text-text">{fmtETBCompact(monthExpenses)}</span></span>
+                            <span>{mo.transactionCount} entries</span>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </Section>
+              )}
+
+              {r.dailyIncome.length === 0 && r.monthlyIncome.length === 0 && (
+                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                  <p className="text-sm text-secondary">No cash flow data for this period.</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── GOALS ─────────────────────────────────────────────────────────── */}
+      {tab === 'goals' && (
+        <div className="space-y-5">
+          {/* Stats strip */}
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { label: 'Active',    value: String(activeGoals.length),    variant: 'default' as const },
+              { label: 'Near done', value: String(nearGoals.length),      variant: nearGoals.length > 0 ? 'warning' as const : 'default' as const },
+              { label: 'Done',      value: String(completedGoals.length), variant: completedGoals.length > 0 ? 'success' as const : 'default' as const },
+            ].map(item => (
+              <div key={item.label} className={[
+                'rounded-2xl p-3 text-center',
+                item.variant === 'warning' ? 'bg-warning-soft border border-warning/20' :
+                item.variant === 'success' ? 'bg-success-soft border border-success/20' :
+                'bg-surface border border-border',
+              ].join(' ')}>
+                <p className={[
+                  'text-2xl font-bold tabular-nums',
+                  item.variant === 'warning' ? 'text-warning' :
+                  item.variant === 'success' ? 'text-success' : 'text-text',
+                ].join(' ')}>{item.value}</p>
+                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary">{item.label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Active goals */}
+          {activeGoals.length > 0 && (
+            <Section title="Active goals">
+              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                {activeGoals.map(goal => {
+                  const pct = goal.target_value > 0
+                    ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100))
+                    : 0
+                  const isNear    = pct >= 75
+                  const barColor  = pct >= 100 ? 'bg-success' : isNear ? 'bg-warning' : 'bg-primary'
+                  const daysLeft  = goal.target_date
+                    ? Math.ceil((new Date(goal.target_date).getTime() - Date.now()) / 86_400_000)
+                    : null
+                  return (
+                    <div key={goal.id} className="px-4 py-3.5 space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-text truncate">{goal.title}</p>
+                          {goal.target_date && (
+                            <p className={`text-xs mt-0.5 ${daysLeft !== null && daysLeft < 7 ? 'text-danger' : 'text-secondary'}`}>
+                              {daysLeft !== null && daysLeft >= 0
+                                ? `${daysLeft}d left`
+                                : daysLeft !== null && daysLeft < 0
+                                ? 'Overdue'
+                                : ''}
+                            </p>
+                          )}
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-bold tabular-nums text-text">
+                            {goal.current_value.toLocaleString()} <span className="text-xs font-normal text-secondary">/ {goal.target_value.toLocaleString()} {goal.unit}</span>
+                          </p>
+                          <p className={`text-xs font-semibold ${isNear ? 'text-warning' : 'text-secondary'}`}>{pct}%</p>
+                        </div>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-primary-soft">
+                        <div className={`h-full rounded-full transition-all duration-500 ${barColor}`} style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </Section>
+          )}
+
+          {/* Completed goals */}
+          {completedGoals.length > 0 && (
+            <Section title="Completed">
+              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                {completedGoals.slice(0, 5).map(goal => (
+                  <div key={goal.id} className="flex items-center gap-3 px-4 py-3">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success-soft">
+                      <CheckSquare className="h-3.5 w-3.5 text-success" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-text truncate">{goal.title}</p>
+                      <p className="text-xs text-secondary">{goal.target_value.toLocaleString()} {goal.unit}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {activeGoals.length === 0 && completedGoals.length === 0 && (
+            <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+              <Target className="mx-auto h-8 w-8 text-muted mb-3" />
+              <p className="text-sm font-semibold text-text">No goals yet</p>
+              <p className="mt-1 text-sm text-secondary">Set a goal to start tracking your progress.</p>
+              <Button size="sm" className="mt-4" onClick={() => navigate('/app/goals')}>
+                Set a goal
+              </Button>
+            </div>
+          )}
+
+          {/* Pending tasks quick view */}
+          {pendingTasks.length > 0 && (
+            <Section
+              title="Pending tasks"
+              action={
+                <button type="button" onClick={() => navigate('/app/tasks')}
+                  className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                  View all <ArrowRight className="h-3 w-3" />
+                </button>
+              }
+            >
+              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                {pendingTasks.slice(0, 5).map(task => (
+                  <div key={task.id} className="flex items-center gap-3 px-4 py-3">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${
+                      task.priority === 'high' ? 'bg-danger' :
+                      task.priority === 'medium' ? 'bg-warning' : 'bg-muted'
+                    }`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-text truncate">{task.title}</p>
+                      {task.due_date && <p className="text-xs text-secondary">{fmtDate(task.due_date)}</p>}
+                    </div>
+                    <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[10px] font-semibold ${
+                      task.priority === 'high' ? 'bg-danger-soft text-danger' :
+                      task.priority === 'medium' ? 'bg-warning-soft text-warning' :
+                      'bg-background text-muted'
+                    }`}>
+                      {task.priority}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
+        </div>
+      )}
+
+      {/* ── EXPENSES ──────────────────────────────────────────────────────── */}
+      {tab === 'expenses' && (
+        <div className="space-y-5">
+          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
+            <>
+              {r.expensesByCategory.length > 0 ? (
+                <>
+                  <Section title="By category">
+                    <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                      {r.expensesByCategory.map(cat => (
+                        <div key={cat.category} className="px-4 py-3 space-y-2">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm font-medium text-text">
+                              {t(`expenses.categories.${cat.category}`)}
+                            </span>
+                            <div className="text-right shrink-0">
+                              <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(cat.totalAmount)}</span>
+                              <span className="ml-2 text-xs text-muted">{cat.transactionCount}×</span>
+                            </div>
+                          </div>
+                          <Bar value={cat.totalAmount} max={maxExpCat} label={t(`expenses.categories.${cat.category}`)} color="bg-danger" />
+                        </div>
+                      ))}
+                    </div>
+                  </Section>
+
+                  {/* Monthly */}
+                  {r.monthlyExpenses.length > 0 && (
+                    <Section title="Monthly">
+                      <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                        {r.monthlyExpenses.map(mo => (
+                          <DataRow key={mo.month} label={fmtMonth(mo.month)} value={fmtETB(mo.totalAmount)} />
+                        ))}
+                      </div>
+                    </Section>
+                  )}
+                </>
+              ) : (
+                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                  <p className="text-sm text-secondary">No expenses recorded for this period.</p>
+                  <Button size="sm" className="mt-4" variant="secondary" onClick={() => navigate('/app/expenses')}>
+                    Add expense
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BUSINESS REPORTS
+// ══════════════════════════════════════════════════════════════════════════════
+
+type BusinessTab = 'summary' | 'sales' | 'breakdown' | 'expenses'
+
+function BusinessReports({
+  r,
+  hasAdvancedReports,
+  navigate,
+  isService,
+}: {
+  r: ReportData
+  hasAdvancedReports: boolean
+  navigate: (p: string) => void
+  isService: boolean
+}) {
+  const { t } = useTranslation()
+  const [tab, setTab] = useState<BusinessTab>('summary')
+
+  const maxProductQty = r.topProductsByQuantity[0]?.totalQuantity ?? 1
+  const maxProductRev = r.topProductsByRevenue[0]?.totalRevenue   ?? 1
+  const maxExpenseCat = r.expensesByCategory[0]?.totalAmount      ?? 1
+
+  const bizTabs: { id: BusinessTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'summary',   label: 'Summary',  icon: <BarChart2 className="h-3.5 w-3.5" /> },
+    { id: 'sales',     label: isService ? 'Services' : 'Sales', icon: <CreditCard className="h-3.5 w-3.5" /> },
+    { id: 'breakdown', label: isService ? 'Top services' : 'Top products', icon: <Layers className="h-3.5 w-3.5" /> },
+    { id: 'expenses',  label: 'Expenses', icon: <TrendingDown className="h-3.5 w-3.5" /> },
+  ]
+
+  return (
+    <div className="space-y-5">
+      <TabStrip tabs={bizTabs} active={tab} onChange={setTab} />
+
+      {/* ── SUMMARY ───────────────────────────────────────────────────────── */}
+      {tab === 'summary' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 gap-3">
+            <KpiTile
+              variant="primary"
+              label={isService ? t('reports.metric.serviceRevenue') : t('overview.metric.revenue')}
+              value={fmtETBCompact(r.paidRevenue)}
+              sub={r.pendingRevenue > 0 ? `+${fmtETBCompact(r.pendingRevenue)} pending` : undefined}
+              icon={<TrendingUp className="h-4 w-4 text-white/80" />}
+            />
+            <KpiTile
+              variant="danger"
+              label={t('overview.metric.expenses')}
+              value={fmtETBCompact(r.totalExpenses)}
+              icon={<TrendingDown className="h-4 w-4 text-danger/80" />}
+            />
+            <KpiTile
+              variant={r.netProfit >= 0 ? 'success' : 'danger'}
+              label={r.netProfit >= 0 ? t('overview.metric.netProfit') : t('overview.metric.netLoss')}
+              value={fmtETBCompact(Math.abs(r.netProfit))}
+            />
+            <KpiTile
+              variant="default"
+              label="Transactions"
+              value={String(r.totalSaleTransactions)}
+              sub={r.pendingTransactions > 0 ? `${r.pendingTransactions} pending` : undefined}
+            />
+          </div>
+
+          {!isService && (r.cogs !== null || r.grossProfit !== null) && (
+            <Section title="Profit breakdown">
+              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                <DataRow label={t('overview.metric.cogs')}
+                  value={r.cogs !== null ? fmtETB(r.cogs) : '—'}
+                  tone={r.cogs === null ? 'muted' : undefined}
+                  sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
+                />
+                <DataRow label={t('overview.metric.grossProfit')}
+                  value={r.grossProfit !== null ? fmtETB(r.grossProfit) : '—'}
+                  tone={r.grossProfit !== null && r.grossProfit < 0 ? 'danger' : r.grossProfit === null ? 'muted' : undefined}
+                  sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
+                />
+                <DataRow label={t('overview.metric.expenses')} value={fmtETB(r.totalExpenses)} tone="danger" />
+                <DataRow
+                  label={r.netProfit >= 0 ? t('overview.metric.netProfit') : t('overview.metric.netLoss')}
+                  value={fmtETB(Math.abs(r.netProfit))}
+                  tone={r.netProfit >= 0 ? 'success' : 'danger'}
+                />
+              </div>
+            </Section>
+          )}
+
+          {r.totalSaleTransactions === 0 && r.totalExpenses === 0 && (
+            <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+              <p className="text-sm font-semibold text-text">{t('reports.empty.title')}</p>
+              <p className="mt-1 text-sm text-secondary">{t('reports.empty.desc')}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── SALES ─────────────────────────────────────────────────────────── */}
+      {tab === 'sales' && (
+        <div className="space-y-5">
+          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
+            <>
+              {/* Payment method split */}
+              {r.salesByPaymentMethod.length > 0 && (
+                <Section title="By payment method">
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {r.salesByPaymentMethod.map(pm => (
+                      <div key={pm.method} className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p className="text-sm font-medium text-text">{t(`pos.payment.${pm.method}`)}</p>
+                          <p className="text-xs text-secondary">{pm.transactionCount} transactions</p>
+                        </div>
+                        <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(pm.revenue)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {/* Daily */}
+              {r.dailySales.length > 0 && (
+                <Section title={isService ? t('reports.section.dailyServices') : t('reports.section.dailySales')}>
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {r.dailySales.map(day => (
+                      <div key={day.date} className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p className="text-sm font-medium text-text">{fmtDate(day.date)}</p>
+                          <p className="text-xs text-secondary">{day.transactionCount} transactions</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(day.revenue)}</p>
+                          {day.pending > 0 && <p className="text-xs text-warning">+{fmtETBCompact(day.pending)} pending</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {/* Monthly */}
+              {r.monthlySales.length > 0 && (
+                <Section title={isService ? t('reports.section.monthlyServices') : t('reports.section.monthlySales')}>
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {r.monthlySales.map(mo => (
+                      <div key={mo.month} className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p className="text-sm font-medium text-text">{fmtMonth(mo.month)}</p>
+                          <p className="text-xs text-secondary">{mo.transactionCount} transactions</p>
+                        </div>
+                        <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(mo.revenue)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {r.dailySales.length === 0 && r.monthlySales.length === 0 && (
+                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                  <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── BREAKDOWN ─────────────────────────────────────────────────────── */}
+      {tab === 'breakdown' && (
+        <div className="space-y-5">
+          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
+            <>
+              {r.topProductsByQuantity.length > 0 && (
+                <Section title={isService ? t('reports.section.topServicesByQty') : t('reports.section.topProductsByQty')}>
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {r.topProductsByQuantity.map((p, i) => (
+                      <div key={p.productName} className="px-4 py-3 space-y-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="shrink-0 w-5 text-xs font-bold text-muted tabular-nums">{i + 1}</span>
+                            <span className="truncate text-sm font-medium text-text">{p.productName}</span>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-sm font-bold tabular-nums text-text">{fmtQty(p.totalQuantity)}</span>
+                            <span className="ml-1 text-xs text-muted">{t('reports.products.units')}</span>
+                          </div>
+                        </div>
+                        <Bar value={p.totalQuantity} max={maxProductQty} label={p.productName} color="bg-primary" />
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {r.topProductsByRevenue.length > 0 && (
+                <Section title={isService ? t('reports.section.topServicesByRevenue') : t('reports.section.topProductsByRevenue')}>
+                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    {r.topProductsByRevenue.map((p, i) => (
+                      <div key={p.productName} className="px-4 py-3 space-y-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="shrink-0 w-5 text-xs font-bold text-muted tabular-nums">{i + 1}</span>
+                            <span className="truncate text-sm font-medium text-text">{p.productName}</span>
+                          </div>
+                          <span className="shrink-0 text-sm font-bold tabular-nums text-text">{fmtETBCompact(p.totalRevenue)}</span>
+                        </div>
+                        <Bar value={p.totalRevenue} max={maxProductRev} label={p.productName} color="bg-success" />
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {r.topProductsByQuantity.length === 0 && (
+                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                  <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── EXPENSES ──────────────────────────────────────────────────────── */}
+      {tab === 'expenses' && (
+        <div className="space-y-5">
+          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
+            <>
+              {r.expensesByCategory.length > 0 ? (
+                <>
+                  <Section title={t('reports.section.expensesByCategory')}>
+                    <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                      {r.expensesByCategory.map(cat => (
+                        <div key={cat.category} className="px-4 py-3 space-y-2">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm font-medium text-text">{t(`expenses.categories.${cat.category}`)}</span>
+                            <div className="text-right shrink-0">
+                              <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(cat.totalAmount)}</span>
+                              <span className="ml-2 text-xs text-muted">{cat.transactionCount}×</span>
+                            </div>
+                          </div>
+                          <Bar value={cat.totalAmount} max={maxExpenseCat} label={t(`expenses.categories.${cat.category}`)} color="bg-danger" />
+                        </div>
+                      ))}
+                    </div>
+                  </Section>
+
+                  {r.monthlyExpenses.length > 0 && (
+                    <Section title={t('reports.section.monthlyExpenses')}>
+                      <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                        {r.monthlyExpenses.map(mo => (
+                          <DataRow key={mo.month} label={fmtMonth(mo.month)} value={fmtETB(mo.totalAmount)} />
+                        ))}
+                      </div>
+                    </Section>
+                  )}
+                </>
+              ) : (
+                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                  <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PAGE SHELL
+// ══════════════════════════════════════════════════════════════════════════════
 
 export function ReportsPage() {
-  const { t }               = useTranslation()
+  const { t }                  = useTranslation()
   const { hasAdvancedReports } = useSubscription()
-  const navigate            = useNavigate()
-  const { profile }         = useAuth()
-  const effType              = getEffectiveType(profile?.type, profile?.subtype)
-  const isService           = getBusinessConfig(effType).isServiceBased
-  const isPersonal          = effType === 'personal'
-  const { activeBusiness }  = useAuth()
+  const navigate               = useNavigate()
+  const { profile, activeBusiness, user } = useAuth()
+  const effType    = getEffectiveType(profile?.type, profile?.subtype)
+  const isService  = getBusinessConfig(effType).isServiceBased
+  const isPersonal = effType === 'personal'
 
   const [period,     setPeriod]     = useState<Period>('month')
   const [customFrom, setCustomFrom] = useState('')
@@ -134,7 +1016,10 @@ export function ReportsPage() {
   const [report,     setReport]     = useState<ReportData | null>(null)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const [errorMsg,   setErrorMsg]   = useState('')
-  const [activeTab,  setActiveTab]  = useState<TabId>('summary')
+
+  // Personal extras — loaded from IndexedDB regardless of period
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [goals, setGoals] = useState<Goal[]>([])
 
   function load(p: Period, cf?: string, ct?: string) {
     setLoadStatus('loading')
@@ -147,40 +1032,38 @@ export function ReportsPage() {
 
   useEffect(() => { load(period) }, [period])
 
+  // Load tasks + goals for personal workspace
+  useEffect(() => {
+    if (!isPersonal || !user) return
+    tasksGetAll(user.id).then(setTasks).catch(() => {})
+    goalsGetAll(user.id).then(setGoals).catch(() => {})
+  }, [isPersonal, user])
+
   function applyCustom() {
     if (!customFrom || !customTo) return
     load('custom', customFrom, customTo)
   }
 
-  // Tab labels adapt to business type
-  const tabs: { id: TabId; label: string }[] = isPersonal ? [
-    { id: 'summary',  label: t('reports.tab.summary')    },
-    { id: 'income',   label: t('reports.tab.income')     },
-    { id: 'expenses', label: t('reports.tab.expenses')   },
-  ] : [
-    { id: 'summary',   label: t('reports.tab.summary') },
-    { id: 'services',  label: isService ? t('reports.tab.services') : t('reports.tab.sales') },
-    { id: 'breakdown', label: isService ? t('reports.tab.topServices') : t('reports.tab.topProducts') },
-    { id: 'expenses',  label: t('reports.tab.expenses') },
-  ]
-
-  // ── Loading ────────────────────────────────────────────────────────────────
+  // ── Loading ──────────────────────────────────────────────────────────────
   if (loadStatus === 'loading') {
     return (
-      <div className="py-6 md:py-10 space-y-4">
+      <div className="py-4 space-y-4">
         <Skeleton className="h-8 w-40" />
-        <div className="flex gap-1">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-9 w-24 rounded-md" />)}
+        <div className="flex gap-2">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-9 w-20 rounded-xl" />)}
         </div>
-        {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-xl" />)}
+        <div className="grid grid-cols-2 gap-3">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+        </div>
+        {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
       </div>
     )
   }
 
-  // ── Error ──────────────────────────────────────────────────────────────────
+  // ── Error ────────────────────────────────────────────────────────────────
   if (loadStatus === 'error') {
     return (
-      <div className="py-6 md:py-10 text-center">
+      <div className="py-10 text-center">
         <p className="text-sm text-danger">{errorMsg || t('notification.error.desc')}</p>
         <Button variant="secondary" className="mt-4" onClick={() => load(period, customFrom, customTo)}>
           {t('products.retry')}
@@ -189,366 +1072,155 @@ export function ReportsPage() {
     )
   }
 
-  const r              = report!
-  const maxProductQty  = r.topProductsByQuantity[0]?.totalQuantity ?? 1
-  const maxProductRev  = r.topProductsByRevenue[0]?.totalRevenue   ?? 1
-  const maxExpenseCat  = r.expensesByCategory[0]?.totalAmount      ?? 1
+  const r = report!
 
   return (
-    <div className="py-4 md:py-8 space-y-4">
+    <div className="py-4 md:py-8 space-y-5">
 
-      {/* ── Header ──────────────────────────────────────────────────────────── */}
+      {/* ── Header ────────────────────────────────────────────────────────── */}
       <div>
         <Breadcrumb items={[{ label: t('reports.title') }]} />
-        <h1 className="heading text-2xl">{t('reports.title')}</h1>
-      </div>
-
-      {/* ── Period selector ─────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        {/* Segmented pill row */}
-        <div className="inline-flex w-full rounded-xl border border-border bg-background p-1 gap-1 overflow-x-auto scrollbar-none">
-          {PRESET_PERIODS.map(({ id, labelKey }) => (
-            <button key={id} type="button" onClick={() => setPeriod(id)}
-              className={[
-                'flex-1 shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-all',
-                period === id
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-secondary hover:text-text',
-              ].join(' ')}>
-              {t(labelKey)}
-            </button>
-          ))}
-          <button type="button" onClick={() => setPeriod('custom')}
-            className={[
-              'flex-1 shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-all',
-              period === 'custom'
-                ? 'bg-primary text-white shadow-sm'
-                : 'text-secondary hover:text-text',
-            ].join(' ')}>
-            {t('reports.period.custom')}
-          </button>
-        </div>
-
-        {/* Custom date range — only expanded when selected */}
-        {period === 'custom' && (
-          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface px-4 py-3">
-            <DatePicker value={customFrom} onChange={setCustomFrom} />
-            <DatePicker value={customTo} onChange={setCustomTo} />
-            <Button size="sm" onClick={applyCustom} disabled={!customFrom || !customTo}>
-              {t('reports.apply')}
-            </Button>
+        <div className="flex items-start justify-between gap-3 mt-1">
+          <div>
+            <h1 className="heading text-2xl">{isPersonal ? 'Personal Finance' : t('reports.title')}</h1>
+            <p className="mt-0.5 text-xs text-secondary">
+              {isPersonal
+                ? 'Your income, expenses, goals and tasks'
+                : t('reports.subtitle')}
+            </p>
           </div>
-        )}
-      </div>
-
-      {/* COGS notice */}
-      {!isService && r.cogsIncomplete && (
-        <div className="flex items-start gap-2 rounded-xl border border-warning-soft bg-warning-soft px-4 py-3 text-sm text-warning">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t('overview.cogsIncompleteNote')}</span>
-        </div>
-      )}
-
-      {/* ── Section tabs ────────────────────────────────────────────────────── */}
-      <div className="overflow-x-auto scrollbar-none">
-        <div className="flex gap-1 min-w-max rounded-xl border border-border bg-background p-1">
-          {tabs.map(tab => (
-            <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
-              className={[
-                'shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-all',
-                activeTab === tab.id
-                  ? 'bg-surface text-text shadow-sm border border-border'
-                  : 'text-secondary hover:text-text',
-              ].join(' ')}>
-              {tab.label}
+          {/* Quick navigate to add entry */}
+          {isPersonal && (
+            <button type="button" onClick={() => navigate('/app/income')}
+              className="shrink-0 flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-interactive transition-colors">
+              <TrendingUp className="h-3.5 w-3.5" />
+              Add income
             </button>
-          ))}
+          )}
+          {!isPersonal && r && (
+            <ExportButton
+              filename={`mela-report-${period}.xlsx`}
+              label="Export"
+              buildSheets={() => {
+                const sheets = []
+                // Sales sheet
+                if (r.sales.length > 0) {
+                  sheets.push({
+                    name: 'Sales',
+                    headers: ['Sale #', 'Date', 'Customer', 'Payment', 'Status', 'Total'],
+                    rows: r.sales.map(s => [
+                      s.sale_number,
+                      new Date(s.sold_at).toLocaleDateString('en-ET'),
+                      s.customer_name ?? '',
+                      s.payment_method,
+                      s.payment_status,
+                      xlsxETB(s.total),
+                    ]),
+                  })
+                }
+                // Expenses sheet
+                if (r.expenses.length > 0) {
+                  sheets.push({
+                    name: 'Expenses',
+                    headers: ['Date', 'Title', 'Category', 'Amount'],
+                    rows: r.expenses.map(e => [
+                      e.expense_date,
+                      e.title,
+                      e.category,
+                      xlsxETB(e.amount),
+                    ]),
+                  })
+                }
+                // Summary sheet
+                sheets.push({
+                  name: 'Summary',
+                  headers: ['Metric', 'Value'],
+                  rows: [
+                    ['Revenue',    xlsxETB(r.paidRevenue)],
+                    ['Expenses',   xlsxETB(r.totalExpenses)],
+                    ['Net Profit', xlsxETB(r.netProfit)],
+                    ['Transactions', String(r.totalSaleTransactions)],
+                  ],
+                })
+                return sheets
+              }}
+            />
+          )}
+          {isPersonal && r && (
+            <ExportButton
+              filename={`mela-personal-report-${period}.xlsx`}
+              label="Export"
+              buildSheets={() => {
+                const sheets = []
+                if (r.incomeEntries.length > 0) {
+                  sheets.push({
+                    name: 'Income',
+                    headers: ['Date', 'Source', 'Amount', 'Note'],
+                    rows: r.incomeEntries.map(e => [
+                      new Date(e.received_at).toLocaleDateString('en-ET'),
+                      e.source,
+                      xlsxETB(e.amount),
+                      e.note ?? '',
+                    ]),
+                  })
+                }
+                if (r.expenses.length > 0) {
+                  sheets.push({
+                    name: 'Expenses',
+                    headers: ['Date', 'Title', 'Category', 'Amount'],
+                    rows: r.expenses.map(e => [
+                      e.expense_date,
+                      e.title,
+                      e.category,
+                      xlsxETB(e.amount),
+                    ]),
+                  })
+                }
+                return sheets
+              }}
+            />
+          )}
         </div>
       </div>
-      {/* ── Tab content ─────────────────────────────────────────────────────── */}
 
-      {/* SUMMARY tab */}
-      {activeTab === 'summary' && (
-        <div className="space-y-4">
-          {/* Stat tiles */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-primary p-4 text-white">
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-75">
-                {isPersonal ? t('reports.metric.totalIncome') : isService ? t('reports.metric.serviceRevenue') : t('overview.metric.revenue')}
-              </p>
-              <p className="mt-1 text-2xl font-bold">{fmtETB(r.paidRevenue)}</p>
-              {r.pendingRevenue > 0 && (
-                <p className="mt-0.5 text-xs opacity-70">+{fmtETB(r.pendingRevenue)} {t('overview.metric.pending')}</p>
-              )}
-            </div>
-            <div className="rounded-2xl bg-danger-soft border border-danger/20 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-danger/70">{t('overview.metric.expenses')}</p>
-              <p className="mt-1 text-2xl font-bold text-danger">{fmtETB(r.totalExpenses)}</p>
-            </div>
-            <div className={[
-              'col-span-2 rounded-2xl p-4 border',
-              r.netProfit >= 0
-                ? 'bg-success-soft border-success/20'
-                : 'bg-danger-soft border-danger/20',
-            ].join(' ')}>
-              <p className={`text-xs font-semibold uppercase tracking-wide ${r.netProfit >= 0 ? 'text-success/70' : 'text-danger/70'}`}>
-                {r.netProfit >= 0 ? t('overview.metric.netProfit') : t('overview.metric.netLoss')}
-              </p>
-              <p className={`mt-1 text-3xl font-bold ${r.netProfit >= 0 ? 'text-success' : 'text-danger'}`}>
-                {fmtETB(Math.abs(r.netProfit))}
-              </p>
-            </div>
-          </div>
+      {/* ── Period selector ───────────────────────────────────────────────── */}
+      <PeriodSelector period={period} onChange={setPeriod} />
 
-          {/* COGS detail for product businesses */}
-          {!isService && (r.cogs !== null || r.grossProfit !== null) && (
-            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
-              <SummaryRow label={t('overview.metric.cogs')}
-                value={r.cogs !== null ? fmtETB(r.cogs) : t('overview.metric.unknown')}
-                muted={r.cogs === null}
-                sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
-              />
-              <SummaryRow label={t('overview.metric.grossProfit')}
-                value={r.grossProfit !== null ? fmtETB(r.grossProfit) : t('overview.metric.unknown')}
-                danger={r.grossProfit !== null && r.grossProfit < 0}
-                muted={r.grossProfit === null}
-                sub={r.cogsIncomplete ? t('overview.metric.partial') : undefined}
-              />
-            </div>
-          )}
-
-          {r.totalSaleTransactions === 0 && r.totalExpenses === 0 && (isPersonal ? r.incomeEntries.length === 0 : true) && (
-            <div className="rounded-xl border border-border px-6 py-10 text-center">
-              <p className="text-sm font-semibold text-text">{t('reports.empty.title')}</p>
-              <p className="mt-1 text-sm text-secondary">{t('reports.empty.desc')}</p>
-            </div>
-          )}
+      {/* Custom date pickers */}
+      {period === 'custom' && (
+        <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-border bg-surface px-4 py-3">
+          <DatePicker value={customFrom} onChange={setCustomFrom} />
+          <DatePicker value={customTo}   onChange={setCustomTo}   />
+          <Button size="sm" onClick={applyCustom} disabled={!customFrom || !customTo}>
+            {t('reports.apply')}
+          </Button>
         </div>
       )}
 
-      {/* INCOME tab (personal only) */}
-      {activeTab === 'income' && isPersonal && (
-        <div className="space-y-4">
-          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
-            <>
-              {/* Income by source */}
-              {r.incomeBySource.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">{t('reports.section.incomeBySource')}</h3>
-                  <div className="rounded-xl border border-border bg-surface divide-y divide-border">
-                    {r.incomeBySource.map(src => {
-                      const maxSrc = r.incomeBySource[0]?.totalAmount ?? 1
-                      return (
-                        <div key={src.source} className="px-4 py-3">
-                          <div className="mb-2 flex items-baseline justify-between gap-3">
-                            <span className="text-sm font-medium text-text">{t(`income.sources.${src.source}`)}</span>
-                            <span className="shrink-0 text-xs text-secondary">
-                              {fmtETB(src.totalAmount)} · {src.transactionCount} {t('reports.expenses.entries')}
-                            </span>
-                          </div>
-                          <ProportionBar value={src.totalAmount} max={maxSrc} label={t(`income.sources.${src.source}`)} />
-                        </div>
-                      )
-                    })}
-                  </div>
-                </>
-              )}
-
-              {/* Daily income */}
-              {r.dailyIncome.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">{t('reports.section.dailyIncome')}</h3>
-                  <ReportTable head={<><Th>{t('reports.col.date')}</Th><Th right>{t('reports.col.transactions')}</Th><Th right>{t('reports.col.amount')}</Th></>}>
-                    {r.dailyIncome.map(day => (
-                      <tr key={day.date}>
-                        <Td>{fmtDate(day.date)}</Td>
-                        <Td right figures>{day.transactionCount}</Td>
-                        <Td right figures>{fmtETB(day.totalAmount)}</Td>
-                      </tr>
-                    ))}
-                  </ReportTable>
-                </>
-              )}
-
-              {/* Monthly income */}
-              {r.monthlyIncome.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">{t('reports.section.monthlyIncome')}</h3>
-                  <ReportTable head={<><Th>{t('reports.col.month')}</Th><Th right>{t('reports.col.transactions')}</Th><Th right>{t('reports.col.amount')}</Th></>}>
-                    {r.monthlyIncome.map(mo => (
-                      <tr key={mo.month}>
-                        <Td>{fmtMonth(mo.month)}</Td>
-                        <Td right figures>{mo.transactionCount}</Td>
-                        <Td right figures>{fmtETB(mo.totalAmount)}</Td>
-                      </tr>
-                    ))}
-                  </ReportTable>
-                </>
-              )}
-
-              {r.incomeEntries.length === 0 && (
-                <div className="rounded-xl border border-border px-6 py-10 text-center">
-                  <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
-                </div>
-              )}
-            </>
-          )}
+      {/* COGS notice — business only */}
+      {!isPersonal && !isService && r.cogsIncomplete && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+          <span className="text-sm text-warning">{t('overview.cogsIncompleteNote')}</span>
         </div>
       )}
 
-      {/* SERVICES / SALES tab */}
-      {activeTab === 'services' && (
-        <div className="space-y-4">
-          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
-            <>
-              <div className="divide-y divide-border rounded-xl border border-border bg-surface">
-                <SummaryRow
-                  label={isService ? t('reports.services.totalRecorded') : t('reports.sales.paidTransactions')}
-                  value={String(r.totalSaleTransactions)}
-                />
-                {r.pendingTransactions > 0 && (
-                  <SummaryRow label={t('reports.sales.pendingTransactions')} value={String(r.pendingTransactions)} muted />
-                )}
-              </div>
-
-              {r.salesByPaymentMethod.length > 0 && (
-                <ReportTable head={<><Th>{t('reports.sales.paymentMethod')}</Th><Th right>{t('reports.sales.transactions')}</Th><Th right>{t('reports.sales.revenue')}</Th></>}>
-                  {r.salesByPaymentMethod.map(pm => (
-                    <tr key={pm.method}>
-                      <Td>{t(`pos.payment.${pm.method}`)}</Td>
-                      <Td right figures>{pm.transactionCount}</Td>
-                      <Td right figures>{fmtETB(pm.revenue)}</Td>
-                    </tr>
-                  ))}
-                </ReportTable>
-              )}
-
-              {r.dailySales.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">
-                    {isService ? t('reports.section.dailyServices') : t('reports.section.dailySales')}
-                  </h3>
-                  <ReportTable head={<><Th>{t('reports.col.date')}</Th><Th right>{t('reports.col.transactions')}</Th><Th right>{t('reports.col.revenue')}</Th></>}>
-                    {r.dailySales.map(day => (
-                      <tr key={day.date}><Td>{fmtDate(day.date)}</Td><Td right figures>{day.transactionCount}</Td><Td right figures>{fmtETB(day.revenue)}</Td></tr>
-                    ))}
-                  </ReportTable>
-                </>
-              )}
-
-              {r.monthlySales.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">
-                    {isService ? t('reports.section.monthlyServices') : t('reports.section.monthlySales')}
-                  </h3>
-                  <ReportTable head={<><Th>{t('reports.col.month')}</Th><Th right>{t('reports.col.transactions')}</Th><Th right>{t('reports.col.revenue')}</Th></>}>
-                    {r.monthlySales.map(mo => (
-                      <tr key={mo.month}><Td>{fmtMonth(mo.month)}</Td><Td right figures>{mo.transactionCount}</Td><Td right figures>{fmtETB(mo.revenue)}</Td></tr>
-                    ))}
-                  </ReportTable>
-                </>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      {/* TOP PRODUCTS / SERVICES tab */}
-      {activeTab === 'breakdown' && (
-        <div className="space-y-4">
-          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
-            <>
-              {r.topProductsByQuantity.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">
-                    {isService ? t('reports.section.topServicesByQty') : t('reports.section.topProductsByQty')}
-                  </h3>
-                  <div className="rounded-xl border border-border bg-surface divide-y divide-border">
-                    {r.topProductsByQuantity.map(p => (
-                      <div key={p.productName} className="px-4 py-3">
-                        <div className="mb-2 flex items-baseline justify-between gap-3">
-                          <span className="truncate text-sm font-medium text-text">{p.productName}</span>
-                          <span className="shrink-0 text-xs text-secondary">
-                            {fmtQty(p.totalQuantity)} {t('reports.products.units')} · {fmtETB(p.totalRevenue)}
-                          </span>
-                        </div>
-                        <ProportionBar value={p.totalQuantity} max={maxProductQty} label={p.productName} />
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {r.topProductsByRevenue.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">
-                    {isService ? t('reports.section.topServicesByRevenue') : t('reports.section.topProductsByRevenue')}
-                  </h3>
-                  <div className="rounded-xl border border-border bg-surface divide-y divide-border">
-                    {r.topProductsByRevenue.map(p => (
-                      <div key={p.productName} className="px-4 py-3">
-                        <div className="mb-2 flex items-baseline justify-between gap-3">
-                          <span className="truncate text-sm font-medium text-text">{p.productName}</span>
-                          <span className="shrink-0 text-xs text-secondary">{fmtETB(p.totalRevenue)}</span>
-                        </div>
-                        <ProportionBar value={p.totalRevenue} max={maxProductRev} label={p.productName} />
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {r.topProductsByQuantity.length === 0 && r.topProductsByRevenue.length === 0 && (
-                <div className="rounded-xl border border-border px-6 py-10 text-center">
-                  <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      {/* EXPENSES tab */}
-      {activeTab === 'expenses' && (
-        <div className="space-y-4">
-          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
-            <>
-              {r.expensesByCategory.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">{t('reports.section.expensesByCategory')}</h3>
-                  <div className="rounded-xl border border-border bg-surface divide-y divide-border">
-                    {r.expensesByCategory.map(cat => (
-                      <div key={cat.category} className="px-4 py-3">
-                        <div className="mb-2 flex items-baseline justify-between gap-3">
-                          <span className="text-sm font-medium text-text">{t(`expenses.categories.${cat.category}`)}</span>
-                          <span className="shrink-0 text-xs text-secondary">{fmtETB(cat.totalAmount)} · {cat.transactionCount} {t('reports.expenses.entries')}</span>
-                        </div>
-                        <ProportionBar value={cat.totalAmount} max={maxExpenseCat} label={t(`expenses.categories.${cat.category}`)} />
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {r.monthlyExpenses.length > 0 && (
-                <>
-                  <h3 className="text-sm font-semibold text-text">{t('reports.section.monthlyExpenses')}</h3>
-                  <ReportTable head={<><Th>{t('reports.col.month')}</Th><Th right>{t('reports.col.amount')}</Th></>}>
-                    {r.monthlyExpenses.map(mo => (
-                      <tr key={mo.month}><Td>{fmtMonth(mo.month)}</Td><Td right figures>{fmtETB(mo.totalAmount)}</Td></tr>
-                    ))}
-                  </ReportTable>
-                </>
-              )}
-
-              {r.expensesByCategory.length === 0 && r.monthlyExpenses.length === 0 && (
-                <div className="rounded-xl border border-border px-6 py-10 text-center">
-                  <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+      {/* ── Branch: personal vs business ──────────────────────────────────── */}
+      {isPersonal ? (
+        <PersonalReports
+          r={r}
+          hasAdvancedReports={hasAdvancedReports}
+          navigate={navigate}
+          tasks={tasks}
+          goals={goals}
+        />
+      ) : (
+        <BusinessReports
+          r={r}
+          hasAdvancedReports={hasAdvancedReports}
+          navigate={navigate}
+          isService={isService}
+        />
       )}
 
     </div>

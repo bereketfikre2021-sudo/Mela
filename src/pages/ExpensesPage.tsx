@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Receipt, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Receipt, RefreshCw, Trash2 } from 'lucide-react'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
 import { DatePicker } from '../design-system/DatePicker'
@@ -14,14 +14,17 @@ import { Select } from '../design-system/Select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
 import { Breadcrumb } from '../components/Breadcrumb'
-import { createExpense, deleteExpense, updateExpense } from '../modules/expenses/api'
+import { createExpense, deleteExpense, recordRecurrence, updateExpense } from '../modules/expenses/api'
 import { friendlyError } from '../lib/errorMessage'
 import { enqueueExpense } from '../lib/offlineQueue'
 import { useSyncContext } from '../context/SyncContext'
 import { ExpenseForm } from '../modules/expenses/ExpenseForm'
 import { QuickExpenseForm } from '../modules/expenses/QuickExpenseForm'
-import { EXPENSE_CATEGORIES, type Expense, type ExpenseCategory } from '../modules/expenses/types'
+import { EXPENSE_CATEGORIES, RECURRENCE_LABEL, type Expense, type ExpenseCategory } from '../modules/expenses/types'
 import { useExpenses } from '../modules/expenses/useExpenses'
+import { ExportButton } from '../components/ExportButton'
+import { xlsxETB } from '../lib/exportXlsx'
+import { getBudgets, setBudget } from '../lib/expenseBudgets'
 
 type DialogMode = 'add' | 'edit' | 'delete' | null
 
@@ -48,6 +51,20 @@ export function ExpensesPage() {
   const [dialogMode, setDialogMode] = useState<DialogMode>(null)
   const [selected,   setSelected]   = useState<Expense | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // ── Budget tracking ────────────────────────────────────────────────────────
+  const bizId = activeBusiness?.id ?? 'personal'
+  const [budgets,       setBudgets]       = useState(() => getBudgets(bizId))
+  const [budgetOpen,    setBudgetOpen]    = useState(false)
+  const [budgetCat,     setBudgetCat]     = useState<ExpenseCategory>('rent')
+  const [budgetAmount,  setBudgetAmount]  = useState('')
+
+  function saveBudget() {
+    const n = parseFloat(budgetAmount)
+    setBudget(bizId, budgetCat, isNaN(n) || n <= 0 ? null : n)
+    setBudgets(getBudgets(bizId))
+    setBudgetAmount('')
+  }
 
   // Filters
   const [search,      setSearch]      = useState('')
@@ -120,6 +137,36 @@ export function ExpensesPage() {
     ...EXPENSE_CATEGORIES.map(c => ({ value: c, label: t(`expenses.categories.${c}`) })),
   ]
 
+  // ── Recurring: expenses due today ──────────────────────────────────────────
+  const todayStr = (() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  })()
+
+  const dueToday = useMemo(
+    () => expenses.filter(e =>
+      e.recurrence !== 'none' &&
+      e.next_due_date !== null &&
+      e.next_due_date <= todayStr
+    ),
+    [expenses, todayStr]
+  )
+
+  const [recordingId, setRecordingId] = useState<string | null>(null)
+
+  async function handleRecordRecurrence(template: Expense) {
+    if (!user) return
+    setRecordingId(template.id)
+    const { error } = await recordRecurrence(template, user.id, activeBusiness?.id)
+    setRecordingId(null)
+    if (error) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
+      return
+    }
+    notify({ tone: 'success', title: `${template.title} recorded` })
+    await reload()
+  }
+
   // ── Loading ────────────────────────────────────────────────────────────────
   if (status === 'loading') {
     return (
@@ -169,6 +216,30 @@ export function ExpensesPage() {
         >
           {t('expenses.addExpense')}
         </Button>
+        {expenses.length > 0 && (
+          <ExportButton
+            filename="mela-expenses.xlsx"
+            buildSheets={() => [{
+              name: 'Expenses',
+              headers: ['Date', 'Title', 'Category', 'Amount (ETB)', 'Description', 'Recurring'],
+              rows: filtered.map(e => [
+                e.expense_date,
+                e.title,
+                e.category,
+                xlsxETB(e.amount),
+                e.description ?? '',
+                e.recurrence !== 'none' ? RECURRENCE_LABEL[e.recurrence] : '',
+              ]),
+            }]}
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => setBudgetOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-secondary hover:border-primary/30 hover:text-primary transition-colors"
+        >
+          🎯 Budgets
+        </button>
       </div>
 
       {expenses.length > 0 && (
@@ -233,6 +304,38 @@ export function ExpensesPage() {
       <div className="py-4 md:py-8">
         {header}
 
+        {/* ── Recurring expenses due today ───────────────────────────────── */}
+        {dueToday.length > 0 && (
+          <div className="mb-4 rounded-2xl border border-primary/20 bg-primary-soft p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <RefreshCw className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+              <p className="text-sm font-bold text-primary">
+                {dueToday.length} recurring expense{dueToday.length !== 1 ? 's' : ''} due
+              </p>
+            </div>
+            <div className="space-y-2">
+              {dueToday.map(exp => (
+                <div key={exp.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-primary/15 bg-surface px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-text truncate">{exp.title}</p>
+                    <p className="text-xs text-secondary">
+                      {fmtAmount(exp.amount)} · {RECURRENCE_LABEL[exp.recurrence]}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    loading={recordingId === exp.id}
+                    onClick={() => void handleRecordRecurrence(exp)}
+                  >
+                    Record
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {noResults ? (
           <EmptyState
             icon={Receipt}
@@ -269,6 +372,18 @@ export function ExpensesPage() {
                         <p className="font-medium">{exp.title}</p>
                         {exp.description && (
                           <p className="mt-0.5 truncate text-xs text-secondary max-w-xs">{exp.description}</p>
+                        )}
+                        {exp.receipt_url && (
+                          <a href={exp.receipt_url} target="_blank" rel="noopener noreferrer"
+                            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            onClick={e => e.stopPropagation()}>
+                            📎 View receipt
+                          </a>
+                        )}
+                        {exp.recurrence !== 'none' && (
+                          <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            ↻ {RECURRENCE_LABEL[exp.recurrence]}
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="hidden text-secondary sm:table-cell">
@@ -332,6 +447,75 @@ export function ExpensesPage() {
           </>
         }
       />
+
+      {/* ── Monthly budgets dialog ───────────────────────────────────────── */}
+      <Dialog open={budgetOpen} onOpenChange={o => { if (!o) setBudgetOpen(false) }}
+        title="Monthly budgets" closeLabel="Done">
+        <div className="space-y-4">
+          <p className="text-sm text-secondary">Set a spending limit per category for this month. You'll see a progress bar when you're close to the limit.</p>
+
+          {/* Set a budget */}
+          <div className="space-y-2">
+            <Select
+              label="Category"
+              options={EXPENSE_CATEGORIES.filter(c => c !== 'owner_withdrawal').map(c => ({
+                value: c, label: t(`expenses.categories.${c}`),
+              }))}
+              value={budgetCat}
+              onChange={e => setBudgetCat(e.target.value as ExpenseCategory)}
+            />
+            <div className="flex gap-2">
+              <Input
+                label="Budget (ETB)"
+                inputMode="decimal"
+                placeholder="e.g. 5000"
+                value={budgetAmount}
+                onChange={e => setBudgetAmount(e.target.value)}
+              />
+              <div className="flex items-end">
+                <Button size="sm" onClick={saveBudget}>Save</Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Current budgets */}
+          {Object.keys(budgets).length > 0 && (
+            <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              {(Object.entries(budgets) as [ExpenseCategory, number][]).map(([cat, limit]) => {
+                const thisMonth = (() => {
+                  const d = new Date()
+                  const prefix = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`
+                  return expenses
+                    .filter(e => e.category === cat && e.expense_date.startsWith(prefix))
+                    .reduce((s, e) => s + e.amount, 0)
+                })()
+                const pct = Math.min(100, Math.round((thisMonth / limit) * 100))
+                const over = thisMonth > limit
+                return (
+                  <div key={cat} className="px-4 py-3 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-text">{t(`expenses.categories.${cat}`)}</span>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-semibold tabular-nums ${over ? 'text-danger' : 'text-secondary'}`}>
+                          ETB {thisMonth.toFixed(0)} / {limit.toFixed(0)}
+                        </span>
+                        <button type="button"
+                          onClick={() => { setBudget(bizId, cat, null); setBudgets(getBudgets(bizId)) }}
+                          className="text-xs text-muted hover:text-danger">×</button>
+                      </div>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-primary-soft">
+                      <div className={`h-full rounded-full transition-all duration-500 ${
+                        over ? 'bg-danger' : pct >= 80 ? 'bg-warning' : 'bg-primary'
+                      }`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </Dialog>
     </>
   )
 }

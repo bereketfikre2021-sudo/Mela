@@ -34,7 +34,37 @@ export async function receivePurchase(payload: ReceivePurchasePayload): Result<{
     p_items:           payload.items,
   })
   if (error) return { data: null, error: { message: error.message } }
+  // After RPC, patch payment_due_date if provided (column not in RPC yet)
+  if (!error && payload.payment_due_date && data) {
+    const purchaseId = (data as { purchase_id: string }).purchase_id
+    await supabase.from('purchases').update({ payment_due_date: payload.payment_due_date }).eq('id', purchaseId)
+  }
   return { data: data as { purchase_id: string; total_cost: number; already_exists: boolean }, error: null }
+}
+
+/** Fetch purchases that are overdue (unpaid and past their due date). */
+export async function getOverduePurchases(businessId?: string): Result<Purchase[]> {
+  if (!supabase) return noClient()
+  const today = (() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  })()
+  let q = supabase
+    .from('purchases')
+    .select('*')
+    .not('payment_due_date', 'is', null)
+    .lte('payment_due_date', today)
+    .order('payment_due_date', { ascending: true })
+    .limit(100)
+  if (businessId) q = q.eq('business_id', businessId)
+  const { data, error } = await q
+  if (error) return { data: null, error: { message: error.message } }
+  // Filter client-side to unpaid/partial only
+  const rows = (data as Purchase[]) ?? []
+  return {
+    data: rows.filter(p => (p.amount_paid ?? 0) < p.total_cost),
+    error: null,
+  }
 }
 
 export async function recordSupplierPayment(payload: RecordSupplierPaymentPayload): Result<RecordSupplierPaymentResult> {
