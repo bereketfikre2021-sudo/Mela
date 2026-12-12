@@ -55,7 +55,7 @@ export function SiteSettingsPage() {
     setTimeout(() => setMsgs(prev => { const n = { ...prev }; delete n[key]; return n }), 3000)
   }
 
-  if (loading) return <div className="py-8 text-center text-sm text-gray-400">Loadingâ€¦</div>
+  if (loading) return <div className="py-8 text-center text-sm text-gray-400">Loading…</div>
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -79,7 +79,7 @@ export function SiteSettingsPage() {
               </div>
               <div className="flex items-center gap-2 pb-0.5">
                 <AdminBtn size="sm" onClick={() => void saveKey(key)} disabled={saving === key}>
-                  {saving === key ? 'â€¦' : 'Save'}
+                  {saving === key ? '…' : 'Save'}
                 </AdminBtn>
                 {msgs[key] && (
                   <span className={`text-xs whitespace-nowrap ${msgs[key].startsWith('Error') ? 'text-red-500' : 'text-emerald-600'}`}>

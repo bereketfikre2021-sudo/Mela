@@ -51,7 +51,7 @@ export function PlanLimitsPage() {
     setMsg(prev => ({ ...prev, [plan]: error ? `Error: ${error.message}` : 'âœ“ Saved' }))
   }
 
-  if (loading) return <div className="py-8 text-center text-sm text-gray-400">Loadingâ€¦</div>
+  if (loading) return <div className="py-8 text-center text-sm text-gray-400">Loading…</div>
 
   return (
     <div className="space-y-6">
@@ -82,7 +82,7 @@ export function PlanLimitsPage() {
 
             <div className="flex items-center gap-3 pt-2">
               <AdminBtn onClick={() => void save(p.plan)} disabled={saving === p.plan}>
-                {saving === p.plan ? 'Savingâ€¦' : 'Save changes'}
+                {saving === p.plan ? 'Saving…' : 'Save changes'}
               </AdminBtn>
               {msg[p.plan] && (
                 <span className={`text-xs ${msg[p.plan].startsWith('Error') ? 'text-red-500' : 'text-emerald-600'}`}>

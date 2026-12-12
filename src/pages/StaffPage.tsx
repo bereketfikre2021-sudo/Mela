@@ -58,7 +58,7 @@ export function StaffPage() {
   const { t }             = useTranslation()
   const navigate          = useNavigate()
   const { user, profile } = useAuth()
-  const { isActive }      = useSubscription()
+  const { isActive, accountPlan, accountStatus, accountIsInTrial } = useSubscription()
   const { canDo }         = useStaff()
   const { notify }        = useNotification()
 
@@ -107,8 +107,11 @@ export function StaffPage() {
 
   useEffect(() => { void load() }, [load])
 
-  // Premium gate
-  if (!isActive) {
+  // Premium gate — allow if business-level active, account-level premium active/grace, or in trial
+  const hasStaffAccess = isActive
+    || accountIsInTrial
+    || (accountPlan === 'premium' && (accountStatus === 'active' || accountStatus === 'grace'))
+  if (!hasStaffAccess) {
     return (
       <div className="px-4 py-8">
         <EmptyState

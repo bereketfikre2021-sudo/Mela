@@ -776,7 +776,7 @@ export function OverviewPage() {
             {(!bizConfig.isServiceBased ? [
               { icon: <ShoppingBag className="h-5 w-5" />,    label: t('home.quickReceiveStock'), route: '/app/purchases', iconBg: 'bg-primary-soft',  iconColor: 'text-primary'  },
               { icon: <Truck className="h-5 w-5" />,          label: t('home.quickSuppliers'),   route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
-              { icon: <PackageSearch className="h-5 w-5" />,  label: t('nav.inventory'),         route: '/app/inventory', iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
+              { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
               { icon: <Users className="h-5 w-5" />,          label: t('nav.customers'),         route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
             ] : [
               { icon: <TrendingDown className="h-5 w-5" />,   label: t('nav.expenses'),          route: '/app/expenses',  iconBg: 'bg-danger-soft',  iconColor: 'text-danger'   },

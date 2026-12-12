@@ -39,11 +39,11 @@ export function ActivityPage() {
         <span className="text-sm text-gray-500">Last 200 entries</span>
       </div>
 
-      <input type="text" placeholder="Filter by action or owner IDâ€¦" value={search}
+      <input type="text" placeholder="Filter by action or owner ID…" value={search}
         onChange={e => setSearch(e.target.value)}
         className="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500" />
 
-      {loading ? <div className="py-8 text-center text-sm text-gray-400">Loadingâ€¦</div> : (
+      {loading ? <div className="py-8 text-center text-sm text-gray-400">Loading…</div> : (
         <AdminTable>
           <AThead>
             <ATh>Action</ATh>
@@ -60,8 +60,8 @@ export function ActivityPage() {
                     {l.action_type.replace(/_/g, ' ')}
                   </Badge>
                 </ATd>
-                <ATd muted><span className="font-mono text-xs">{l.owner_id.slice(0, 8)}â€¦</span></ATd>
-                <ATd muted><span className="font-mono text-xs">{l.performed_by ? l.performed_by.slice(0, 8) + 'â€¦' : 'owner'}</span></ATd>
+                <ATd muted><span className="font-mono text-xs">{l.owner_id.slice(0, 8)}…</span></ATd>
+                <ATd muted><span className="font-mono text-xs">{l.performed_by ? l.performed_by.slice(0, 8) + '…' : 'owner'}</span></ATd>
                 <ATd muted>
                   {l.details ? (
                     <span className="text-xs">{Object.entries(l.details).map(([k, v]) => `${k}: ${v}`).join(' Â· ')}</span>

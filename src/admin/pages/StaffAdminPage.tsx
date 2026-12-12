@@ -32,11 +32,11 @@ export function StaffAdminPage() {
         <span className="text-sm text-gray-500">{filtered.length} total</span>
       </div>
 
-      <input type="text" placeholder="Search by name or roleâ€¦" value={search}
+      <input type="text" placeholder="Search by name or role…" value={search}
         onChange={e => setSearch(e.target.value)}
         className="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500" />
 
-      {loading ? <div className="py-8 text-center text-sm text-gray-400">Loadingâ€¦</div> : (
+      {loading ? <div className="py-8 text-center text-sm text-gray-400">Loading…</div> : (
         <AdminTable>
           <AThead>
             <ATh>Name</ATh>
@@ -52,7 +52,7 @@ export function StaffAdminPage() {
                 <ATd><span className="font-medium">{s.name}</span></ATd>
                 <ATd><Badge color="gray">{s.role}</Badge></ATd>
                 <ATd><Badge color={s.status === 'active' ? 'green' : 'red'}>{s.status}</Badge></ATd>
-                <ATd muted><span className="font-mono text-xs">{s.owner_id.slice(0, 8)}â€¦</span></ATd>
+                <ATd muted><span className="font-mono text-xs">{s.owner_id.slice(0, 8)}…</span></ATd>
                 <ATd muted><span className="font-mono text-xs">{s.synthetic_email}</span></ATd>
                 <ATd muted>{fmtDate(s.created_at)}</ATd>
               </ATr>

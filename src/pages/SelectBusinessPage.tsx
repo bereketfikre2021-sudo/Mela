@@ -128,7 +128,7 @@ export function SelectBusinessPage() {
             </span>
             <span className="text-xs text-muted">
               {t('workspaces.slotsUsed', {
-                count: activeBusinessCount,
+                used: activeBusinessCount,
                 max: maxBusinesses,
                 defaultValue: `${activeBusinessCount} of ${maxBusinesses} business slots used`,
               })}
