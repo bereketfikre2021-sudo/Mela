@@ -24,24 +24,28 @@ export interface AdminBusiness {
 export interface AdminSubscription {
   id: string
   owner_id: string
-  plan: 'free' | 'premium'
+  business_id?: string | null
+  plan: string
   status: string
+  billing_cycle: string | null
   current_period_start: string | null
   current_period_end: string | null
   grace_ends_at: string | null
   cancelled_at: string | null
   trial_ends_at: string | null
-  created_at: string
+  created_at?: string
   updated_at: string
 }
 
 export interface AdminPaymentSubmission {
   id: string
-  business_id: string
+  business_id: string | null
   owner_id: string
   plan: string
   billing_cycle: string
   billing_option_id: string | null
+  account_billing_option_id: string | null
+  account_plan: string | null
   amount_etb: number
   payment_method: string
   transaction_reference: string

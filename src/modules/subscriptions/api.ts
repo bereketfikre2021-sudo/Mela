@@ -169,7 +169,11 @@ export async function submitAccountPayment(input: {
     p_transaction_reference:     input.transaction_reference,
     p_screenshot_url:            input.screenshot_url ?? null,
   })
-  if (error) return { data: null, error: { message: error.message } }
+  if (error) {
+    // Log the full error object so the real Postgres message is visible in the console
+    console.error('[submitAccountPayment] RPC error:', error)
+    return { data: null, error: { message: error.message || error.details || error.hint || 'Payment submission failed' } }
+  }
   return { data: data as string, error: null }
 }
 

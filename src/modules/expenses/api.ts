@@ -21,8 +21,15 @@ export async function getExpenses(businessId?: string): Result<Expense[]> {
 export async function createExpense(input: ExpenseInput, ownerId: string, businessId?: string): Result<Expense> {
   if (!supabase) return noClient()
   const { data, error } = await supabase.from('expenses').insert({
-    ...input,
-    owner_id: ownerId,
+    title:         input.title,
+    amount:        input.amount,
+    category:      input.category,
+    description:   input.description ?? null,
+    expense_date:  input.expense_date,
+    receipt_url:   input.receipt_url ?? null,
+    recurrence:    input.recurrence ?? 'none',
+    next_due_date: input.next_due_date ?? null,
+    owner_id:      ownerId,
     ...(businessId ? { business_id: businessId } : {}),
   }).select('*').single()
   if (error) return { data: null, error: { message: error.message } }

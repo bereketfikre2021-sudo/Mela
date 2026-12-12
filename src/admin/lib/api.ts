@@ -169,10 +169,32 @@ export async function getAllSubscriptions(): Result<AdminSubscription[]> {
 
 export async function getSubscriptionForOwner(ownerId: string): Result<AdminSubscription | null> {
   if (!db) return noClient()
+  // Read from account_subscriptions (new account-level table)
   const { data, error } = await db
-    .from('subscriptions').select('*').eq('owner_id', ownerId).maybeSingle()
+    .from('account_subscriptions')
+    .select('*')
+    .eq('owner_id', ownerId)
+    .maybeSingle()
   if (error) return { data: null, error: { message: error.message } }
-  return { data: data as AdminSubscription | null, error: null }
+  // Map to AdminSubscription shape so the existing UI still works
+  if (!data) return { data: null, error: null }
+  return {
+    data: {
+      id:                   data.id,
+      owner_id:             data.owner_id,
+      business_id:          null,
+      plan:                 data.plan,
+      status:               data.status,
+      billing_cycle:        data.billing_cycle ?? 'monthly',
+      current_period_start: data.current_period_start,
+      current_period_end:   data.current_period_end,
+      trial_ends_at:        data.trial_ends_at,
+      grace_ends_at:        data.grace_ends_at,
+      cancelled_at:         data.cancelled_at ?? null,
+      updated_at:           data.updated_at,
+    } as AdminSubscription,
+    error: null,
+  }
 }
 
 export async function overrideSubscription(
@@ -208,7 +230,20 @@ export async function getPaymentSubmission(id: string): Result<AdminPaymentSubmi
 export async function approvePayment(submission: AdminPaymentSubmission): Result<void> {
   if (!db) return noClient()
 
-  // Try new 3-arg signature (migration 0039) first — uses billing_option_id
+  // Use the new account-level activation RPC if account_billing_option_id is set
+  if (submission.account_billing_option_id) {
+    const { error } = await db.rpc('activate_account_subscription', {
+      p_owner_id:              submission.owner_id,
+      p_plan:                  submission.account_plan ?? submission.plan,
+      p_billing_cycle:         submission.billing_cycle ?? 'monthly',
+      p_payment_submission_id: submission.id,
+    })
+    if (!error) return { data: undefined, error: null }
+    // Fall through to legacy if new RPC fails
+    console.warn('[approvePayment] activate_account_subscription failed, falling back:', error.message)
+  }
+
+  // Legacy per-business activation (old submissions without account_billing_option_id)
   if (submission.billing_option_id) {
     const { error } = await db.rpc('activate_subscription', {
       p_business_id:           submission.business_id,
@@ -216,10 +251,9 @@ export async function approvePayment(submission: AdminPaymentSubmission): Result
       p_payment_submission_id: submission.id,
     })
     if (!error) return { data: undefined, error: null }
-    // Fall through to legacy if new signature fails
   }
 
-  // Legacy 4-arg signature (migration 0037) — uses billing_cycle
+  // Final legacy fallback
   const { error } = await db.rpc('activate_subscription', {
     p_business_id:           submission.business_id,
     p_plan:                  submission.plan,
@@ -390,58 +424,66 @@ export interface AdminUserRow {
 
 export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | null; error: { message: string } | null }> {
   if (!db) return { data: null, error: { message: 'Not configured' } }
-  const [adminUsersRes, bizRes, subRes] = await Promise.all([
-    db.from('admin_users').select('user_id, email, created_at').order('created_at', { ascending: false }),
-    db.from('businesses').select('*').order('created_at', { ascending: true }).limit(2000),
-    db.from('subscriptions').select('owner_id, plan, status').limit(2000),
+
+  // Query businesses to get all owners (every real user has at least one business)
+  // Join with account_subscriptions for the new plan tier
+  const [bizRes, acctSubRes, adminUsersRes] = await Promise.all([
+    db.from('businesses').select('*').order('created_at', { ascending: true }).limit(5000),
+    db.from('account_subscriptions').select('owner_id, plan, status').limit(5000),
+    db.from('admin_users').select('user_id, email').limit(1000),
   ])
 
-  if (adminUsersRes.error) return { data: null, error: { message: adminUsersRes.error.message } }
+  if (bizRes.error) return { data: null, error: { message: bizRes.error.message } }
 
   const allBiz: AdminBusiness[] = (bizRes.data ?? []) as AdminBusiness[]
-  const allSubs = subRes.data ?? []
-  const allUsers = adminUsersRes.data ?? []
+  const acctSubs = acctSubRes.data ?? []
+  const adminUsers = adminUsersRes.data ?? []
 
-  // Build map: owner_id → businesses
+  // Build maps
   const bizByOwner: Record<string, AdminBusiness[]> = {}
   for (const b of allBiz) {
     if (!bizByOwner[b.owner_id]) bizByOwner[b.owner_id] = []
     bizByOwner[b.owner_id].push(b)
   }
 
-  // Build map: owner_id → subscription
-  const subByOwner: Record<string, { plan: string; status: string }> = {}
-  for (const s of allSubs) {
-    subByOwner[s.owner_id] = { plan: s.plan, status: s.status }
+  const acctSubByOwner: Record<string, { plan: string; status: string }> = {}
+  for (const s of acctSubs) {
+    acctSubByOwner[s.owner_id] = { plan: s.plan, status: s.status }
   }
 
-  // Build rows from actual auth users (admin_users) — not from businesses.
-  // This means deleted users never appear, even if their business rows remain.
+  const emailByOwner: Record<string, string> = {}
+  for (const u of adminUsers) {
+    emailByOwner[u.user_id] = u.email ?? ''
+  }
+
+  // Build one row per unique owner_id found in businesses
   const rows: AdminUserRow[] = []
+  const seen = new Set<string>()
 
-  for (const u of allUsers) {
-    const oid = u.user_id
+  for (const b of allBiz) {
+    const oid = b.owner_id
+    if (seen.has(oid)) continue
+    seen.add(oid)
+
     const ownerBiz = bizByOwner[oid] ?? []
-    const sub = subByOwner[oid]
-
-    // Skip users with no businesses yet (just signed up, no onboarding completed)
-    // — keep them so admin can see all registrations
-    const ownerName = ownerBiz[0]?.owner_name ?? '—'
-    const phone     = ownerBiz[0]?.phone ?? '—'
+    const acctSub  = acctSubByOwner[oid]
 
     rows.push({
       user_id:        oid,
-      email:          u.email ?? '',
-      owner_name:     ownerName,
-      phone:          phone,
-      plan:           sub?.plan ?? 'free',
-      plan_status:    sub?.status ?? 'active',
+      email:          emailByOwner[oid] ?? '',
+      owner_name:     b.owner_name ?? '—',
+      phone:          b.phone ?? '—',
+      plan:           acctSub?.plan ?? 'standard',
+      plan_status:    acctSub?.status ?? 'active',
       business_count: ownerBiz.length,
       business_types: [...new Set(ownerBiz.map(x => x.type))],
-      joined_at:      u.created_at,
+      joined_at:      b.created_at,
       businesses:     ownerBiz,
     })
   }
+
+  // Sort newest first
+  rows.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())
 
   return { data: rows, error: null }
 }

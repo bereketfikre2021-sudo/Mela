@@ -14,16 +14,16 @@ const TYPE_COLORS: Record<string, 'green' | 'blue' | 'yellow' | 'gray' | 'red'> 
 }
 
 function PlanBadge({ plan, status }: { plan: string; status: string }) {
-  if (plan === 'premium' && (status === 'active' || status === 'grace'))
-    return <Badge color="green">Premium</Badge>
-  if (plan === 'premium' && status === 'pending_payment')
-    return <Badge color="yellow">Pending</Badge>
-  if (plan === 'premium' && (status === 'expired' || status === 'cancelled'))
-    return <Badge color="red">Expired</Badge>
+  const isActive = status === 'active' || status === 'grace'
+  if (plan === 'premium' && isActive)         return <Badge color="green">Premium</Badge>
+  if (plan === 'pro'      && isActive)         return <Badge color="blue">Pro</Badge>
+  if (plan === 'standard' && isActive)         return <Badge color="gray">Standard</Badge>
+  if (status === 'pending_payment')            return <Badge color="yellow">Pending</Badge>
+  if (status === 'expired' || status === 'cancelled') return <Badge color="red">Expired</Badge>
   return <Badge color="gray">Free</Badge>
 }
 
-type PlanFilter  = 'all' | 'free' | 'premium' | 'pending' | 'expired'
+type PlanFilter  = 'all' | 'standard' | 'pro' | 'premium' | 'pending' | 'expired'
 type TypeFilter  = 'all' | string
 type SortKey     = 'joined' | 'name' | 'plan' | 'businesses'
 type SortDir     = 'asc' | 'desc'
@@ -67,10 +67,11 @@ export function UsersPage() {
         ) return false
       }
       if (planFilter !== 'all') {
-        if (planFilter === 'free'    && u.plan !== 'free') return false
-        if (planFilter === 'premium' && !(u.plan === 'premium' && (u.plan_status === 'active' || u.plan_status === 'grace'))) return false
-        if (planFilter === 'pending' && u.plan_status !== 'pending_payment') return false
-        if (planFilter === 'expired' && !(u.plan_status === 'expired' || u.plan_status === 'cancelled')) return false
+        if (planFilter === 'standard' && !(u.plan === 'standard' && (u.plan_status === 'active' || u.plan_status === 'grace'))) return false
+        if (planFilter === 'pro'      && !(u.plan === 'pro'      && (u.plan_status === 'active' || u.plan_status === 'grace'))) return false
+        if (planFilter === 'premium'  && !(u.plan === 'premium'  && (u.plan_status === 'active' || u.plan_status === 'grace'))) return false
+        if (planFilter === 'pending'  && u.plan_status !== 'pending_payment') return false
+        if (planFilter === 'expired'  && !(u.plan_status === 'expired' || u.plan_status === 'cancelled')) return false
       }
       if (typeFilter !== 'all' && !u.business_types.includes(typeFilter)) return false
       return true
@@ -108,7 +109,7 @@ export function UsersPage() {
   }
 
   // Stats
-  const premiumCount = rows.filter(r => r.plan === 'premium' && (r.plan_status === 'active' || r.plan_status === 'grace')).length
+  const premiumCount = rows.filter(r => (r.plan === 'premium' || r.plan === 'pro') && (r.plan_status === 'active' || r.plan_status === 'grace')).length
   const pendingCount = rows.filter(r => r.plan_status === 'pending_payment').length
 
   return (
@@ -144,7 +145,8 @@ export function UsersPage() {
           className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-gray-300"
         >
           <option value="all">All plans</option>
-          <option value="free">Free</option>
+          <option value="standard">Standard (active)</option>
+          <option value="pro">Pro (active)</option>
           <option value="premium">Premium (active)</option>
           <option value="pending">Pending payment</option>
           <option value="expired">Expired / cancelled</option>
