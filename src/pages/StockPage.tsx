@@ -28,6 +28,7 @@ import { friendlyError } from '../lib/errorMessage'
 import { ProductForm } from '../modules/retail/ProductForm'
 import { ProductImport } from '../modules/retail/ProductImport'
 import { MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
+import { ProductImage } from '../components/ProductImage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
@@ -697,8 +698,18 @@ export function StockPage() {
 
                   {/* Product image / initials thumbnail */}
                   {p.image_url ? (
-                    <img src={p.image_url} alt={p.name}
-                      className="h-9 w-9 shrink-0 rounded-lg object-cover border border-border" />
+                    <ProductImage
+                      src={p.image_url}
+                      alt={p.name}
+                      className="h-9 w-9 shrink-0 rounded-lg object-cover border border-border"
+                      fallback={
+                        <div className="h-9 w-9 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <span className="text-xs font-semibold text-primary leading-none">
+                            {p.name.split(' ').filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join('')}
+                          </span>
+                        </div>
+                      }
+                    />
                   ) : (
                     <div className="h-9 w-9 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                       <span className="text-xs font-semibold text-primary leading-none">

@@ -47,7 +47,23 @@ export async function uploadProductImage(
 
   if (uploadError) return { url: null, error: { message: uploadError.message } }
   const { data } = supabase.storage.from('product-images').getPublicUrl(path)
-  return { url: `${data.publicUrl}?t=${Date.now()}`, error: null }
+  const publicUrl = data.publicUrl
+
+  // Probe the CDN to confirm the image is accessible before returning.
+  // Edge nodes can take a few seconds to cache a newly uploaded file.
+  // We try up to 4 times with backoff (0.5s, 1s, 2s, 3s).
+  const probeDelays = [500, 1000, 2000, 3000]
+  for (let i = 0; i < probeDelays.length; i++) {
+    await new Promise(r => setTimeout(r, probeDelays[i]))
+    try {
+      const res = await fetch(`${publicUrl}?probe=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
+      if (res.ok) break
+    } catch {
+      // Network error during probe — continue retrying
+    }
+  }
+
+  return { url: `${publicUrl}?t=${Date.now()}`, error: null }
 }
 
 export async function getProducts(businessId?: string): Result<Product[]> {

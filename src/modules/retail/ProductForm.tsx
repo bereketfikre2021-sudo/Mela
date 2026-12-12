@@ -11,6 +11,7 @@ import { getCategoriesForType } from './productCategories'
 import { compressImage } from '../../lib/imageCompress'
 import { serviceUnitsForType } from './serviceUnits'
 import type { Product, ProductInput } from './types'
+import { ProductImage } from '../../components/ProductImage'
 
 // ── Simple barcode input ───────────────────────────────────────────────────────
 function BarcodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -243,7 +244,16 @@ export function ProductForm({
         <div className="relative h-16 w-16 shrink-0">
           {imagePreview ? (
             <>
-              <img src={imagePreview} alt="" className="h-full w-full rounded-xl object-cover border border-border" />
+              {imagePreview.startsWith('blob:') ? (
+                <img src={imagePreview} alt="" className="h-full w-full rounded-xl object-cover border border-border" />
+              ) : (
+                <ProductImage
+                  src={imagePreview}
+                  alt=""
+                  className="h-full w-full rounded-xl object-cover border border-border"
+                  fallback={<InitialsThumbnail name={name || (isServiceBased ? 'S' : 'P')} className="h-full w-full text-sm" />}
+                />
+              )}
               <button
                 type="button"
                 onClick={clearImage}
