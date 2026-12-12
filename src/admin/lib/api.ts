@@ -18,7 +18,7 @@ import type {
   AccountSubscriptionAdmin, AdminBusinessWithStatus,
 } from './types'
 
-// ── Billing Options ──────────────────────────────────────────────────────────
+// ── Billing Options (legacy subscription_billing_options) ───────────────────
 
 export async function getBillingOptions(): Result<BillingOption[]> {
   if (!db) return noClient()
@@ -55,7 +55,6 @@ export async function updateBillingOption(id: string, patch: Partial<BillingOpti
 
 export async function deleteBillingOption(id: string): Promise<{ error: { message: string } | null }> {
   if (!db) return { error: { message: 'Not configured' } }
-  // Safety check: block if any active subscription used this option
   const { count } = await db
     .from('payment_submissions')
     .select('id', { count: 'exact', head: true })
@@ -69,6 +68,46 @@ export async function deleteBillingOption(id: string): Promise<{ error: { messag
     .delete()
     .eq('id', id)
   return { error: error ? { message: error.message } : null }
+}
+
+// ── Account Billing Options (account_billing_options) ────────────────────────
+
+export interface AccountBillingOptionAdmin {
+  id: string
+  plan: 'standard' | 'pro' | 'premium'
+  billing_cycle: 'monthly' | 'quarterly' | 'biannual' | 'yearly'
+  price_etb: number
+  is_active: boolean
+  is_featured: boolean
+  display_order: number
+  badge_text: string | null
+  created_at: string
+  updated_at: string
+}
+
+export async function getAccountBillingOptions(): Result<AccountBillingOptionAdmin[]> {
+  if (!db) return noClient()
+  const { data, error } = await db
+    .from('account_billing_options')
+    .select('*')
+    .order('display_order', { ascending: true })
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AccountBillingOptionAdmin[], error: null }
+}
+
+export async function updateAccountBillingOption(
+  id: string,
+  patch: Partial<Pick<AccountBillingOptionAdmin, 'price_etb' | 'is_active' | 'is_featured' | 'badge_text' | 'display_order'>>
+): Result<AccountBillingOptionAdmin> {
+  if (!db) return noClient()
+  const { data, error } = await db
+    .from('account_billing_options')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .select('*')
+    .single()
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AccountBillingOptionAdmin, error: null }
 }
 
 type Result<T> = Promise<{ data: T; error: null } | { data: null; error: { message: string } }>
