@@ -23,8 +23,11 @@ export function TopBar({ brand, trailing, nav, className }: TopBarProps) {
           </nav>
         )}
 
-        {/* Spacer on mobile so trailing stays right */}
-        <div className="flex-1 md:hidden" />
+        {/* Spacer — pushes trailing to the right on all screen sizes */}
+        {!nav && <div className="flex-1" />}
+
+        {/* Spacer on mobile so trailing stays right (when nav is present) */}
+        {nav && <div className="flex-1 md:hidden" />}
 
         {/* Trailing actions — shrink text if needed */}
         {trailing && (

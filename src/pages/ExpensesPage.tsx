@@ -209,37 +209,39 @@ export function ExpensesPage() {
               : t('expenses.count', { count: expenses.length })}
           </p>
         </div>
-        <Button
-          size="sm"
-          leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-          onClick={openAdd}
-        >
-          {t('expenses.addExpense')}
-        </Button>
-        {expenses.length > 0 && (
-          <ExportButton
-            filename="mela-expenses.xlsx"
-            buildSheets={() => [{
-              name: 'Expenses',
-              headers: ['Date', 'Title', 'Category', 'Amount (ETB)', 'Description', 'Recurring'],
-              rows: filtered.map(e => [
-                e.expense_date,
-                e.title,
-                e.category,
-                xlsxETB(e.amount),
-                e.description ?? '',
-                e.recurrence !== 'none' ? RECURRENCE_LABEL[e.recurrence] : '',
-              ]),
-            }]}
-          />
-        )}
-        <button
-          type="button"
-          onClick={() => setBudgetOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-secondary hover:border-primary/30 hover:text-primary transition-colors"
-        >
-          🎯 Budgets
-        </button>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            onClick={openAdd}
+          >
+            {t('expenses.addExpense')}
+          </Button>
+          {expenses.length > 0 && (
+            <ExportButton
+              filename="mela-expenses.xlsx"
+              buildSheets={() => [{
+                name: 'Expenses',
+                headers: ['Date', 'Title', 'Category', 'Amount (ETB)', 'Description', 'Recurring'],
+                rows: filtered.map(e => [
+                  e.expense_date,
+                  e.title,
+                  e.category,
+                  xlsxETB(e.amount),
+                  e.description ?? '',
+                  e.recurrence !== 'none' ? RECURRENCE_LABEL[e.recurrence] : '',
+                ]),
+              }]}
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => setBudgetOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-secondary hover:border-primary/30 hover:text-primary transition-colors"
+          >
+            🎯 Budgets
+          </button>
+        </div>
       </div>
 
       {expenses.length > 0 && (

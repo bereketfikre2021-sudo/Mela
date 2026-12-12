@@ -5,7 +5,7 @@
     "home": {
       "editProfile": "Edit business profile",
       "logout": "Log out",
-      "loadingProfile": "Loading your profileâ€¦"
+      "loadingProfile": "Loading your profile…"
     }
   },
   "nav": {
@@ -58,7 +58,7 @@
     "featuresEyebrow": "Everything in one place",
     "featuresTitle": "Built for how Ethiopian businesses actually work",
     "ctaTitle": "Ready to take control?",
-    "ctaSubtitle": "Set up in under 5 minutes. No credit card required.",
+    "ctaSubtitle": "Set up in under 5 minutes.",
     "features": {
       "sales": {
         "title": "Sales & Payments",
@@ -84,7 +84,7 @@
       "email": "Email",
       "password": "Password",
       "submit": "Log in",
-      "submitting": "Logging inâ€¦",
+      "submitting": "Logging in…",
       "toRegister": "Don't have an account? Register",
       "usePassword": "Sign in with email & password",
       "showPassword": "Show password",
@@ -96,7 +96,7 @@
       "password": "Password",
       "confirmPassword": "Confirm password",
       "submit": "Create account",
-      "submitting": "Creating accountâ€¦",
+      "submitting": "Creating account…",
       "toLogin": "Already have an account? Log in",
       "usePassword": "Register with email & password"
     },
@@ -111,16 +111,16 @@
     "or": "or",
     "forgotPassword": {
       "link": "Forgot password?",
-      "sending": "Sendingâ€¦",
+      "sending": "Sending…",
       "enterEmailFirst": "Enter your email address first.",
       "sentTitle": "Check your email",
-      "sentDesc": "We sent a sign-in link to {{email}}. Click it to log in â€” no password needed."
+      "sentDesc": "We sent a sign-in link to {{email}}. Click it to log in — no password needed."
     }
   },
   "business": {
     "create": {
       "title": "Set up your business",
-      "subtitle": "Set up your business in a few details â€” takes under five minutes."
+      "subtitle": "Set up your business in a few details — takes under five minutes."
     },
     "edit": {
       "title": "Edit business profile",
@@ -186,18 +186,18 @@
       "ownerName": "Your name",
       "ownerNameHelper": "The owner or main contact.",
       "phone": "Phone number",
-      "phoneHelper": "Include your country code, e.g. +251â€¦",
+      "phoneHelper": "Include your country code, e.g. +251…",
       "language": "Language",
       "languageHelper": "Used across MELA.",
       "submitCreate": "Create business",
       "submitEdit": "Save changes",
-      "submitting": "Savingâ€¦",
+      "submitting": "Saving…",
       "typeLocked": "Locked",
       "typeLockedHelper": "Business type cannot be changed after you have added products or services.",
       "closingTime": "Business closing time (used for daily reports)",
       "closingTimeHelper": "Your daily summary report will be generated at this time.",
       "avatar": "Business photo",
-      "avatarHelper": "JPG, PNG or WebP Â· Max 2 MB",
+      "avatarHelper": "JPG, PNG or WebP · Max 2 MB",
       "uploadAvatar": "Upload photo",
       "changeAvatar": "Change photo",
       "removeAvatar": "Remove photo",
@@ -226,7 +226,7 @@
       "moreRows": "more rows",
       "noValidRows": "No valid rows found. Check that your file has 'name' and 'price' columns.",
       "importBtn": "Import {{count}} products",
-      "importing": "Importing productsâ€¦",
+      "importing": "Importing products…",
       "pleaseWait": "Please wait, this may take a moment.",
       "doneTitle": "Imported {{imported}} of {{total}} products",
       "skippedTitle": "{{count}} rows skipped",
@@ -252,7 +252,7 @@
       "titleEditService": "Edit service",
       "name": "Product name",
       "sku": "SKU",
-      "skuHelper": "Optional â€” leave blank if not used.",
+      "skuHelper": "Optional — leave blank if not used.",
       "sellingPrice": "Selling price",
       "costPrice": "Cost price",
       "costPriceHelper": "Optional.",
@@ -284,8 +284,8 @@
         "day": "Day",
         "m": "Metre (m)",
         "ft": "Foot (ft)",
-        "m2": "Square metre (mÂ²)",
-        "m3": "Cubic metre (mÂ³)",
+        "m2": "Square metre (m²)",
+        "m3": "Cubic metre (m³)",
         "ton": "Tonne (ton)",
         "piece": "Piece",
         "set": "Set",
@@ -497,7 +497,7 @@
   },
   "pos": {
     "title": "Point of Sale",
-    "search": "Search products by name or SKUâ€¦",
+    "search": "Search products by name or SKU…",
     "noResults": "No products match your search.",
     "stock": "{{qty}} {{unit}} left",
     "inCart": "{{qty}} in cart",
@@ -527,15 +527,15 @@
     },
     "checkoutResult": {
       "success": "Sale recorded",
-      "successPending": "Sale recorded â€” payment pending",
+      "successPending": "Sale recorded — payment pending",
       "error": "Checkout failed"
     },
     "customer": "Customer",
-    "customerPlaceholder": "Type a name or search existing customersâ€¦",
+    "customerPlaceholder": "Type a name or search existing customers…",
     "notes": "Notes",
     "notesPlaceholder": "Optional note (e.g. Room 3, Nov rent)",
-    "customerSelectPrompt": "â€” Select existing customer â€”",
-    "customerNewPlaceholder": "Or type a new customer nameâ€¦",
+    "customerSelectPrompt": "— Select existing customer —",
+    "customerNewPlaceholder": "Or type a new customer name…",
     "customerClear": "Clear selection",
     "titleService": "Record Sale",
     "cartService": "Selected",
@@ -626,10 +626,10 @@
     "save": "Save",
     "confirm": "Confirm",
     "delete": "Delete",
-    "loading": "Loadingâ€¦",
+    "loading": "Loading…",
     "openDialog": "Open dialog",
     "showNotification": "Show notification",
-    "selectPrompt": "Selectâ€¦",
+    "selectPrompt": "Select…",
     "name": "Name",
     "amount": "Amount",
     "status": "Status",
@@ -688,7 +688,7 @@
       "netLoss": "Net loss",
       "pending": "Pending payments",
       "pendingSub": "Not yet confirmed",
-      "unknown": "â€”",
+      "unknown": "—",
       "partial": "Partial data"
     },
     "cogsIncompleteNote": "Some sold items have no recorded cost price. Gross and net profit figures only reflect items where cost was known.",
@@ -713,8 +713,8 @@
       "pickCategory": "What did you spend on?",
       "recordedAt": "Recorded:",
       "note": "Note",
-      "noteHelper": "Optional â€” e.g. 'paid to Abebe', 'monthly fee'",
-      "notePlaceholder": "Add a noteâ€¦",
+      "noteHelper": "Optional — e.g. 'paid to Abebe', 'monthly fee'",
+      "notePlaceholder": "Add a note…",
       "add": "Add expense"
     },
     "empty": {
@@ -746,7 +746,7 @@
       "owner_withdrawal": "Owner Withdrawal"
     },
     "filter": {
-      "search": "Search expensesâ€¦",
+      "search": "Search expenses…",
       "category": "Category",
       "allCategories": "All categories",
       "from": "From date",
@@ -857,7 +857,7 @@
     "terms": "Terms of Service",
     "contact": "Contact",
     "helpSupport": "Help & Support",
-    "copyright": "Â© {{year}} MELA. All rights reserved."
+    "copyright": "© {{year}} MELA. All rights reserved."
   },
   "legal": {
     "privacy": {
@@ -873,13 +873,13 @@
       "subtitle": "We're here to help. Reach out with questions, feedback or support requests.",
       "email": "Email",
       "hours": "Business hours",
-      "hoursValue": "Monday â€“ Friday, 9:00 AM â€“ 6:00 PM EAT (UTC+3)",
+      "hoursValue": "Monday – Friday, 9:00 AM – 6:00 PM EAT (UTC+3)",
       "address": "Mailing address",
       "addressValue": "MELA Business Software, Addis Ababa, Ethiopia"
     }
   },
   "contacts": {
-    "searchPlaceholder": "Search by name or phoneâ€¦",
+    "searchPlaceholder": "Search by name or phone…",
     "noResults": "No matches found",
     "noResultsDesc": "Try a different name or phone number.",
     "delete": {
@@ -893,7 +893,7 @@
     "form": {
       "name": "Name",
       "phone": "Phone",
-      "phoneHelper": "Include country code, e.g. +251â€¦",
+      "phoneHelper": "Include country code, e.g. +251…",
       "email": "Email",
       "address": "Address",
       "notes": "Notes",
@@ -1065,7 +1065,7 @@
       "date": "Purchase date",
       "items": "Products received",
       "product": "Product",
-      "selectProduct": "Select productâ€¦",
+      "selectProduct": "Select product…",
       "qty": "Qty",
       "qtyPlaceholder": "Qty",
       "unitCost": "Unit cost",
@@ -1129,8 +1129,8 @@
   "home": {
     "todaySales": "Today's sales",
     "todayIncome": "Today's income",
-    "todaySummary": "Today: {{sales}} revenue Â· {{expenses}} expenses",
-    "personalSummary": "Income: {{income}} Â· Expenses: {{expenses}}",
+    "todaySummary": "Today: {{sales}} revenue · {{expenses}} expenses",
+    "personalSummary": "Income: {{income}} · Expenses: {{expenses}}",
     "closingIn": "Daily report in {{time}} (closes at {{closing}})",
     "todayExpenses": "Today's expenses",
     "addIncome": "Add income",
@@ -1148,7 +1148,7 @@
     "cogsMissingTitle": "Some products have no cost price",
     "cogsMissingDesc": "Profit figures are partial. Add cost prices to your products for accurate gross profit.",
     "lowStockBanner": "{{count}} product(s) running low",
-    "expiredBanner": "{{count}} product(s) have expired â€” remove or update them",
+    "expiredBanner": "{{count}} product(s) have expired — remove or update them",
     "expiringBanner": "{{count}} product(s) expiring soon",
     "moreDetails": "Detailed analytics in",
     "viewFullReport": "View full report",
@@ -1158,9 +1158,9 @@
     "otherOptions": "Other options",
     "inventorySection": "Inventory value",
     "inventoryCostValue": "Stock cost value",
-    "inventoryCostHint": "Stock on hand Ã— last purchase cost",
+    "inventoryCostHint": "Stock on hand × last purchase cost",
     "inventoryRetailValue": "Potential retail value",
-    "inventoryRetailHint": "Stock on hand Ã— current selling price",
+    "inventoryRetailHint": "Stock on hand × current selling price",
     "inventoryPartial": "Some products have no cost price",
     "receivablesSection": "Money in / out",
     "customersOwe": "Customers owe you",
@@ -1175,13 +1175,13 @@
     "title": "Stock",
     "subtitle": "Manage your products and stock levels.",
     "products": "products",
-    "search": "Search productsâ€¦",
+    "search": "Search products…",
     "showAll": "Show all",
     "viewHistory": "Inventory history",
     "viewPurchases": "Purchase history",
     "manageProducts": "Need to edit product details?",
     "manageProductsLink": "Manage products",
-    "manageSuppliers": "Manage suppliers â†’",
+    "manageSuppliers": "Manage suppliers →",
     "addService": "Add service",
     "emptyServices": "No services yet",
     "editServicePrices": "Need to edit service details?",
@@ -1229,7 +1229,7 @@
   "sync": {
     "online": "Online",
     "offline": "Offline",
-    "syncing": "Syncingâ€¦",
+    "syncing": "Syncing…",
     "pending": "{{count}} pending",
     "failed": "{{count}} failed",
     "retryLabel": "Retry sync",
@@ -1238,7 +1238,7 @@
     "savedOfflineDesc": "This will sync automatically when you reconnect."
   },
   "tour": {
-    "label": "TOUR Â· {{current}} OF {{total}}",
+    "label": "TOUR · {{current}} OF {{total}}",
     "ariaLabel": "App tour",
     "skip": "Skip tour",
     "next": "Next",
@@ -1252,7 +1252,7 @@
       },
       "pos": {
         "title": "Record a sale",
-        "body": "Tap the big green button to open the sale screen. Pick your products or services, choose a payment method and confirm â€” done in seconds."
+        "body": "Tap the big green button to open the sale screen. Pick your products or services, choose a payment method and confirm — done in seconds."
       },
       "sales": {
         "title": "Sales history",
@@ -1260,7 +1260,7 @@
       },
       "expenses": {
         "title": "Track expenses",
-        "body": "Record rent, salaries, supplies and any other cost. MELA uses these to calculate your real profit â€” not just revenue."
+        "body": "Record rent, salaries, supplies and any other cost. MELA uses these to calculate your real profit — not just revenue."
       },
       "products": {
         "title": "Products & services",
@@ -1282,11 +1282,11 @@
   },
   "businessTypes": {
     "retail": "Retail",
-    "retail_desc": "Shops & stores â€” grocery, clothing, electronics, cosmetics, baltina",
+    "retail_desc": "Shops & stores — grocery, clothing, electronics, cosmetics, baltina",
     "cosmetics": "Cosmetics",
     "cosmetics_desc": "Beauty products, skincare, makeup",
     "fnb": "Food & Beverage",
-    "fnb_desc": "Restaurants, cafÃ©s, bakeries, juice houses & food",
+    "fnb_desc": "Restaurants, cafés, bakeries, juice houses & food",
     "fastfood": "Fast Food / Restaurant",
     "fastfood_desc": "Meals, local food, takeaway & delivery",
     "bakery": "Bakery / Pastry",
@@ -1334,18 +1334,18 @@
       "personal": "Cart"
     },
     "posSearchPlaceholder": {
-      "retail": "Search productsâ€¦",
-      "cosmetics": "Search productsâ€¦",
-      "fnb": "Search menuâ€¦",
-      "fastfood": "Search menuâ€¦",
-      "bakery": "Search baked goodsâ€¦",
-      "service": "Search servicesâ€¦",
-      "salon": "Search servicesâ€¦",
-      "salon_mens": "Search servicesâ€¦",
-      "salon_womens": "Search servicesâ€¦",
-      "spa": "Search servicesâ€¦",
-      "baltina": "Search productsâ€¦",
-      "personal": "Search productsâ€¦"
+      "retail": "Search products…",
+      "cosmetics": "Search products…",
+      "fnb": "Search menu…",
+      "fastfood": "Search menu…",
+      "bakery": "Search baked goods…",
+      "service": "Search services…",
+      "salon": "Search services…",
+      "salon_mens": "Search services…",
+      "salon_womens": "Search services…",
+      "spa": "Search services…",
+      "baltina": "Search products…",
+      "personal": "Search products…"
     },
     "stockPageTitle": {
       "retail": "Products & Stock",
@@ -1422,8 +1422,8 @@
       "service_general_desc": "Consulting, delivery, cleaning & more",
       "fnb_coffeehouse": "Coffee House (Bunna Bet)",
       "fnb_coffeehouse_desc": "Traditional jebena coffee, macchiato & espresso",
-      "fnb_cafe": "CafÃ© & Drinks",
-      "fnb_cafe_desc": "Full cafÃ© â€” juices, smoothies, light food & all drinks",
+      "fnb_cafe": "Café & Drinks",
+      "fnb_cafe_desc": "Full café — juices, smoothies, light food & all drinks",
       "fnb_bakery": "Bakery / Pastry",
       "fnb_bakery_desc": "Bread, pastries, cakes & injera",
       "retail_grocery": "Grocery & Liquor Store",
@@ -1437,7 +1437,7 @@
       "retail_hardware": "Hardware & Building Materials",
       "retail_hardware_desc": "Tools, paint, pipes, nails, cement & construction supplies",
       "retail_general": "General Merchandise",
-      "retail_general_desc": "Mixed goods â€” doesn't fit a single category",
+      "retail_general_desc": "Mixed goods — doesn't fit a single category",
       "retail_cosmetics": "Cosmetics, Beauty & Perfume",
       "retail_cosmetics_desc": "Skincare, makeup, haircare & perfumes",
       "retail_baltina": "Baltina / Spice Shop",
@@ -1457,7 +1457,7 @@
       "fastfood_breakfast": "Breakfast Spot",
       "fastfood_breakfast_desc": "Eggs, full breakfast, firfir, fit-fit & morning meals",
       "fastfood_general": "General Restaurant",
-      "fastfood_general_desc": "Mixed menu â€” doesn't fit a single style",
+      "fastfood_general_desc": "Mixed menu — doesn't fit a single style",
       "salon_mens": "Men's Barber Shop",
       "salon_mens_desc": "Haircut, beard trim, shave & men's grooming",
       "salon_womens": "Women's Beauty Salon",
@@ -1471,9 +1471,9 @@
   "onboarding": {
     "pickType": {
       "title": "How will you use MELA?",
-      "subtitle": "Pick what fits best â€” business or personal.",
+      "subtitle": "Pick what fits best — business or personal.",
       "continue": "Continue",
-      "personalDesc": "No business â€” just track income, savings & goals"
+      "personalDesc": "No business — just track income, savings & goals"
     },
     "details": {
       "title": "Set up your business",
@@ -1525,11 +1525,11 @@
       },
       "yourName": "Your name",
       "yourNameHelper": "Used to personalize your personal workspace.",
-      "starting": "Setting up your workspaceâ€¦"
+      "starting": "Setting up your workspace…"
     },
     "welcome": {
       "title": "How will you use MELA?",
-      "subtitle": "Pick what fits best â€” you can always add more later.",
+      "subtitle": "Pick what fits best — you can always add more later.",
       "note": "You can add businesses to your account at any time from the workspace menu.",
       "optionA": {
         "title": "Personal Finance",
@@ -1592,7 +1592,7 @@
       "customDateReports": "Custom date range in reports",
       "paymentBreakdown": "Payment method breakdown report",
       "staffAccounts": "Staff accounts with role-based access",
-      "activityLog": "Activity log â€” see who did what",
+      "activityLog": "Activity log — see who did what",
       "staffPin": "Staff PIN login (no password sharing)",
       "personal": {
         "unlimitedIncome": "Unlimited income entries",
@@ -1624,10 +1624,10 @@
       "paymentMethod": "Payment method",
       "bankTransfer": "Bank transfer",
       "txRef": "Transaction reference",
-      "txRefHelper": "Enter the reference number from your Telebirr, CBE Birr or bank transfer (4â€“100 characters).",
+      "txRefHelper": "Enter the reference number from your Telebirr, CBE Birr or bank transfer (4–100 characters).",
       "txRefError": "Transaction reference must be between 4 and 100 characters.",
       "submit": "Submit payment",
-      "submitSuccess": "Payment submitted â€” pending review",
+      "submitSuccess": "Payment submitted — pending review",
       "submitError": "Could not submit payment",
       "submitErrorDesc": "Something went wrong. Please try again or contact support.",
       "payTo": "Send payment to",
@@ -1731,7 +1731,7 @@
       "manageWorkspaces": "Manage Workspaces",
       "keepActive": "Keep active",
       "willPause": "Will be paused",
-      "personalAlways": "Personal â€” always active"
+      "personalAlways": "Personal — always active"
     }
   },
   "staff": {
@@ -1839,7 +1839,7 @@
       "todayTasks": "Today's tasks ({{count}})",
       "activeGoals": "Active goals ({{count}})",
       "more": "more",
-      "noTasksToday": "Nothing due today â€” enjoy your day.",
+      "noTasksToday": "Nothing due today — enjoy your day.",
       "tasksDueToday": "Due today",
       "tasksDueTodayHint": "Tasks with today's due date",
       "businessMoney": "Business Money",
@@ -1912,7 +1912,7 @@
         "target": "Target value",
         "targetError": "Enter a valid target greater than zero.",
         "unit": "Unit",
-        "unitPlaceholder": "km, books, kgâ€¦",
+        "unitPlaceholder": "km, books, kg…",
         "targetDate": "Target date",
         "notes": "Notes",
         "currentValue": "Current value ({{unit}})",
@@ -1947,8 +1947,8 @@
     "install": "Install"
   },
   "trial": {
-    "bannerDays": "{{count}} day left in your 30-day free trial â€” upgrade to keep access",
-    "bannerDays_other": "{{count}} days left in your 30-day free trial â€” upgrade to keep access",
+    "bannerDays": "{{count}} day left in your 30-day free trial — upgrade to keep access",
+    "bannerDays_other": "{{count}} days left in your 30-day free trial — upgrade to keep access",
     "graceWarning": "Your trial has ended. You have 3 days to subscribe before access is blocked.",
     "expiredTitle": "Your 30-day free trial has ended",
     "expiredDesc": "Subscribe to Premium to continue using MELA for your business.",
@@ -1964,8 +1964,8 @@
     "entryCount_other": "{{count}} entries",
     "pickSource": "Where did the money come from?",
     "amount": "Amount",
-    "noteHelper": "Optional â€” e.g. 'November salary', 'Yohannes project'",
-    "notePlaceholder": "Add a noteâ€¦",
+    "noteHelper": "Optional — e.g. 'November salary', 'Yohannes project'",
+    "notePlaceholder": "Add a note…",
     "deleteEntry": "Delete entry",
     "sources": {
       "salary": "Salary",

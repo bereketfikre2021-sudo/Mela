@@ -133,6 +133,16 @@ begin
     (v_owner_id, 'standard', 'active', now() + interval '30 days')
   on conflict (owner_id) do nothing;
 
+  -- Fire new-signup notification (only on first-ever provisioning, not on repair)
+  -- We know this is a fresh account because we just created their personal workspace.
+  declare
+    v_email text;
+  begin
+    select email into v_email from auth.users where id = v_owner_id limit 1;
+    perform public.notify_new_signup(v_owner_id, coalesce(v_email, 'unknown'));
+  exception when others then null;
+  end;
+
   return v_personal_id;
 end;
 $$;
