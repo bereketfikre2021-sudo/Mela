@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "/api/:path*"
+    },
+    {
       "source": "/((?!favicon|fonts|og-image|Logo\\.svg|registerSW\\.js|sw\\.js|workbox-.*).*)",
       "destination": "/index.html"
     }

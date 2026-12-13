@@ -1,44 +1,28 @@
-feat: Telegram notification integration for admin events
+feat: Telegram admin notifications via Vercel API + Supabase DB webhooks
 
-Edge Function (supabase/functions/telegram-notify/index.ts):
-- Deno HTTP endpoint that receives event payloads and forwards them to Telegram
-- Handles: new_signup, new_business, payment_submitted, payment_approved,
-  payment_rejected, subscription_expired, personal_created
-- Authenticates callers with x-webhook-secret header
-- HTML parse mode with emoji for each event type
-- Silently skips if TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set
+Same pattern as the other project: Supabase DB webhooks POST to
+Vercel /api/notify which calls Telegram Bot API directly.
 
-Migration 0063 (run on Supabase):
-- Installs pg_net extension
-- Seeds telegram_webhook_url, telegram_webhook_secret, telegram_notify_* keys
-  in site_settings
-- notify_telegram() core dispatch function (non-blocking pg_net async POST)
-- trg_notify_new_business — fires on businesses INSERT (non-personal only)
-- trg_notify_payment — fires on payment_submissions INSERT + UPDATE
-  (approved / rejected transitions only)
-- trg_notify_subscription_expired — fires when account_subscriptions.status
-  transitions to 'expired'
-- notify_new_signup() helper called from ensure_personal_workspace on first login
-- admin_send_telegram_test() RPC for the test-ping button
+api/notify.js:
+- Handles businesses INSERT (new sign-up / new business)
+- Handles payment_submissions INSERT (payment submitted)
+- Handles payment_submissions UPDATE (approved / rejected)
+- Handles account_subscriptions UPDATE (expired)
+- Authenticates via x-notify-secret header
+- Calls Telegram sendMessage API directly, no third-party relay
+- HTML parse mode with emoji per event type
+- Returns null for irrelevant updates (no spam)
 
-Migration 0062 updated:
-- ensure_personal_workspace() now calls notify_new_signup() after creating a
-  fresh personal workspace (indicates a genuinely new account)
+vercel.json:
+- Added /api/:path* rewrite so Vercel serves the API route
 
-Admin panel (SiteSettingsPage.tsx):
-- New Telegram Notifications section
-- Webhook URL + secret save fields
-- Per-event toggle switches (sign-ups, businesses, payments, expirations)
-- Status badge: Active / Not configured
-- Send test ping button (calls admin_send_telegram_test RPC)
-- Step-by-step setup instructions shown when not yet configured
+Environment variables needed in Vercel dashboard:
+  TELEGRAM_BOT_TOKEN   bot token from BotFather
+  TELEGRAM_CHAT_ID     348691920
+  NOTIFY_SECRET        any random string (copy to Supabase webhook config)
 
-Setup required (not auto-deployed):
-1. supabase functions deploy telegram-notify
-2. Set edge function secrets in Supabase Dashboard:
-   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, WEBHOOK_SECRET
-3. Run migration 0063 on Supabase
-4. In admin panel Settings: paste the function URL and the WEBHOOK_SECRET,
-   then click Send test ping
-
-Validation: tsc clean, 348/348 tests, build OK.
+Supabase DB webhooks to configure (next step):
+  businesses INSERT          → https://solution.pro.et/api/notify
+  payment_submissions INSERT → https://solution.pro.et/api/notify
+  payment_submissions UPDATE → https://solution.pro.et/api/notify
+  account_subscriptions UPDATE → https://solution.pro.et/api/notify
