@@ -14,13 +14,17 @@
 const TELEGRAM_BOT_TOKEN     = process.env.TELEGRAM_BOT_TOKEN
 const TELEGRAM_CHAT_ID       = process.env.TELEGRAM_CHAT_ID
 const NOTIFY_SECRET          = process.env.NOTIFY_SECRET
-const SUPABASE_URL           = process.env.SUPABASE_URL
+// Try both prefixed and unprefixed — Vercel env vars may use either name
+const SUPABASE_URL           = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
 const SUPABASE_SERVICE_ROLE  = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 // ── Fetch email from auth.users ───────────────────────────────────────────────
 
 async function getEmail(ownerId) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE || !ownerId) return null
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE || !ownerId) {
+    console.warn('[notify] getEmail skipped — missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY. URL:', !!SUPABASE_URL, 'KEY:', !!SUPABASE_SERVICE_ROLE)
+    return null
+  }
   try {
     const res = await fetch(
       `${SUPABASE_URL}/auth/v1/admin/users/${ownerId}`,
@@ -31,10 +35,14 @@ async function getEmail(ownerId) {
         },
       }
     )
-    if (!res.ok) return null
+    if (!res.ok) {
+      console.error('[notify] getEmail HTTP error:', res.status, await res.text())
+      return null
+    }
     const data = await res.json()
     return data.email ?? null
-  } catch {
+  } catch (e) {
+    console.error('[notify] getEmail exception:', e.message)
     return null
   }
 }
