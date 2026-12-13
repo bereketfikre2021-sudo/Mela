@@ -396,7 +396,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
           <h1 className="text-2xl font-bold text-text">{t('onboarding.pickType.title', 'How will you use MELA?')}</h1>
           <p className="mt-1 text-sm text-secondary">{t('onboarding.pickType.subtitle', 'Pick what fits best — business or personal.')}</p>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mt-6 flex flex-col gap-3">
             {ALL_BUSINESS_TYPES.map(config => {
               const selected = bizType === config.type
               return (
@@ -405,33 +405,38 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                   type="button"
                   onClick={() => { setBizType(config.type); setSubtype(null) }}
                   className={[
-                    'group relative flex flex-col items-start gap-3 rounded-xl border p-4 text-left transition-all',
+                    'group relative flex items-center gap-4 rounded-2xl border p-4 text-left transition-all',
                     selected
                       ? 'border-primary bg-primary-soft shadow-sm'
                       : 'border-border bg-surface hover:border-primary/50 hover:bg-background hover:shadow-sm',
                   ].join(' ')}
                 >
-                  {selected && (
-                    <span className="absolute top-2.5 right-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
-                      <Check className="h-2.5 w-2.5 text-white" />
-                    </span>
-                  )}
+                  {/* Icon */}
                   <span className={[
-                    'flex h-9 w-9 items-center justify-center rounded-lg',
+                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     selected
                       ? 'bg-primary text-white'
                       : 'bg-background text-secondary group-hover:bg-primary/10 group-hover:text-primary',
                   ].join(' ')}>
-                    <config.icon className="h-4.5 w-4.5" aria-hidden="true" />
+                    <config.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <div className="flex flex-col gap-0.5">
-                    <span className={`text-sm font-semibold leading-snug ${selected ? 'text-primary' : 'text-text'}`}>
+
+                  {/* Text */}
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-sm font-semibold ${selected ? 'text-primary' : 'text-text'}`}>
                       {t(`businessTypes.${config.type}`)}
-                    </span>
-                    <span className="text-xs text-secondary leading-snug">
+                    </p>
+                    <p className="mt-0.5 text-xs text-secondary leading-snug">
                       {t(`businessTypes.${config.type}_desc`)}
-                    </span>
+                    </p>
                   </div>
+
+                  {/* Selected check */}
+                  {selected && (
+                    <span className="shrink-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                      <Check className="h-3 w-3 text-white" />
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -441,20 +446,20 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
               <button
                 type="button"
                 onClick={() => setStep(0)}
-                className="group col-span-2 flex items-center gap-3 rounded-xl border border-dashed border-border p-4 text-left transition-all hover:border-primary/50 hover:bg-background sm:col-span-3"
+                className="group flex items-center gap-4 rounded-2xl border border-dashed border-border p-4 text-left transition-all hover:border-primary/50 hover:bg-background"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-secondary group-hover:bg-primary/10 group-hover:text-primary">
-                  <User className="h-4.5 w-4.5" />
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-background text-secondary group-hover:bg-primary/10 group-hover:text-primary">
+                  <User className="h-5 w-5" />
                 </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-semibold text-text">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-text">
                     {t('onboarding.welcome.optionA.title', 'Personal Finance')}
-                  </span>
-                  <span className="text-xs text-secondary leading-snug">
+                  </p>
+                  <p className="mt-0.5 text-xs text-secondary leading-snug">
                     {t('onboarding.pickType.personalDesc', 'No business — just track income, savings & goals')}
-                  </span>
+                  </p>
                 </div>
-                <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-secondary" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-secondary" />
               </button>
             )}
           </div>
