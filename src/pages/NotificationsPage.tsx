@@ -1,14 +1,20 @@
 /**
- * NotificationsPage — full notification inbox.
- * Fully translated via i18n. No hardcoded English strings.
+ * NotificationsPage — per-workspace notification inbox.
+ *
+ * Shows notifications grouped by workspace. The active workspace is selected
+ * by default; user can tap another workspace to view its notifications.
+ * Past notifications from before account creation are suppressed at the
+ * generation layer (NotificationContext).
  */
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   BarChart2,
   CheckCheck,
   CreditCard,
+  Home,
   Receipt,
   Star,
   Trash2,
@@ -18,6 +24,9 @@ import {
 import { Button }               from '../design-system/Button'
 import { EmptyState }           from '../design-system/EmptyState'
 import { Skeleton }             from '../design-system/LoadingState'
+import { BusinessAvatar }       from '../components/BusinessAvatar'
+import { useAuth }              from '../modules/auth/AuthContext'
+import { notifGetForBusiness }  from '../modules/notifications/db'
 import { useAppNotifications }  from '../modules/notifications/NotificationContext'
 import type { AppNotification } from '../modules/notifications/types'
 
@@ -38,42 +47,54 @@ function timeAgo(ts: number, t: (key: string, opts?: Record<string, unknown>) =>
 function KindIcon({ kind }: { kind: AppNotification['kind'] }) {
   const base = 'h-4 w-4 shrink-0'
   switch (kind) {
-    case 'daily_summary':  return <BarChart2      className={`${base} text-primary`}  aria-hidden="true" />
-    case 'low_stock':      return <AlertTriangle  className={`${base} text-warning`}  aria-hidden="true" />
-    case 'pending_payment':return <Receipt        className={`${base} text-warning`}  aria-hidden="true" />
-    case 'subscription':   return <Star           className={`${base} text-warning`}  aria-hidden="true" />
-    case 'payment_update': return <CreditCard     className={`${base} text-success`}  aria-hidden="true" />
-    default:               return <CheckCheck     className={`${base} text-secondary`} aria-hidden="true" />
+    case 'daily_summary':   return <BarChart2     className={`${base} text-primary`}   aria-hidden="true" />
+    case 'low_stock':       return <AlertTriangle className={`${base} text-warning`}   aria-hidden="true" />
+    case 'pending_payment': return <Receipt       className={`${base} text-warning`}   aria-hidden="true" />
+    case 'subscription':    return <Star          className={`${base} text-warning`}   aria-hidden="true" />
+    case 'payment_update':  return <CreditCard    className={`${base} text-success`}   aria-hidden="true" />
+    default:                return <CheckCheck    className={`${base} text-secondary`} aria-hidden="true" />
   }
 }
 
 function iconBg(kind: AppNotification['kind']): string {
   switch (kind) {
-    case 'daily_summary':  return 'bg-primary-soft'
-    case 'low_stock':      return 'bg-warning-soft'
-    case 'pending_payment':return 'bg-warning-soft'
-    case 'subscription':   return 'bg-warning-soft'
-    case 'payment_update': return 'bg-success-soft'
-    default:               return 'bg-background'
+    case 'daily_summary':   return 'bg-primary-soft'
+    case 'low_stock':       return 'bg-warning-soft'
+    case 'pending_payment': return 'bg-warning-soft'
+    case 'subscription':    return 'bg-warning-soft'
+    case 'payment_update':  return 'bg-success-soft'
+    default:                return 'bg-background'
   }
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function NotificationsPage() {
-  const { t }       = useTranslation()
-  const navigate    = useNavigate()
-  const {
-    notifications,
-    unreadCount,
-    loading,
-    markRead,
-    markAllRead,
-    deleteNotification,
-  } = useAppNotifications()
+  const { t }             = useTranslation()
+  const navigate          = useNavigate()
+  const { businesses, activeBusiness } = useAuth()
+  const { loading, markRead, markAllRead, deleteNotification } = useAppNotifications()
+
+  // Selected workspace — default to active business
+  const [selectedId, setSelectedId]             = useState<string | null>(activeBusiness?.id ?? null)
+  const [wsNotifs,   setWsNotifs]               = useState<AppNotification[]>([])
+  const [wsLoading,  setWsLoading]              = useState(false)
+
+  // Load notifications for the selected workspace
+  useEffect(() => {
+    setWsLoading(true)
+    notifGetForBusiness(selectedId).then(all => {
+      setWsNotifs(all)
+      setWsLoading(false)
+    }).catch(() => setWsLoading(false))
+  }, [selectedId])
+
+  const unread = wsNotifs.filter(n => !n.read).length
 
   function handleClick(n: AppNotification) {
-    void markRead(n.id)
+    void markRead(n.id).then(() => {
+      setWsNotifs(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x))
+    })
     switch (n.kind) {
       case 'daily_summary':  navigate('/app/daily-report');  break
       case 'low_stock':      navigate('/app/stock');         break
@@ -84,52 +105,89 @@ export function NotificationsPage() {
     }
   }
 
+  function handleDelete(id: string) {
+    void deleteNotification(id).then(() => {
+      setWsNotifs(prev => prev.filter(n => n.id !== id))
+    })
+  }
+
+  function handleMarkAllRead() {
+    void markAllRead().then(() => {
+      setWsNotifs(prev => prev.map(n => ({ ...n, read: true })))
+    })
+  }
+
+  function handleClearAll() {
+    void Promise.all(wsNotifs.map(n => deleteNotification(n.id))).then(() => {
+      setWsNotifs([])
+    })
+  }
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 space-y-4">
 
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-text">{t('notifications.title')}</h1>
-          {unreadCount > 0 && (
-            <p className="mt-0.5 text-sm text-secondary">
-              {t('notifications.unreadCount', { count: unreadCount })}
-            </p>
-          )}
-        </div>
-        {unreadCount > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
+        <h1 className="text-xl font-bold text-text">{t('notifications.title')}</h1>
+        {unread > 0 && (
+          <Button variant="ghost" size="sm"
             leadingIcon={<CheckCheck className="h-4 w-4" />}
-            onClick={() => void markAllRead()}
-          >
+            onClick={handleMarkAllRead}>
             {t('notifications.markAllRead')}
           </Button>
         )}
       </div>
 
+      {/* Workspace tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {businesses.map(biz => {
+          const isSelected = selectedId === biz.id
+          const isPersonal = biz.type === 'personal'
+          return (
+            <button
+              key={biz.id}
+              type="button"
+              onClick={() => setSelectedId(biz.id)}
+              className={[
+                'flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-all',
+                isSelected
+                  ? 'border-primary bg-primary text-white shadow-sm'
+                  : 'border-border bg-surface text-secondary hover:border-primary/50 hover:text-text',
+              ].join(' ')}
+            >
+              {isPersonal
+                ? <Home className="h-3.5 w-3.5" />
+                : <BusinessAvatar business={biz} size="sm" className="h-5 w-5 rounded-full" />}
+              <span className="max-w-[120px] truncate">{isPersonal ? 'Personal' : biz.name}</span>
+            </button>
+          )
+        })}
+      </div>
+
       {/* Loading */}
-      {loading && (
+      {(loading || wsLoading) && (
         <div className="space-y-3">
-          {[1, 2, 3].map(i => (
-            <Skeleton key={i} className="h-20 w-full rounded-xl" />
-          ))}
+          {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
         </div>
       )}
 
       {/* Empty */}
-      {!loading && notifications.length === 0 && (
+      {!loading && !wsLoading && wsNotifs.length === 0 && (
         <EmptyState
           title={t('notifications.empty.title')}
           description={t('notifications.empty.desc')}
         />
       )}
 
-      {/* List */}
-      {!loading && notifications.length > 0 && (
+      {/* Notification list */}
+      {!loading && !wsLoading && wsNotifs.length > 0 && (
         <div className="space-y-2">
-          {notifications.map(n => (
+          {unread > 0 && (
+            <p className="text-xs text-secondary px-1">
+              {t('notifications.unreadCount', { count: unread })}
+            </p>
+          )}
+          {wsNotifs.map(n => (
             <div
               key={n.id}
               className={[
@@ -144,7 +202,7 @@ export function NotificationsPage() {
                 <KindIcon kind={n.kind} />
               </div>
 
-              {/* Content — tappable */}
+              {/* Content */}
               <button
                 type="button"
                 className="min-w-0 flex-1 text-left"
@@ -167,7 +225,7 @@ export function NotificationsPage() {
               <button
                 type="button"
                 aria-label={t('notifications.delete')}
-                onClick={() => void deleteNotification(n.id)}
+                onClick={() => handleDelete(n.id)}
                 className="mt-0.5 shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-background hover:text-danger"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -178,14 +236,11 @@ export function NotificationsPage() {
       )}
 
       {/* Clear all */}
-      {notifications.length >= 5 && (
+      {wsNotifs.length >= 5 && (
         <div className="flex justify-center pt-2">
-          <Button
-            variant="ghost"
-            size="sm"
+          <Button variant="ghost" size="sm"
             leadingIcon={<Trash2 className="h-4 w-4" />}
-            onClick={() => void Promise.all(notifications.map(n => deleteNotification(n.id)))}
-          >
+            onClick={handleClearAll}>
             {t('notifications.clearAll')}
           </Button>
         </div>

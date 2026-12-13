@@ -81,3 +81,17 @@ export async function notifCountUnread(): Promise<number> {
   const all = await notifGetAll()
   return all.filter(n => !n.read).length
 }
+
+export async function notifDeleteBeforeDate(beforeTimestamp: number): Promise<void> {
+  const db  = await openDB()
+  const all = await notifGetAll()
+  const toDelete = all.filter(n => n.created_at < beforeTimestamp)
+  if (toDelete.length === 0) return
+  return new Promise((resolve, reject) => {
+    const tx    = db.transaction(STORE, 'readwrite')
+    const store = tx.objectStore(STORE)
+    toDelete.forEach(n => store.delete(n.id))
+    tx.oncomplete = () => resolve()
+    tx.onerror    = () => reject(tx.error)
+  })
+}

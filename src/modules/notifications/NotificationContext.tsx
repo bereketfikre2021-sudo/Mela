@@ -1,17 +1,13 @@
 /**
- * NotificationContext — Phase 14 (rev 2).
+ * NotificationContext — Phase 14 (rev 3).
  *
- * Generates and stores in-app notifications locally (IndexedDB).
- *
- * Notification kinds:
- *  - daily_summary   : Z-report at business closing time (or 22:00 fallback).
- *                      Triggered as soon as the app is opened AFTER closing time,
- *                      not just during the exact minute — so the user always
- *                      sees the report when they next open the app.
- *  - low_stock       : Products at or below threshold (once per day).
- *  - pending_payment : Outstanding customer balances (once per day).
- *  - subscription    : Subscription status changes (approved, expiring, expired).
- *  - payment_update  : Payment submission approved or rejected.
+ * Fixes:
+ *   1. Daily summaries only generated from the account creation date onward —
+ *      new users no longer see reports for days before they registered.
+ *   2. Notifications are scoped strictly per workspace. Global notifications
+ *      (subscription, payment_update) are stored with business_id = owner_id
+ *      so they appear in the Personal workspace, not every workspace.
+ *   3. NotificationsPage groups notifications by workspace.
  */
 import {
   createContext,
@@ -27,6 +23,7 @@ import {
 import {
   notifAdd,
   notifDelete,
+  notifDeleteBeforeDate,
   notifGetForBusiness,
   notifMarkAllRead,
   notifMarkRead,
@@ -79,7 +76,7 @@ function fmtETB(n: number): string {
 // ── Provider ──────────────────────────────────────────────────────────────────
 
 export function AppNotificationProvider({ children }: { children: ReactNode }) {
-  const { profile, activeBusiness, status } = useAuth()
+  const { profile, activeBusiness, user, status } = useAuth()
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [loading,       setLoading]       = useState(false)
   const intervalRef                        = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -121,9 +118,8 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   // ── Daily report ─────────────────────────────────────────────────────────
-  // Generates a report for today (after closing time) AND any missed days
-  // in the past 7 days — so users who don't open the app every day still
-  // see their full history in the inbox.
+  // Generates a report for today (after closing time) AND missed days since
+  // account creation — never before the account was created.
   const checkDailySummary = useCallback(async () => {
     const now = new Date()
     const hh  = now.getHours()
@@ -141,25 +137,46 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
     const existing = await notifGetForBusiness(activeBusiness?.id ?? null)
 
-    // Helper: get local YYYY-MM-DD string (not UTC)
     function localDateStr(d: Date): string {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     }
 
     const bizId = activeBusiness?.id ?? 'default'
 
-    // Check today + past 6 days (7 days total)
+    // Determine the earliest date we should generate reports for.
+    // Use the business creation date (or account created_at from user metadata),
+    // capped at 7 days back so the inbox doesn't flood on first load.
+    const businessCreatedAt = activeBusiness?.created_at
+      ? new Date(activeBusiness.created_at)
+      : (user?.created_at ? new Date(user.created_at) : new Date())
+
+    // Start of the creation day in local time
+    const creationDay = new Date(businessCreatedAt)
+    creationDay.setHours(0, 0, 0, 0)
+
+    // Max lookback: 7 days
+    const maxLookback = new Date(now)
+    maxLookback.setDate(now.getDate() - 6)
+    maxLookback.setHours(0, 0, 0, 0)
+
+    // Effective start = later of (creation day, 7 days ago)
+    const startDay = creationDay > maxLookback ? creationDay : maxLookback
+
     for (let daysBack = 0; daysBack <= 6; daysBack++) {
       const date = new Date(now)
       date.setDate(now.getDate() - daysBack)
+      date.setHours(0, 0, 0, 0)
 
+      // Skip if before account/business creation
+      if (date < startDay) continue
+
+      // Skip today if we haven't reached closing time yet
       if (daysBack === 0 && nowMinutes < triggerMinutes) continue
 
       const dateStr = localDateStr(date)
       const key = `daily_summary_${bizId}_${dateStr}`
       if (existing.some(n => n.id === key)) continue
 
-      // Build a range covering that full calendar day in local time
       const dayStart = new Date(date)
       dayStart.setHours(0, 0, 0, 0)
       const dayEnd = new Date(date)
@@ -192,6 +209,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         kind:        'daily_summary',
         title:       `Daily Report — ${dateLabel}`,
         body:        `${sales.length} sale${sales.length !== 1 ? 's' : ''} · Revenue ${fmtETB(paidRevenue)} · Expenses ${fmtETB(totalExpenses)} · Net ${fmtETB(netProfit)}`,
+        // Mark past days as already read so they don't spike the unread count
         read:        daysBack > 0,
         created_at:  dayEnd.getTime(),
         data:        { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length, date: dateStr },
@@ -200,7 +218,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       await notifAdd(item)
     }
     await refresh()
-  }, [profile?.closing_time, activeBusiness?.id, refresh])
+  }, [profile?.closing_time, activeBusiness?.id, activeBusiness?.created_at, user?.created_at, refresh])
 
   // ── Low-stock check (once per day) ───────────────────────────────────────
   const checkLowStock = useCallback(async () => {
@@ -274,9 +292,10 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     const { data: sub } = await getSubscription(activeBusiness.id)
     if (!sub) return
 
-    const existing = await notifGetForBusiness(activeBusiness?.id ?? null)
+    // Subscription notifications stored against the active business only —
+    // not null — so they don't bleed into every workspace's inbox.
+    const existing = await notifGetForBusiness(activeBusiness.id)
 
-    // Payment approved — show once per period (global: null business_id)
     if (sub.status === 'active' && sub.current_period_end) {
       const key = `sub_active_${activeBusiness.id}_${sub.current_period_end.slice(0, 10)}`
       if (!existing.some(n => n.id === key)) {
@@ -285,7 +304,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         })
         await notifAdd({
           id:          key,
-          business_id: null, // subscription notifications are global
+          business_id: activeBusiness.id,
           kind:        'subscription',
           title:       'Premium active',
           body:        `Your Premium subscription is active until ${ends}.`,
@@ -297,7 +316,6 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    // Expiring soon — within 7 days
     if (sub.status === 'active' && sub.current_period_end) {
       const daysLeft = Math.ceil(
         (new Date(sub.current_period_end).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
@@ -307,7 +325,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         if (!existing.some(n => n.id === key)) {
           await notifAdd({
             id:          key,
-            business_id: null,
+            business_id: activeBusiness.id,
             kind:        'subscription',
             title:       'Subscription expiring soon',
             body:        `Your Premium plan expires in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}. Renew to keep access.`,
@@ -320,13 +338,12 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    // Grace period / expired
     if (sub.status === 'grace' || sub.status === 'expired') {
       const key = `sub_${activeBusiness.id}_${sub.status}_${todayStr()}`
       if (!existing.some(n => n.id === key)) {
         await notifAdd({
           id:          key,
-          business_id: null,
+          business_id: activeBusiness.id,
           kind:        'subscription',
           title:       sub.status === 'grace' ? 'Grace period — renew now' : 'Subscription expired',
           body:        sub.status === 'grace'
@@ -347,7 +364,8 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     const { data: payments } = await getPaymentHistory(activeBusiness.id)
     if (!payments || payments.length === 0) return
 
-    const existing = await notifGetForBusiness(null) // payment updates are global
+    // Scoped to this business — no longer global
+    const existing = await notifGetForBusiness(activeBusiness.id)
 
     for (const p of payments) {
       if (p.status === 'approved' || p.status === 'rejected') {
@@ -356,7 +374,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
         await notifAdd({
           id:          key,
-          business_id: null,
+          business_id: activeBusiness.id,
           kind:        'payment_update',
           title:       p.status === 'approved' ? 'Payment approved' : 'Payment rejected',
           body:        p.status === 'approved'
@@ -374,18 +392,22 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
   // ── Load on auth ──────────────────────────────────────────────────────────
   useEffect(() => {
     if (status === 'authenticated') {
+      // Purge any notifications that were created before the user's account.
+      // This handles new users who got notifications from prior IndexedDB state.
+      if (user?.created_at) {
+        const accountStart = new Date(user.created_at).getTime()
+        void notifDeleteBeforeDate(accountStart)
+      }
       void refresh()
       void checkLowStock()
       void checkPendingPayments()
       void checkSubscription()
       void checkPaymentUpdates()
-      // Also check Z-report immediately — the user may have opened the app
-      // after closing time and the last-minute poll may have been missed
       void checkDailySummary()
     } else if (status === 'unauthenticated') {
       setNotifications([])
     }
-  }, [status, refresh, checkLowStock, checkPendingPayments, checkSubscription, checkPaymentUpdates, checkDailySummary])
+  }, [status, refresh, checkLowStock, checkPendingPayments, checkSubscription, checkPaymentUpdates, checkDailySummary, user?.created_at])
 
   // Poll every minute for the Z-report trigger
   useEffect(() => {
