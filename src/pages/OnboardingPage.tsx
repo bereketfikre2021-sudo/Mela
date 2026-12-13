@@ -150,11 +150,11 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     if (step === 1.75) { setStep(2); return }
     if (step === 2 && !validateStep2()) return
     if (step === 2) {
-      if (addingNew && existingBusiness) {
-        void handleSubmit()
-      } else {
-        setStep(3)
-      }
+      // Always go to step 3 for details — never skip it.
+      // Previously this tried to submit early when addingNew && existingBusiness,
+      // which silently failed because phone was empty (validateStep3 blocked it
+      // but showed no visible error on the current step).
+      setStep(3)
       return
     }
   }

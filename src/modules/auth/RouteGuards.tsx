@@ -48,25 +48,35 @@ export function RequireBusiness({ children }: { children: ReactNode }) {
     )
   }
   if (businesses.length === 0) return <Navigate to="/onboarding" replace />
-  if (!activeBusiness)          return <AuthLoading />
+  // If the user only has a Personal workspace and no business, send them to
+  // the onboarding fork so they can choose to add a business or continue Personal.
+  const hasRealBusiness = businesses.some(b => b.type !== 'personal')
+  const hasPersonal     = businesses.some(b => b.type === 'personal')
+  if (!hasRealBusiness && hasPersonal && !activeBusiness) return <AuthLoading />
+  if (!activeBusiness) return <AuthLoading />
   return <>{children}</>
 }
 
 /**
  * Gate for the onboarding route (creating the FIRST business).
  *
- * Personal workspace is auto-provisioned server-side on first business insert.
- * After the user completes onboarding, businesses.length > 0 and they are
- * redirected to /app without re-entering this route.
+ * Personal workspace is auto-provisioned server-side on first login.
+ * We only redirect away if the user already has at least one NON-PERSONAL
+ * business — a Personal-only user is legitimately in first-time onboarding
+ * and must not be bounced to /app before they finish.
  */
 export function RequireProfile({ children }: { children: ReactNode }) {
   const { status, profileStatus, businesses } = useAuth()
 
-  if (status === 'loading')             return <AuthLoading />
-  if (status === 'unauthenticated')     return <Navigate to="/login" replace />
-  if (profileStatus === 'loading')      return <AuthLoading />
-  if (profileStatus === 'error')        return <AuthLoading />
-  if (businesses.length > 0)            return <Navigate to="/app" replace />
+  if (status === 'loading')         return <AuthLoading />
+  if (status === 'unauthenticated') return <Navigate to="/login" replace />
+  if (profileStatus === 'loading')  return <AuthLoading />
+  if (profileStatus === 'error')    return <AuthLoading />
+
+  // Only redirect once they have a real business workspace (not just Personal)
+  const hasRealBusiness = businesses.some(b => b.type !== 'personal')
+  if (hasRealBusiness)              return <Navigate to="/app" replace />
+
   return <>{children}</>
 }
 
@@ -93,7 +103,8 @@ export function PublicOnly({ children }: { children: ReactNode }) {
   if (status === 'loading') return <AuthLoading />
   if (status === 'authenticated') {
     if (profileStatus === 'loading' || profileStatus === 'error') return <AuthLoading />
-    if (businesses.length === 0)    return <Navigate to="/onboarding" replace />
+    const hasRealBusiness = businesses.some(b => b.type !== 'personal')
+    if (!hasRealBusiness)           return <Navigate to="/onboarding" replace />
     if (businesses.length > 1 && !activeBusiness) return <Navigate to="/select-business" replace />
     return <Navigate to="/app" replace />
   }
