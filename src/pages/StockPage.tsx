@@ -150,6 +150,17 @@ export function StockPage() {
   const [bulkRestockOverrides, setBulkRestockOverrides] = useState<Record<string, string>>({})
   const [bulkRestockSubmitting, setBulkRestockSubmitting] = useState(false)
 
+  // Bulk price adjust state
+  const [bulkPriceOpen,       setBulkPriceOpen]       = useState(false)
+  const [bulkPriceMode,       setBulkPriceMode]       = useState<'add' | 'subtract' | 'set'>('add')
+  const [bulkPriceAmount,     setBulkPriceAmount]     = useState('')
+  const [bulkPriceSubmitting, setBulkPriceSubmitting] = useState(false)
+
+  // Bulk low-stock threshold state
+  const [bulkAlertOpen,       setBulkAlertOpen]       = useState(false)
+  const [bulkAlertAmount,     setBulkAlertAmount]     = useState('')
+  const [bulkAlertSubmitting, setBulkAlertSubmitting] = useState(false)
+
   const filtered = products.filter(p => {
     const q = debouncedSearch.trim().toLowerCase()
     if (q && !p.name.toLowerCase().includes(q) && !(p.sku?.toLowerCase().includes(q))) return false
@@ -355,6 +366,60 @@ export function StockPage() {
     notify({ tone: 'success', title: t('products.notifications.added') })
     setSelectedIds(new Set())
     setBulkMode(false)
+    await reload()
+  }
+
+  async function handleBulkPriceApply() {
+    if (!user || selectedIds.size === 0) return
+    const amount = parseFloat(bulkPriceAmount)
+    if (isNaN(amount) || amount < 0) {
+      notify({ tone: 'danger', title: t('products.form.errors.invalidPrice') })
+      return
+    }
+    setBulkPriceSubmitting(true)
+    let failed = 0
+    for (const id of selectedIds) {
+      const product = products.find(p => p.id === id)
+      if (!product) continue
+      let newPrice: number
+      if (bulkPriceMode === 'add')      newPrice = product.selling_price + amount
+      else if (bulkPriceMode === 'subtract') newPrice = Math.max(0, product.selling_price - amount)
+      else                              newPrice = amount
+      const { error } = await updateProduct(id, { selling_price: newPrice }, user.id)
+      if (error) failed++
+    }
+    setBulkPriceSubmitting(false)
+    if (failed > 0) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: `${failed} product(s) failed.` })
+    } else {
+      notify({ tone: 'success', title: t('products.notifications.updated') })
+    }
+    setBulkPriceOpen(false)
+    setBulkPriceAmount('')
+    await reload()
+  }
+
+  async function handleBulkAlertApply() {
+    if (!user || selectedIds.size === 0) return
+    const threshold = parseFloat(bulkAlertAmount)
+    if (isNaN(threshold) || threshold < 0) {
+      notify({ tone: 'danger', title: t('products.form.errors.invalidQty') })
+      return
+    }
+    setBulkAlertSubmitting(true)
+    let failed = 0
+    for (const id of selectedIds) {
+      const { error } = await updateProduct(id, { low_stock_threshold: threshold === 0 ? null : threshold }, user.id)
+      if (error) failed++
+    }
+    setBulkAlertSubmitting(false)
+    if (failed > 0) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: `${failed} product(s) failed.` })
+    } else {
+      notify({ tone: 'success', title: t('products.notifications.updated') })
+    }
+    setBulkAlertOpen(false)
+    setBulkAlertAmount('')
     await reload()
   }
 
@@ -597,7 +662,17 @@ export function StockPage() {
                 )}
                 {/* Inline actions — visible immediately when items selected */}
                 {selectedIds.size > 0 && (
-                  <div className="ml-auto flex items-center gap-2">
+                  <div className="ml-auto flex flex-wrap items-center gap-2">
+                    <Button size="sm" variant="secondary"
+                      leadingIcon={<ArrowLeftRight className="h-3.5 w-3.5" />}
+                      onClick={() => { setBulkPriceAmount(''); setBulkPriceMode('add'); setBulkPriceOpen(true) }}>
+                      {t('stock.bulkPrice', 'Adjust Price')}
+                    </Button>
+                    <Button size="sm" variant="secondary"
+                      leadingIcon={<AlertTriangle className="h-3.5 w-3.5" />}
+                      onClick={() => { setBulkAlertAmount(''); setBulkAlertOpen(true) }}>
+                      {t('stock.bulkAlert', 'Set Alert')}
+                    </Button>
                     <Button size="sm" variant="secondary"
                       leadingIcon={<Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                       onClick={() => void handleBulkDuplicate()}>
@@ -818,6 +893,126 @@ export function StockPage() {
         {/* [products management link removed — edit/delete now inline] */}
 
       </div>
+
+      {/* ── Bulk Price Adjust dialog ───────────────────────────────────────── */}
+      <Dialog open={bulkPriceOpen} onOpenChange={o => { if (!o) setBulkPriceOpen(false) }}
+        title={t('stock.bulkPrice', 'Adjust Selling Price')}
+        closeLabel={t('common.cancel')}>
+        <p className="mb-4 text-sm text-secondary">
+          {t('stock.bulkPriceDesc', {
+            count: selectedIds.size,
+            defaultValue: `Applies to {{count}} selected product(s).`,
+          })}
+        </p>
+
+        {/* Mode selector */}
+        <div className="mb-4 flex rounded-xl border border-border overflow-hidden">
+          {([
+            { key: 'add',      label: t('stock.bulkPriceAdd',      '+ Add amount') },
+            { key: 'subtract', label: t('stock.bulkPriceSubtract', '− Subtract')   },
+            { key: 'set',      label: t('stock.bulkPriceSet',      'Set fixed')    },
+          ] as const).map(opt => (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => setBulkPriceMode(opt.key)}
+              className={[
+                'flex-1 py-2 text-sm font-medium transition-colors',
+                bulkPriceMode === opt.key ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+              ].join(' ')}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <Input
+          label={
+            bulkPriceMode === 'add'      ? t('stock.bulkPriceAmountAdd',  'Amount to add (ETB)')      :
+            bulkPriceMode === 'subtract' ? t('stock.bulkPriceAmountSub',  'Amount to subtract (ETB)') :
+                                          t('stock.bulkPriceAmountSet',  'New fixed price (ETB)')
+          }
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="1"
+          value={bulkPriceAmount}
+          onChange={e => setBulkPriceAmount(e.target.value)}
+          placeholder="e.g. 100"
+          autoFocus
+        />
+
+        {/* Preview */}
+        {bulkPriceAmount && !isNaN(parseFloat(bulkPriceAmount)) && (
+          <div className="mt-3 rounded-xl bg-background px-4 py-3 text-sm text-secondary space-y-1">
+            {products.filter(p => selectedIds.has(p.id)).slice(0, 3).map(p => {
+              const amt = parseFloat(bulkPriceAmount)
+              const newPrice =
+                bulkPriceMode === 'add'      ? p.selling_price + amt :
+                bulkPriceMode === 'subtract' ? Math.max(0, p.selling_price - amt) :
+                                              amt
+              return (
+                <div key={p.id} className="flex items-center justify-between gap-2">
+                  <span className="truncate text-text">{p.name}</span>
+                  <span className="shrink-0 font-medium text-text">
+                    ETB {p.selling_price.toFixed(2)} → <span className="text-primary">ETB {newPrice.toFixed(2)}</span>
+                  </span>
+                </div>
+              )
+            })}
+            {selectedIds.size > 3 && (
+              <p className="text-xs text-muted">+{selectedIds.size - 3} more products</p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-4 flex gap-3">
+          <Button
+            variant="primary"
+            fullWidth
+            loading={bulkPriceSubmitting}
+            onClick={() => void handleBulkPriceApply()}
+          >
+            {t('stock.bulkApply', 'Apply to {{count}} products', { count: selectedIds.size })}
+          </Button>
+        </div>
+      </Dialog>
+
+      {/* ── Bulk Low-Stock Alert dialog ────────────────────────────────────── */}
+      <Dialog open={bulkAlertOpen} onOpenChange={o => { if (!o) setBulkAlertOpen(false) }}
+        title={t('stock.bulkAlert', 'Set Low-Stock Alert')}
+        closeLabel={t('common.cancel')}>
+        <p className="mb-4 text-sm text-secondary">
+          {t('stock.bulkAlertDesc', {
+            count: selectedIds.size,
+            defaultValue: `Sets the same alert threshold on {{count}} selected product(s). When stock reaches this level, an alert fires.`,
+          })}
+        </p>
+
+        <Input
+          label={t('products.form.lowStockThreshold')}
+          helperText={t('stock.bulkAlertHelper', 'Set to 0 to remove the alert.')}
+          type="number"
+          inputMode="numeric"
+          min="0"
+          step="1"
+          value={bulkAlertAmount}
+          onChange={e => setBulkAlertAmount(e.target.value)}
+          placeholder="e.g. 5"
+          autoFocus
+        />
+
+        <div className="mt-4 flex gap-3">
+          <Button
+            variant="primary"
+            fullWidth
+            loading={bulkAlertSubmitting}
+            onClick={() => void handleBulkAlertApply()}
+          >
+            {t('stock.bulkApply', 'Apply to {{count}} products', { count: selectedIds.size })}
+          </Button>
+        </div>
+      </Dialog>
 
       {/* ── Add product/service dialog ─────────────────────────────────────── */}
       <Dialog open={addOpen} onOpenChange={o => { if (!o) setAddOpen(false) }}
