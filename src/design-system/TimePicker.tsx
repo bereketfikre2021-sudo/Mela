@@ -210,15 +210,18 @@ export function TimePicker({ label, helperText, value, onChange, error }: TimePi
       {/* Clock popover */}
       {open && (
         <>
-          {/* Mobile backdrop */}
-          <div className="fixed inset-0 z-40 bg-black/30 sm:hidden" onClick={() => setOpen(false)} />
+          {/* Full-screen backdrop — both mobile and desktop */}
+          <div
+            className="fixed inset-0 z-40 bg-black/40"
+            onClick={() => setOpen(false)}
+          />
 
+          {/* Clock — always fixed centred, never relative to the input */}
           <div
             role="dialog"
             aria-label="Time picker"
             className={cn(
               'fixed left-1/2 top-1/2 z-50 w-72 -translate-x-1/2 -translate-y-1/2',
-              'sm:absolute sm:left-0 sm:top-full sm:translate-x-0 sm:translate-y-0 sm:mt-2 sm:w-72',
               'rounded-2xl border border-border bg-surface shadow-xl',
               'animate-in fade-in-0 zoom-in-95 duration-100'
             )}
