@@ -157,8 +157,50 @@ export function BillingOptionsPage() {
             </span>
           </div>
 
-          {/* Cycles table */}
-          <table className="min-w-full divide-y divide-gray-100 text-sm">
+          {/* Cycles — card list on mobile, table on desktop */}
+
+          {/* Mobile cards */}
+          <div className="divide-y divide-gray-100 sm:hidden">
+            {CYCLES.map(cycle => {
+              const opt = getOption(plan, cycle)
+              if (!opt) return null
+              const savings = savingsPct(opt)
+              return (
+                <div key={cycle} className={`flex items-center justify-between gap-3 px-4 py-3 ${!opt.is_active ? 'opacity-40' : ''}`}>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900">{CYCLE_LABEL[cycle]}</p>
+                    <p className="mt-0.5 text-sm font-bold text-gray-800">{fmtETB(opt.price_etb)}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-gray-400">ETB {monthlyRate(opt)}/mo</span>
+                      {savings > 0 && (
+                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">Save {savings}%</span>
+                      )}
+                      {opt.badge_text && (
+                        <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-600">{opt.badge_text}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" onClick={() => void handleToggleFeatured(opt)}
+                      className={`rounded-full p-1.5 ${opt.is_featured ? 'text-yellow-500' : 'text-gray-300'}`}>
+                      <Star className="h-4 w-4" fill={opt.is_featured ? 'currentColor' : 'none'} />
+                    </button>
+                    <button type="button" onClick={() => void handleToggleActive(opt)}
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${opt.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                      {opt.is_active ? 'Active' : 'Off'}
+                    </button>
+                    <button type="button" onClick={() => openEdit(opt)}
+                      className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100">
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Desktop table */}
+          <table className="hidden min-w-full divide-y divide-gray-100 text-sm sm:table">
             <thead className="bg-gray-50/50">
               <tr>
                 {['Cycle', 'Price (ETB)', '/month', 'Savings', 'Badge', 'Featured', 'Active', ''].map(h => (
@@ -180,15 +222,9 @@ export function BillingOptionsPage() {
                 const savings = savingsPct(opt)
                 return (
                   <tr key={cycle} className={!opt.is_active ? 'opacity-40' : ''}>
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">
-                      {CYCLE_LABEL[cycle]}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 font-bold text-gray-900">
-                      {fmtETB(opt.price_etb)}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500">
-                      ETB {monthlyRate(opt)}
-                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">{CYCLE_LABEL[cycle]}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-bold text-gray-900">{fmtETB(opt.price_etb)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500">ETB {monthlyRate(opt)}</td>
                     <td className="px-4 py-3">
                       {savings > 0
                         ? <span className="whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">Save {savings}%</span>
@@ -209,9 +245,7 @@ export function BillingOptionsPage() {
                     <td className="px-4 py-3">
                       <button type="button" onClick={() => void handleToggleActive(opt)}
                         className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-                          opt.is_active
-                            ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                          opt.is_active ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                         }`}>
                         {opt.is_active ? 'Active' : 'Inactive'}
                       </button>
