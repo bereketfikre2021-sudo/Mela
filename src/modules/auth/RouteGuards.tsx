@@ -82,6 +82,8 @@ export function RequireProfile({ children }: { children: ReactNode }) {
 
 /**
  * Gate for adding a SECOND or THIRD business (/onboarding/new).
+ * Personal workspace is excluded from the business slot count — it never
+ * takes a slot, so businesses.length including Personal must not be the check.
  */
 export function RequireCanAddBusiness({ children }: { children: ReactNode }) {
   const { status, profileStatus, businesses } = useAuth()
@@ -90,7 +92,11 @@ export function RequireCanAddBusiness({ children }: { children: ReactNode }) {
   if (status === 'unauthenticated')     return <Navigate to="/login" replace />
   if (profileStatus === 'loading')      return <AuthLoading />
   if (profileStatus === 'error')        return <AuthLoading />
-  if (businesses.length >= 3)           return <Navigate to="/select-business" replace />
+
+  // Count only non-personal workspaces against the hard DB cap (3 businesses max)
+  const realBusinessCount = businesses.filter(b => b.type !== 'personal').length
+  if (realBusinessCount >= 3)           return <Navigate to="/select-business" replace />
+
   return <>{children}</>
 }
 

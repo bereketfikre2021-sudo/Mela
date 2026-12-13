@@ -9,10 +9,12 @@ export type IncomeSource =
   | 'rental'
   | 'gift'
   | 'investment'
+  | 'business_transfer'
   | 'other'
 
 export const INCOME_SOURCES: IncomeSource[] = [
   'salary', 'freelance', 'business', 'rental', 'investment', 'gift', 'other',
+  // business_transfer is excluded from the picker — it's created automatically by fund transfers
 ]
 
 export interface IncomeEntry {

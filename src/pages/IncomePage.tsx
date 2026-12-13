@@ -36,13 +36,15 @@ import type { LucideIcon } from 'lucide-react'
 
 // ── Source metadata ───────────────────────────────────────────────────────────
 const SOURCE_META: Record<IncomeSource, { icon: LucideIcon; colour: string; label: string }> = {
-  salary:     { icon: Briefcase,   colour: 'bg-blue-100 text-blue-700',     label: 'Salary'      },
-  freelance:  { icon: Wallet,      colour: 'bg-purple-100 text-purple-700', label: 'Freelance'   },
-  business:   { icon: Building2,   colour: 'bg-indigo-100 text-indigo-700', label: 'Business'    },
-  rental:     { icon: Banknote,    colour: 'bg-green-100 text-green-700',   label: 'Rental'      },
-  investment: { icon: TrendingUp,  colour: 'bg-teal-100 text-teal-700',     label: 'Investment'  },
-  gift:       { icon: Gift,        colour: 'bg-pink-100 text-pink-700',     label: 'Gift'        },
-  other:      { icon: TrendingDown, colour: 'bg-gray-100 text-gray-700',   label: 'Other'       },
+  salary:            { icon: Briefcase,   colour: 'bg-blue-100 text-blue-700',     label: 'Salary'            },
+  freelance:         { icon: Wallet,      colour: 'bg-purple-100 text-purple-700', label: 'Freelance'         },
+  business:          { icon: Building2,   colour: 'bg-indigo-100 text-indigo-700', label: 'Business'          },
+  rental:            { icon: Banknote,    colour: 'bg-green-100 text-green-700',   label: 'Rental'            },
+  investment:        { icon: TrendingUp,  colour: 'bg-teal-100 text-teal-700',     label: 'Investment'        },
+  gift:              { icon: Gift,        colour: 'bg-pink-100 text-pink-700',     label: 'Gift'              },
+  // business_transfer: income received from a business via fund transfer (migration 0057)
+  business_transfer: { icon: Building2,   colour: 'bg-primary-soft text-primary',  label: 'Business Transfer' },
+  other:             { icon: TrendingDown, colour: 'bg-gray-100 text-gray-700',    label: 'Other'             },
 }
 
 function fmtAmount(n: number) {
@@ -224,7 +226,7 @@ export function IncomePage() {
         {entries.length > 0 && (
           <div className="space-y-2">
             {entries.map(entry => {
-              const meta = SOURCE_META[entry.source]
+              const meta = SOURCE_META[entry.source] ?? SOURCE_META['other']
               return (
                 <div
                   key={entry.id}
