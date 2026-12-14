@@ -13,7 +13,32 @@ function noClient(): { data: null; error: { message: string } } {
   return { data: null, error: { message: 'Supabase is not configured.' } }
 }
 
-/** List all staff members for the owner, ordered by created_at. */
+/** Fetch per-staff performance breakdown for a date range. */
+export async function getStaffPerformance(
+  ownerId:    string,
+  businessId: string,
+  fromTs:     string,
+  toTs:       string
+): Promise<{ data: StaffPerformanceRow[] | null; error: { message: string } | null }> {
+  if (!supabase) return { data: null, error: { message: 'Supabase not configured.' } }
+  const { data, error } = await supabase.rpc('get_staff_performance', {
+    p_owner_id:    ownerId,
+    p_business_id: businessId,
+    p_from_ts:     fromTs,
+    p_to_ts:       toTs,
+  })
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as StaffPerformanceRow[], error: null }
+}
+
+export interface StaffPerformanceRow {
+  staff_id:       string | null
+  staff_name:     string
+  sales_count:    number
+  total_revenue:  number
+  expenses_count: number
+  total_expenses: number
+}
 export async function listStaff(ownerId: string): Result<StaffMember[]> {
   if (!supabase) return noClient()
   const { data, error } = await supabase

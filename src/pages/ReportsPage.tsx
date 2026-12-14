@@ -24,6 +24,7 @@ import {
   Wallet,
   Layers,
   Receipt,
+  Users,
 } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
@@ -732,18 +733,22 @@ function PersonalReports({
 // BUSINESS REPORTS
 // ══════════════════════════════════════════════════════════════════════════════
 
-type BusinessTab = 'summary' | 'sales' | 'breakdown' | 'expenses'
+type BusinessTab = 'summary' | 'sales' | 'breakdown' | 'expenses' | 'staff'
 
 function BusinessReports({
   r,
   hasAdvancedReports,
   navigate,
   isService,
+  activeBusiness,
+  user,
 }: {
   r: ReportData
   hasAdvancedReports: boolean
   navigate: (p: string) => void
   isService: boolean
+  activeBusiness: { id: string } | null
+  user: { id: string } | null
 }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<BusinessTab>('summary')
@@ -757,6 +762,7 @@ function BusinessReports({
     { id: 'sales',     label: isService ? 'Services' : 'Sales', icon: <CreditCard className="h-3.5 w-3.5" /> },
     { id: 'breakdown', label: isService ? 'Top services' : 'Top products', icon: <Layers className="h-3.5 w-3.5" /> },
     { id: 'expenses',  label: 'Expenses', icon: <TrendingDown className="h-3.5 w-3.5" /> },
+    { id: 'staff',     label: 'Staff',    icon: <Users className="h-3.5 w-3.5" /> },
   ]
 
   return (
@@ -993,6 +999,123 @@ function BusinessReports({
           )}
         </div>
       )}
+      {/* ── STAFF PERFORMANCE ─────────────────────────────────────────────── */}
+      {tab === 'staff' && (
+        <div className="space-y-5">
+          {!hasAdvancedReports ? <UpgradePrompt navigate={navigate} /> : (
+            <StaffPerformanceTab
+              activeBusiness={activeBusiness}
+              user={user}
+              reportRange={r}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── StaffPerformanceTab ───────────────────────────────────────────────────────
+
+function StaffPerformanceTab({
+  activeBusiness,
+  user,
+}: {
+  activeBusiness: { id: string } | null
+  user: { id: string } | null
+  reportRange: ReportData
+}) {
+  const [rows,    setRows]    = useState<import('../modules/staff/api').StaffPerformanceRow[]>([])
+  const [loading, setLoading] = useState(false)
+  const [loaded,  setLoaded]  = useState(false)
+
+  // Load on first render
+  useEffect(() => {
+    if (loaded || !activeBusiness || !user) return
+    setLoading(true)
+    const now   = new Date()
+    const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+    const end   = now.toISOString()
+    import('../modules/staff/api').then(({ getStaffPerformance }) =>
+      getStaffPerformance(user.id, activeBusiness.id, start, end)
+    ).then(({ data }) => {
+      if (data) setRows(data)
+      setLoading(false)
+      setLoaded(true)
+    })
+  }, [activeBusiness, user, loaded])
+
+  function fmtETB2(n: number) {
+    return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2 })}`
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+      </div>
+    )
+  }
+
+  if (!rows.length) {
+    return (
+      <div className="rounded-2xl border border-border bg-surface px-6 py-10 text-center">
+        <p className="text-sm font-medium text-text">No staff activity yet</p>
+        <p className="mt-1 text-xs text-secondary">
+          Sales and expenses will be attributed to staff members after they complete a transaction using their PIN.
+        </p>
+      </div>
+    )
+  }
+
+  const maxRevenue = rows.reduce((m, r) => Math.max(m, r.total_revenue), 1)
+
+  return (
+    <div className="space-y-3">
+      {rows.map(row => (
+        <div key={row.staff_id ?? 'owner'} className="rounded-2xl border border-border bg-surface p-4">
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="flex items-center gap-3">
+              <div className={[
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+                row.staff_id ? 'bg-primary-soft text-primary' : 'bg-background text-secondary border border-border',
+              ].join(' ')}>
+                {row.staff_name.slice(0, 1).toUpperCase()}
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-text">{row.staff_name}</p>
+                <p className="text-xs text-muted">{row.staff_id ? 'Staff member' : 'Owner'}</p>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <p className="text-sm font-bold text-success">{fmtETB2(row.total_revenue)}</p>
+              <p className="text-xs text-muted">{row.sales_count} sale{Number(row.sales_count) !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+
+          {/* Revenue bar */}
+          <div className="mb-3">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-primary-soft">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${Math.round((row.total_revenue / maxRevenue) * 100)}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Expenses row */}
+          {Number(row.expenses_count) > 0 && (
+            <div className="flex items-center justify-between border-t border-border pt-3 mt-1">
+              <p className="text-xs text-secondary">Expenses recorded</p>
+              <div className="text-right">
+                <p className="text-xs font-semibold text-danger">{fmtETB2(row.total_expenses)}</p>
+                <p className="text-[10px] text-muted">{row.expenses_count} entr{Number(row.expenses_count) !== 1 ? 'ies' : 'y'}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+      <p className="text-center text-xs text-muted pb-1">Showing current month. Switch period using the date picker above.</p>
     </div>
   )
 }
@@ -1220,6 +1343,8 @@ export function ReportsPage() {
           hasAdvancedReports={hasAdvancedReports}
           navigate={navigate}
           isService={isService}
+          activeBusiness={activeBusiness ?? null}
+          user={user ?? null}
         />
       )}
 

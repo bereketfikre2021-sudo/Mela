@@ -647,7 +647,7 @@ export function StockPage() {
           <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
             {/* Select all / deselect all bar */}
             {bulkMode && (
-              <div className="flex items-center gap-3 bg-background px-4 py-2 text-sm">
+              <div className="flex flex-wrap items-center gap-3 bg-background px-4 py-2 text-sm">
                 <button type="button"
                   onClick={() => setSelectedIds(
                     selectedIds.size === filtered.length
@@ -662,7 +662,7 @@ export function StockPage() {
                 )}
                 {/* Inline actions — visible immediately when items selected */}
                 {selectedIds.size > 0 && (
-                  <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-0 sm:ml-auto">
                     <Button size="sm" variant="secondary"
                       leadingIcon={<ArrowLeftRight className="h-3.5 w-3.5" />}
                       onClick={() => { setBulkPriceAmount(''); setBulkPriceMode('add'); setBulkPriceOpen(true) }}>

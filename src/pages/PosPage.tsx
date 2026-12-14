@@ -22,6 +22,7 @@ import type { CartItem, PaymentMethod } from '../modules/retail/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { ReceiptSheet, type ReceiptData } from '../components/ReceiptSheet'
 import { BarcodeScanButton } from '../components/BarcodeScanner'
+import { useStaff } from '../modules/staff/StaffContext'
 
 /** Generate a simple sale reference: S-YYYYMMDD-XXXX */
 function genSaleNumber(): string {
@@ -39,6 +40,7 @@ function fmtPrice(n: number) {
 export function PosPage() {
   const { t } = useTranslation()
   const { user, profile, activeBusiness } = useAuth()
+  const { currentStaffMember } = useStaff()
   const effType    = getEffectiveType(profile?.type, profile?.subtype)
   const bizConfig = getBusinessConfig(effType)
   const isService = bizConfig.isServiceBased
@@ -208,6 +210,8 @@ export function PosPage() {
       customer_name:   resolvedCustomerName,
       customer_id:     selectedCustomerId,
       notes:           notes.trim() || null,
+      // Track which staff member (or null = owner) performed this sale
+      performed_by:    currentStaffMember?.id ?? null,
     }
 
     // If offline, queue for later sync — stock NOT deducted until synced

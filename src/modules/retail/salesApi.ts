@@ -32,6 +32,7 @@ export async function completeSale(
     p_customer_name:   payload.customer_name ?? null,
     p_customer_id:     payload.customer_id ?? null,
     p_notes:           payload.notes ?? null,
+    p_performed_by:    (payload as { performed_by?: string | null }).performed_by ?? null,
   })
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as { sale_id: string; total: number; payment_status: string; already_exists: boolean }, error: null }

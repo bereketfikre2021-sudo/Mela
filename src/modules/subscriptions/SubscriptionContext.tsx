@@ -226,10 +226,15 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Load billing options once on mount
-  useEffect(() => {
-    getAccountBillingOptions().then(opts => setAccountBillingOptions(opts))
+  // Load billing options — called on mount and whenever refresh() is triggered
+  const loadBillingOptions = useCallback(async () => {
+    const opts = await getAccountBillingOptions()
+    setAccountBillingOptions(opts)
   }, [])
+
+  useEffect(() => {
+    loadBillingOptions()
+  }, [loadBillingOptions])
 
   // Load on mount and whenever the active business changes
   useEffect(() => {
@@ -248,7 +253,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (activeBusiness && user) await load(activeBusiness.id, user.id)
-  }, [activeBusiness, user, load])
+    await loadBillingOptions()
+  }, [activeBusiness, user, load, loadBillingOptions])
 
   // isActive: premium AND in an access-granting status
   const isActive = plan === 'premium' && (status === 'active' || status === 'grace')

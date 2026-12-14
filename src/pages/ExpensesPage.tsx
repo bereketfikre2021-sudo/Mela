@@ -25,6 +25,7 @@ import { useExpenses } from '../modules/expenses/useExpenses'
 import { ExportButton } from '../components/ExportButton'
 import { xlsxETB } from '../lib/exportXlsx'
 import { getBudgets, setBudget } from '../lib/expenseBudgets'
+import { useStaff } from '../modules/staff/StaffContext'
 
 type DialogMode = 'add' | 'edit' | 'delete' | null
 
@@ -43,6 +44,7 @@ function fmtDate(iso: string) {
 export function ExpensesPage() {
   const { t }             = useTranslation()
   const { user, profile, activeBusiness } = useAuth()
+  const { currentStaffMember } = useStaff()
   const { expenses, status, errorMessage, reload } = useExpenses()
   const { notify } = useNotification()
 
@@ -105,7 +107,7 @@ export function ExpensesPage() {
       closeDialog()
       return
     }
-    const { error } = await createExpense(input, user.id, activeBusiness?.id)
+    const { error } = await createExpense(input, user.id, activeBusiness?.id, currentStaffMember?.id ?? null)
     setSubmitting(false)
     if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
     notify({ tone: 'success', title: t('expenses.notifications.added') })
@@ -312,7 +314,7 @@ export function ExpensesPage() {
             <div className="flex items-center gap-2">
               <RefreshCw className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
               <p className="text-sm font-bold text-primary">
-                {dueToday.length} recurring expense{dueToday.length !== 1 ? 's' : ''} due
+                {t('expenses.recurring.due', { count: dueToday.length, defaultValue: '{{count}} recurring expense(s) due' })}
               </p>
             </div>
             <div className="space-y-2">
@@ -373,13 +375,13 @@ export function ExpensesPage() {
                       <TableCell>
                         <p className="font-medium">{exp.title}</p>
                         {exp.description && (
-                          <p className="mt-0.5 truncate text-xs text-secondary max-w-xs">{exp.description}</p>
+                          <p className="mt-0.5 truncate text-xs text-secondary max-w-full">{exp.description}</p>
                         )}
                         {exp.receipt_url && (
                           <a href={exp.receipt_url} target="_blank" rel="noopener noreferrer"
                             className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                             onClick={e => e.stopPropagation()}>
-                            📎 View receipt
+                            📎 {t('expenses.receipt', 'View receipt')}
                           </a>
                         )}
                         {exp.recurrence !== 'none' && (

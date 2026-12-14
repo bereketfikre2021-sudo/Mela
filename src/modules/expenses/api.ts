@@ -18,7 +18,12 @@ export async function getExpenses(businessId?: string): Result<Expense[]> {
   return { data: (data as Expense[]) ?? [], error: null }
 }
 
-export async function createExpense(input: ExpenseInput, ownerId: string, businessId?: string): Result<Expense> {
+export async function createExpense(
+  input: ExpenseInput,
+  ownerId: string,
+  businessId?: string,
+  performedBy?: string | null
+): Result<Expense> {
   if (!supabase) return noClient()
   const { data, error } = await supabase.from('expenses').insert({
     title:         input.title,
@@ -30,7 +35,8 @@ export async function createExpense(input: ExpenseInput, ownerId: string, busine
     recurrence:    input.recurrence ?? 'none',
     next_due_date: input.next_due_date ?? null,
     owner_id:      ownerId,
-    ...(businessId ? { business_id: businessId } : {}),
+    ...(businessId   ? { business_id:  businessId   } : {}),
+    ...(performedBy  ? { performed_by: performedBy  } : {}),
   }).select('*').single()
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as Expense, error: null }
