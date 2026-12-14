@@ -531,7 +531,7 @@
       "error": "Checkout failed"
     },
     "customer": "Customer",
-    "customerPlaceholder": "Type a name or search existing customers…",
+    "customerPlaceholder": "Search or type customer name…",
     "notes": "Notes",
     "notesPlaceholder": "Optional note (e.g. Room 3, Nov rent)",
     "customerSelectPrompt": "— Select existing customer —",
@@ -898,8 +898,8 @@
   },
   "contacts": {
     "searchPlaceholder": "Search by name or phone…",
-    "noResults": "No matches found",
-    "noResultsDesc": "Try a different name or phone number.",
+    "noResults": "No results",
+    "noResultsDesc": "Try a different search.",
     "delete": {
       "title": "Delete contact",
       "desc": "Delete \"{{name}}\"? This cannot be undone."
@@ -918,6 +918,30 @@
       "notesHelper": "Optional.",
       "submitAdd": "Add",
       "submitEdit": "Save changes"
+    },
+    "title": "Contacts",
+    "subtitle": "Manage your customers and suppliers in one place.",
+    "search": "Search customers…",
+    "searchSuppliers": "Search suppliers…",
+    "emptyCustomers": "No customers yet",
+    "emptyCustomersDesc": "Add your first customer to track sales and payments.",
+    "emptySuppliers": "No suppliers yet",
+    "emptySuppliersDesc": "Add suppliers to track purchases and payments.",
+    "addCustomer": "Add customer",
+    "editCustomer": "Edit customer",
+    "deleteCustomer": "Delete customer",
+    "addSupplier": "Add supplier",
+    "editSupplier": "Edit supplier",
+    "deleteSupplier": "Delete supplier",
+    "deleteConfirm": "Delete {{name}}? This cannot be undone.",
+    "since": "Since {{date}}",
+    "quickAdd": "Quick add customer",
+    "quickCreate": "Add \"{{name}}\" as new customer",
+    "addNew": "Add new customer",
+    "notifications": {
+      "added": "Customer added",
+      "updated": "Customer updated",
+      "deleted": "Customer deleted"
     }
   },
   "customers": {

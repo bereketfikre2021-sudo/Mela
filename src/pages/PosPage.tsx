@@ -23,6 +23,7 @@ import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { ReceiptSheet, type ReceiptData } from '../components/ReceiptSheet'
 import { BarcodeScanButton } from '../components/BarcodeScanner'
 import { useStaff } from '../modules/staff/StaffContext'
+import { CustomerPicker } from '../components/CustomerPicker'
 
 /** Generate a simple sale reference: S-YYYYMMDD-XXXX */
 function genSaleNumber(): string {
@@ -561,36 +562,14 @@ export function PosPage() {
                collapsed behind a toggle for product businesses */}
           {isService ? (
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-text">
-                {t(`businessTypes.customersLabel.${profile?.type ?? 'retail'}`)} <span className="text-xs font-normal text-muted">({t('common.optional')})</span>
-              </label>
-              <Select
-                options={[
-                  { value: '', label: t('pos.customerSelectPrompt') },
-                  ...customers.map(c => ({
-                    value: c.id,
-                    label: c.name + (c.phone ? ` · ${c.phone}` : ''),
-                  })),
-                ]}
-                value={selectedCustomerId ?? ''}
-                onChange={e => {
-                  setSelectedCustomerId(e.target.value || null)
-                  setCustomCustomerName('')
-                }}
+              <CustomerPicker
+                customers={customers}
+                selectedId={selectedCustomerId}
+                onSelect={(id, name) => { setSelectedCustomerId(id); setCustomCustomerName(name ?? '') }}
+                onCustomerCreated={c => { /* customers list will update on next render via useCustomers */ void c }}
+                label={t(`businessTypes.customersLabel.${profile?.type ?? 'retail'}`)}
+                optional
               />
-              {!selectedCustomerId && (
-                <Input
-                  value={customCustomerName}
-                  onChange={e => setCustomCustomerName(e.target.value)}
-                  placeholder={t('pos.customerNewPlaceholder')}
-                />
-              )}
-              {selectedCustomerId && (
-                <button type="button" className="text-xs text-secondary hover:text-danger"
-                  onClick={() => setSelectedCustomerId(null)}>
-                  {t('pos.customerClear')}
-                </button>
-              )}
               <Input
                 label={t('pos.notes')}
                 value={notes}
@@ -608,34 +587,14 @@ export function PosPage() {
                 </button>
               )}
               <div className={customerExpanded ? 'space-y-2' : 'hidden'}>
-                <label className="block text-sm font-medium text-text">{t('pos.customer')}</label>
-                <Select
-                  options={[
-                    { value: '', label: t('pos.customerSelectPrompt') },
-                    ...customers.map(c => ({
-                      value: c.id,
-                      label: c.name + (c.phone ? ` · ${c.phone}` : ''),
-                    })),
-                  ]}
-                  value={selectedCustomerId ?? ''}
-                  onChange={e => {
-                    setSelectedCustomerId(e.target.value || null)
-                    setCustomCustomerName('')
-                  }}
+                <CustomerPicker
+                  customers={customers}
+                  selectedId={selectedCustomerId}
+                  onSelect={(id, name) => { setSelectedCustomerId(id); setCustomCustomerName(name ?? '') }}
+                  onCustomerCreated={c => { void c }}
+                  label={t('pos.customer')}
+                  optional
                 />
-                {!selectedCustomerId && (
-                  <Input
-                    value={customCustomerName}
-                    onChange={e => setCustomCustomerName(e.target.value)}
-                    placeholder={t('pos.customerNewPlaceholder')}
-                  />
-                )}
-                {selectedCustomerId && (
-                  <button type="button" className="text-xs text-secondary hover:text-danger"
-                    onClick={() => setSelectedCustomerId(null)}>
-                    {t('pos.customerClear')}
-                  </button>
-                )}
               </div>
             </>
           )}

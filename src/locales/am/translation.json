@@ -536,7 +536,7 @@
       "error": "ሽያጩ አልተሳካም"
     },
     "customer": "ደንበኛ",
-    "customerPlaceholder": "ስም ይፃፉ ወይም ካሉ ደንበኞች ይፈልጉ…",
+    "customerPlaceholder": "ደንበኛ ስም ይፈሉ ኯደ ይጫዱ…",
     "notes": "ማስታወሻ",
     "notesPlaceholder": "አማራጭ ማስታወሻ",
     "customerSelectPrompt": "— ካሉ ደንበኞች ይምረጡ —",
@@ -903,8 +903,8 @@
   },
   "contacts": {
     "searchPlaceholder": "በስም ወይም ስልክ ቁጥር ይፈልጉ…",
-    "noResults": "ምንም አልተገኘም",
-    "noResultsDesc": "ሌላ ስም ወይም ስልክ ቁጥር ይሞክሩ።",
+    "noResults": "ምንም ውጤት አልተገኘም",
+    "noResultsDesc": "ምው ጭጟት ንጷፍ",
     "delete": {
       "title": "ያጥፉ",
       "desc": "\"{{name}}\" ይጠፋ? ይህ ተግባር ሊቀለበስ አይችልም።"
@@ -923,6 +923,30 @@
       "notesHelper": "አማራጭ ነው።",
       "submitAdd": "ጨምር",
       "submitEdit": "ለውጦችን አስቀምጥ"
+    },
+    "title": "አድራሾቸ",
+    "subtitle": "የድንበኞችዎን እና አቀራቢዎተን በአንድ ቀን ክፈተዱ",
+    "search": "ደንበኞች ይፈሉ…",
+    "searchSuppliers": "አቀራቢዎተ ይፈሉ…",
+    "emptyCustomers": "ደንበኞች አልተጨመሩም",
+    "emptyCustomersDesc": "መጀመሪያ ደንበኛዎን ለመካተል እና ለክፍያ ቅጁም",
+    "emptySuppliers": "አቀራቢ አልተጨመሩም",
+    "emptySuppliersDesc": "ግያዎን እና ክፍያዎን ለመካተል አቀራቢዎተን ይጨምሩ",
+    "addCustomer": "ደንበኛ የምር",
+    "editCustomer": "ደንበኛ አርትዕ",
+    "deleteCustomer": "ደንበኛ ሰርዕ",
+    "addSupplier": "አቀራቢ የምር",
+    "editSupplier": "አቀራቢ አርትዕ",
+    "deleteSupplier": "አቀራቢ ሰርዕ",
+    "deleteConfirm": "{{name}}ን ይሰርዙ? ይህ ተግባር ልየቀለብ",
+    "since": "ሲ {{date}} ዲጀመሬ",
+    "quickAdd": "፦ብዶ ደንበኛ የምር",
+    "quickCreate": "\"{{name}}\"ን እኰደንበኛ የምር",
+    "addNew": "አዲስ ደንበኛ የምር",
+    "notifications": {
+      "added": "ደንበኛ ታክሉዋል",
+      "updated": "ደንበኛ ተስተካክሉዋል",
+      "deleted": "ደንበኛ ተሰርዣል"
     }
   },
   "customers": {

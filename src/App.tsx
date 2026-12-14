@@ -54,6 +54,7 @@ const TasksPage               = lazy(() => import('./pages/personal/TasksPage').
 const GoalsPage               = lazy(() => import('./pages/personal/GoalsPage').then(m => ({ default: m.GoalsPage })))
 const DailyReportPage         = lazy(() => import('./pages/DailyReportPage').then(m => ({ default: m.DailyReportPage })))
 const FundTransferPage        = lazy(() => import('./pages/FundTransferPage').then(m => ({ default: m.FundTransferPage })))
+const ContactsPage            = lazy(() => import('./pages/ContactsPage').then(m => ({ default: m.ContactsPage })))
 
 function PageLoader() {
   return (
@@ -252,6 +253,9 @@ function AppRoutes() {
       {/* ── Fund Transfers ───────────────────────────────────────────────── */}
       <Route path="/app/transfers"
         element={appShell(<RequireBusiness><FundTransferPage /></RequireBusiness>, '/app')} />
+
+      <Route path="/app/contacts"
+        element={appShell(<RequireBusiness><ContactsPage /></RequireBusiness>, '/app/customers')} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
