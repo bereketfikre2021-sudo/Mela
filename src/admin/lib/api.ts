@@ -98,16 +98,14 @@ export async function getAccountBillingOptions(): Result<AccountBillingOptionAdm
 export async function updateAccountBillingOption(
   id: string,
   patch: Partial<Pick<AccountBillingOptionAdmin, 'price_etb' | 'is_active' | 'is_featured' | 'badge_text' | 'display_order'>>
-): Result<AccountBillingOptionAdmin> {
+): Result<void> {
   if (!db) return noClient()
-  const { data, error } = await db
+  const { error } = await db
     .from('account_billing_options')
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq('id', id)
-    .select('*')
-    .single()
   if (error) return { data: null, error: { message: error.message } }
-  return { data: data as AccountBillingOptionAdmin, error: null }
+  return { data: undefined, error: null }
 }
 
 type Result<T> = Promise<{ data: T; error: null } | { data: null; error: { message: string } }>

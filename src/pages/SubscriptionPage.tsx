@@ -143,6 +143,17 @@ export function SubscriptionPage() {
     return opt ? opt.price_etb : ACCOUNT_PLAN_PRICES[plan][selectedCycle]
   }
 
+  // Auto-correct selectedCycle: if the current choice has no active options, pick the first that does
+  useEffect(() => {
+    if (accountBillingOptions.length === 0) return
+    const hasCurrentCycle = accountBillingOptions.some(o => o.billing_cycle === selectedCycle)
+    if (!hasCurrentCycle) {
+      const first = (['monthly','quarterly','biannual','yearly'] as BillingCycle[])
+        .find(c => accountBillingOptions.some(o => o.billing_cycle === c))
+      if (first) setSelectedCycle(first)
+    }
+  }, [accountBillingOptions, selectedCycle])
+
   function handleClickUpgrade(plan: AccountPlan) {
     setUpgradingPlan(plan)
     setScreenshot(null); setScreenshotPreview(null); setScreenshotError('')
@@ -316,37 +327,54 @@ export function SubscriptionPage() {
       <div>
         <h2 className="mb-4 text-base font-semibold text-text">{t('subscription.pricing.heading', 'Plans')}</h2>
 
-        {/* Billing cycle pills */}
+        {/* Billing cycle pills — only cycles with at least one active option */}
+        {accountBillingOptions.length === 0 && subLoading ? (
+          <div className="mb-5 flex gap-2">
+            {[1,2,3,4].map(i => <Skeleton key={i} className="h-9 w-24 rounded-full" />)}
+          </div>
+        ) : accountBillingOptions.length === 0 ? (
+          <div className="mb-5 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-warning">
+            No active billing plans configured. Contact your administrator.
+          </div>
+        ) : (
         <div className="mb-5 flex flex-wrap gap-2">
-          {(['monthly', 'quarterly', 'biannual', 'yearly'] as BillingCycle[]).map(cycle => {
-            const savings = cycleSavings(cycle, ACCOUNT_PLAN_PRICES.standard.monthly, ACCOUNT_PLAN_PRICES.standard[cycle])
-            const isSelected = selectedCycle === cycle
-            return (
-              <button
-                key={cycle}
-                type="button"
-                onClick={() => setSelectedCycle(cycle)}
-                className={[
-                  'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all',
-                  isSelected
-                    ? 'border-primary bg-primary text-white shadow-sm'
-                    : 'border-border bg-surface text-secondary hover:border-primary/50 hover:text-text',
-                ].join(' ')}
-              >
-                {CYCLE_LABELS[cycle]}
-                {savings > 0 && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-success/15 text-success'}`}>
-                    -{savings}%
-                  </span>
-                )}
-              </button>
-            )
-          })}
+          {(['monthly', 'quarterly', 'biannual', 'yearly'] as BillingCycle[])
+            .filter(c => accountBillingOptions.some(o => o.billing_cycle === c))
+            .map(cycle => {
+              const savings = cycleSavings(cycle, ACCOUNT_PLAN_PRICES.standard.monthly, ACCOUNT_PLAN_PRICES.standard[cycle])
+              const isSelected = selectedCycle === cycle
+              return (
+                <button
+                  key={cycle}
+                  type="button"
+                  onClick={() => setSelectedCycle(cycle)}
+                  className={[
+                    'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all',
+                    isSelected
+                      ? 'border-primary bg-primary text-white shadow-sm'
+                      : 'border-border bg-surface text-secondary hover:border-primary/50 hover:text-text',
+                  ].join(' ')}
+                >
+                  {CYCLE_LABELS[cycle]}
+                  {savings > 0 && (
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-success/15 text-success'}`}>
+                      -{savings}%
+                    </span>
+                  )}
+                </button>
+              )
+            })}
         </div>
+        )}
 
-        {/* Plan cards */}
+        {/* Plan cards — only plans with an active option for the selected cycle */}
+        {accountBillingOptions.length === 0 && subLoading ? (
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[1,2,3].map(i => <Skeleton key={i} className="h-56 w-full rounded-2xl" />)}
+          </div>
+        ) : accountBillingOptions.length === 0 ? null : (
         <div className="grid gap-4 sm:grid-cols-3">
-          {PLAN_META.map(meta => {
+          {PLAN_META.filter(meta => accountBillingOptions.some(o => o.plan === meta.plan && o.billing_cycle === selectedCycle)).map(meta => {
             const price     = displayPrice(meta.plan)
             const monthly   = ACCOUNT_PLAN_PRICES[meta.plan].monthly
             const savings   = cycleSavings(selectedCycle, monthly, price)
@@ -371,7 +399,9 @@ export function SubscriptionPage() {
               >
                 {isFeatured && (
                   <div className="bg-primary px-4 py-1 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white">Most Popular</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-white">
+                      {t('subscription.billingBadge.popular', 'Most popular')}
+                    </span>
                   </div>
                 )}
 
@@ -382,12 +412,14 @@ export function SubscriptionPage() {
                       <p className="text-sm font-bold text-text">{meta.label}</p>
                       <div className="flex items-center gap-1 mt-0.5">
                         <Building2 className="h-3 w-3 text-secondary" />
-                        <p className="text-xs text-secondary">{meta.slots} business{meta.slots > 1 ? 'es' : ''} + Personal</p>
+                      <p className="text-xs text-secondary">
+                        {t('subscription.tiers.' + meta.plan + '.desc', meta.slots + ' business' + (meta.slots > 1 ? 'es' : '') + ' + Personal')}
+                      </p>
                       </div>
                     </div>
                     {(isCurrent || isTrialPlan) && (
                       <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                        {isTrialPlan ? 'Trial' : 'Current'}
+                        {isTrialPlan ? t('subscription.status.trial', 'Trial') : t('subscription.currentPlanLabel', 'Current')}
                       </span>
                     )}
                   </div>
@@ -403,15 +435,15 @@ export function SubscriptionPage() {
                             ETB {price.toLocaleString('en-ET')}
                           </span>
                           <span className="text-xs text-secondary">
-                            {selectedCycle === 'monthly' ? '/mo'
+                            {selectedCycle === 'monthly' ? `/${t('subscription.perMoShort','mo')}`
                               : selectedCycle === 'quarterly' ? '/3mo'
                               : selectedCycle === 'biannual'  ? '/6mo'
-                              : '/yr'}
+                              : `/${t('subscription.billingCycle.yearly','yr').slice(0,2)}`}
                           </span>
                         </div>
                         {savings > 0 && (
                           <span className="mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
-                            Save {savings}%
+                            {t('subscription.billingBadge.save_17', 'Save {{pct}}%').replace('{{pct}}', String(savings))}
                           </span>
                         )}
                         {selectedCycle !== 'monthly' && (
@@ -427,7 +459,7 @@ export function SubscriptionPage() {
                   <div className="mt-auto">
                     {isCurrent ? (
                       <div className="flex items-center justify-center gap-1.5 rounded-xl bg-primary/10 py-2 text-xs font-semibold text-primary">
-                        <Check className="h-3.5 w-3.5" /> Current plan
+                        <Check className="h-3.5 w-3.5" /> {t('subscription.currentPlanLabel', 'Current plan')}
                       </div>
                     ) : isDowngrade ? (
                       <button
@@ -435,7 +467,7 @@ export function SubscriptionPage() {
                         onClick={() => handleClickDowngrade(meta.plan)}
                         className="w-full rounded-xl border border-border py-2 text-xs font-medium text-secondary transition-colors hover:border-primary/40 hover:text-primary"
                       >
-                        Manage workspaces
+                        {t('subscription.downgrade.manageWorkspaces', 'Manage workspaces')}
                       </button>
                     ) : (
                       <Button
@@ -453,6 +485,7 @@ export function SubscriptionPage() {
             )
           })}
         </div>
+        )}
       </div>
 
       {/* ── Downgrade wizard ──────────────────────────────────────────── */}

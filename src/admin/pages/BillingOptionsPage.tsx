@@ -91,18 +91,23 @@ export function BillingOptionsPage() {
   }
 
   async function handleToggleActive(opt: AccountBillingOptionAdmin) {
-    await updateAccountBillingOption(opt.id, { is_active: !opt.is_active })
+    const { error } = await updateAccountBillingOption(opt.id, { is_active: !opt.is_active })
+    if (error) {
+      setError(`Toggle failed: ${error.message}`)
+    }
     void load()
   }
 
   async function handleToggleFeatured(opt: AccountBillingOptionAdmin) {
     // Only one per plan can be featured — unfeature others in same plan
     const samePlan = options.filter(o => o.plan === opt.plan)
-    await Promise.all(
+    const results = await Promise.all(
       samePlan.map(o =>
         updateAccountBillingOption(o.id, { is_featured: o.id === opt.id ? !opt.is_featured : false })
       )
     )
+    const failed = results.find(r => r.error)
+    if (failed?.error) setError(`Featured update failed: ${failed.error.message}`)
     void load()
   }
 

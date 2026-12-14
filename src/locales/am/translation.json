@@ -769,6 +769,14 @@
       "added": "ወጪ ታክሏል",
       "updated": "ወጪ ተስተካክሏል",
       "deleted": "ወጪ ተሰርዟል"
+    },
+    "receipt": "ደረሰኝ ይመልከቱ",
+    "recurring": {
+      "due": "{{count}} ተደጋጋሚ ወጪ ደርሷል",
+      "record": "ይመዝግቡ"
+    },
+    "budget": {
+      "title": "በጀቶች"
     }
   },
   "reports": {
@@ -793,7 +801,8 @@
       "topServicesByRevenue": "ምርጥ አገልግሎቶች በገቢ",
       "incomeBySource": "ገቢ በምንጭ",
       "dailyIncome": "ዕለታዊ ገቢ",
-      "monthlyIncome": "ወርሃዊ ገቢ"
+      "monthlyIncome": "ወርሃዊ ገቢ",
+      "staffPerformance": "የሠራተኞች አፈጻጸም"
     },
     "sales": {
       "paidTransactions": "የተከፈሉ ግብይቶች",
@@ -834,6 +843,15 @@
     },
     "services": {
       "totalRecorded": "ጠቅላላ የተመዘገቡ አገልግሎቶች"
+    },
+    "staff": {
+      "title": "የሠራተኞች አፈጻጸም",
+      "noData": "እስካሁን ምንም የሠራተኛ እንቅስቃሴ የለም",
+      "noDataDesc": "ሠራተኞች ፒን በመጠቀም ግብይት ሲፈጽሙ ሽያጭ እና ወጪዎች ለእነሱ ይዛወራሉ።",
+      "owner": "ባለቤት",
+      "salesCount": "{{count}} ሽያጭ",
+      "expensesCount": "{{count}} ወጪዎች",
+      "currentMonth": "የአሁኑ ወር ይታያል።"
     }
   },
   "profileMenu": {
@@ -1209,7 +1227,19 @@
     "currentlyService": "ይህ አገልግሎት ነው",
     "currentlyProduct": "ይህ ምርት ነው",
     "convertedToService": "\"{{name}}\" ወደ አገልግሎቶች ተዛወረ",
-    "convertedToProduct": "\"{{name}}\" ወደ ምርቶች ተዛወረ"
+    "convertedToProduct": "\"{{name}}\" ወደ ምርቶች ተዛወረ",
+    "bulkPrice": "ዋጋ አስተካክል",
+    "bulkPriceDesc": "ለ{{count}} የተመረጡ ምርቶች ይተገብራል።",
+    "bulkPriceAdd": "+ መጠን ጨምር",
+    "bulkPriceSubtract": "− ቀንስ",
+    "bulkPriceSet": "ቋሚ ያድርጉ",
+    "bulkPriceAmountAdd": "የሚጨመረው መጠን (ብር)",
+    "bulkPriceAmountSub": "የሚቀነሰው መጠን (ብር)",
+    "bulkPriceAmountSet": "አዲስ ቋሚ ዋጋ (ብር)",
+    "bulkApply": "ለ{{count}} ምርቶች ተግብር",
+    "bulkAlert": "ማስጠንቀቂያ ያዘጋጁ",
+    "bulkAlertDesc": "ለ{{count}} የተመረጡ ምርቶች ተመሳሳይ ደረጃ ያስቀምጣል።",
+    "bulkAlertHelper": "ማስጠንቀቂያ ለማስወገድ 0 ያስገቡ።"
   },
   "advanced": {
     "title": "የላቀ መሳሪያዎች"
@@ -1552,32 +1582,32 @@
   },
   "subscription": {
     "title": "ደንበኝነት",
-    "subtitle": "ዕቅድዎን፣ አጠቃቀምዎን እና ክፍያዎን ያስተዳድሩ።",
+    "subtitle": "ፕላንዎን እና ክፍያዎን ያስተዳድሩ።",
     "plan": {
       "free": "ነፃ",
-      "premium": "Premium"
+      "standard": "መደበኛ",
+      "pro": "ፕሮ",
+      "premium": "ፕሪሚየም"
     },
     "status": {
-      "free": "ነፃ ዕቅድ",
       "active": "ንቁ",
-      "pending_payment": "ክፍያ በመጠበቅ ላይ",
-      "grace": "ማራዘሚያ ጊዜ",
+      "grace": "ምህረት ጊዜ",
       "expired": "ጊዜው አልፏል",
       "cancelled": "ተሰርዟል",
-      "unknown": "አልታወቀም"
+      "pending_payment": "በጥበቃ ላይ",
+      "free": "ንቁ",
+      "unknown": "ያልታወቀ",
+      "trial": "ሙከራ"
     },
-    "currentPlan": "የአሁኑ ፕላን",
+    "currentPlan": {
+      "heading": "የእርስዎ ፕላን",
+      "periodEnd": "ያድሳል",
+      "graceNotice": "ደንበኝነትዎ ጊዜያዊ ምህረት ወቅት ላይ ነው። አሁን ያድሱ።",
+      "pendingPaymentNotice": "ክፍያ ቀርቧል — ፈቃድ ይጠበቃል።",
+      "periodEndSeeHistory": "የክፍያ ታሪክ ይመልከቱ"
+    },
     "pricing": {
-      "heading": "ዕቅዶች",
-      "monthly": "ወርሃዊ",
-      "yearly": "ዓመታዊ",
-      "yearlySavings": "~30% ቆጥቡ",
-      "freeForever": "ሁልጊዜ ነፃ",
-      "perMonth": "/ ወር",
-      "perYear": "/ ዓመት",
-      "billingToggleLabel": "የክፍያ ዑደት",
-      "upgrade": "ወደ Premium አሳድጉ",
-      "currentPlanLabel": "አሁን ያለ ዕቅድ"
+      "heading": "ፕላኖች"
     },
     "features": {
       "products50": "50 ምርቶች",
@@ -1631,36 +1661,32 @@
     },
     "billingBadge": {
       "popular": "በጣም ታዋቂ",
-      "most_popular": "በጣም ታዋቂ",
-      "best_value": "ምርጥ ዋጋ"
+      "best_value": "ምርጥ ዋጋ",
+      "save_17": "17% ቁጠባ",
+      "save_10": "10% ቁጠባ"
     },
     "perMoShort": "ወር",
-    "months": "ወራት",
+    "months": "ወሮች",
     "form": {
-      "heading": "ክፍያ ያስገቡ",
-      "amount": "የሚከፈለው መጠን",
+      "heading": "ክፍያ ይሙሉ",
+      "amount": "መጠን",
       "paymentMethod": "የክፍያ ዓይነት",
-      "bankTransfer": "የባንክ ዝውውር",
-      "txRef": "የግብይት ማጣቀሻ",
-      "txRefHelper": "ከTelebirr፣ CBE Birr ወይም የባንክ ዝውውር ያገኙትን ማጣቀሻ ቁጥር ያስገቡ (4–100 ቁምፊዎች)።",
-      "txRefError": "የግብይት ማጣቀሻ ከ4 እስከ 100 ቁምፊዎች መሆን አለበት።",
-      "submit": "ክፍያ ያስገቡ",
-      "submitSuccess": "ክፍያ ቀርቧል — ለፍተሻ ይጠብቁ",
-      "submitError": "ክፍያ ማስገባት አልተቻለም",
-      "submitErrorDesc": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
-      "payTo": "ክፍያ ወደዚህ ይላኩ",
-      "accountName": "የሒሳብ ስም",
-      "accountNum": "የሒሳብ ቁጥር",
-      "bankName": "ባንክ",
+      "payTo": "ወዴት ይከፈላል",
+      "accountName": "የመለያ ስም",
+      "bankName": "የባንክ ስም",
+      "extra": "ተጨማሪ መረጃ",
+      "accountNum": "የመለያ ቁጥር",
       "phoneNumber": "ስልክ ቁጥር",
       "copy": "ቅዳ",
-      "copied": "ተቀድቷል!",
-      "extra": "ተጨማሪ መረጃ",
-      "screenshot": "የክፍያ ስክሪንሾት አያይዝ",
-      "screenshotHelper": "ስክሪንሾቱን ወስደው እዚህ ይጫኑ።",
-      "screenshotRequired": "እባክዎ የክፍያ ስክሪንሾት ያያይዙ።",
-      "screenshotUploadFailed": "ስክሪንሾቱ ሊጫን አልቻለም። የ Supabase 0043 migration ያስኬዱ ከዚያ እንደገና ይሞክሩ።",
-      "uploadScreenshot": "ስክሪንሾት ለመጫን ጠቅ ያድርጉ"
+      "copied": "ተቀድቷል",
+      "screenshot": "የክፍያ ስክሪንሾት",
+      "screenshotHelper": "የክፍያ ማረጋገጫ ስክሪንሾት ወስደው እዚህ ስቀሉ።",
+      "screenshotRequired": "እባክዎ የክፍያ ስክሪንሾት ስቀሉ።",
+      "screenshotUploadFailed": "ስክሪንሾት መስቀል አልተሳካም። እንደገና ይሞክሩ።",
+      "uploadScreenshot": "ስክሪንሾት ስቀል",
+      "submit": "ክፍያ አስገባ",
+      "submitError": "ማስገባት አልተሳካም",
+      "submitSuccess": "ክፍያ ቀርቧል — ፈቃድ ይጠበቃል።"
     },
     "usage": {
       "heading": "የነፃ ዕቅድ አጠቃቀም",
@@ -1673,30 +1699,30 @@
     "history": {
       "heading": "የክፍያ ታሪክ",
       "empty": {
-        "title": "የክፍያ ታሪክ የለም",
-        "desc": "የሚያስገቧቸው ክፍያዎች እዚህ ይታያሉ።"
+        "title": "ምንም ክፍያ የለም",
+        "desc": "የክፍያ ታሪክዎ እዚህ ይታያል።"
+      },
+      "paymentStatus": {
+        "pending": "በጥበቃ ላይ",
+        "approved": "ተፈቅዷል",
+        "rejected": "ተቀባይነት አላገኘም"
       },
       "col": {
         "date": "ቀን",
-        "plan": "ዕቅድ",
-        "cycle": "የክፍያ ዑደት",
+        "plan": "ፕላን",
+        "cycle": "ዑደት",
         "amount": "መጠን",
         "method": "ዓይነት",
         "reference": "ማጣቀሻ",
         "status": "ሁኔታ"
-      },
-      "paymentStatus": {
-        "pending": "ይጠበቃል",
-        "approved": "ጸድቋል",
-        "rejected": "ተቀባይነት አላገኘም"
       }
     },
     "upgradeRequired": "ማሻሻያ ያስፈልጋል",
     "billingCycle": {
       "monthly": "ወርሃዊ",
-      "yearly": "ዓመታዊ",
-      "quarterly": "ሩብ ዓመታዊ",
-      "biannual": "6 ወር"
+      "quarterly": "3 ወር",
+      "biannual": "6 ወር",
+      "yearly": "ዓመታዊ"
     },
     "reportsUpgradeDesc": "የላቀ ሪፖርቶች በPremium ዕቅድ ይገኛሉ። ዝርዝር የሽያጭ ትንታኔ፣ የወጪ ክፍፍል እና ተጨማሪ ለማግኘት ያሻሽሉ።",
     "upgradeButton": "ወደ Premium አሳድጉ",
@@ -1731,14 +1757,15 @@
     "downgrade": {
       "title": "ንቁ ቦታዎችን አስተዳድር",
       "desc": "{{plan}} ፕላን {{max}} ንቁ የንግድ ቦታ ይፈቅዳል። የትኞቹን ንቁ ማቆየት እንደሚፈልጉ ይምረጡ።",
-      "dataNote": "የቆሙ ንግዶች ሁሉንም ዳታቸውን እና ታሪካቸውን ያቆያሉ። ፕላን ሲያሻሽሉ ማንቃት ይቻላል።",
+      "dataNote": "የቆሙ ንግዶች ሁሉንም ዳታቸውን ያቆያሉ። ፕላን ሲያሻሽሉ ማንቃት ይቻላል።",
       "billingNote": "የሂሳብ ፕላንዎን ለመቀየር ድጋፍ ያነጋግሩ ወይም የአሁኑ ጊዜ ሲጠናቀቅ ይጠብቁ።",
       "confirm": "ለውጦችን ተግብር",
       "manageWorkspaces": "ቦታዎችን አስተዳድር",
       "keepActive": "ንቁ አቆይ",
       "willPause": "ይቆማል",
       "personalAlways": "ግል — ሁልጊዜ ንቁ"
-    }
+    },
+    "currentPlanLabel": "የአሁኑ ፕላን"
   },
   "staff": {
     "title": "ሠራተኞች",

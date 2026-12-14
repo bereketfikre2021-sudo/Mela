@@ -779,6 +779,14 @@
       "added": "Expense added",
       "updated": "Expense updated",
       "deleted": "Expense deleted"
+    },
+    "receipt": "View receipt",
+    "recurring": {
+      "due": "{{count}} recurring expense(s) due",
+      "record": "Record"
+    },
+    "budget": {
+      "title": "Budgets"
     }
   },
   "reports": {
@@ -803,7 +811,8 @@
       "topServicesByRevenue": "Top services by revenue",
       "incomeBySource": "Income by source",
       "dailyIncome": "Daily income",
-      "monthlyIncome": "Monthly income"
+      "monthlyIncome": "Monthly income",
+      "staffPerformance": "Staff Performance"
     },
     "sales": {
       "paidTransactions": "Paid transactions",
@@ -844,6 +853,15 @@
     },
     "services": {
       "totalRecorded": "Total services recorded"
+    },
+    "staff": {
+      "title": "Staff Performance",
+      "noData": "No staff activity yet",
+      "noDataDesc": "Sales and expenses will be attributed to staff members after they complete a transaction using their PIN.",
+      "owner": "Owner",
+      "salesCount": "{{count}} sale(s)",
+      "expensesCount": "{{count}} expense(s)",
+      "currentMonth": "Showing current month."
     }
   },
   "footer": {
@@ -1204,7 +1222,19 @@
     "currentlyService": "This is a service",
     "currentlyProduct": "This is a product",
     "convertedToService": "\"{{name}}\" moved to services",
-    "convertedToProduct": "\"{{name}}\" moved to products"
+    "convertedToProduct": "\"{{name}}\" moved to products",
+    "bulkPrice": "Adjust Price",
+    "bulkPriceDesc": "Applies to {{count}} selected product(s).",
+    "bulkPriceAdd": "+ Add amount",
+    "bulkPriceSubtract": "− Subtract",
+    "bulkPriceSet": "Set fixed",
+    "bulkPriceAmountAdd": "Amount to add (ETB)",
+    "bulkPriceAmountSub": "Amount to subtract (ETB)",
+    "bulkPriceAmountSet": "New fixed price (ETB)",
+    "bulkApply": "Apply to {{count}} products",
+    "bulkAlert": "Set Alert",
+    "bulkAlertDesc": "Sets the same threshold on {{count}} selected product(s).",
+    "bulkAlertHelper": "Set to 0 to remove the alert."
   },
   "advanced": {
     "title": "Advanced tools"
@@ -1547,32 +1577,32 @@
   },
   "subscription": {
     "title": "Subscription",
-    "subtitle": "Manage your plan, usage and billing.",
+    "subtitle": "Manage your plan and billing.",
     "plan": {
       "free": "Free",
+      "standard": "Standard",
+      "pro": "Pro",
       "premium": "Premium"
     },
     "status": {
-      "free": "Free plan",
       "active": "Active",
-      "pending_payment": "Pending payment",
       "grace": "Grace period",
       "expired": "Expired",
       "cancelled": "Cancelled",
-      "unknown": "Unknown"
+      "pending_payment": "Pending",
+      "free": "Active",
+      "unknown": "Unknown",
+      "trial": "Trial"
     },
-    "currentPlan": "Current Plan",
+    "currentPlan": {
+      "heading": "Your plan",
+      "periodEnd": "Renews",
+      "graceNotice": "Subscription in grace period. Renew now.",
+      "pendingPaymentNotice": "Payment submitted — awaiting approval.",
+      "periodEndSeeHistory": "see payment history"
+    },
     "pricing": {
-      "heading": "Plans",
-      "monthly": "Monthly",
-      "yearly": "Yearly",
-      "yearlySavings": "Save ~30%",
-      "freeForever": "Free forever",
-      "perMonth": "/ month",
-      "perYear": "/ year",
-      "billingToggleLabel": "Billing cycle",
-      "upgrade": "Upgrade to Premium",
-      "currentPlanLabel": "Current plan"
+      "heading": "Plans"
     },
     "features": {
       "products50": "50 products",
@@ -1619,30 +1649,25 @@
       }
     },
     "form": {
-      "heading": "Submit payment",
-      "amount": "Amount due",
+      "heading": "Complete payment",
+      "amount": "Amount",
       "paymentMethod": "Payment method",
-      "bankTransfer": "Bank transfer",
-      "txRef": "Transaction reference",
-      "txRefHelper": "Enter the reference number from your Telebirr, CBE Birr or bank transfer (4–100 characters).",
-      "txRefError": "Transaction reference must be between 4 and 100 characters.",
-      "submit": "Submit payment",
-      "submitSuccess": "Payment submitted — pending review",
-      "submitError": "Could not submit payment",
-      "submitErrorDesc": "Something went wrong. Please try again or contact support.",
-      "payTo": "Send payment to",
+      "payTo": "Pay to",
       "accountName": "Account name",
+      "bankName": "Bank name",
+      "extra": "Extra info",
       "accountNum": "Account number",
-      "bankName": "Bank",
       "phoneNumber": "Phone number",
       "copy": "Copy",
-      "copied": "Copied!",
-      "extra": "Additional info",
-      "screenshot": "Attach payment screenshot",
-      "screenshotHelper": "Take a screenshot of your payment confirmation and upload it here.",
-      "screenshotRequired": "Please attach a screenshot of your payment.",
-      "screenshotUploadFailed": "Screenshot could not be uploaded. Please run migration 0043 in your Supabase dashboard to create the payment-screenshots storage bucket, then try again.",
-      "uploadScreenshot": "Tap to upload screenshot"
+      "copied": "Copied",
+      "screenshot": "Payment screenshot",
+      "screenshotHelper": "Upload a screenshot of your payment confirmation.",
+      "screenshotRequired": "Please upload a payment screenshot.",
+      "screenshotUploadFailed": "Screenshot upload failed. Please try again.",
+      "uploadScreenshot": "Upload screenshot",
+      "submit": "Submit payment",
+      "submitError": "Submission failed",
+      "submitSuccess": "Payment submitted — awaiting approval."
     },
     "usage": {
       "heading": "Free plan usage",
@@ -1655,40 +1680,41 @@
     "history": {
       "heading": "Payment history",
       "empty": {
-        "title": "No payment history",
-        "desc": "Payments you submit will appear here."
-      },
-      "col": {
-        "date": "Date",
-        "plan": "Plan",
-        "cycle": "Billing cycle",
-        "amount": "Amount",
-        "method": "Method",
-        "reference": "Reference",
-        "status": "Status"
+        "title": "No payments yet",
+        "desc": "Your payment history will appear here."
       },
       "paymentStatus": {
         "pending": "Pending",
         "approved": "Approved",
         "rejected": "Rejected"
+      },
+      "col": {
+        "date": "Date",
+        "plan": "Plan",
+        "cycle": "Cycle",
+        "amount": "Amount",
+        "method": "Method",
+        "reference": "Reference",
+        "status": "Status"
       }
     },
     "billingCycle": {
       "monthly": "Monthly",
-      "yearly": "Yearly",
-      "quarterly": "Quarterly",
-      "biannual": "6 months"
+      "quarterly": "3 Months",
+      "biannual": "6 Months",
+      "yearly": "Yearly"
     },
     "billingCycleName": {
       "1": "Monthly",
-      "3": "Quarterly",
-      "6": "Half-yearly",
+      "3": "3 Months",
+      "6": "6 Months",
       "12": "Yearly"
     },
     "billingBadge": {
       "popular": "Most popular",
-      "most_popular": "Most popular",
-      "best_value": "Best value"
+      "best_value": "Best value",
+      "save_17": "Save 17%",
+      "save_10": "Save 10%"
     },
     "perMoShort": "mo",
     "months": "months",
@@ -1702,17 +1728,17 @@
     "tiers": {
       "standard": {
         "name": "Standard",
-        "desc": "Personal finance + 1 business",
+        "desc": "Personal + 1 business",
         "slots": "1 business workspace"
       },
       "pro": {
         "name": "Pro",
-        "desc": "Personal finance + 2 businesses",
+        "desc": "Personal + 2 businesses",
         "slots": "2 business workspaces"
       },
       "premium": {
         "name": "Premium",
-        "desc": "Personal finance + 3 businesses",
+        "desc": "Personal + 3 businesses",
         "slots": "3 business workspaces"
       }
     },
@@ -1725,14 +1751,15 @@
     "downgrade": {
       "title": "Manage active workspaces",
       "desc": "The {{plan}} plan allows {{max}} active business workspace(s). Select which to keep active.",
-      "dataNote": "Paused businesses keep all their data and history. You can reactivate them when you upgrade.",
+      "dataNote": "Paused businesses keep all their data. You can reactivate when you upgrade.",
       "billingNote": "To change your billing plan, contact support or wait for your current period to expire.",
       "confirm": "Apply changes",
       "manageWorkspaces": "Manage Workspaces",
       "keepActive": "Keep active",
       "willPause": "Will be paused",
       "personalAlways": "Personal — always active"
-    }
+    },
+    "currentPlanLabel": "Current Plan"
   },
   "staff": {
     "title": "Staff",
@@ -2057,5 +2084,3 @@
     }
   }
 }
-
-
