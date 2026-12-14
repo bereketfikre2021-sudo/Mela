@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Minus, Plus, ShoppingCart, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 
 import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
@@ -42,6 +43,20 @@ export function PosPage() {
   const { t } = useTranslation()
   const { user, profile, activeBusiness } = useAuth()
   const { currentStaffMember } = useStaff()
+
+  // Auto-open checkout pre-filled with a customer when arriving from customer ledger
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    const cid  = searchParams.get('customer_id')
+    const cname = searchParams.get('customer_name')
+    if (cid && cname) {
+      openCheckoutForCustomer(cid, decodeURIComponent(cname))
+      // Clean the URL so a back-nav doesn't re-open the dialog
+      setSearchParams(new URLSearchParams(), { replace: true })
+    }
+    // openCheckoutForCustomer is stable (defined once) — no dep needed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const effType    = getEffectiveType(profile?.type, profile?.subtype)
   const bizConfig = getBusinessConfig(effType)
   const isService = bizConfig.isServiceBased
@@ -87,6 +102,17 @@ export function PosPage() {
     setCustomCustomerName('')
     setNotes('')
     setCustomerExpanded(false)
+    setReceipt(null)
+    setCheckoutOpen(true)
+  }
+
+  /** Open checkout pre-filled with a specific customer (called from customer list) */
+  function openCheckoutForCustomer(customerId: string, customerName: string) {
+    setIdempotencyKey(crypto.randomUUID())
+    setSelectedCustomerId(customerId)
+    setCustomCustomerName(customerName)
+    setNotes('')
+    setCustomerExpanded(true)
     setReceipt(null)
     setCheckoutOpen(true)
   }
@@ -432,6 +458,18 @@ export function PosPage() {
                     {t('pos.clearCart')}
                   </button>
                 )}
+              </div>
+
+              {/* Optional customer pre-select (above cart items) */}
+              <div className="border-b border-border px-4 py-3">
+                <CustomerPicker
+                  customers={customers}
+                  selectedId={selectedCustomerId}
+                  onSelect={(id, name) => { setSelectedCustomerId(id); setCustomCustomerName(name ?? '') }}
+                  onCustomerCreated={c => { setSelectedCustomerId(c.id); setCustomCustomerName(c.name) }}
+                  label={t('pos.customer')}
+                  optional
+                />
               </div>
 
               {/* Cart items */}

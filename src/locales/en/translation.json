@@ -540,7 +540,8 @@
     "titleService": "Record Sale",
     "cartService": "Selected",
     "quantity": "Quantity",
-    "addCustomerOrNote": "Add customer or note"
+    "addCustomerOrNote": "Add customer or note",
+    "newSaleFor": "Sell to {{name}}"
   },
   "sales": {
     "title": "Sales",
@@ -942,7 +943,9 @@
       "added": "Customer added",
       "updated": "Customer updated",
       "deleted": "Customer deleted"
-    }
+    },
+    "importFromPhone": "Import from phone contacts",
+    "importing": "Importing…"
   },
   "customers": {
     "title": "Customers",
@@ -1258,7 +1261,11 @@
     "bulkApply": "Apply to {{count}} products",
     "bulkAlert": "Set Alert",
     "bulkAlertDesc": "Sets the same threshold on {{count}} selected product(s).",
-    "bulkAlertHelper": "Set to 0 to remove the alert."
+    "bulkAlertHelper": "Set to 0 to remove the alert.",
+    "bulkPricePctUp": "% Up",
+    "bulkPricePctDown": "% Down",
+    "bulkPricePctUpAmt": "Increase by (%)",
+    "bulkPricePctDownAmt": "Decrease by (%)"
   },
   "advanced": {
     "title": "Advanced tools"

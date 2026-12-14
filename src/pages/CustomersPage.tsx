@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownLeft, ArrowUpRight, CheckCircle2, Mail,
-  MessageSquare, Pencil, Phone, Plus, Share2, Trash2, Users, Wallet,
+  MessageSquare, Pencil, Phone, Plus, Share2, ShoppingCart, Trash2, Users, Wallet,
 } from 'lucide-react'
 import { useDebounce } from '../lib/useDebounce'
 import { DatePicker } from '../design-system/DatePicker'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
@@ -277,7 +278,8 @@ function CustomerLedger({
 // ══════════════════════════════════════════════════════════════════════════════
 
 export function CustomersPage() {
-  const { t } = useTranslation()
+  const { t }       = useTranslation()
+  const navigate    = useNavigate()
   const { user, profile, activeBusiness } = useAuth()
   const isService = getBusinessConfig(getEffectiveType(profile?.type, profile?.subtype)).isServiceBased
   const { customers, status, errorMessage, reload } = useCustomers()
@@ -579,6 +581,15 @@ export function CustomersPage() {
                       </span>
                     ) : null}
                     <div className="flex items-center gap-0.5" onClick={e => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/app/pos?customer_id=${c.id}&customer_name=${encodeURIComponent(c.name)}`)}
+                        aria-label={t('pos.newSaleFor', { name: c.name })}
+                        title={t('pos.newSaleFor', { name: c.name })}
+                        className="rounded-lg p-1.5 text-secondary hover:bg-primary-soft hover:text-primary transition-colors"
+                      >
+                        <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEdit(c)}

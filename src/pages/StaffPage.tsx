@@ -57,7 +57,7 @@ function formatDate(iso: string) {
 export function StaffPage() {
   const { t }             = useTranslation()
   const navigate          = useNavigate()
-  const { user, profile } = useAuth()
+  const { user, profile, businesses } = useAuth()
   const { isActive, accountPlan, accountStatus, accountIsInTrial } = useSubscription()
   const { canDo }         = useStaff()
   const { notify }        = useNotification()
@@ -182,6 +182,15 @@ export function StaffPage() {
 
   async function handleAdd() {
     if (!user || !profile) return
+    // Staff belong to a real business workspace — never to Personal.
+    // If the active workspace is Personal, find the first non-personal business.
+    const targetBusiness = profile.type === 'personal'
+      ? (businesses.find(b => b.type !== 'personal') ?? null)
+      : profile
+    if (!targetBusiness) {
+      notify({ title: t('notification.error.title'), description: 'No business workspace found. Add a business first.', tone: 'danger' })
+      return
+    }
     let valid = true
 
     if (newName.trim().length < 1) {
@@ -202,7 +211,7 @@ export function StaffPage() {
 
     setSubmitting(true)
     const pin_hash = await hashPin(newPin)
-    const { error } = await createStaffMember(user.id, profile.id, {
+    const { error } = await createStaffMember(user.id, targetBusiness.id, {
       name:        newName.trim(),
       role:        newRole,
       pin_hash,

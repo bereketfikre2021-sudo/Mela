@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Phone } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { hasContactsPicker, pickContact } from '../../lib/contactsApi'
 import type { Customer, CustomerInput } from './types'
 
 interface CustomerFormProps {
@@ -22,6 +24,20 @@ export function CustomerForm({ mode, initial, onSubmit, onCancel, submitting }: 
   const [address, setAddress] = useState(initial?.address ?? '')
   const [notes,   setNotes]   = useState(initial?.notes   ?? '')
   const [errors,  setErrors]  = useState<Record<string, string>>({})
+  const [importing, setImporting] = useState(false)
+
+  const hasContactsAPI = hasContactsPicker()
+
+  async function importFromContacts() {
+    setImporting(true)
+    const c = await pickContact()
+    if (c) {
+      if (c.name?.[0])  setName(c.name[0])
+      if (c.tel?.[0])   setPhone(c.tel[0].replace(/\s+/g, ''))
+      if (c.email?.[0]) setEmail(c.email[0])
+    }
+    setImporting(false)
+  }
 
   function validate(field: string, value: string): string {
     if (field === 'name') return value.trim().length === 0 ? t('validation.required') : ''
@@ -48,6 +64,20 @@ export function CustomerForm({ mode, initial, onSubmit, onCancel, submitting }: 
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      {/* Import from phone contacts — only on mobile browsers that support it */}
+      {hasContactsAPI && (
+        <button
+          type="button"
+          onClick={() => void importFromContacts()}
+          disabled={importing}
+          className="flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary-soft px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+        >
+          <Phone className="h-4 w-4" />
+          {importing
+            ? t('contacts.importing', 'Importing…')
+            : t('contacts.importFromPhone', 'Import from phone contacts')}
+        </button>
+      )}
       <Input
         label={t('contacts.form.name')}
         value={name}

@@ -545,7 +545,8 @@
     "titleService": "ሽያጭ ይመዝግቡ",
     "cartService": "የተመረጡ",
     "quantity": "መጠን",
-    "addCustomerOrNote": "ደንበኛ ወይም ማስታወሻ ጨምር"
+    "addCustomerOrNote": "ደንበኛ ወይም ማስታወሻ ጨምር",
+    "newSaleFor": "ለ{{name}} ሸጥ"
   },
   "sales": {
     "title": "የሽያጭ ታሪክ",
@@ -947,7 +948,9 @@
       "added": "ደንበኛ ታክሉዋል",
       "updated": "ደንበኛ ተስተካክሉዋል",
       "deleted": "ደንበኛ ተሰርዣል"
-    }
+    },
+    "importFromPhone": "የስልክድ አድራሾት የምር",
+    "importing": "እየተዘይተ፣፣"
   },
   "customers": {
     "title": "ደንበኞች",
@@ -1263,7 +1266,11 @@
     "bulkApply": "ለ{{count}} ምርቶች ተግብር",
     "bulkAlert": "ማስጠንቀቂያ ያዘጋጁ",
     "bulkAlertDesc": "ለ{{count}} የተመረጡ ምርቶች ተመሳሳይ ደረጃ ያስቀምጣል።",
-    "bulkAlertHelper": "ማስጠንቀቂያ ለማስወገድ 0 ያስገቡ።"
+    "bulkAlertHelper": "ማስጠንቀቂያ ለማስወገድ 0 ያስገቡ።",
+    "bulkPricePctUp": "% ይደዙ",
+    "bulkPricePctDown": "% ይቀንስ",
+    "bulkPricePctUpAmt": "በ% የሚደብ",
+    "bulkPricePctDownAmt": "በ% የሚቀንስ"
   },
   "advanced": {
     "title": "የላቀ መሳሪያዎች"

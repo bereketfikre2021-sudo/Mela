@@ -152,7 +152,7 @@ export function StockPage() {
 
   // Bulk price adjust state
   const [bulkPriceOpen,       setBulkPriceOpen]       = useState(false)
-  const [bulkPriceMode,       setBulkPriceMode]       = useState<'add' | 'subtract' | 'set'>('add')
+  const [bulkPriceMode,       setBulkPriceMode]       = useState<'add' | 'subtract' | 'set' | 'percent_increase' | 'percent_decrease'>('add')
   const [bulkPriceAmount,     setBulkPriceAmount]     = useState('')
   const [bulkPriceSubmitting, setBulkPriceSubmitting] = useState(false)
 
@@ -382,9 +382,11 @@ export function StockPage() {
       const product = products.find(p => p.id === id)
       if (!product) continue
       let newPrice: number
-      if (bulkPriceMode === 'add')      newPrice = product.selling_price + amount
-      else if (bulkPriceMode === 'subtract') newPrice = Math.max(0, product.selling_price - amount)
-      else                              newPrice = amount
+      if (bulkPriceMode === 'add')               newPrice = product.selling_price + amount
+      else if (bulkPriceMode === 'subtract')     newPrice = Math.max(0, product.selling_price - amount)
+      else if (bulkPriceMode === 'percent_increase') newPrice = Math.round(product.selling_price * (1 + amount / 100))
+      else if (bulkPriceMode === 'percent_decrease') newPrice = Math.max(0, Math.round(product.selling_price * (1 - amount / 100)))
+      else                                       newPrice = amount
       const { error } = await updateProduct(id, { selling_price: newPrice }, user.id)
       if (error) failed++
     }
@@ -906,19 +908,21 @@ export function StockPage() {
         </p>
 
         {/* Mode selector */}
-        <div className="mb-4 flex rounded-xl border border-border overflow-hidden">
+        <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-border overflow-hidden p-1 bg-background">
           {([
-            { key: 'add',      label: t('stock.bulkPriceAdd',      '+ Add amount') },
-            { key: 'subtract', label: t('stock.bulkPriceSubtract', '− Subtract')   },
-            { key: 'set',      label: t('stock.bulkPriceSet',      'Set fixed')    },
+            { key: 'add',              label: t('stock.bulkPriceAdd',           '+ ETB')      },
+            { key: 'subtract',         label: t('stock.bulkPriceSubtract',      '− ETB')      },
+            { key: 'set',              label: t('stock.bulkPriceSet',           'Set')         },
+            { key: 'percent_increase', label: t('stock.bulkPricePctUp',         '% Up')        },
+            { key: 'percent_decrease', label: t('stock.bulkPricePctDown',       '% Down')      },
           ] as const).map(opt => (
             <button
               key={opt.key}
               type="button"
               onClick={() => setBulkPriceMode(opt.key)}
               className={[
-                'flex-1 py-2 text-sm font-medium transition-colors',
-                bulkPriceMode === opt.key ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+                'rounded-lg py-2 text-sm font-medium transition-colors',
+                bulkPriceMode === opt.key ? 'bg-primary text-white shadow-sm' : 'text-secondary hover:bg-surface hover:text-text',
               ].join(' ')}
             >
               {opt.label}
@@ -928,9 +932,11 @@ export function StockPage() {
 
         <Input
           label={
-            bulkPriceMode === 'add'      ? t('stock.bulkPriceAmountAdd',  'Amount to add (ETB)')      :
-            bulkPriceMode === 'subtract' ? t('stock.bulkPriceAmountSub',  'Amount to subtract (ETB)') :
-                                          t('stock.bulkPriceAmountSet',  'New fixed price (ETB)')
+            bulkPriceMode === 'add'              ? t('stock.bulkPriceAmountAdd',  'Amount to add (ETB)')         :
+            bulkPriceMode === 'subtract'         ? t('stock.bulkPriceAmountSub',  'Amount to subtract (ETB)')    :
+            bulkPriceMode === 'percent_increase' ? t('stock.bulkPricePctUpAmt',   'Increase by (%)')             :
+            bulkPriceMode === 'percent_decrease' ? t('stock.bulkPricePctDownAmt', 'Decrease by (%)')             :
+                                                  t('stock.bulkPriceAmountSet',  'New fixed price (ETB)')
           }
           type="number"
           inputMode="decimal"
@@ -948,9 +954,11 @@ export function StockPage() {
             {products.filter(p => selectedIds.has(p.id)).slice(0, 3).map(p => {
               const amt = parseFloat(bulkPriceAmount)
               const newPrice =
-                bulkPriceMode === 'add'      ? p.selling_price + amt :
-                bulkPriceMode === 'subtract' ? Math.max(0, p.selling_price - amt) :
-                                              amt
+                bulkPriceMode === 'add'               ? p.selling_price + amt :
+                bulkPriceMode === 'subtract'          ? Math.max(0, p.selling_price - amt) :
+                bulkPriceMode === 'percent_increase'  ? Math.round(p.selling_price * (1 + amt / 100)) :
+                bulkPriceMode === 'percent_decrease'  ? Math.max(0, Math.round(p.selling_price * (1 - amt / 100))) :
+                                                        amt
               return (
                 <div key={p.id} className="flex items-center justify-between gap-2">
                   <span className="truncate text-text">{p.name}</span>

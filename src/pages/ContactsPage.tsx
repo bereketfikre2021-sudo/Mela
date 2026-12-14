@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Pencil, Phone, Plus, Trash2, Truck, Users } from 'lucide-react'
+import { Pencil, Phone, Plus, ShoppingCart, Trash2, Truck, Users } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
@@ -140,6 +140,12 @@ function CustomersTab() {
 
               {/* Actions */}
               <div className="flex shrink-0 items-center gap-1">
+                <button type="button"
+                  onClick={() => navigate(`/app/pos?customer_id=${c.id}&customer_name=${encodeURIComponent(c.name)}`)}
+                  title={t('pos.newSaleFor', 'Sell to {{name}}', { name: c.name })}
+                  className="rounded-lg p-1.5 text-secondary hover:bg-primary-soft hover:text-primary transition-colors">
+                  <ShoppingCart className="h-4 w-4" />
+                </button>
                 <button type="button" onClick={() => { setSelected(c); setMode('edit') }}
                   className="rounded-lg p-1.5 text-secondary hover:bg-background hover:text-primary transition-colors">
                   <Pencil className="h-4 w-4" />
