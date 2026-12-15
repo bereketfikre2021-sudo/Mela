@@ -521,7 +521,7 @@ export function StockPage() {
     <>
       <div className="py-6 md:py-10 space-y-4">
 
-        {/* Header */}
+        {/* Header — primary CTA only */}
         <div className="page-header">
           <div className="page-header-title">
             <h1 className="heading text-2xl md:text-3xl">{t(`businessTypes.stockPageTitle.${bizType}`)}</h1>
@@ -532,40 +532,6 @@ export function StockPage() {
             </p>
           </div>
           <div className="page-header-actions">
-            {!bizConfig.isServiceBased && (
-              <Button size="sm" variant="secondary"
-                leadingIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => setImportOpen(true)}>
-                {t('products.import.button')}
-              </Button>
-            )}
-            {/* Reseed button — service businesses with a known subtype preset */}
-            {bizConfig.isServiceBased && profile?.subtype && getSubtypeConfig(profile.subtype as Parameters<typeof getSubtypeConfig>[0]) && (
-              <Button size="sm" variant="secondary"
-                loading={reseedSubmitting}
-                onClick={() => void handleReseedPresets()}>
-                {t('stock.loadPresets')}
-              </Button>
-            )}
-            {/* Bulk Restock — physical product businesses only */}
-            {!bizConfig.isServiceBased && products.filter(p => !isServiceItem(p)).length > 0 && (
-              <Button size="sm" variant="secondary"
-                leadingIcon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => {
-                  setBulkRestockChecked(new Set())
-                  setBulkRestockOverrides({})
-                  setBulkRestockQty('10')
-                  setBulkRestockOpen(true)
-                }}>
-                {t('stock.bulkRestock', 'Bulk Restock')}
-              </Button>
-            )}
-            {products.length > 0 && (
-              <Button size="sm" variant="secondary"
-                onClick={() => { setBulkMode(v => !v); setSelectedIds(new Set()) }}>
-                {bulkMode ? t('common.cancel') : t('stock.select')}
-              </Button>
-            )}
             <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
               onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
               {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
@@ -611,9 +577,54 @@ export function StockPage() {
             aria-label={t('stock.search')} />
         )}
 
-        {/* Quick links to related tools — product businesses only */}
+        {/* Toolbar — secondary actions + selection toggle */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Import / presets */}
+          {!bizConfig.isServiceBased && (
+            <Button size="sm" variant="secondary"
+              leadingIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => setImportOpen(true)}>
+              {t('products.import.button')}
+            </Button>
+          )}
+          {bizConfig.isServiceBased && profile?.subtype && getSubtypeConfig(profile.subtype as Parameters<typeof getSubtypeConfig>[0]) && (
+            <Button size="sm" variant="secondary"
+              loading={reseedSubmitting}
+              onClick={() => void handleReseedPresets()}>
+              {t('stock.loadPresets')}
+            </Button>
+          )}
+          {/* Bulk Restock */}
+          {!bizConfig.isServiceBased && products.filter(p => !isServiceItem(p)).length > 0 && (
+            <Button size="sm" variant="secondary"
+              leadingIcon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => {
+                setBulkRestockChecked(new Set())
+                setBulkRestockOverrides({})
+                setBulkRestockQty('10')
+                setBulkRestockOpen(true)
+              }}>
+              {t('stock.bulkRestock', 'Bulk Restock')}
+            </Button>
+          )}
+          {/* Select toggle — separated by a divider when other buttons are present */}
+          {products.length > 0 && (
+            <>
+              {(!bizConfig.isServiceBased) && (
+                <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
+              )}
+              <Button size="sm" variant="secondary"
+                onClick={() => { setBulkMode(v => !v); setSelectedIds(new Set()) }}>
+                {bulkMode ? t('common.cancel') : t('stock.select')}
+              </Button>
+            </>
+          )}
+        </div>
+
+        {/* Related pages — clearly separated navigation links */}
         {!bizConfig.isServiceBased && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <span className="mr-1 text-xs font-medium text-muted uppercase tracking-wide">{t('stock.related', 'Related')}:</span>
             <button type="button" onClick={() => navigate('/app/purchases')}
               className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-background hover:border-primary/50 hover:text-primary">
               <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />

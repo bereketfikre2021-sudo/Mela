@@ -642,7 +642,8 @@
     "date": "ቀን",
     "back": "ተመለስ",
     "optional": "አማራጭ",
-    "refresh": "አድስ"
+    "refresh": "አድስ",
+    "export": "ላክ"
   },
   "status": {
     "paid": "ተከፍሏል",
@@ -774,16 +775,33 @@
     "receipt": "ደረሰኝ ይመልከቱ",
     "recurring": {
       "due": "{{count}} ተደጋጋሚ ወጪ ደርሷል",
-      "record": "ይመዝግቡ"
+      "record": "ይመዝግቡ",
+      "label": {
+        "none": "አንድ ጊዜ",
+        "daily": "ዕለታዊ",
+        "weekly": "ሳምንታዊ",
+        "monthly": "ወርሃዊ",
+        "yearly": "ዓመታዊ"
+      }
     },
     "budget": {
-      "title": "በጀቶች"
+      "title": "በጀቶች",
+      "dialogTitle": "ወርሃዊ በጀቶች",
+      "dialogClose": "ተጠናቀቀ",
+      "dialogDesc": "ለእያንዳንዱ ምድብ የወር የወጪ ገደብ ያስቀምጡ። ወደ ገደቡ ሲቃረቡ ማስጠንቀቂያ ይታያል።",
+      "categoryLabel": "ምድብ",
+      "amountLabel": "በጀት (ETB)",
+      "amountPlaceholder": "ለምሳሌ 5000",
+      "save": "አስቀምጥ"
     }
   },
   "reports": {
     "title": "ሪፖርቶች",
     "subtitle": "ሽያጭ፣ ወጪ እና ትርፍዎን ይተንትኑ።",
     "period": {
+      "today": "ዛሬ",
+      "week": "7 ቀናት",
+      "month": "ወር",
       "custom": "ልዩ ቀን"
     },
     "apply": "ፈጽም",
@@ -803,7 +821,17 @@
       "incomeBySource": "ገቢ በምንጭ",
       "dailyIncome": "ዕለታዊ ገቢ",
       "monthlyIncome": "ወርሃዊ ገቢ",
-      "staffPerformance": "የሠራተኞች አፈጻጸም"
+      "staffPerformance": "የሠራተኞች አፈጻጸም",
+      "profitBreakdown": "የትርፍ ትንታኔ",
+      "byPaymentMethod": "በክፍያ ዓይነት",
+      "dayByDay": "ቀን በቀን",
+      "monthly": "ወርሃዊ",
+      "byCategory": "በምድብ",
+      "incomeSources": "የገቢ ምንጮች",
+      "incomeVsExpenses": "ገቢ እና ወጪ",
+      "activeGoals": "ቀጣይ ግቦች",
+      "completedGoals": "የተጠናቀቁ ግቦች",
+      "pendingTasks": "የሚጠበቁ ተግባሮች"
     },
     "sales": {
       "paidTransactions": "የተከፈሉ ግብይቶች",
@@ -836,7 +864,12 @@
       "topProducts": "ምርጥ ምርቶች",
       "topServices": "ምርጥ አገልግሎቶች",
       "expenses": "ወጪዎች",
-      "income": "ገቢ"
+      "income": "ገቢ",
+      "overview": "አጠቃላይ",
+      "cashflow": "የገንዘብ ፍሰት",
+      "goals": "ግቦች",
+      "breakdown": "ምርጥ ዕቃዎች",
+      "staff": "ሠራተኞች"
     },
     "metric": {
       "serviceRevenue": "የአገልግሎት ገቢ",
@@ -850,10 +883,55 @@
       "noData": "እስካሁን ምንም የሠራተኛ እንቅስቃሴ የለም",
       "noDataDesc": "ሠራተኞች ፒን በመጠቀም ግብይት ሲፈጽሙ ሽያጭ እና ወጪዎች ለእነሱ ይዛወራሉ።",
       "owner": "ባለቤት",
+      "member": "ሠራተኛ",
       "salesCount": "{{count}} ሽያጭ",
       "expensesCount": "{{count}} ወጪዎች",
-      "currentMonth": "የአሁኑ ወር ይታያል።"
-    }
+      "currentMonth": "የአሁኑ ወር ይታያል።",
+      "expensesRecorded": "ወጪዎች ተመዝግበዋል"
+    },
+    "personal": {
+      "title": "የግል ፋይናንስ",
+      "subtitle": "ገቢዎ፣ ወጪዎች፣ ግቦች እና ተግባሮች",
+      "addIncome": "ገቢ ጨምር",
+      "addExpense": "ወጪ ጨምር",
+      "noData": "ለዚህ ወቅት መረጃ የለም",
+      "noDataDesc": "አጠቃላይ ዕይታ ለማየት ገቢ ወይም ወጪ ይመዝግቡ።",
+      "surplus": "ትርፍ",
+      "deficit": "ጉድለት",
+      "moneySaved": "የተቆጠበ ብር",
+      "overspent": "ከሚፈቀደው በላይ ወጪ",
+      "spendingOverIncome": "ወጪ ገቢን አልፏል",
+      "greatJob": "በጣም ጥሩ",
+      "roomToSave": "ቁጠባ ሊጨምር ይችላል",
+      "savingsRate": "የቁጠባ ደረጃ",
+      "noCashFlow": "ለዚህ ወቅት የገንዘብ ፍሰት መረጃ የለም።",
+      "noExpenses": "ለዚህ ወቅት ወጪ አልተመዘገበም።",
+      "noGoals": "ምንም ግብ የለም",
+      "noGoalsDesc": "ሂደትዎን ለመከታተል ግብ ያስቀምጡ።",
+      "setGoal": "ግብ አስቀምጥ"
+    },
+    "tasks": {
+      "pending": "ይጠበቃል",
+      "highPriority": "ከፍተኛ ቅድሚያ",
+      "completed": "የተጠናቀቁ",
+      "viewAll": "ሁሉንም ይመልከቱ",
+      "priority": {
+        "high": "ከፍተኛ",
+        "medium": "መካከለኛ",
+        "low": "ዝቅተኛ"
+      }
+    },
+    "goals": {
+      "active": "ቀጣይ",
+      "nearDone": "ቅርብ ነው",
+      "done": "ተጠናቅቋል",
+      "daysLeft": "{{count}} ቀን ቀረ",
+      "overdue": "ጊዜው አልፏል",
+      "viewAll": "ሁሉንም ይመልከቱ"
+    },
+    "transactions": "ግብይቶች",
+    "pending": "ይጠበቃል",
+    "entries": "ሒሳቦች"
   },
   "profileMenu": {
     "openMenu": "የመለያ ምናሌ",
@@ -868,7 +946,14 @@
     "advanced": "የላቀ",
     "staff": "ሠራተኞች",
     "myBusinesses": "ንግዶቼ",
-    "addBusiness": "ሌላ ንግድ ጨምር"
+    "addBusiness": "ሌላ ንግድ ጨምር",
+    "workspaces": "የሥራ ቦታዎች",
+    "personal": "ግላዊ",
+    "businesses": "ንግዶች",
+    "personalFinance": "የግል ፋይናንስ",
+    "businessSlots": "{{used}} ከ {{max}} ንግዶች",
+    "upgradeForMore": "ተጨማሪ ንግዶች ለማከል ያሻሽሉ",
+    "editOpening": "ምን ያህል ለ"
   },
   "footer": {
     "tagline": "ለኢትዮጵያ ንግዶች የተሠራ ቀላል የቢዝነስ አስተዳደር ሥርዓት።",
@@ -1270,7 +1355,9 @@
     "bulkPricePctUp": "% ይደዙ",
     "bulkPricePctDown": "% ይቀንስ",
     "bulkPricePctUpAmt": "በ% የሚደብ",
-    "bulkPricePctDownAmt": "በ% የሚቀንስ"
+    "bulkPricePctDownAmt": "በ% የሚቀንስ",
+    "bulkRestock": "ቀቤ",
+    "related": "ተዛማጅ"
   },
   "advanced": {
     "title": "የላቀ መሳሪያዎች"
@@ -1655,7 +1742,7 @@
       "unlimitedPurchases": "ያልተወሰኑ ግዢዎች",
       "advancedReports": "የላቀ ሪፖርቶች",
       "fullHistory": "ሙሉ የዕቃ ታሪክ (30 ቀን ገደብ የለም)",
-      "customDateReports": "ሪፖርቶች ላይ ብጁ የቀን ክልል",
+      "customDateReports": "ሪፖርቶች ላይ ልዩ የቀን ክልል",
       "paymentBreakdown": "የክፍያ ዓይነት ሪፖርት",
       "staffAccounts": "ሠራተኛ መለያዎች ከሚና-ተኮር ፈቃድ ጋር",
       "activityLog": "የሥራ ታሪክ — ማን ምን እንዳደረገ ይወቁ",
@@ -1665,7 +1752,7 @@
         "unlimitedExpenses": "ያልተወሰነ ወጪ ክትትል",
         "unlimitedGoals": "ያልተወሰኑ ግቦች",
         "unlimitedTasks": "ያልተወሰኑ ተግባሮች",
-        "customDateReports": "ብጁ ቀን ሪፖርቶች",
+        "customDateReports": "ልዩ ቀን ሪፖርቶች",
         "fullHistory": "ሙሉ የግብይት ታሪክ",
         "advancedReports": "ገቢ vs ወጪ ትንታኔ",
         "goalTracking": "የግብ ሂደት ትንታኔ",
@@ -1896,7 +1983,20 @@
     "transactions": "ግብይቶች",
     "sales": "ሽያጮች",
     "noSales": "ዛሬ ምንም ሽያጭ አልተመዘገበም።",
-    "expenses": "ወጪዎች"
+    "expenses": "ወጪዎች",
+    "cashDrawer": "የጥሬ ገንዘብ ትሩፋት",
+    "openingCash": "የጠዋት ብር",
+    "editOpening": "የጠዋት ብር አርትዕ",
+    "setOpening": "የጠዋት ብር ያስቀምጡ",
+    "setOpeningDesc": "ዛሬ ጠዋት ምን ያህል ብር ነበር?",
+    "cashSalesToday": "ዛሬ የጥሬ ሽያጭ",
+    "cashExpensesToday": "ዛሬ የጥሬ ወጪ",
+    "expectedInDrawer": "ሊኖር የሚጠበቀው ብር",
+    "countCash": "ያለውን ብር ቁጠሩ",
+    "exactMatch": "ትክክል ✓",
+    "cashOver": "ብር ብልጫ",
+    "cashShort": "ብር ጉድለት",
+    "saveBtn": "አስቀምጥ"
   },
   "personal": {
     "overview": {
@@ -2038,6 +2138,7 @@
       "rental": "ኪራይ",
       "investment": "ኢንቨስትመንት",
       "gift": "ስጦታ",
+      "business_transfer": "የንግድ ዝውውር",
       "other": "ሌላ"
     },
     "empty": {

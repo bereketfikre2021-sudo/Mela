@@ -8,10 +8,13 @@ export interface TopBarProps {
   className?: string
 }
 
-/** Sticky app top bar — overflow-safe on all screen sizes. */
 export function TopBar({ brand, trailing, nav, className }: TopBarProps) {
   return (
-    <header className={cn('sticky top-0 z-20 border-b border-border bg-surface', className)}>
+    <header className={cn(
+      'sticky top-0 z-20 border-b border-border bg-surface',
+      'pt-[env(safe-area-inset-top)]',
+      className
+    )}>
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-3 sm:px-4">
         {/* Brand — never shrinks */}
         <div className="flex shrink-0 items-center">{brand}</div>

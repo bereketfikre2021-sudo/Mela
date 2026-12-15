@@ -236,7 +236,7 @@ export function IncomePage() {
                     <meta.icon className="h-4.5 w-4.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-text">{meta.label}</p>
+                    <p className="truncate text-sm font-medium text-text">{t(`income.sources.${entry.source}`)}</p>
                     <p className="truncate text-xs text-secondary">
                       {entry.note ? entry.note : fmtDateTime(entry.received_at)}
                     </p>

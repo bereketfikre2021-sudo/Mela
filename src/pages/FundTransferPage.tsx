@@ -94,8 +94,8 @@ export function FundTransferPage() {
     const next: Record<string, string> = {}
     if (!businessId) next.businessId = t('transfers.selectBusiness')
     const amt = parseFloat(amount)
-    if (!amount || isNaN(amt) || amt <= 0) next.amount = t('transfers.invalidAmount', 'Enter a valid amount greater than 0.')
-    if (!transferDate) next.transferDate = t('transfers.invalidDate', 'Select a transfer date.')
+    if (!amount || isNaN(amt) || amt <= 0) next.amount = t('transfers.invalidAmount')
+    if (!transferDate) next.transferDate = t('transfers.invalidDate')
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -115,7 +115,7 @@ export function FundTransferPage() {
     setSubmitting(false)
 
     if (error) {
-      notify({ tone: 'danger', title: t('transfers.failed', 'Transfer failed'), description: error.message })
+      notify({ tone: 'danger', title: t('transfers.failed'), description: error.message })
       return
     }
 
@@ -137,7 +137,7 @@ export function FundTransferPage() {
     setConfirmReversal(null)
 
     if (error) {
-      notify({ tone: 'danger', title: 'Reversal failed', description: error.message })
+      notify({ tone: 'danger', title: t('transfers.loadError'), description: error.message })
       return
     }
 
@@ -177,7 +177,7 @@ export function FundTransferPage() {
 
           {!hasBusinesses ? (
             <p className="text-sm text-secondary">
-              {t('transfers.needBusiness', 'You need at least one business workspace to transfer funds. Add a business first.')}
+              {t('transfers.needBusiness')}
             </p>
           ) : (
             <div className="space-y-4">
@@ -263,7 +263,7 @@ export function FundTransferPage() {
           <EmptyState
             icon={ArrowRightLeft}
             title={t('transfers.historyEmpty')}
-            description={t('transfers.historyEmptyDesc', 'Transfers from your business workspaces to your personal wallet will appear here.')}
+            description={t('transfers.historyEmptyDesc')}
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-border">

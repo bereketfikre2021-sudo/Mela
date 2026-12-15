@@ -637,7 +637,8 @@
     "date": "Date",
     "back": "Back",
     "optional": "optional",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "export": "Export"
   },
   "status": {
     "paid": "Paid",
@@ -672,7 +673,13 @@
     "advanced": "Advanced",
     "staff": "Staff",
     "myBusinesses": "My Businesses",
-    "addBusiness": "Add another business"
+    "addBusiness": "Add another business",
+    "workspaces": "Workspaces",
+    "personal": "Personal",
+    "businesses": "Businesses",
+    "personalFinance": "Personal Finance",
+    "businessSlots": "{{used}} / {{max}} businesses",
+    "upgradeForMore": "Upgrade to add more businesses"
   },
   "overview": {
     "period": {
@@ -784,16 +791,33 @@
     "receipt": "View receipt",
     "recurring": {
       "due": "{{count}} recurring expense(s) due",
-      "record": "Record"
+      "record": "Record",
+      "label": {
+        "none": "One-time",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "yearly": "Yearly"
+      }
     },
     "budget": {
-      "title": "Budgets"
+      "title": "Budgets",
+      "dialogTitle": "Monthly budgets",
+      "dialogClose": "Done",
+      "dialogDesc": "Set a spending limit per category for this month. You'll see a progress bar when you're close to the limit.",
+      "categoryLabel": "Category",
+      "amountLabel": "Budget (ETB)",
+      "amountPlaceholder": "e.g. 5000",
+      "save": "Save"
     }
   },
   "reports": {
     "title": "Reports",
     "subtitle": "Analyse your sales, expenses and profit.",
     "period": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "Month",
       "custom": "Custom"
     },
     "apply": "Apply",
@@ -813,7 +837,17 @@
       "incomeBySource": "Income by source",
       "dailyIncome": "Daily income",
       "monthlyIncome": "Monthly income",
-      "staffPerformance": "Staff Performance"
+      "staffPerformance": "Staff Performance",
+      "profitBreakdown": "Profit breakdown",
+      "byPaymentMethod": "By payment method",
+      "dayByDay": "Day by day",
+      "monthly": "Monthly",
+      "byCategory": "By category",
+      "incomeSources": "Income sources",
+      "incomeVsExpenses": "Income vs Expenses",
+      "activeGoals": "Active goals",
+      "completedGoals": "Completed goals",
+      "pendingTasks": "Pending tasks"
     },
     "sales": {
       "paidTransactions": "Paid transactions",
@@ -846,7 +880,12 @@
       "topProducts": "Top Products",
       "topServices": "Top Services",
       "expenses": "Expenses",
-      "income": "Income"
+      "income": "Income",
+      "overview": "Overview",
+      "cashflow": "Cash Flow",
+      "goals": "Goals",
+      "breakdown": "Top items",
+      "staff": "Staff"
     },
     "metric": {
       "serviceRevenue": "Service revenue",
@@ -860,10 +899,55 @@
       "noData": "No staff activity yet",
       "noDataDesc": "Sales and expenses will be attributed to staff members after they complete a transaction using their PIN.",
       "owner": "Owner",
+      "member": "Staff member",
       "salesCount": "{{count}} sale(s)",
       "expensesCount": "{{count}} expense(s)",
-      "currentMonth": "Showing current month."
-    }
+      "currentMonth": "Showing current month.",
+      "expensesRecorded": "Expenses recorded"
+    },
+    "personal": {
+      "title": "Personal Finance",
+      "subtitle": "Your income, expenses, goals and tasks",
+      "addIncome": "Add income",
+      "addExpense": "Add expense",
+      "noData": "No data for this period",
+      "noDataDesc": "Record income or expenses to see your overview.",
+      "surplus": "Surplus",
+      "deficit": "Deficit",
+      "moneySaved": "Money saved",
+      "overspent": "Overspent",
+      "spendingOverIncome": "Spending over income",
+      "greatJob": "Great job",
+      "roomToSave": "Room to save more",
+      "savingsRate": "Savings Rate",
+      "noCashFlow": "No cash flow data for this period.",
+      "noExpenses": "No expenses recorded for this period.",
+      "noGoals": "No goals yet",
+      "noGoalsDesc": "Set a goal to start tracking your progress.",
+      "setGoal": "Set a goal"
+    },
+    "tasks": {
+      "pending": "Pending",
+      "highPriority": "High priority",
+      "completed": "Completed",
+      "viewAll": "View all",
+      "priority": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
+    },
+    "goals": {
+      "active": "Active",
+      "nearDone": "Near done",
+      "done": "Done",
+      "daysLeft": "{{count}}d left",
+      "overdue": "Overdue",
+      "viewAll": "View all"
+    },
+    "transactions": "transactions",
+    "pending": "pending",
+    "entries": "entries"
   },
   "footer": {
     "tagline": "Ethiopian-first small business management. Sales, inventory and insights in one place.",
@@ -1265,7 +1349,9 @@
     "bulkPricePctUp": "% Up",
     "bulkPricePctDown": "% Down",
     "bulkPricePctUpAmt": "Increase by (%)",
-    "bulkPricePctDownAmt": "Decrease by (%)"
+    "bulkPricePctDownAmt": "Decrease by (%)",
+    "bulkRestock": "Bulk Restock",
+    "related": "Related"
   },
   "advanced": {
     "title": "Advanced tools"
@@ -1890,7 +1976,20 @@
     "transactions": "transactions",
     "sales": "Sales",
     "noSales": "No sales recorded today.",
-    "expenses": "Expenses"
+    "expenses": "Expenses",
+    "cashDrawer": "Cash Drawer",
+    "openingCash": "Opening cash",
+    "editOpening": "Edit opening",
+    "setOpening": "Set opening cash",
+    "setOpeningDesc": "How much cash was in the drawer at the start of the day?",
+    "cashSalesToday": "Cash sales today",
+    "cashExpensesToday": "Cash expenses today",
+    "expectedInDrawer": "Expected in drawer",
+    "countCash": "Count actual cash",
+    "exactMatch": "Exact match ✓",
+    "cashOver": "Cash over",
+    "cashShort": "Cash short",
+    "saveBtn": "Save"
   },
   "personal": {
     "overview": {
@@ -2032,6 +2131,7 @@
       "rental": "Rental",
       "investment": "Investment",
       "gift": "Gift",
+      "business_transfer": "Business Transfer",
       "other": "Other"
     },
     "empty": {

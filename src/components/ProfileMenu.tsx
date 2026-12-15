@@ -187,13 +187,13 @@ export function ProfileMenu() {
             {/* ── WORKSPACES ─────────────────────────────────────────────── */}
             <div className="border-b border-border py-2">
               <p className="px-4 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
-                Workspaces
+                {t('profileMenu.workspaces')}
               </p>
 
               {/* Personal subsection */}
               <div className="px-3 pb-1">
                 <p className="px-1 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted/70">
-                  Personal
+                  {t('profileMenu.personal')}
                 </p>
                 {personalWorkspace ? (
                   <button
@@ -221,7 +221,7 @@ export function ProfileMenu() {
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{personalWorkspace.name}</span>
-                      <span className="block truncate text-xs text-muted">Personal Finance</span>
+                      <span className="block truncate text-xs text-muted">{t('profileMenu.personalFinance')}</span>
                     </span>
                     {switching === personalWorkspace.id ? (
                       <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -236,7 +236,7 @@ export function ProfileMenu() {
               {(nonPersonalBusinesses.length > 0 || canAddBusiness) && (
                 <div className="px-3 pt-1">
                   <p className="px-1 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted/70">
-                    Businesses
+                    {t('profileMenu.businesses')}
                   </p>
                   {nonPersonalBusinesses.map(biz => {
                     const isCurrent = biz.id === activeBusiness?.id
@@ -273,7 +273,7 @@ export function ProfileMenu() {
 
                   {/* Slot count */}
                   <p className="px-2 pt-1 text-xs text-muted">
-                    {activeBusinessCount} / {maxBusinesses} businesses
+                    {t('profileMenu.businessSlots', { used: activeBusinessCount, max: maxBusinesses })}
                   </p>
 
                   {/* Add business */}
@@ -291,7 +291,7 @@ export function ProfileMenu() {
                     </button>
                   ) : (
                     <p className="px-2 pb-1 text-xs text-muted">
-                      Upgrade to add more businesses
+                      {t('profileMenu.upgradeForMore')}
                     </p>
                   )}
                 </div>

@@ -174,12 +174,8 @@ function Section({ title, children, action }: { title?: string; children: React.
   )
 }
 
-/** Period pill selector. */
-const PERIODS: { id: Exclude<Period, 'custom'>; label: string }[] = [
-  { id: 'today', label: 'Today'    },
-  { id: 'week',  label: '7 days'   },
-  { id: 'month', label: 'Month'    },
-]
+type PeriodId = Exclude<Period, 'custom'>
+const PERIOD_IDS: PeriodId[] = ['today', 'week', 'month']
 
 function PeriodSelector({
   period,
@@ -188,9 +184,10 @@ function PeriodSelector({
   period: Period
   onChange: (p: Period) => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
-      {PERIODS.map(({ id, label }) => (
+      {PERIOD_IDS.map(id => (
         <button
           key={id}
           type="button"
@@ -202,7 +199,7 @@ function PeriodSelector({
               : 'bg-surface border border-border text-secondary hover:text-text hover:border-primary/30',
           ].join(' ')}
         >
-          {label}
+          {t(`reports.period.${id}`)}
         </button>
       ))}
       <button
@@ -215,7 +212,7 @@ function PeriodSelector({
             : 'bg-surface border border-border text-secondary hover:text-text hover:border-primary/30',
         ].join(' ')}
       >
-        Custom
+        {t('reports.period.custom')}
       </button>
     </div>
   )
@@ -307,10 +304,10 @@ function PersonalReports({
   })
 
   const personalTabs: { id: PersonalTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview',  label: 'Overview',  icon: <BarChart2 className="h-3.5 w-3.5" /> },
-    { id: 'cashflow',  label: 'Cash Flow', icon: <Wallet className="h-3.5 w-3.5" />   },
-    { id: 'goals',     label: 'Goals',     icon: <Target className="h-3.5 w-3.5" />   },
-    { id: 'expenses',  label: 'Expenses',  icon: <Receipt className="h-3.5 w-3.5" />  },
+    { id: 'overview',  label: t('reports.tab.overview'),  icon: <BarChart2 className="h-3.5 w-3.5" /> },
+    { id: 'cashflow',  label: t('reports.tab.cashflow'),  icon: <Wallet className="h-3.5 w-3.5" />   },
+    { id: 'goals',     label: t('reports.tab.goals'),     icon: <Target className="h-3.5 w-3.5" />   },
+    { id: 'expenses',  label: t('reports.tab.expenses'),  icon: <Receipt className="h-3.5 w-3.5" />  },
   ]
 
   return (
@@ -324,45 +321,44 @@ function PersonalReports({
           <div className="grid grid-cols-2 gap-3">
             <KpiTile
               variant="primary"
-              label="Total Income"
+              label={t('overview.metric.revenue')}
               value={fmtETBCompact(totalIncome)}
               icon={<TrendingUp className="h-4 w-4 text-white/80" />}
             />
             <KpiTile
               variant="danger"
-              label="Total Expenses"
+              label={t('overview.metric.expenses')}
               value={fmtETBCompact(totalExpenses)}
               icon={<TrendingDown className="h-4 w-4 text-danger/80" />}
             />
             <KpiTile
               variant={balance >= 0 ? 'success' : 'danger'}
-              label={balance >= 0 ? 'Surplus' : 'Deficit'}
+              label={balance >= 0 ? t('reports.personal.surplus') : t('reports.personal.deficit')}
               value={fmtETBCompact(Math.abs(balance))}
-              sub={balance >= 0 ? 'Money saved' : 'Overspent'}
+              sub={balance >= 0 ? t('reports.personal.moneySaved') : t('reports.personal.overspent')}
             />
             <KpiTile
               variant={savingsRate !== null && savingsRate >= 20 ? 'success' : savingsRate !== null && savingsRate < 0 ? 'danger' : 'warning'}
-              label="Savings Rate"
+              label={t('reports.personal.savingsRate')}
               value={savingsRate !== null ? `${savingsRate}%` : '—'}
-              sub={savingsRate !== null && savingsRate >= 20 ? 'Great job' : savingsRate !== null && savingsRate >= 0 ? 'Room to save more' : 'Spending over income'}
+              sub={savingsRate !== null && savingsRate >= 20 ? t('reports.personal.greatJob') : savingsRate !== null && savingsRate >= 0 ? t('reports.personal.roomToSave') : t('reports.personal.spendingOverIncome')}
             />
           </div>
 
           {/* Income vs expenses visual balance */}
           {(totalIncome > 0 || totalExpenses > 0) && (
-            <Section title="Income vs Expenses">
+            <Section title={t('reports.section.incomeVsExpenses')}>
               <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
-                {/* Stacked bar */}
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs text-secondary mb-1">
-                    <span>Income</span>
+                    <span>{t('reports.tab.income')}</span>
                     <span className="tabular-nums font-semibold text-text">{fmtETBCompact(totalIncome)}</span>
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-primary-soft">
                     <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: '100%' }} />
                   </div>
                   <div className="flex justify-between text-xs text-secondary mt-3 mb-1">
-                    <span>Expenses</span>
+                    <span>{t('reports.tab.expenses')}</span>
                     <span className="tabular-nums font-semibold text-text">{fmtETBCompact(totalExpenses)}</span>
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-danger-soft">
@@ -378,7 +374,7 @@ function PersonalReports({
 
           {/* Top income sources */}
           {r.incomeBySource.length > 0 && (
-            <Section title="Income Sources">
+            <Section title={t('reports.section.incomeSources')}>
               <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {r.incomeBySource.slice(0, 5).map(src => (
                   <div key={src.source} className="px-4 py-3 space-y-2">
@@ -398,19 +394,14 @@ function PersonalReports({
 
           {/* Task snapshot */}
           <Section
-            title="Tasks"
-            action={
-              <button type="button" onClick={() => navigate('/app/tasks')}
-                className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                View all <ArrowRight className="h-3 w-3" />
-              </button>
-            }
+            title={t('reports.tab.goals')}
+            action={<button type="button" onClick={() => navigate('/app/tasks')} className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">{t('reports.tasks.viewAll')} <ArrowRight className="h-3 w-3" /></button>}
           >
             <div className="grid grid-cols-3 gap-2">
               {[
-                { label: 'Pending',     value: String(pendingTasks.length),  variant: pendingTasks.length > 0 ? 'warning' as const : 'default' as const },
-                { label: 'High priority', value: String(highPriority.length), variant: highPriority.length > 0 ? 'danger' as const : 'default' as const },
-                { label: 'Completed',   value: String(doneTasks.length),     variant: 'success' as const },
+                { label: t('reports.tasks.pending'),     value: String(pendingTasks.length),  variant: pendingTasks.length > 0 ? 'warning' as const : 'default' as const },
+                { label: t('reports.tasks.highPriority'), value: String(highPriority.length), variant: highPriority.length > 0 ? 'danger' as const : 'default' as const },
+                { label: t('reports.tasks.completed'),   value: String(doneTasks.length),     variant: 'success' as const },
               ].map(item => (
                 <div key={item.label} className={[
                   'rounded-2xl p-3 text-center',
@@ -434,14 +425,14 @@ function PersonalReports({
 
           {totalIncome === 0 && totalExpenses === 0 && (
             <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
-              <p className="text-sm font-semibold text-text">No data for this period</p>
-              <p className="mt-1 text-sm text-secondary">Record income or expenses to see your overview.</p>
+              <p className="text-sm font-semibold text-text">{t('reports.personal.noData')}</p>
+              <p className="mt-1 text-sm text-secondary">{t('reports.personal.noDataDesc')}</p>
               <div className="mt-4 flex justify-center gap-2">
                 <Button size="sm" onClick={() => navigate('/app/income')} leadingIcon={<TrendingUp className="h-3.5 w-3.5" />}>
-                  Add income
+                  {t('reports.personal.addIncome')}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => navigate('/app/expenses')} leadingIcon={<TrendingDown className="h-3.5 w-3.5" />}>
-                  Add expense
+                  {t('reports.personal.addExpense')}
                 </Button>
               </div>
             </div>
@@ -456,7 +447,7 @@ function PersonalReports({
             <>
               {/* Daily breakdown */}
               {(r.dailyIncome.length > 0 || r.dailySales.length > 0) && (
-                <Section title="Day by day">
+                <Section title={t('reports.section.dayByDay')}>
                   <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {/* Merge daily income + daily expenses by date */}
                     {(() => {
@@ -476,7 +467,7 @@ function PersonalReports({
                       const sorted = [...days.entries()].sort((a, b) => b[0].localeCompare(a[0]))
                       if (sorted.length === 0) return (
                         <div className="px-4 py-8 text-center">
-                          <p className="text-sm text-secondary">No cash flow data</p>
+                          <p className="text-sm text-secondary">{t('reports.personal.noCashFlow')}</p>
                         </div>
                       )
                       return sorted.slice(0, 14).map(([date, { income, expenses }]) => {
@@ -501,9 +492,8 @@ function PersonalReports({
                 </Section>
               )}
 
-              {/* Monthly summary */}
               {r.monthlyIncome.length > 0 && (
-                <Section title="Monthly">
+                <Section title={t('reports.section.monthly')}>
                   <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.monthlyIncome.map(mo => {
                       const monthExpenses = r.monthlyExpenses.find(e => e.month === mo.month)?.totalAmount ?? 0
@@ -519,7 +509,7 @@ function PersonalReports({
                           <div className="flex gap-3 text-xs text-secondary">
                             <span>In: <span className="font-semibold text-text">{fmtETBCompact(mo.totalAmount)}</span></span>
                             <span>Out: <span className="font-semibold text-text">{fmtETBCompact(monthExpenses)}</span></span>
-                            <span>{mo.transactionCount} entries</span>
+                            <span>{mo.transactionCount} {t('reports.entries')}</span>
                           </div>
                         </div>
                       )
@@ -530,7 +520,7 @@ function PersonalReports({
 
               {r.dailyIncome.length === 0 && r.monthlyIncome.length === 0 && (
                 <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
-                  <p className="text-sm text-secondary">No cash flow data for this period.</p>
+                  <p className="text-sm text-secondary">{t('reports.personal.noCashFlow')}</p>
                 </div>
               )}
             </>
@@ -544,9 +534,9 @@ function PersonalReports({
           {/* Stats strip */}
           <div className="grid grid-cols-3 gap-2">
             {[
-              { label: 'Active',    value: String(activeGoals.length),    variant: 'default' as const },
-              { label: 'Near done', value: String(nearGoals.length),      variant: nearGoals.length > 0 ? 'warning' as const : 'default' as const },
-              { label: 'Done',      value: String(completedGoals.length), variant: completedGoals.length > 0 ? 'success' as const : 'default' as const },
+              { label: t('reports.goals.active'),  value: String(activeGoals.length),    variant: 'default' as const },
+              { label: t('reports.goals.nearDone'), value: String(nearGoals.length),      variant: nearGoals.length > 0 ? 'warning' as const : 'default' as const },
+              { label: t('reports.goals.done'),     value: String(completedGoals.length), variant: completedGoals.length > 0 ? 'success' as const : 'default' as const },
             ].map(item => (
               <div key={item.label} className={[
                 'rounded-2xl p-3 text-center',
@@ -564,9 +554,8 @@ function PersonalReports({
             ))}
           </div>
 
-          {/* Active goals */}
           {activeGoals.length > 0 && (
-            <Section title="Active goals">
+            <Section title={t('reports.section.activeGoals')}>
               <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {activeGoals.map(goal => {
                   const pct = goal.target_value > 0
@@ -585,9 +574,9 @@ function PersonalReports({
                           {goal.target_date && (
                             <p className={`text-xs mt-0.5 ${daysLeft !== null && daysLeft < 7 ? 'text-danger' : 'text-secondary'}`}>
                               {daysLeft !== null && daysLeft >= 0
-                                ? `${daysLeft}d left`
+                                ? t('reports.goals.daysLeft', { count: daysLeft })
                                 : daysLeft !== null && daysLeft < 0
-                                ? 'Overdue'
+                                ? t('reports.goals.overdue')
                                 : ''}
                             </p>
                           )}
@@ -611,7 +600,7 @@ function PersonalReports({
 
           {/* Completed goals */}
           {completedGoals.length > 0 && (
-            <Section title="Completed">
+            <Section title={t('reports.section.completedGoals')}>
               <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {completedGoals.slice(0, 5).map(goal => (
                   <div key={goal.id} className="flex items-center gap-3 px-4 py-3">
@@ -631,10 +620,10 @@ function PersonalReports({
           {activeGoals.length === 0 && completedGoals.length === 0 && (
             <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
               <Target className="mx-auto h-8 w-8 text-muted mb-3" />
-              <p className="text-sm font-semibold text-text">No goals yet</p>
-              <p className="mt-1 text-sm text-secondary">Set a goal to start tracking your progress.</p>
+              <p className="text-sm font-semibold text-text">{t('reports.personal.noGoals')}</p>
+              <p className="mt-1 text-sm text-secondary">{t('reports.personal.noGoalsDesc')}</p>
               <Button size="sm" className="mt-4" onClick={() => navigate('/app/goals')}>
-                Set a goal
+                {t('reports.personal.setGoal')}
               </Button>
             </div>
           )}
@@ -642,11 +631,11 @@ function PersonalReports({
           {/* Pending tasks quick view */}
           {pendingTasks.length > 0 && (
             <Section
-              title="Pending tasks"
+              title={t('reports.section.pendingTasks')}
               action={
                 <button type="button" onClick={() => navigate('/app/tasks')}
                   className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                  View all <ArrowRight className="h-3 w-3" />
+                  {t('reports.goals.viewAll')} <ArrowRight className="h-3 w-3" />
                 </button>
               }
             >
@@ -666,7 +655,7 @@ function PersonalReports({
                       task.priority === 'medium' ? 'bg-warning-soft text-warning' :
                       'bg-background text-muted'
                     }`}>
-                      {task.priority}
+                      {t(`reports.tasks.priority.${task.priority}`)}
                     </span>
                   </div>
                 ))}
@@ -683,7 +672,7 @@ function PersonalReports({
             <>
               {r.expensesByCategory.length > 0 ? (
                 <>
-                  <Section title="By category">
+                  <Section title={t('reports.section.byCategory')}>
                     <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                       {r.expensesByCategory.map(cat => (
                         <div key={cat.category} className="px-4 py-3 space-y-2">
@@ -715,9 +704,9 @@ function PersonalReports({
                 </>
               ) : (
                 <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
-                  <p className="text-sm text-secondary">No expenses recorded for this period.</p>
+                  <p className="text-sm text-secondary">{t('reports.personal.noExpenses')}</p>
                   <Button size="sm" className="mt-4" variant="secondary" onClick={() => navigate('/app/expenses')}>
-                    Add expense
+                    {t('reports.personal.addExpense')}
                   </Button>
                 </div>
               )}
@@ -758,11 +747,11 @@ function BusinessReports({
   const maxExpenseCat = r.expensesByCategory[0]?.totalAmount      ?? 1
 
   const bizTabs: { id: BusinessTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'summary',   label: 'Summary',  icon: <BarChart2 className="h-3.5 w-3.5" /> },
-    { id: 'sales',     label: isService ? 'Services' : 'Sales', icon: <CreditCard className="h-3.5 w-3.5" /> },
-    { id: 'breakdown', label: isService ? 'Top services' : 'Top products', icon: <Layers className="h-3.5 w-3.5" /> },
-    { id: 'expenses',  label: 'Expenses', icon: <TrendingDown className="h-3.5 w-3.5" /> },
-    { id: 'staff',     label: 'Staff',    icon: <Users className="h-3.5 w-3.5" /> },
+    { id: 'summary',   label: t('reports.tab.summary'),                                      icon: <BarChart2 className="h-3.5 w-3.5" /> },
+    { id: 'sales',     label: isService ? t('reports.tab.services') : t('reports.tab.sales'), icon: <CreditCard className="h-3.5 w-3.5" /> },
+    { id: 'breakdown', label: isService ? t('reports.tab.topServices') : t('reports.tab.topProducts'), icon: <Layers className="h-3.5 w-3.5" /> },
+    { id: 'expenses',  label: t('reports.tab.expenses'),                                      icon: <TrendingDown className="h-3.5 w-3.5" /> },
+    { id: 'staff',     label: t('reports.tab.staff'),                                         icon: <Users className="h-3.5 w-3.5" /> },
   ]
 
   return (
@@ -777,7 +766,7 @@ function BusinessReports({
               variant="primary"
               label={isService ? t('reports.metric.serviceRevenue') : t('overview.metric.revenue')}
               value={fmtETBCompact(r.paidRevenue)}
-              sub={r.pendingRevenue > 0 ? `+${fmtETBCompact(r.pendingRevenue)} pending` : undefined}
+              sub={r.pendingRevenue > 0 ? `+${fmtETBCompact(r.pendingRevenue)} ${t('reports.pending')}` : undefined}
               icon={<TrendingUp className="h-4 w-4 text-white/80" />}
             />
             <KpiTile
@@ -793,14 +782,14 @@ function BusinessReports({
             />
             <KpiTile
               variant="default"
-              label="Transactions"
+              label={t('reports.transactions')}
               value={String(r.totalSaleTransactions)}
-              sub={r.pendingTransactions > 0 ? `${r.pendingTransactions} pending` : undefined}
+              sub={r.pendingTransactions > 0 ? `${r.pendingTransactions} ${t('reports.pending')}` : undefined}
             />
           </div>
 
           {!isService && (r.cogs !== null || r.grossProfit !== null) && (
-            <Section title="Profit breakdown">
+            <Section title={t('reports.section.profitBreakdown')}>
               <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 <DataRow label={t('overview.metric.cogs')}
                   value={r.cogs !== null ? fmtETB(r.cogs) : '—'}
@@ -838,13 +827,13 @@ function BusinessReports({
             <>
               {/* Payment method split */}
               {r.salesByPaymentMethod.length > 0 && (
-                <Section title="By payment method">
+                <Section title={t('reports.section.byPaymentMethod')}>
                   <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.salesByPaymentMethod.map(pm => (
                       <div key={pm.method} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div>
                           <p className="text-sm font-medium text-text">{t(`pos.payment.${pm.method}`)}</p>
-                          <p className="text-xs text-secondary">{pm.transactionCount} transactions</p>
+                          <p className="text-xs text-secondary">{pm.transactionCount} {t('reports.transactions')}</p>
                         </div>
                         <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(pm.revenue)}</span>
                       </div>
@@ -861,11 +850,11 @@ function BusinessReports({
                       <div key={day.date} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div>
                           <p className="text-sm font-medium text-text">{fmtDate(day.date)}</p>
-                          <p className="text-xs text-secondary">{day.transactionCount} transactions</p>
+                          <p className="text-xs text-secondary">{day.transactionCount} {t('reports.transactions')}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(day.revenue)}</p>
-                          {day.pending > 0 && <p className="text-xs text-warning">+{fmtETBCompact(day.pending)} pending</p>}
+                          {day.pending > 0 && <p className="text-xs text-warning">+{fmtETBCompact(day.pending)} {t('reports.pending')}</p>}
                         </div>
                       </div>
                     ))}
@@ -881,7 +870,7 @@ function BusinessReports({
                       <div key={mo.month} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div>
                           <p className="text-sm font-medium text-text">{fmtMonth(mo.month)}</p>
-                          <p className="text-xs text-secondary">{mo.transactionCount} transactions</p>
+                          <p className="text-xs text-secondary">{mo.transactionCount} {t('reports.transactions')}</p>
                         </div>
                         <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(mo.revenue)}</span>
                       </div>
@@ -1025,6 +1014,7 @@ function StaffPerformanceTab({
   user: { id: string } | null
   reportRange: ReportData
 }) {
+  const { t } = useTranslation()
   const [rows,    setRows]    = useState<import('../modules/staff/api').StaffPerformanceRow[]>([])
   const [loading, setLoading] = useState(false)
   const [loaded,  setLoaded]  = useState(false)
@@ -1060,10 +1050,8 @@ function StaffPerformanceTab({
   if (!rows.length) {
     return (
       <div className="rounded-2xl border border-border bg-surface px-6 py-10 text-center">
-        <p className="text-sm font-medium text-text">No staff activity yet</p>
-        <p className="mt-1 text-xs text-secondary">
-          Sales and expenses will be attributed to staff members after they complete a transaction using their PIN.
-        </p>
+        <p className="text-sm font-medium text-text">{t('reports.staff.noData')}</p>
+        <p className="mt-1 text-xs text-secondary">{t('reports.staff.noDataDesc')}</p>
       </div>
     )
   }
@@ -1084,12 +1072,12 @@ function StaffPerformanceTab({
               </div>
               <div>
                 <p className="text-sm font-semibold text-text">{row.staff_name}</p>
-                <p className="text-xs text-muted">{row.staff_id ? 'Staff member' : 'Owner'}</p>
+                <p className="text-xs text-muted">{row.staff_id ? t('reports.staff.member') : t('reports.staff.owner')}</p>
               </div>
             </div>
             <div className="text-right shrink-0">
               <p className="text-sm font-bold text-success">{fmtETB2(row.total_revenue)}</p>
-              <p className="text-xs text-muted">{row.sales_count} sale{Number(row.sales_count) !== 1 ? 's' : ''}</p>
+              <p className="text-xs text-muted">{row.sales_count} {t('reports.tab.sales').toLowerCase()}</p>
             </div>
           </div>
 
@@ -1106,16 +1094,16 @@ function StaffPerformanceTab({
           {/* Expenses row */}
           {Number(row.expenses_count) > 0 && (
             <div className="flex items-center justify-between border-t border-border pt-3 mt-1">
-              <p className="text-xs text-secondary">Expenses recorded</p>
+              <p className="text-xs text-secondary">{t('reports.staff.expensesRecorded')}</p>
               <div className="text-right">
                 <p className="text-xs font-semibold text-danger">{fmtETB2(row.total_expenses)}</p>
-                <p className="text-[10px] text-muted">{row.expenses_count} entr{Number(row.expenses_count) !== 1 ? 'ies' : 'y'}</p>
+                <p className="text-[10px] text-muted">{row.expenses_count} {t('reports.entries')}</p>
               </div>
             </div>
           )}
         </div>
       ))}
-      <p className="text-center text-xs text-muted pb-1">Showing current month. Switch period using the date picker above.</p>
+      <p className="text-center text-xs text-muted pb-1">{t('reports.staff.currentMonth')}</p>
     </div>
   )
 }
@@ -1200,31 +1188,27 @@ export function ReportsPage() {
   return (
     <div className="py-4 md:py-8 space-y-5">
 
-      {/* ── Header ────────────────────────────────────────────────────────── */}
-      <div>
-        <Breadcrumb items={[{ label: t('reports.title') }]} />
-        <div className="flex items-start justify-between gap-3 mt-1">
-          <div>
-            <h1 className="heading text-2xl">{isPersonal ? 'Personal Finance' : t('reports.title')}</h1>
+      {/* Header */}
+        <div className="page-header">
+          <div className="page-header-title">
+            <Breadcrumb items={[{ label: t('reports.title') }]} />
+            <h1 className="heading text-2xl">{isPersonal ? t('reports.personal.title') : t('reports.title')}</h1>
             <p className="mt-0.5 text-xs text-secondary">
-              {isPersonal
-                ? 'Your income, expenses, goals and tasks'
-                : t('reports.subtitle')}
+              {isPersonal ? t('reports.personal.subtitle') : t('reports.subtitle')}
             </p>
           </div>
-          {/* Quick navigate to add entry */}
-          {isPersonal && (
-            <button type="button" onClick={() => navigate('/app/income')}
-              className="shrink-0 flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-interactive transition-colors">
-              <TrendingUp className="h-3.5 w-3.5" />
-              Add income
-            </button>
-          )}
-          {!isPersonal && r && (
-            <ExportButton
-              filename={`mela-report-${period}.xlsx`}
-              label="Export"
-              buildSheets={() => {
+          <div className="page-header-actions">
+            {isPersonal && (
+              <Button size="sm" onClick={() => navigate('/app/income')}
+                leadingIcon={<TrendingUp className="h-3.5 w-3.5" />}>
+                {t('reports.personal.addIncome')}
+              </Button>
+            )}
+            {!isPersonal && r && (
+              <ExportButton
+                filename={`mela-report-${period}.xlsx`}
+                label={t('reports.apply')}
+                buildSheets={() => {
                 const sheets = []
                 // Sales sheet
                 if (r.sales.length > 0) {
@@ -1272,7 +1256,6 @@ export function ReportsPage() {
           {isPersonal && r && (
             <ExportButton
               filename={`mela-personal-report-${period}.xlsx`}
-              label="Export"
               buildSheets={() => {
                 const sheets = []
                 if (r.incomeEntries.length > 0) {

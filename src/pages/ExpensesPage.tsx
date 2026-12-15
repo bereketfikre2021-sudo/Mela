@@ -241,7 +241,7 @@ export function ExpensesPage() {
             onClick={() => setBudgetOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-secondary hover:border-primary/30 hover:text-primary transition-colors"
           >
-            🎯 Budgets
+            🎯 {t('expenses.budget.title')}
           </button>
         </div>
       </div>
@@ -324,7 +324,7 @@ export function ExpensesPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-text truncate">{exp.title}</p>
                     <p className="text-xs text-secondary">
-                      {fmtAmount(exp.amount)} · {RECURRENCE_LABEL[exp.recurrence]}
+                      {fmtAmount(exp.amount)} · {t(`expenses.recurring.label.${exp.recurrence}`)}
                     </p>
                   </div>
                   <Button
@@ -332,7 +332,7 @@ export function ExpensesPage() {
                     loading={recordingId === exp.id}
                     onClick={() => void handleRecordRecurrence(exp)}
                   >
-                    Record
+                    {t('expenses.recurring.record')}
                   </Button>
                 </div>
               ))}
@@ -386,7 +386,7 @@ export function ExpensesPage() {
                         )}
                         {exp.recurrence !== 'none' && (
                           <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                            ↻ {RECURRENCE_LABEL[exp.recurrence]}
+                            ↻ {t(`expenses.recurring.label.${exp.recurrence}`)}
                           </span>
                         )}
                       </TableCell>
@@ -454,14 +454,14 @@ export function ExpensesPage() {
 
       {/* ── Monthly budgets dialog ───────────────────────────────────────── */}
       <Dialog open={budgetOpen} onOpenChange={o => { if (!o) setBudgetOpen(false) }}
-        title="Monthly budgets" closeLabel="Done">
+        title={t('expenses.budget.dialogTitle')} closeLabel={t('expenses.budget.dialogClose')}>
         <div className="space-y-4">
-          <p className="text-sm text-secondary">Set a spending limit per category for this month. You'll see a progress bar when you're close to the limit.</p>
+          <p className="text-sm text-secondary">{t('expenses.budget.dialogDesc')}</p>
 
           {/* Set a budget */}
           <div className="space-y-2">
             <Select
-              label="Category"
+              label={t('expenses.budget.categoryLabel')}
               options={EXPENSE_CATEGORIES.filter(c => c !== 'owner_withdrawal').map(c => ({
                 value: c, label: t(`expenses.categories.${c}`),
               }))}
@@ -470,14 +470,14 @@ export function ExpensesPage() {
             />
             <div className="flex gap-2">
               <Input
-                label="Budget (ETB)"
+                label={t('expenses.budget.amountLabel')}
                 inputMode="decimal"
-                placeholder="e.g. 5000"
+                placeholder={t('expenses.budget.amountPlaceholder')}
                 value={budgetAmount}
                 onChange={e => setBudgetAmount(e.target.value)}
               />
               <div className="flex items-end">
-                <Button size="sm" onClick={saveBudget}>Save</Button>
+                <Button size="sm" onClick={saveBudget}>{t('expenses.budget.save')}</Button>
               </div>
             </div>
           </div>

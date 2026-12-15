@@ -22,8 +22,6 @@ export async function completeSale(
   payload: CheckoutPayload
 ): Result<{ sale_id: string; total: number; payment_status: string; already_exists: boolean }> {
   if (!supabase) return noClient()
-  // NOTE: p_performed_by is added by migration 0064.
-  // Once that migration is applied to the database, uncomment the p_performed_by line below.
   const { data, error } = await supabase.rpc('complete_sale', {
     p_owner_id:        payload.owner_id,
     p_business_id:     payload.business_id ?? null,
@@ -31,12 +29,15 @@ export async function completeSale(
     p_payment_method:  payload.payment_method,
     p_idempotency_key: payload.idempotency_key,
     p_items:           payload.items,
+    p_performed_by:    (payload as { performed_by?: string | null }).performed_by ?? null,
     p_customer_name:   payload.customer_name ?? null,
     p_customer_id:     payload.customer_id ?? null,
     p_notes:           payload.notes ?? null,
-    // p_performed_by: (payload as { performed_by?: string | null }).performed_by ?? null,
   })
-  if (error) return { data: null, error: { message: error.message } }
+  if (error) {
+    console.error('[completeSale] RPC error:', error)
+    return { data: null, error: { message: error.message } }
+  }
   return { data: data as { sale_id: string; total: number; payment_status: string; already_exists: boolean }, error: null }
 }
 

@@ -157,7 +157,7 @@ export function AppShell({
         id="main-content"
         className={fullWidth
           ? 'w-full'
-          : 'mx-auto w-full max-w-5xl px-3 pb-28 pt-4 sm:px-4 sm:pt-6 md:pb-14 md:pt-8'
+          : 'mx-auto w-full max-w-5xl px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:pt-6 md:pb-14 md:pt-8'
         }
       >
         {children}

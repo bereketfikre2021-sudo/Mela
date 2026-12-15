@@ -240,12 +240,12 @@ export function DailyReportPage() {
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary flex items-center gap-2">
                 <Wallet className="h-4 w-4" aria-hidden="true" />
-                Cash Drawer
+                {t('dailyReport.cashDrawer')}
               </h2>
               {drawer && !drawerEditing && (
                 <button type="button" onClick={() => setDrawerEditing(true)}
                   className="text-xs font-medium text-primary hover:underline">
-                  Edit opening
+                  {t('dailyReport.editOpening')}
                 </button>
               )}
             </div>
@@ -255,15 +255,15 @@ export function DailyReportPage() {
               <div className="px-4 py-3">
                 {drawer && !drawerEditing ? (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-secondary">Opening cash</span>
+                    <span className="text-sm text-secondary">{t('dailyReport.openingCash')}</span>
                     <span className="text-sm font-semibold tabular-nums text-text">{fmtETB(drawer.openingBalance)}</span>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-text">
-                      {drawer ? 'Edit opening cash' : 'Set opening cash'}
+                      {drawer ? t('dailyReport.editOpening') : t('dailyReport.setOpening')}
                     </p>
-                    <p className="text-xs text-secondary">How much cash was in the drawer at the start of the day?</p>
+                    <p className="text-xs text-secondary">{t('dailyReport.setOpeningDesc')}</p>
                     <div className="flex gap-2">
                       <Input
                         inputMode="decimal"
@@ -272,11 +272,11 @@ export function DailyReportPage() {
                         onChange={e => setOpeningInput(e.target.value)}
                       />
                       <Button size="sm" onClick={saveOpening} disabled={!openingInput}>
-                        Save
+                        {t('dailyReport.saveBtn')}
                       </Button>
                       {drawerEditing && (
                         <Button size="sm" variant="ghost" onClick={() => setDrawerEditing(false)}>
-                          Cancel
+                          {t('common.cancel')}
                         </Button>
                       )}
                     </div>
@@ -288,24 +288,24 @@ export function DailyReportPage() {
               {drawer && (
                 <>
                   <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-sm text-secondary">Cash sales today</span>
+                    <span className="text-sm text-secondary">{t('dailyReport.cashSalesToday')}</span>
                     <span className="text-sm font-semibold tabular-nums text-success">+{fmtETB(cashSales)}</span>
                   </div>
                   <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-sm text-secondary">Cash expenses today</span>
+                    <span className="text-sm text-secondary">{t('dailyReport.cashExpensesToday')}</span>
                     <span className="text-sm font-semibold tabular-nums text-danger">−{fmtETB(cashExpenses)}</span>
                   </div>
                   <div className="flex items-center justify-between px-4 py-3 bg-background">
-                    <span className="text-sm font-bold text-text">Expected in drawer</span>
+                    <span className="text-sm font-bold text-text">{t('dailyReport.expectedInDrawer')}</span>
                     <span className="text-sm font-bold tabular-nums text-text">{fmtETB(expected)}</span>
                   </div>
 
                   {/* Count & close */}
                   <div className="px-4 py-3 space-y-2">
-                    <p className="text-sm font-medium text-text">Count actual cash</p>
+                    <p className="text-sm font-medium text-text">{t('dailyReport.countCash')}</p>
                     <Input
                       inputMode="decimal"
-                      placeholder="Enter counted amount…"
+                      placeholder="0.00"
                       value={countInput}
                       onChange={e => setCountInput(e.target.value)}
                     />
@@ -316,7 +316,7 @@ export function DailyReportPage() {
                           : diff > 0 ? 'bg-primary-soft' : 'bg-danger-soft'
                       }`}>
                         <span className="text-xs font-semibold text-secondary">
-                          {Math.abs(diff) < 0.01 ? 'Exact match ✓' : diff > 0 ? 'Cash over' : 'Cash short'}
+                          {Math.abs(diff) < 0.01 ? t('dailyReport.exactMatch') : diff > 0 ? t('dailyReport.cashOver') : t('dailyReport.cashShort')}
                         </span>
                         <span className={`text-sm font-bold tabular-nums ${
                           Math.abs(diff) < 0.01 ? 'text-success'

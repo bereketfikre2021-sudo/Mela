@@ -265,6 +265,7 @@ export function PosPage() {
         setCheckoutOpen(false)
         return
       }
+      console.error('[POS] checkout error:', error.message)
       notify({ tone: 'danger', title: t('pos.checkoutResult.error'), description: friendlyError(error) })
       return
     }
