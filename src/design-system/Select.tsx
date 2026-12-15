@@ -45,7 +45,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-10 w-full appearance-none rounded-md border bg-surface px-3 pr-9 text-sm text-text',
+            // text-base (16px) prevents iOS Safari auto-zoom on focus.
+            'h-10 w-full appearance-none rounded-md border bg-surface px-3 pr-9 text-base text-text',
             error ? 'border-danger' : 'border-border',
             className
           )}

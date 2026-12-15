@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, Component, type ReactNode, type ErrorInfo } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BarChart2, CheckSquare, Home, Package, PackageSearch, Receipt, Target, TrendingUp, Wallet } from 'lucide-react'
@@ -24,6 +24,58 @@ import { TourOverlay } from './components/TourOverlay'
 
 import { lazy, Suspense } from 'react'
 import { Spinner } from './design-system/LoadingState'
+
+// ── Root Error Boundary ───────────────────────────────────────────────────────
+// Catches unhandled render errors that would otherwise produce a blank screen.
+interface EBState { error: Error | null }
+class RootErrorBoundary extends Component<{ children: ReactNode }, EBState> {
+  state: EBState = { error: null }
+
+  static getDerivedStateFromError(error: Error): EBState {
+    return { error }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[mela] Uncaught render error:', error, info.componentStack)
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div
+          style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center',
+            justifyContent: 'center', minHeight: '100dvh', padding: '2rem',
+            fontFamily: 'system-ui,sans-serif', background: '#F7F7F2',
+            color: '#252A27', textAlign: 'center',
+          }}
+        >
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9A3A24" strokeWidth="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <h1 style={{ margin: '1rem 0 0.5rem', fontSize: '1.25rem', fontWeight: 700 }}>
+            Something went wrong
+          </h1>
+          <p style={{ fontSize: '0.875rem', color: '#58685F', maxWidth: 320 }}>
+            {this.state.error.message || 'An unexpected error occurred.'}
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            style={{
+              marginTop: '1.5rem', padding: '0.625rem 1.5rem',
+              background: '#123D35', color: '#fff', border: 'none',
+              borderRadius: '0.75rem', fontSize: '0.875rem',
+              fontWeight: 600, cursor: 'pointer',
+            }}
+          >
+            Reload
+          </button>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 // Lazy-load all pages for code splitting — each becomes its own chunk
 const AuthCallbackPage       = lazy(() => import('./pages/AuthCallbackPage').then(m => ({ default: m.AuthCallbackPage })))
@@ -78,28 +130,30 @@ export function App() {
   }, [i18n.resolvedLanguage, i18n.language])
 
   return (
-    <NotificationProvider>
-      <AuthProvider>
-        <SyncProvider>
-          <BrowserRouter>
-            <SubscriptionProvider>
-              <StaffProvider>
-                <AppNotificationProvider>
-                  <TrialBanner />
-                  <PaywallGate>
-                    <Suspense fallback={<PageLoader />}>
-                      <AppRoutes />
-                    </Suspense>
-                  </PaywallGate>
-                  <TourOverlay />
-                  <PWAInstallBanner />
-                </AppNotificationProvider>
-              </StaffProvider>
-            </SubscriptionProvider>
-          </BrowserRouter>
-        </SyncProvider>
-      </AuthProvider>
-    </NotificationProvider>
+    <RootErrorBoundary>
+      <NotificationProvider>
+        <AuthProvider>
+          <SyncProvider>
+            <BrowserRouter>
+              <SubscriptionProvider>
+                <StaffProvider>
+                  <AppNotificationProvider>
+                    <TrialBanner />
+                    <PaywallGate>
+                      <Suspense fallback={<PageLoader />}>
+                        <AppRoutes />
+                      </Suspense>
+                    </PaywallGate>
+                    <TourOverlay />
+                    <PWAInstallBanner />
+                  </AppNotificationProvider>
+                </StaffProvider>
+              </SubscriptionProvider>
+            </BrowserRouter>
+          </SyncProvider>
+        </AuthProvider>
+      </NotificationProvider>
+    </RootErrorBoundary>
   )
 }
 

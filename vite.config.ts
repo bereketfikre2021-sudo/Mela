@@ -79,14 +79,14 @@ export default defineConfig({
           /\/sw\.js$/,
           /\/workbox-.*\.js$/,
         ],
-        skipWaiting: true,
-        clientsClaim: true,
+        skipWaiting: false,
+        clientsClaim: false,
         runtimeCaching: [
           {
-            urlPattern: /\/fonts\/Outfit\/.*\.ttf$/,
+            urlPattern: /\/fonts\/Google_Sans\/.*\.ttf$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'outfit-fonts',
+              cacheName: 'google-sans-fonts',
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
             },
           },

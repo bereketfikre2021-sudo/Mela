@@ -33,7 +33,9 @@ export function PaywallGate({ children }: { children: React.ReactNode }) {
 
   // Hard block
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-12"
+      style={{ paddingTop: 'max(3rem, env(safe-area-inset-top))' }}
+    >
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center shadow-layer">
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary">
           <Lock className="h-8 w-8 text-white" aria-hidden="true" />

@@ -61,10 +61,12 @@
 
   /* ── iOS input zoom prevention ──────────────────────────────────────
      Font size below 16px triggers iOS Safari auto-zoom on focus.
-     Enforce 16px for all input-like elements on mobile screens.         */
+     Input, Select, and MoneyInput already set text-base (16px) directly
+     on the element, which takes precedence. This rule is a defensive
+     fallback for any other input-like elements not using the design system. */
   @media (max-width: 768px) {
     input, textarea, select {
-      font-size: 16px;
+      font-size: max(16px, 1em);
     }
   }
 

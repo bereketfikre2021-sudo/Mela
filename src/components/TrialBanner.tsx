@@ -16,12 +16,15 @@ export function TrialBanner() {
   const isLastDay = trialDaysLeft <= 1
 
   return (
-    <div className={[
-      'px-4 py-2.5 text-center text-sm font-medium',
-      isLastDay
-        ? 'bg-danger-soft text-danger border-b border-danger/20'
-        : 'bg-warning-soft text-warning border-b border-warning/20',
-    ].join(' ')}>
+    <div
+      className={[
+        'px-4 py-2.5 text-center text-sm font-medium',
+        isLastDay
+          ? 'bg-danger-soft text-danger border-b border-danger/20'
+          : 'bg-warning-soft text-warning border-b border-warning/20',
+      ].join(' ')}
+      style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}
+    >
       {t('trial.bannerDays', { count: trialDaysLeft })}
       {' · '}
       <button

@@ -41,7 +41,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-10 w-full rounded-xl border bg-surface px-3 text-sm text-text placeholder:text-muted',
+            // text-base (16px) prevents iOS Safari auto-zoom on focus.
+            // The @media override in index.css is defeated by Tailwind utilities,
+            // so we set 16px here directly on the element class.
+            'h-10 w-full rounded-xl border bg-surface px-3 text-base text-text placeholder:text-muted',
             'transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30',
             leadingIcon && 'pl-10',
             trailingIcon && 'pr-10',

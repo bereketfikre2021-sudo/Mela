@@ -173,16 +173,13 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [accountSub, setAccountSub] = useState<AccountSubscription | null>(null)
   const [accountBillingOptions, setAccountBillingOptions] = useState<AccountBillingOption[]>([])
 
-  // If supabase is not configured, bail out with safe defaults immediately.
-  if (!supabase) {
-    return (
-      <SubscriptionContext.Provider value={SAFE_DEFAULTS}>
-        {children}
-      </SubscriptionContext.Provider>
-    )
-  }
+  // NOTE: supabase availability is checked inside each effect/callback below.
+  // We must NOT return early here — that would violate React's Rules of Hooks
+  // by placing hooks after a conditional return.
 
   const load = useCallback(async (businessId: string, userId: string) => {
+    // No-op when Supabase is not configured (design-system preview, tests, etc.)
+    if (!supabase) return
     setLoading(true)
     try {
       // 1. Fetch per-business subscription (backward compat for workspace feature limits)
@@ -228,6 +225,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   // Load billing options — called on mount and whenever refresh() is triggered
   const loadBillingOptions = useCallback(async () => {
+    if (!supabase) return
     const opts = await getAccountBillingOptions()
     setAccountBillingOptions(opts)
   }, [])
@@ -385,7 +383,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   )
 
   return (
-    <SubscriptionContext.Provider value={value}>
+    <SubscriptionContext.Provider value={supabase ? value : SAFE_DEFAULTS}>
       {children}
     </SubscriptionContext.Provider>
   )
