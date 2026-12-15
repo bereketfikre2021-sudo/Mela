@@ -722,6 +722,41 @@ export function OverviewPage() {
         </button>
       )}
 
+      {/* ── Money in / out: customer receivables + supplier payables ──────── */}
+      {showReceivables && (
+        <div className="rounded-2xl border border-border bg-surface px-4 py-1 shadow-sm">
+          <p className="pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-secondary">
+            {t('home.receivablesSection')}
+          </p>
+          <div className="divide-y divide-border">
+            {customerOwing > 0 && (
+              <button type="button" onClick={() => navigate('/app/customers')}
+                className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm text-secondary truncate">{t('home.customersOwe')}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-sm font-bold text-warning tabular-nums">{fmtETBCompact(customerOwing)}</span>
+                  <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
+                </div>
+              </button>
+            )}
+            {supplierOwing > 0 && (
+              <button type="button" onClick={() => navigate('/app/purchases')}
+                className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm text-secondary truncate">{t('home.youOweSuppliers')}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-sm font-bold text-danger tabular-nums">{fmtETBCompact(supplierOwing)}</span>
+                  <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
+                </div>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Pending payments banner */}
       {s.pendingRevenue > 0 && (
         <button type="button" onClick={() => navigate('/app/sales')}
@@ -774,53 +809,6 @@ export function OverviewPage() {
           {s.inventoryCostIncomplete && (
             <p className="pb-2 text-[11px] text-warning">{t('home.inventoryPartial')}</p>
           )}
-        </div>
-      )}
-
-      {/* ── Receivables / Payables ───────────────────────────────────────── */}
-      {showReceivables && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-1 shadow-sm">
-          <p className="pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-secondary">
-            {t('home.receivablesSection')}
-          </p>
-          <div className="divide-y divide-border">
-            {customerOwing > 0 && (
-              <button type="button" onClick={() => navigate('/app/customers')}
-                className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-sm text-secondary truncate">{t('home.customersOwe')}</span>
-                  <div className="group relative shrink-0">
-                    <HelpCircle className="h-3 w-3 text-muted cursor-help" aria-label={t('home.customersOweHint')} />
-                    <div className="pointer-events-none invisible absolute left-0 top-5 z-10 w-44 rounded-xl border border-border bg-surface p-2.5 text-xs text-secondary shadow-lg group-hover:visible">
-                      {t('home.customersOweHint')}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-sm font-bold text-warning tabular-nums">{fmtETBCompact(customerOwing)}</span>
-                  <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
-                </div>
-              </button>
-            )}
-            {supplierOwing > 0 && (
-              <button type="button" onClick={() => navigate('/app/purchases')}
-                className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-sm text-secondary truncate">{t('home.youOweSuppliers')}</span>
-                  <div className="group relative shrink-0">
-                    <HelpCircle className="h-3 w-3 text-muted cursor-help" aria-label={t('home.youOweSuppliersHint')} />
-                    <div className="pointer-events-none invisible absolute left-0 top-5 z-10 w-44 rounded-xl border border-border bg-surface p-2.5 text-xs text-secondary shadow-lg group-hover:visible">
-                      {t('home.youOweSuppliersHint')}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-sm font-bold text-danger tabular-nums">{fmtETBCompact(supplierOwing)}</span>
-                  <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
-                </div>
-              </button>
-            )}
-          </div>
         </div>
       )}
 

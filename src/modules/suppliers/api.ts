@@ -41,15 +41,34 @@ export interface SupplierOutstanding { supplierId: string; amount: number }
 
 export async function getSupplierOutstanding(businessId?: string): Result<SupplierOutstanding[]> {
   if (!supabase) return noClient()
-  let q = supabase.from('purchases').select('supplier_id, total_cost, amount_paid').not('supplier_id', 'is', null).limit(10000)
+  // Include purchases with no supplier (supplier_id IS NULL) — the user may still
+  // owe that money even without a named supplier recorded.
+  // amount_paid defaults to 0 when the column exists; if the column is missing
+  // from the live DB (migration 0021 not yet applied) the query will error —
+  // we catch that and retry without amount_paid, treating everything as unpaid.
+  let q = supabase.from('purchases').select('supplier_id, total_cost, amount_paid').limit(10000)
   if (businessId) q = q.eq('business_id', businessId)
-  const { data, error } = await q
+  let { data, error } = await q
+
+  // Fallback: if amount_paid column doesn't exist yet, fetch without it
+  if (error && error.message?.includes('amount_paid')) {
+    let q2 = supabase.from('purchases').select('supplier_id, total_cost').limit(10000)
+    if (businessId) q2 = q2.eq('business_id', businessId)
+    const res2 = await q2
+    if (res2.error) return { data: null, error: { message: res2.error.message } }
+    data = (res2.data ?? []).map((r: { supplier_id: string | null; total_cost: number }) => ({ ...r, amount_paid: 0 })) as typeof data
+    error = null
+  }
+
   if (error) return { data: null, error: { message: error.message } }
-  const rows = (data as { supplier_id: string; total_cost: number; amount_paid: number }[]) ?? []
+  const rows = (data as { supplier_id: string | null; total_cost: number; amount_paid: number }[]) ?? []
   const map = new Map<string, number>()
   for (const r of rows) {
     const balance = (r.total_cost ?? 0) - (r.amount_paid ?? 0)
-    if (balance > 0) map.set(r.supplier_id, (map.get(r.supplier_id) ?? 0) + balance)
+    if (balance > 0) {
+      const key = r.supplier_id ?? '__no_supplier__'
+      map.set(key, (map.get(key) ?? 0) + balance)
+    }
   }
   return { data: [...map.entries()].map(([supplierId, amount]) => ({ supplierId, amount })), error: null }
 }
