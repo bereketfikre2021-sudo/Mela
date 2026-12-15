@@ -122,6 +122,7 @@ export function BillingOptionsPage() {
   const [mode,        setMode]        = useState<'edit' | 'create' | null>(null)
   const [editTarget,  setEditTarget]  = useState<AccountBillingOptionAdmin | null>(null)
   const [form,        setForm]        = useState<EditForm>(EMPTY_FORM)
+  const [discountPct, setDiscountPct] = useState('')   // local string state so the field is freely editable
   const [saving,      setSaving]      = useState(false)
   const [saveError,   setSaveError]   = useState('')
 
@@ -189,6 +190,11 @@ export function BillingOptionsPage() {
 
   function openEdit(opt: AccountBillingOptionAdmin) {
     setEditTarget(opt)
+    const months     = CYCLE_MONTHS[opt.billing_cycle] ?? 1
+    const monthlyRef = getOption(opt.plan, 'monthly')?.price_etb ?? 0
+    const initPct    = monthlyRef && months > 1
+      ? Math.round(((monthlyRef * months - opt.price_etb) / (monthlyRef * months)) * 100)
+      : 0
     setForm({
       price_etb:     opt.price_etb,
       badge_text:    opt.badge_text ?? '',
@@ -196,6 +202,7 @@ export function BillingOptionsPage() {
       is_featured:   opt.is_featured,
       display_order: opt.display_order,
     })
+    setDiscountPct(initPct > 0 ? String(initPct) : '')
     setSaveError('')
     setMode('edit')
   }
@@ -205,6 +212,7 @@ export function BillingOptionsPage() {
   function openCreate() {
     setEditTarget(null)
     setForm(EMPTY_FORM)
+    setDiscountPct('')
     setSaveError('')
     setMode('create')
   }
@@ -484,7 +492,18 @@ export function BillingOptionsPage() {
 
               <Field label="Price (ETB)">
                 <input className={INPUT} type="number" min={1} step="1" value={form.price_etb || ''}
-                  onChange={e => setForm(f => ({ ...f, price_etb: parseFloat(e.target.value) || 0 }))} />
+                  onChange={e => {
+                    const val = parseFloat(e.target.value) || 0
+                    setForm(f => ({ ...f, price_etb: val }))
+                    // Recalculate discount % to stay in sync when price is typed directly
+                    if (modalMonthlyRef > 0 && modalMonths > 1 && val > 0) {
+                      const full = modalMonthlyRef * modalMonths
+                      const pct  = Math.round(((full - val) / full) * 100)
+                      setDiscountPct(pct > 0 ? String(pct) : '')
+                    } else {
+                      setDiscountPct('')
+                    }
+                  }} />
               </Field>
 
               {/* Discount % — only shown for multi-month cycles where a monthly reference exists */}
@@ -498,13 +517,11 @@ export function BillingOptionsPage() {
                       max={99}
                       step={1}
                       placeholder="e.g. 17"
-                      value={
-                        form.price_etb > 0
-                          ? Math.round(((modalMonthlyRef * modalMonths - form.price_etb) / (modalMonthlyRef * modalMonths)) * 100)
-                          : ''
-                      }
+                      value={discountPct}
                       onChange={e => {
-                        const pct = parseFloat(e.target.value)
+                        const raw = e.target.value
+                        setDiscountPct(raw)
+                        const pct = parseFloat(raw)
                         if (!isNaN(pct) && pct >= 0 && pct < 100) {
                           const full       = modalMonthlyRef * modalMonths
                           const discounted = Math.round(full * (1 - pct / 100))
