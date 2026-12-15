@@ -1199,7 +1199,8 @@
       "date": "Date",
       "supplier": "Supplier",
       "notes": "Notes",
-      "total": "Total cost"
+      "total": "Total cost",
+      "balance": "Balance"
     },
     "form": {
       "title": "Receive Stock",

@@ -1205,7 +1205,8 @@
       "date": "ቀን",
       "supplier": "አቅራቢ",
       "notes": "ማስታወሻ",
-      "total": "ጠቅላላ ወጪ"
+      "total": "ጠቅላላ ወጪ",
+      "balance": "ቀሪ"
     },
     "form": {
       "title": "ዕቃ ቀበል",

@@ -233,7 +233,12 @@ export function SalesPage() {
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-background">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-text">{sale.sale_number}</p>
-                  <p className="text-xs text-secondary">{fmtDate(sale.sold_at)}</p>
+                  <p className="text-xs text-secondary">
+                    {sale.customer_name
+                      ? <><span className="font-medium text-text">{sale.customer_name}</span> · </>
+                      : null}
+                    {fmtDate(sale.sold_at)}
+                  </p>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-sm font-bold text-success">{fmtPrice(sale.total)}</p>

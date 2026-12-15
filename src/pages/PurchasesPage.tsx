@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle2, CreditCard, Plus, ShoppingBag, Truck, X } from 'lucide-react'
+import { CheckCircle2, CreditCard, Plus, ShoppingBag, Truck, X, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../design-system/Button'
@@ -13,7 +13,6 @@ import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { Select } from '../design-system/Select'
 import { StatusBadge } from '../design-system/StatusBadge'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
 import { friendlyError } from '../lib/errorMessage'
 import {
@@ -386,61 +385,46 @@ export function PurchasesPage() {
               )
             })()}
 
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('purchases.col.date')}</TableHead>
-                  <TableHead className="hidden sm:table-cell">{t('purchases.col.supplier')}</TableHead>
-                  <TableHead className="hidden md:table-cell">{t('purchases.col.notes')}</TableHead>
-                  <TableHead className="text-right">{t('purchases.col.total')}</TableHead>
-                  <TableHead>{t('common.status')}</TableHead>
-                  <TableHead className="w-16" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {purchases.map(p => {
-                  const pStatus = purchasePaymentStatus(p.total_cost, p.amount_paid ?? 0)
-                  const today = todayISO()
-                  const isOverdue = p.payment_due_date && p.payment_due_date < today && pStatus !== 'paid'
-                  return (
-                    <TableRow key={p.id}>
-                      <TableCell>{fmtDate(p.purchase_date)}</TableCell>
-                      <TableCell className="hidden text-secondary sm:table-cell">{p.supplier_name}</TableCell>
-                      <TableCell className="hidden max-w-xs truncate text-secondary md:table-cell">
-                        {p.notes ?? '—'}
-                      </TableCell>
-                      <TableCell className="text-right text-figures">{fmtETB(p.total_cost)}</TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <StatusBadge
-                            tone={pStatus === 'paid' ? 'success' : pStatus === 'partial' ? 'warning' : 'neutral'}
-                            dot>
-                            {t(`purchases.paymentStatus.${pStatus}`)}
-                          </StatusBadge>
-                          {isOverdue && (
-                            <span className="block text-[10px] font-bold text-danger">
-                              Overdue {fmtDate(p.payment_due_date!)}
-                            </span>
-                          )}
-                          {p.payment_due_date && !isOverdue && pStatus !== 'paid' && (
-                            <span className="block text-[10px] text-secondary">
-                              Due {fmtDate(p.payment_due_date)}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <button type="button" onClick={() => void openDetail(p.id)}
-                          className="text-xs font-medium text-primary hover:underline">
-                          {t('sales.view')}
-                        </button>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+            {purchases.map(p => {
+              const pStatus = purchasePaymentStatus(p.total_cost, p.amount_paid ?? 0)
+              const today = todayISO()
+              const isOverdue = p.payment_due_date && p.payment_due_date < today && pStatus !== 'paid'
+              const balance = p.total_cost - (p.amount_paid ?? 0)
+              return (
+                <div key={p.id} className="flex items-start gap-3 px-4 py-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-text truncate">
+                      {p.supplier_name ?? t('purchases.col.supplier')}
+                    </p>
+                    <p className="mt-0.5 text-xs text-secondary">{fmtDate(p.purchase_date)}</p>
+                    {p.notes && <p className="mt-0.5 truncate text-xs text-muted">{p.notes}</p>}
+                  </div>
+                  <div className="shrink-0 text-right space-y-0.5">
+                    <p className="text-sm font-bold text-figures tabular-nums">{fmtETB(p.total_cost)}</p>
+                    <StatusBadge
+                      tone={pStatus === 'paid' ? 'success' : pStatus === 'partial' ? 'warning' : 'neutral'}
+                      dot>
+                      {t(`purchases.paymentStatus.${pStatus}`)}
+                    </StatusBadge>
+                    {pStatus !== 'paid' && balance > 0 && (
+                      <p className="text-xs font-semibold text-danger tabular-nums">
+                        {t('purchases.col.balance')}: {fmtETB(balance)}
+                      </p>
+                    )}
+                    {isOverdue && (
+                      <p className="text-[10px] font-bold text-danger">
+                        Overdue {fmtDate(p.payment_due_date!)}
+                      </p>
+                    )}
+                  </div>
+                  <button type="button" onClick={() => void openDetail(p.id)}
+                    className="shrink-0 rounded p-1 text-secondary hover:text-primary">
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )
+            })}
           </div>
           </>
         )}
