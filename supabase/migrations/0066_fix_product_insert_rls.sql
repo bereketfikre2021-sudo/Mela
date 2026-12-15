@@ -5,13 +5,15 @@
 -- stale (e.g. still pointing at the Personal workspace), causing 403 Forbidden
 -- on product inserts even for valid businesses.
 --
--- Fix: pass the business_id from the row being inserted directly to the limit
--- check, not the active_business_id pointer. This is both more accurate and
+-- Fix: reference business_id directly from the row being inserted instead of
+-- reading it from the user profile pointer. This is both more accurate and
 -- avoids any timing/staleness issues.
--- 
--- Also: Personal workspaces should never trigger product limit checks since
--- products are only used in business workspaces. If business_id is null or
--- points at a personal workspace, bypass the limit check entirely.
+--
+-- Note: RLS WITH CHECK expressions reference the new row's columns directly.
+-- The NEW pseudo-table is only available inside trigger functions, not policies.
+--
+-- Also: if business_id is null, bypass the limit check entirely and let the
+-- auto-stamp trigger fill it in after insert.
 
 -- ── 1. Products ───────────────────────────────────────────────────────────────
 
@@ -22,9 +24,9 @@ create policy "owners insert own products"
     owner_id = auth.uid()
     and (
       -- No business_id: let the auto-stamp trigger handle it, don't block
-      NEW.business_id is null
+      business_id is null
       -- Business workspace: check limit against the actual target business
-      or check_product_limit(NEW.business_id)
+      or check_product_limit(business_id)
     )
   );
 
@@ -36,8 +38,8 @@ create policy "owners insert own customers"
   with check (
     owner_id = auth.uid()
     and (
-      NEW.business_id is null
-      or check_customer_limit(NEW.business_id)
+      business_id is null
+      or check_customer_limit(business_id)
     )
   );
 
@@ -49,7 +51,7 @@ create policy "owners insert own suppliers"
   with check (
     owner_id = auth.uid()
     and (
-      NEW.business_id is null
-      or check_supplier_limit(NEW.business_id)
+      business_id is null
+      or check_supplier_limit(business_id)
     )
   );
