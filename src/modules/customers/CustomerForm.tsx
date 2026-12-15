@@ -15,14 +15,36 @@ interface CustomerFormProps {
   submitting: boolean
 }
 
+/**
+ * Normalise an Ethiopian phone number to the local 0xxxxxxxxx format.
+ * Accepts:  0923988838 | 923988838 | 251923988838 | +251923988838
+ * Returns:  0923988838
+ * Non-ET numbers (< 9 significant digits) are returned as-is.
+ */
+function normaliseEthiopianPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '')
+  // +251XXXXXXXXX or 251XXXXXXXXX → strip country code
+  if (digits.startsWith('251') && digits.length === 12) {
+    return '0' + digits.slice(3)
+  }
+  // 0XXXXXXXXX — already correct
+  if (digits.startsWith('0') && digits.length === 10) {
+    return digits
+  }
+  // 9XXXXXXXXX (9-digit without leading 0) → add 0
+  if (!digits.startsWith('0') && digits.length === 9) {
+    return '0' + digits
+  }
+  // Anything else: return raw value unchanged so we don't mangle unusual inputs
+  return raw.trim()
+}
+
 export function CustomerForm({ mode, initial, onSubmit, onCancel, submitting }: CustomerFormProps) {
   const { t } = useTranslation()
 
-  const [name,    setName]    = useState(initial?.name    ?? '')
-  const [phone,   setPhone]   = useState(initial?.phone   ?? '')
-  const [email,   setEmail]   = useState(initial?.email   ?? '')
-  const [address, setAddress] = useState(initial?.address ?? '')
-  const [notes,   setNotes]   = useState(initial?.notes   ?? '')
+  const [name,    setName]    = useState(initial?.name  ?? '')
+  const [phone,   setPhone]   = useState(initial?.phone ?? '')
+  const [notes,   setNotes]   = useState(initial?.notes ?? '')
   const [errors,  setErrors]  = useState<Record<string, string>>({})
   const [importing, setImporting] = useState(false)
 
@@ -32,9 +54,8 @@ export function CustomerForm({ mode, initial, onSubmit, onCancel, submitting }: 
     setImporting(true)
     const c = await pickContact()
     if (c) {
-      if (c.name?.[0])  setName(c.name[0])
-      if (c.tel?.[0])   setPhone(c.tel[0].replace(/\s+/g, ''))
-      if (c.email?.[0]) setEmail(c.email[0])
+      if (c.name?.[0]) setName(c.name[0])
+      if (c.tel?.[0])  setPhone(normaliseEthiopianPhone(c.tel[0]))
     }
     setImporting(false)
   }
@@ -53,12 +74,15 @@ export function CustomerForm({ mode, initial, onSubmit, onCancel, submitting }: 
     const next = { name: validate('name', name) }
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
+
+    const normalisedPhone = phone.trim() ? normaliseEthiopianPhone(phone) : null
+
     await onSubmit({
       name:    name.trim(),
-      phone:   phone.trim()   || null,
-      email:   email.trim()   || null,
-      address: address.trim() || null,
-      notes:   notes.trim()   || null,
+      phone:   normalisedPhone,
+      email:   initial?.email   ?? null,   // preserve existing value, no longer editable
+      address: initial?.address ?? null,   // preserve existing value, no longer editable
+      notes:   notes.trim() || null,
     })
   }
 
@@ -93,24 +117,10 @@ export function CustomerForm({ mode, initial, onSubmit, onCancel, submitting }: 
         helperText={t('contacts.form.phoneHelper')}
         value={phone}
         onChange={e => setPhone(e.target.value)}
+        onBlur={e => setPhone(normaliseEthiopianPhone(e.target.value))}
         inputMode="tel"
         autoComplete="tel"
         maxLength={30}
-      />
-      <Input
-        label={t('contacts.form.email')}
-        type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        autoComplete="email"
-        maxLength={200}
-      />
-      <Input
-        label={t('contacts.form.address')}
-        value={address}
-        onChange={e => setAddress(e.target.value)}
-        autoComplete="off"
-        maxLength={500}
       />
       <Input
         label={t('contacts.form.notes')}

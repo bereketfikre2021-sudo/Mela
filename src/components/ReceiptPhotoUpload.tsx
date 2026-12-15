@@ -110,7 +110,6 @@ export function ReceiptPhotoUpload({ value, onUploaded, onClear, ownerId }: Prop
         ref={inputRef}
         type="file"
         accept="image/*"
-        capture="environment"
         className="sr-only"
         onChange={onChange}
         aria-label="Attach receipt photo"

@@ -144,7 +144,7 @@ export function ExpenseForm({ mode, initial, onSubmit, onCancel, submitting }: E
 
       {/* Recurrence */}
       <div className="space-y-1.5">
-        <p className="text-sm font-medium text-text">Repeats</p>
+        <p className="text-sm font-medium text-text">{t('expenses.form.recurrence')}</p>
         <div className="flex flex-wrap gap-1.5">
           {EXPENSE_RECURRENCES.map(r => (
             <button

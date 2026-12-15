@@ -256,16 +256,27 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     await loadBillingOptions()
   }, [activeBusiness, user, load, loadBillingOptions])
 
-  // isActive: premium AND in an access-granting status
-  const isActive = plan === 'premium' && (status === 'active' || status === 'grace')
+  // isActive: premium AND in an access-granting status.
+  // Check BOTH the per-business subscription AND the account-level subscription
+  // so users who subscribed via the new account system get full access even if
+  // the per-business row hasn't been updated yet.
+  const accountSubIsActive = !!accountSub && (
+    accountSub.status === 'active' || accountSub.status === 'grace'
+  ) && accountSub.plan !== 'standard'
+
+  const isActive = accountSubIsActive ||
+    (plan === 'premium' && (status === 'active' || status === 'grace'))
 
   // ── Trial calculations (must come before can* helpers) ───────────────────
   const now       = Date.now()
   const trialEnd  = trialEndsAt ? new Date(trialEndsAt).getTime() : 0
-  const graceEnd  = trialEnd + 3 * 24 * 60 * 60 * 1000  // 3 days after trial
-  const isInTrial     = trialEnd > 0 && now < trialEnd
-  const trialDaysLeft = isInTrial ? Math.ceil((trialEnd - now) / (24 * 60 * 60 * 1000)) : 0
-  const trialExpired  = trialEnd > 0 && now >= trialEnd && !isActive
+  // Also check account-level trial
+  const acctTrialEnd = accountSub?.trial_ends_at ? new Date(accountSub.trial_ends_at).getTime() : 0
+  const effectiveTrialEnd = Math.max(trialEnd, acctTrialEnd)
+  const graceEnd  = effectiveTrialEnd + 3 * 24 * 60 * 60 * 1000  // 3 days after trial
+  const isInTrial     = effectiveTrialEnd > 0 && now < effectiveTrialEnd
+  const trialDaysLeft = isInTrial ? Math.ceil((effectiveTrialEnd - now) / (24 * 60 * 60 * 1000)) : 0
+  const trialExpired  = effectiveTrialEnd > 0 && now >= effectiveTrialEnd && !isActive
   const isBlocked     = trialExpired && now >= graceEnd
 
   // can* helpers — bypass ALL limits during trial or on paid premium

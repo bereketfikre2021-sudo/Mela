@@ -186,7 +186,7 @@
       "ownerName": "Your name",
       "ownerNameHelper": "The owner or main contact.",
       "phone": "Phone number",
-      "phoneHelper": "Include your country code, e.g. +251…",
+      "phoneHelper": "e.g. 0923988838",
       "language": "Language",
       "languageHelper": "Used across MELA.",
       "submitCreate": "Create business",
@@ -771,6 +771,7 @@
       "descriptionHelper": "Optional note.",
       "submitAdd": "Add expense",
       "submitEdit": "Save changes",
+      "recurrence": "Repeats",
       "errors": {
         "invalidAmount": "Enter a valid amount greater than zero."
       }
@@ -996,7 +997,7 @@
     "form": {
       "name": "Name",
       "phone": "Phone",
-      "phoneHelper": "Include country code, e.g. +251…",
+      "phoneHelper": "e.g. 0923988838",
       "email": "Email",
       "address": "Address",
       "notes": "Notes",

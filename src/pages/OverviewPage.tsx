@@ -30,8 +30,12 @@ import {
 } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
+import { Dialog } from '../design-system/Dialog'
+import { Input } from '../design-system/Input'
+import { Select } from '../design-system/Select'
 import { Skeleton } from '../design-system/LoadingState'
 import { StatusBadge } from '../design-system/StatusBadge'
+import { useNotification } from '../design-system/Notification'
 import { useAuth } from '../modules/auth/AuthContext'
 import { BusinessAvatar } from '../components/BusinessAvatar'
 import { getFundTransfers } from '../modules/subscriptions/api'
@@ -45,9 +49,10 @@ import { getSupplierOutstanding } from '../modules/suppliers/api'
 import { getIncomeForPeriod } from '../modules/income/api'
 import { useAppNotifications } from '../modules/notifications/NotificationContext'
 import { cacheGet, cacheSet } from '../lib/db'
-import { tasksGetAll, goalsGetAll } from '../modules/personal/db'
-import type { Task } from '../modules/personal/types'
-import type { Goal } from '../modules/personal/types'
+import { tasksGetAll, taskAdd, goalsGetAll, goalAdd } from '../modules/personal/db'
+import type { Task, TaskInput, TaskPriority, TaskRecurrence } from '../modules/personal/types'
+import type { Goal, GoalInput, GoalKind } from '../modules/personal/types'
+import { MoneyInput } from '../design-system/MoneyInput'
 
 // ── Formatting helpers ─────────────────────────────────────────────────────
 
@@ -255,10 +260,62 @@ export function OverviewPage() {
   const [incomingTransfers, setIncomingTransfers] = useState<FundTransfer[]>([])
 
   const { notifications } = useAppNotifications()
+  const { notify } = useNotification()
 
   const latestSummary   = notifications.find(n => n.kind === 'daily_summary')
   const lowStockNotif   = notifications.find(n => n.kind === 'low_stock'       && !n.read)
   const pendingPayNotif = notifications.find(n => n.kind === 'pending_payment' && !n.read)
+
+  // ── Quick-add task dialog state ───────────────────────────────────────────
+  const EMPTY_TASK: TaskInput = { title: '', notes: null, priority: 'medium', due_date: null, recurrence: 'none', reminder_at: null }
+  const [taskDialogOpen, setTaskDialogOpen] = useState(false)
+  const [taskForm,       setTaskForm]       = useState<TaskInput>(EMPTY_TASK)
+  const [taskTitleError, setTaskTitleError] = useState('')
+  const [taskSubmitting, setTaskSubmitting] = useState(false)
+
+  async function handleQuickAddTask() {
+    if (!user) return
+    if (!taskForm.title.trim()) { setTaskTitleError(t('validation.required')); return }
+    setTaskSubmitting(true)
+    await taskAdd(user.id, { ...taskForm, title: taskForm.title.trim() })
+    setTaskSubmitting(false)
+    notify({ tone: 'success', title: t('personal.tasks.added') })
+    setTaskDialogOpen(false)
+    setTaskForm(EMPTY_TASK)
+    // Refresh today's tasks on the home page
+    if (user) {
+      const all = await tasksGetAll(user.id)
+      const today = new Date().toISOString().slice(0, 10)
+      setTodayTasks(all.filter(tk => !tk.completed && tk.due_date === today))
+    }
+  }
+
+  // ── Quick-add goal dialog state ───────────────────────────────────────────
+  const EMPTY_GOAL: GoalInput = { title: '', kind: 'financial', target_value: 0, unit: 'ETB', target_date: null, notes: null, reminder_at: null }
+  const [goalDialogOpen,  setGoalDialogOpen]  = useState(false)
+  const [goalForm,        setGoalForm]        = useState<GoalInput>(EMPTY_GOAL)
+  const [goalTitleError,  setGoalTitleError]  = useState('')
+  const [goalTargetError, setGoalTargetError] = useState('')
+  const [goalSubmitting,  setGoalSubmitting]  = useState(false)
+
+  async function handleQuickAddGoal() {
+    if (!user) return
+    let hasErr = false
+    if (!goalForm.title.trim())     { setGoalTitleError(t('validation.required'));  hasErr = true }
+    if (!goalForm.target_value || goalForm.target_value <= 0) { setGoalTargetError(t('validation.required')); hasErr = true }
+    if (hasErr) return
+    setGoalSubmitting(true)
+    await goalAdd(user.id, { ...goalForm, title: goalForm.title.trim() })
+    setGoalSubmitting(false)
+    notify({ tone: 'success', title: t('personal.goals.added') })
+    setGoalDialogOpen(false)
+    setGoalForm(EMPTY_GOAL)
+    // Refresh active goals on the home page
+    if (user) {
+      const all = await goalsGetAll(user.id)
+      setActiveGoals(all.filter(g => !g.completed))
+    }
+  }
 
   const loadFinancials = useCallback(async () => {
     const range    = periodRange('today')
@@ -412,6 +469,7 @@ export function OverviewPage() {
   const showReceivables = customerOwing > 0 || supplierOwing > 0
 
   return (
+    <>
     <div className="py-4 md:py-8 space-y-4">
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
@@ -601,12 +659,12 @@ export function OverviewPage() {
         <div className="grid grid-cols-2 gap-2">
           <Button size="lg" fullWidth variant="secondary"
             leadingIcon={<CheckSquare className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => navigate('/app/tasks')}>
+            onClick={() => { setTaskForm(EMPTY_TASK); setTaskTitleError(''); setTaskDialogOpen(true) }}>
             {t('personal.tasks.add')}
           </Button>
           <Button size="lg" fullWidth variant="secondary"
             leadingIcon={<Target className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => navigate('/app/goals')}>
+            onClick={() => { setGoalForm(EMPTY_GOAL); setGoalTitleError(''); setGoalTargetError(''); setGoalDialogOpen(true) }}>
             {t('personal.goals.add')}
           </Button>
         </div>
@@ -1014,5 +1072,134 @@ export function OverviewPage() {
       )}
 
     </div>
+
+    {/* ── Quick-add task dialog ──────────────────────────────────────────── */}
+    <Dialog
+      open={taskDialogOpen}
+      onOpenChange={o => { if (!o) setTaskDialogOpen(false) }}
+      title={t('personal.tasks.add')}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => setTaskDialogOpen(false)} disabled={taskSubmitting}>{t('common.cancel')}</Button>
+          <Button loading={taskSubmitting} onClick={() => void handleQuickAddTask()}>{t('common.save')}</Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Input
+          label={t('personal.tasks.form.title')}
+          value={taskForm.title}
+          onChange={e => { setTaskForm(f => ({ ...f, title: e.target.value })); setTaskTitleError('') }}
+          error={taskTitleError}
+          autoComplete="off"
+          maxLength={200}
+          autoFocus
+        />
+        <Input
+          label={t('personal.tasks.form.notes')}
+          value={taskForm.notes ?? ''}
+          onChange={e => setTaskForm(f => ({ ...f, notes: e.target.value || null }))}
+          maxLength={500}
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <Select
+            label={t('personal.tasks.form.priority')}
+            options={[
+              { value: 'low',    label: t('personal.tasks.priority.low')    },
+              { value: 'medium', label: t('personal.tasks.priority.medium') },
+              { value: 'high',   label: t('personal.tasks.priority.high')   },
+            ]}
+            value={taskForm.priority}
+            onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value as TaskPriority }))}
+          />
+          <Select
+            label={t('personal.tasks.form.recurrence')}
+            options={[
+              { value: 'none',    label: t('personal.tasks.recurrence.none')    },
+              { value: 'daily',   label: t('personal.tasks.recurrence.daily')   },
+              { value: 'weekly',  label: t('personal.tasks.recurrence.weekly')  },
+              { value: 'monthly', label: t('personal.tasks.recurrence.monthly') },
+            ]}
+            value={taskForm.recurrence}
+            onChange={e => setTaskForm(f => ({ ...f, recurrence: e.target.value as TaskRecurrence }))}
+          />
+        </div>
+        <Input
+          label={t('personal.tasks.form.dueDate')}
+          type="date"
+          value={taskForm.due_date ?? ''}
+          onChange={e => setTaskForm(f => ({ ...f, due_date: e.target.value || null }))}
+        />
+      </div>
+    </Dialog>
+
+    {/* ── Quick-add goal dialog ──────────────────────────────────────────── */}
+    <Dialog
+      open={goalDialogOpen}
+      onOpenChange={o => { if (!o) setGoalDialogOpen(false) }}
+      title={t('personal.goals.add')}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => setGoalDialogOpen(false)} disabled={goalSubmitting}>{t('common.cancel')}</Button>
+          <Button loading={goalSubmitting} onClick={() => void handleQuickAddGoal()}>{t('common.save')}</Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Input
+          label={t('personal.goals.form.title')}
+          value={goalForm.title}
+          onChange={e => { setGoalForm(f => ({ ...f, title: e.target.value })); setGoalTitleError('') }}
+          error={goalTitleError}
+          autoComplete="off"
+          maxLength={200}
+          autoFocus
+        />
+        <Select
+          label={t('personal.goals.form.kind')}
+          options={[
+            { value: 'financial', label: t('personal.goals.kind.financial') },
+            { value: 'numeric',   label: t('personal.goals.kind.numeric')   },
+          ]}
+          value={goalForm.kind}
+          onChange={e => {
+            const kind = e.target.value as GoalKind
+            setGoalForm(f => ({ ...f, kind, unit: kind === 'financial' ? 'ETB' : f.unit }))
+          }}
+        />
+        <div className="grid grid-cols-2 gap-3">
+          {goalForm.kind === 'financial' ? (
+            <MoneyInput
+              label={t('personal.goals.form.target')}
+              value={String(goalForm.target_value || '')}
+              onChange={v => { setGoalForm(f => ({ ...f, target_value: Number(v) })); setGoalTargetError('') }}
+              error={goalTargetError}
+            />
+          ) : (
+            <Input
+              label={t('personal.goals.form.target')}
+              inputMode="decimal"
+              value={String(goalForm.target_value || '')}
+              onChange={e => { setGoalForm(f => ({ ...f, target_value: Number(e.target.value) })); setGoalTargetError('') }}
+              error={goalTargetError}
+            />
+          )}
+          <Input
+            label={t('personal.goals.form.unit')}
+            value={goalForm.unit}
+            onChange={e => setGoalForm(f => ({ ...f, unit: e.target.value }))}
+            placeholder={goalForm.kind === 'financial' ? 'ETB' : t('personal.goals.form.unitPlaceholder')}
+            disabled={goalForm.kind === 'financial'}
+          />
+        </div>
+        <Input
+          label={t('personal.goals.form.targetDate')}
+          type="date"
+          value={goalForm.target_date ?? ''}
+          onChange={e => setGoalForm(f => ({ ...f, target_date: e.target.value || null }))}
+        />
+      </div>
+    </Dialog>
+  </>
   )
 }

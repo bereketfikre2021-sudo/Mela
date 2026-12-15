@@ -181,7 +181,7 @@
       "ownerName": "ሙሉ ስም",
       "ownerNameHelper": "የባለቤቱ ወይም ዋና ሓላፊ ስም።",
       "phone": "ስልክ ቁጥር",
-      "phoneHelper": "የሀገር ኮድ ያካትቱ። ለምሳሌ +251…",
+      "phoneHelper": "ምሳሌ፦ 0923988838",
       "language": "ቋንቋ",
       "languageHelper": "በ MELA ውስጥ ጥቅም ላይ የሚውለው ቋንቋ።",
       "submitCreate": "ንግድ ፍጠር",
@@ -755,6 +755,7 @@
       "descriptionHelper": "አማራጭ ማስታወሻ።",
       "submitAdd": "ወጪ ጨምር",
       "submitEdit": "ለውጦችን አስቀምጥ",
+      "recurrence": "ይደጋገማል",
       "errors": {
         "invalidAmount": "ከዜሮ በላይ የሆነ ትክክለኛ መጠን ያስገቡ።"
       }
@@ -1002,7 +1003,7 @@
     "form": {
       "name": "ስም",
       "phone": "ስልክ ቁጥር",
-      "phoneHelper": "የሀገር ኮድ ያካትቱ። ለምሳሌ +251…",
+      "phoneHelper": "ምሳሌ፦ 0923988838",
       "email": "ኢሜይል",
       "address": "አድራሻ",
       "notes": "ማስታወሻ",

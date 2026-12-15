@@ -267,7 +267,7 @@ export function QuickExpenseForm({
 
       {/* Recurrence */}
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-secondary">Repeats <span className="font-normal text-muted">(optional)</span></p>
+        <p className="text-xs font-medium text-secondary">{t('expenses.form.recurrence')} <span className="font-normal text-muted">({t('common.optional', 'optional')})</span></p>
         <div className="flex flex-wrap gap-1.5">
           {EXPENSE_RECURRENCES.map(r => (
             <button
