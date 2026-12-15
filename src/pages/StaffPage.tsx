@@ -388,6 +388,19 @@ export function StaffPage() {
         )}
       </div>
 
+      {/* ── How staff sign in ─────────────────────────────────────────── */}
+      {staffList.length > 0 && (
+        <div className="rounded-xl border border-primary/20 bg-primary-soft px-4 py-4 space-y-1.5">
+          <p className="text-sm font-semibold text-primary">{t('staff.signinHelp.title', 'How do staff members sign in?')}</p>
+          <p className="text-sm text-secondary">
+            {t('staff.signinHelp.desc', 'Staff do not need their own MELA account. When a staff member starts their shift, they tap the green staff bar at the top of the screen and enter their 4-digit PIN. The app then records all actions under their name until the owner switches back.')}
+          </p>
+          <p className="text-xs text-muted">
+            {t('staff.signinHelp.reset', 'Switching back to the owner requires no PIN — just tap "Switch" and select the owner.')}
+          </p>
+        </div>
+      )}
+
       {/* ── Add Staff Dialog ── */}
       <Dialog
         open={dialogMode === 'add'}

@@ -12,7 +12,6 @@ import { MoneyInput } from '../design-system/MoneyInput'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { Select } from '../design-system/Select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { createExpense, deleteExpense, recordRecurrence, updateExpense } from '../modules/expenses/api'
@@ -359,65 +358,43 @@ export function ExpensesPage() {
               <span className="text-figures font-semibold">{fmtAmount(totalFiltered)}</span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('expenses.col.title')}</TableHead>
-                    <TableHead className="hidden sm:table-cell">{t('expenses.col.category')}</TableHead>
-                    <TableHead className="hidden md:table-cell">{t('expenses.col.date')}</TableHead>
-                    <TableHead className="text-right">{t('expenses.col.amount')}</TableHead>
-                    <TableHead className="w-20" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filtered.map(exp => (
-                    <TableRow key={exp.id}>
-                      <TableCell>
-                        <p className="font-medium">{exp.title}</p>
-                        {exp.description && (
-                          <p className="mt-0.5 truncate text-xs text-secondary max-w-full">{exp.description}</p>
-                        )}
-                        {exp.receipt_url && (
-                          <a href={exp.receipt_url} target="_blank" rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                            onClick={e => e.stopPropagation()}>
-                            📎 {t('expenses.receipt', 'View receipt')}
-                          </a>
-                        )}
-                        {exp.recurrence !== 'none' && (
-                          <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                            ↻ {t(`expenses.recurring.label.${exp.recurrence}`)}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="hidden text-secondary sm:table-cell">
-                        {t(`expenses.categories.${exp.category}`)}
-                      </TableCell>
-                      <TableCell className="hidden text-secondary md:table-cell">
-                        {fmtDate(exp.expense_date)}
-                      </TableCell>
-                      <TableCell className="text-right text-figures">
-                        {fmtAmount(exp.amount)}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center justify-end gap-1">
-                          <button type="button" onClick={() => openEdit(exp)}
-                            aria-label={t('expenses.actions.edit', { title: exp.title })}
-                            className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
-                            <Pencil className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <button type="button" onClick={() => openDelete(exp)}
-                            aria-label={t('expenses.actions.delete', { title: exp.title })}
-                            className="rounded p-1.5 text-secondary hover:bg-danger-soft hover:text-danger">
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            {/* Mobile-first card list — no horizontal scroll, amount always visible */}
+            <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
+              {filtered.map(exp => (
+                <div key={exp.id} className="flex items-start gap-3 bg-surface px-4 py-3">
+                  {/* Left: title + meta */}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-text">{exp.title}</p>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-secondary">
+                      <span>{t(`expenses.categories.${exp.category}`)}</span>
+                      <span className="text-muted">·</span>
+                      <span>{fmtDate(exp.expense_date)}</span>
+                    </div>
+                    {exp.recurrence !== 'none' && (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                        ↻ {t(`expenses.recurring.label.${exp.recurrence}`)}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Right: amount + actions */}
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className="text-sm font-semibold tabular-nums text-figures">
+                      {fmtAmount(exp.amount)}
+                    </span>
+                    <button type="button" onClick={() => openEdit(exp)}
+                      aria-label={t('expenses.actions.edit', { title: exp.title })}
+                      className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => openDelete(exp)}
+                      aria-label={t('expenses.actions.delete', { title: exp.title })}
+                      className="rounded p-1.5 text-secondary hover:bg-danger-soft hover:text-danger">
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </>
         )}

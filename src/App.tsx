@@ -21,6 +21,7 @@ import { StaffProvider } from './modules/staff/StaffContext'
 import { AppNotificationProvider } from './modules/notifications/NotificationContext'
 import { getBusinessConfig, getEffectiveType } from './modules/auth/businessConfig'
 import { TourOverlay } from './components/TourOverlay'
+import { StaffBar } from './components/StaffBar'
 
 import { lazy, Suspense } from 'react'
 import { Spinner } from './design-system/LoadingState'
@@ -138,6 +139,7 @@ export function App() {
               <SubscriptionProvider>
                 <StaffProvider>
                   <AppNotificationProvider>
+                    <StaffBar />
                     <TrialBanner />
                     <PaywallGate>
                       <Suspense fallback={<PageLoader />}>
