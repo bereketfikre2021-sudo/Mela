@@ -8,6 +8,7 @@ import { DatePicker } from '../design-system/DatePicker'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import { Select } from '../design-system/Select'
 import { Skeleton } from '../design-system/LoadingState'
 import { StatusBadge } from '../design-system/StatusBadge'
@@ -436,8 +437,8 @@ export function SalesPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input label={t('sales.payment.amount')} inputMode="decimal"
-              value={payAmount} onChange={e => setPayAmount(e.target.value)} />
+            <MoneyInput label={t('sales.payment.amount')}
+              value={payAmount} onChange={v => setPayAmount(v)} />
             <DatePicker label={t('sales.payment.date')}
               value={payDate} onChange={setPayDate} />
           </div>

@@ -13,6 +13,7 @@ import { ArrowRightLeft, RefreshCw } from 'lucide-react'
 import { Button } from '../design-system/Button'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import { Select } from '../design-system/Select'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
@@ -189,14 +190,10 @@ export function FundTransferPage() {
                 error={errors.businessId}
               />
 
-              <Input
+              <MoneyInput
                 label={t('transfers.amount')}
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                step="0.01"
                 value={amount}
-                onChange={e => setAmount(e.target.value)}
+                onChange={v => setAmount(v)}
                 error={errors.amount}
                 placeholder="0.00"
               />

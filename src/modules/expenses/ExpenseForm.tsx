@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { MoneyInput } from '../../design-system/MoneyInput'
 import { Select, type SelectOption } from '../../design-system/Select'
 import {
   EXPENSE_CATEGORIES, EXPENSE_RECURRENCES, RECURRENCE_LABEL,
@@ -99,13 +100,12 @@ export function ExpenseForm({ mode, initial, onSubmit, onCancel, submitting }: E
       />
 
       <div className="grid grid-cols-2 gap-3">
-        <Input
+        <MoneyInput
           label={t('expenses.form.amount')}
           helperText="ETB"
-          inputMode="decimal"
           value={amount}
-          onChange={e => setAmount(e.target.value)}
-          onBlur={e => blur('amount', e.target.value)}
+          onChange={v => setAmount(v)}
+          onBlur={e => blur('amount', e.target.value.replace(/,/g, ''))}
           error={errors.amount}
         />
         <Input

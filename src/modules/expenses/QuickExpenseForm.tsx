@@ -10,7 +10,7 @@
  * Used for the Add dialog on all expense pages.
  * Edit mode still uses the full ExpenseForm (needs date control etc.).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Banknote,
@@ -39,6 +39,7 @@ import {
 } from 'lucide-react'
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { MoneyInput } from '../../design-system/MoneyInput'
 import { EXPENSE_CATEGORIES, EXPENSE_RECURRENCES, RECURRENCE_LABEL, type ExpenseCategory, type ExpenseInput, type ExpenseRecurrence } from './types'
 import type { LucideIcon } from 'lucide-react'
 import { ReceiptPhotoUpload } from '../../components/ReceiptPhotoUpload'
@@ -107,14 +108,7 @@ export function QuickExpenseForm({
   const [amountError,  setAmountError] = useState('')
   const [capturedAt]                   = useState(() => new Date())
 
-  const amountRef = useRef<HTMLInputElement>(null)
-
-  // Auto-focus amount input when step changes
-  useEffect(() => {
-    if (step === 'amount') {
-      setTimeout(() => amountRef.current?.focus(), 50)
-    }
-  }, [step])
+  // Auto-focus amount input when step changes — handled by autoFocus prop on MoneyInput
 
   // Build tile list
   const standardTiles = EXPENSE_CATEGORIES.map(c => ({
@@ -235,17 +229,13 @@ export function QuickExpenseForm({
           {t('expenses.form.amount')}
           <span className="ml-1 text-secondary">ETB</span>
         </label>
-        <input
-          ref={amountRef}
-          type="number"
-          inputMode="decimal"
-          min="0.01"
-          step="0.01"
+        <MoneyInput
           value={amount}
-          onChange={e => { setAmount(e.target.value); setAmountError('') }}
+          onChange={v => { setAmount(v); setAmountError('') }}
           placeholder="0.00"
+          autoFocus
           className={[
-            'block w-full rounded-lg border bg-surface px-3 py-2.5 text-2xl font-semibold text-text',
+            'h-auto rounded-lg border bg-surface px-3 py-2.5 text-2xl font-semibold text-text',
             'placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30',
             amountError ? 'border-danger' : 'border-border',
           ].join(' ')}

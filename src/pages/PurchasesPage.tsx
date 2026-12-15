@@ -8,6 +8,7 @@ import { DatePicker } from '../design-system/DatePicker'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { Select } from '../design-system/Select'
@@ -501,11 +502,10 @@ export function PurchasesPage() {
                     onChange={e => updateLine(i, 'quantity', e.target.value)}
                     aria-label={t('purchases.form.qty')}
                   />
-                  <Input
+                  <MoneyInput
                     placeholder={t('purchases.form.costPlaceholder')}
-                    inputMode="decimal"
                     value={line.unit_cost}
-                    onChange={e => updateLine(i, 'unit_cost', e.target.value)}
+                    onChange={v => updateLine(i, 'unit_cost', v)}
                     aria-label={t('purchases.form.unitCost')}
                   />
                   <button type="button" onClick={() => removeLine(i)} disabled={lines.length === 1}
@@ -685,11 +685,10 @@ export function PurchasesPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input
+            <MoneyInput
               label={t('purchases.payment.amount')}
-              inputMode="decimal"
               value={payAmount}
-              onChange={e => setPayAmount(e.target.value)}
+              onChange={v => setPayAmount(v)}
             />
             <DatePicker
               label={t('purchases.payment.date')}

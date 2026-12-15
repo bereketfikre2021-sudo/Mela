@@ -4,6 +4,7 @@ import { Camera, X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { MoneyInput } from '../../design-system/MoneyInput'
 import { Select, type SelectOption } from '../../design-system/Select'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
@@ -308,23 +309,21 @@ export function ProductForm({
 
       {/* ── Price ─────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
-        <Input
+        <MoneyInput
           label={isServiceBased ? t('products.form.servicePrice') : t('products.form.sellingPrice')}
           helperText="ETB"
-          inputMode="decimal"
           value={sellingPrice}
-          onChange={e => setSellingPrice(e.target.value)}
-          onBlur={e => blur('selling_price', e.target.value)}
+          onChange={v => setSellingPrice(v)}
+          onBlur={e => blur('selling_price', e.target.value.replace(/,/g, ''))}
           error={errors.selling_price}
         />
         {!isServiceBased && (
-          <Input
+          <MoneyInput
             label={t('products.form.costPrice')}
             helperText={t('products.form.costPriceHelper')}
-            inputMode="decimal"
             value={costPrice}
-            onChange={e => setCostPrice(e.target.value)}
-            onBlur={e => blur('cost_price', e.target.value)}
+            onChange={v => setCostPrice(v)}
+            onBlur={e => blur('cost_price', e.target.value.replace(/,/g, ''))}
             error={errors.cost_price}
           />
         )}

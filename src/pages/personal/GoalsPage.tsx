@@ -12,6 +12,7 @@ import { Button }          from '../../design-system/Button'
 import { Dialog }          from '../../design-system/Dialog'
 import { EmptyState }      from '../../design-system/EmptyState'
 import { Input }           from '../../design-system/Input'
+import { MoneyInput }      from '../../design-system/MoneyInput'
 import { Skeleton }        from '../../design-system/LoadingState'
 import { useNotification } from '../../design-system/Notification'
 import { Select }          from '../../design-system/Select'
@@ -268,13 +269,22 @@ export function GoalsPage() {
             }}
           />
           <div className="grid grid-cols-2 gap-3">
-            <Input
-              label={t('personal.goals.form.target')}
-              inputMode="decimal"
-              value={String(form.target_value || '')}
-              onChange={e => { setForm(f => ({ ...f, target_value: Number(e.target.value) })); setErrors(e => ({ ...e, target: '' })) }}
-              error={errors.target}
-            />
+            {form.kind === 'financial' ? (
+              <MoneyInput
+                label={t('personal.goals.form.target')}
+                value={String(form.target_value || '')}
+                onChange={v => { setForm(f => ({ ...f, target_value: Number(v) })); setErrors(e => ({ ...e, target: '' })) }}
+                error={errors.target}
+              />
+            ) : (
+              <Input
+                label={t('personal.goals.form.target')}
+                inputMode="decimal"
+                value={String(form.target_value || '')}
+                onChange={e => { setForm(f => ({ ...f, target_value: Number(e.target.value) })); setErrors(e => ({ ...e, target: '' })) }}
+                error={errors.target}
+              />
+            )}
             <Input
               label={t('personal.goals.form.unit')}
               value={form.unit}
@@ -318,12 +328,20 @@ export function GoalsPage() {
         }
       >
         <div className="space-y-3">
-          <Input
-            label={t('personal.goals.form.currentValue', { unit: editing?.unit ?? '' })}
-            inputMode="decimal"
-            value={progress}
-            onChange={e => setProgress(e.target.value)}
-          />
+          {editing?.kind === 'financial' ? (
+            <MoneyInput
+              label={t('personal.goals.form.currentValue', { unit: editing?.unit ?? '' })}
+              value={progress}
+              onChange={v => setProgress(v)}
+            />
+          ) : (
+            <Input
+              label={t('personal.goals.form.currentValue', { unit: editing?.unit ?? '' })}
+              inputMode="decimal"
+              value={progress}
+              onChange={e => setProgress(e.target.value)}
+            />
+          )}
           {editing && (
             <div className="h-2 w-full overflow-hidden rounded-full bg-primary-soft">
               <div

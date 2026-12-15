@@ -31,4 +31,7 @@ export type { SpinnerProps } from './LoadingState'
 
 export { NotificationProvider, useNotification } from './Notification'
 
+export { MoneyInput } from './MoneyInput'
+export type { MoneyInputProps } from './MoneyInput'
+
 export { cn } from './cn'

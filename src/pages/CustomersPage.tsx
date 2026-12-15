@@ -12,6 +12,7 @@ import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { Select } from '../design-system/Select'
@@ -694,8 +695,8 @@ export function CustomersPage() {
             <p className="text-secondary">{t('sales.balanceDue', { amount: fmtETB(payBalance) })}</p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input label={t('sales.payment.amount')} inputMode="decimal"
-              value={payAmount} onChange={e => setPayAmount(e.target.value)} />
+            <MoneyInput label={t('sales.payment.amount')}
+              value={payAmount} onChange={v => setPayAmount(v)} />
             <DatePicker label={t('sales.payment.date')}
               value={payDate} onChange={setPayDate} />
           </div>

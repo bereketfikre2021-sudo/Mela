@@ -8,6 +8,7 @@ import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { Select } from '../design-system/Select'
@@ -469,12 +470,11 @@ export function ExpensesPage() {
               onChange={e => setBudgetCat(e.target.value as ExpenseCategory)}
             />
             <div className="flex gap-2">
-              <Input
+              <MoneyInput
                 label={t('expenses.budget.amountLabel')}
-                inputMode="decimal"
                 placeholder={t('expenses.budget.amountPlaceholder')}
                 value={budgetAmount}
-                onChange={e => setBudgetAmount(e.target.value)}
+                onChange={v => setBudgetAmount(v)}
               />
               <div className="flex items-end">
                 <Button size="sm" onClick={saveBudget}>{t('expenses.budget.save')}</Button>

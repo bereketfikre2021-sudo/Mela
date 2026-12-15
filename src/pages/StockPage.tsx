@@ -15,6 +15,7 @@ import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
 import { EmptyState } from '../design-system/EmptyState'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
 import { Select } from '../design-system/Select'
@@ -941,23 +942,34 @@ export function StockPage() {
           ))}
         </div>
 
-        <Input
-          label={
-            bulkPriceMode === 'add'              ? t('stock.bulkPriceAmountAdd',  'Amount to add (ETB)')         :
-            bulkPriceMode === 'subtract'         ? t('stock.bulkPriceAmountSub',  'Amount to subtract (ETB)')    :
-            bulkPriceMode === 'percent_increase' ? t('stock.bulkPricePctUpAmt',   'Increase by (%)')             :
-            bulkPriceMode === 'percent_decrease' ? t('stock.bulkPricePctDownAmt', 'Decrease by (%)')             :
-                                                  t('stock.bulkPriceAmountSet',  'New fixed price (ETB)')
-          }
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="1"
-          value={bulkPriceAmount}
-          onChange={e => setBulkPriceAmount(e.target.value)}
-          placeholder="e.g. 100"
-          autoFocus
-        />
+        {(bulkPriceMode === 'percent_increase' || bulkPriceMode === 'percent_decrease') ? (
+          <Input
+            label={
+              bulkPriceMode === 'percent_increase' ? t('stock.bulkPricePctUpAmt',   'Increase by (%)')
+                                                   : t('stock.bulkPricePctDownAmt', 'Decrease by (%)')
+            }
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="1"
+            value={bulkPriceAmount}
+            onChange={e => setBulkPriceAmount(e.target.value)}
+            placeholder="e.g. 10"
+            autoFocus
+          />
+        ) : (
+          <MoneyInput
+            label={
+              bulkPriceMode === 'add'      ? t('stock.bulkPriceAmountAdd', 'Amount to add (ETB)')
+              : bulkPriceMode === 'subtract' ? t('stock.bulkPriceAmountSub', 'Amount to subtract (ETB)')
+                                             : t('stock.bulkPriceAmountSet', 'New fixed price (ETB)')
+            }
+            value={bulkPriceAmount}
+            onChange={v => setBulkPriceAmount(v)}
+            placeholder="e.g. 100"
+            autoFocus
+          />
+        )}
 
         {/* Preview */}
         {bulkPriceAmount && !isNaN(parseFloat(bulkPriceAmount)) && (
@@ -1134,8 +1146,8 @@ export function StockPage() {
             <div className="grid grid-cols-2 gap-3">
               <Input label={t('inventory.restock.quantity')} inputMode="decimal"
                 value={rstQty} onChange={e => setRstQty(e.target.value)} />
-              <Input label={t('inventory.restock.unitCost')} helperText="ETB"
-                inputMode="decimal" value={rstCost} onChange={e => setRstCost(e.target.value)} />
+              <MoneyInput label={t('inventory.restock.unitCost')} helperText="ETB"
+                value={rstCost} onChange={v => setRstCost(v)} />
             </div>
           </div>
         )}

@@ -7,7 +7,7 @@
  *
  * Below the add button: history list of all recorded income entries.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   Banknote,
   Briefcase,
@@ -32,6 +32,7 @@ import { friendlyError } from '../lib/errorMessage'
 import { useIncome } from '../modules/income/useIncome'
 import { INCOME_SOURCES, type IncomeEntry, type IncomeSource } from '../modules/income/types'
 import { Input } from '../design-system/Input'
+import { MoneyInput } from '../design-system/MoneyInput'
 import type { LucideIcon } from 'lucide-react'
 
 // ── Source metadata ───────────────────────────────────────────────────────────
@@ -78,11 +79,7 @@ export function IncomePage() {
   const [note,         setNote]        = useState('')
   const [amountError,  setAmountError] = useState('')
   const [capturedAt,   setCapturedAt]  = useState<Date>(new Date())
-  const amountRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (step === 'amount') setTimeout(() => amountRef.current?.focus(), 50)
-  }, [step])
+  // Auto-focus is handled by autoFocus prop on MoneyInput
 
   function openAdd() {
     setCapturedAt(new Date())
@@ -329,17 +326,13 @@ export function IncomePage() {
                 {t('income.amount')}
                 <span className="ml-1 text-secondary">ETB</span>
               </label>
-              <input
-                ref={amountRef}
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                step="0.01"
+              <MoneyInput
                 value={amount}
-                onChange={e => { setAmount(e.target.value); setAmountError('') }}
+                onChange={v => { setAmount(v); setAmountError('') }}
                 placeholder="0.00"
+                autoFocus
                 className={[
-                  'block w-full rounded-lg border bg-surface px-3 py-2.5 text-2xl font-semibold text-text',
+                  'h-auto rounded-lg border bg-surface px-3 py-2.5 text-2xl font-semibold text-text',
                   'placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30',
                   amountError ? 'border-danger' : 'border-border',
                 ].join(' ')}

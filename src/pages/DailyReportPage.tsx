@@ -26,7 +26,7 @@ import {
 } from 'lucide-react'
 
 import { Button }          from '../design-system/Button'
-import { Input }           from '../design-system/Input'
+import { MoneyInput }      from '../design-system/MoneyInput'
 import { Skeleton }        from '../design-system/LoadingState'
 import { StatusBadge }     from '../design-system/StatusBadge'
 import { useAuth }         from '../modules/auth/AuthContext'
@@ -265,11 +265,10 @@ export function DailyReportPage() {
                     </p>
                     <p className="text-xs text-secondary">{t('dailyReport.setOpeningDesc')}</p>
                     <div className="flex gap-2">
-                      <Input
-                        inputMode="decimal"
+                      <MoneyInput
                         placeholder="0.00"
                         value={openingInput}
-                        onChange={e => setOpeningInput(e.target.value)}
+                        onChange={v => setOpeningInput(v)}
                       />
                       <Button size="sm" onClick={saveOpening} disabled={!openingInput}>
                         {t('dailyReport.saveBtn')}
@@ -303,11 +302,10 @@ export function DailyReportPage() {
                   {/* Count & close */}
                   <div className="px-4 py-3 space-y-2">
                     <p className="text-sm font-medium text-text">{t('dailyReport.countCash')}</p>
-                    <Input
-                      inputMode="decimal"
+                    <MoneyInput
                       placeholder="0.00"
                       value={countInput}
-                      onChange={e => setCountInput(e.target.value)}
+                      onChange={v => setCountInput(v)}
                     />
                     {diff !== null && (
                       <div className={`flex items-center justify-between rounded-xl px-3 py-2 ${
