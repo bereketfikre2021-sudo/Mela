@@ -97,7 +97,9 @@ export function ProductForm({
 
   const categoryOptions: SelectOption[] = [
     { value: '', label: t('products.form.categoryNone') },
-    ...getCategoriesForType(businessType).map(c => ({ value: c, label: t(`products.categories.${c}`) })),
+    // Use the subtype first (e.g. retail_electronics) for specific categories;
+    // fall back to the parent businessType if no subtype-specific list exists.
+    ...getCategoriesForType(subtype ?? businessType).map(c => ({ value: c, label: t(`products.categories.${c}`) })),
   ]
 
   const [name,         setName]        = useState(initial?.name ?? '')

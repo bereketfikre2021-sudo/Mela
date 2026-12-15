@@ -10,8 +10,6 @@ import {
   nextRecurrenceDate,
   type Expense, type ExpenseCategory, type ExpenseInput, type ExpenseRecurrence,
 } from './types'
-import { ReceiptPhotoUpload } from '../../components/ReceiptPhotoUpload'
-import { useAuth } from '../auth/AuthContext'
 
 interface ExpenseFormProps {
   mode: 'add' | 'edit'
@@ -34,14 +32,11 @@ function todayISO(): string {
 /** Shared expense form used by add and edit dialogs. */
 export function ExpenseForm({ mode, initial, onSubmit, onCancel, submitting }: ExpenseFormProps) {
   const { t } = useTranslation()
-  const { user } = useAuth()
 
   const [title,       setTitle]       = useState(initial?.title ?? '')
   const [amount,      setAmount]      = useState(initial?.amount.toString() ?? '')
   const [category,    setCategory]    = useState<ExpenseCategory>(initial?.category ?? 'other')
-  const [description, setDescription] = useState(initial?.description ?? '')
   const [date,        setDate]        = useState(initial ? toDateInput(initial.expense_date) : todayISO())
-  const [receiptUrl,  setReceiptUrl]  = useState<string | null>(initial?.receipt_url ?? null)
   const [recurrence,  setRecurrence]  = useState<ExpenseRecurrence>(initial?.recurrence ?? 'none')
   const [errors,      setErrors]      = useState<Record<string, string>>({})
 
@@ -78,9 +73,9 @@ export function ExpenseForm({ mode, initial, onSubmit, onCancel, submitting }: E
       title:        title.trim(),
       amount:       parseFloat(parseFloat(amount).toFixed(2)),
       category,
-      description:  description.trim() || null,
+      description:  initial?.description?.trim() || null,
       expense_date: date,
-      receipt_url:  receiptUrl,
+      receipt_url:  initial?.receipt_url ?? null,
       recurrence,
       next_due_date: recurrence !== 'none' ? nextRecurrenceDate(date, recurrence) : null,
     })
@@ -124,23 +119,6 @@ export function ExpenseForm({ mode, initial, onSubmit, onCancel, submitting }: E
         value={category}
         onChange={e => setCategory(e.target.value as ExpenseCategory)}
       />
-
-      <Input
-        label={t('expenses.form.description')}
-        helperText={t('expenses.form.descriptionHelper')}
-        value={description}
-        onChange={e => setDescription(e.target.value)}
-        maxLength={500}
-      />
-
-      {user && (
-        <ReceiptPhotoUpload
-          value={receiptUrl}
-          onUploaded={setReceiptUrl}
-          onClear={() => setReceiptUrl(null)}
-          ownerId={user.id}
-        />
-      )}
 
       {/* Recurrence */}
       <div className="space-y-1.5">

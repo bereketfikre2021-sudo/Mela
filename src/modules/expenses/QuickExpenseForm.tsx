@@ -42,8 +42,6 @@ import { Input } from '../../design-system/Input'
 import { MoneyInput } from '../../design-system/MoneyInput'
 import { EXPENSE_CATEGORIES, EXPENSE_RECURRENCES, RECURRENCE_LABEL, type ExpenseCategory, type ExpenseInput, type ExpenseRecurrence } from './types'
 import type { LucideIcon } from 'lucide-react'
-import { ReceiptPhotoUpload } from '../../components/ReceiptPhotoUpload'
-import { useAuth } from '../auth/AuthContext'
 
 // ── Category icon + colour map ────────────────────────────────────────────────
 const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string; label: string }> = {
@@ -96,14 +94,12 @@ export function QuickExpenseForm({
   onSubmit, onCancel, submitting, personalMode = false,
 }: QuickExpenseFormProps) {
   const { t } = useTranslation()
-  const { user } = useAuth()
 
   const [step,         setStep]        = useState<'category' | 'amount'>('category')
   const [category,     setCategory]    = useState<ExpenseCategory | null>(null)
   const [categoryLabel, setCategoryLabel] = useState<string>('')
   const [amount,       setAmount]      = useState('')
   const [note,         setNote]        = useState('')
-  const [receiptUrl,   setReceiptUrl]  = useState<string | null>(null)
   const [recurrence,   setRecurrence]  = useState<ExpenseRecurrence>('none')
   const [amountError,  setAmountError] = useState('')
   const [capturedAt]                   = useState(() => new Date())
@@ -162,7 +158,7 @@ export function QuickExpenseForm({
       category,
       description:  note.trim() || null,
       expense_date: expenseDate,
-      receipt_url:  receiptUrl,
+      receipt_url:  null,
       recurrence,
       next_due_date: nextDue,
     })
@@ -254,16 +250,6 @@ export function QuickExpenseForm({
         maxLength={200}
         placeholder={t('expenses.quick.notePlaceholder')}
       />
-
-      {/* Receipt photo */}
-      {user && (
-        <ReceiptPhotoUpload
-          value={receiptUrl}
-          onUploaded={setReceiptUrl}
-          onClear={() => setReceiptUrl(null)}
-          ownerId={user.id}
-        />
-      )}
 
       {/* Recurrence */}
       <div className="space-y-1.5">
