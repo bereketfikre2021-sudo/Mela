@@ -14,22 +14,6 @@ import { serviceUnitsForType } from './serviceUnits'
 import type { Product, ProductInput } from './types'
 import { ProductImage } from '../../components/ProductImage'
 
-// ── Simple barcode input ───────────────────────────────────────────────────────
-function BarcodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { t } = useTranslation()
-  return (
-    <Input
-      label={t('products.form.barcode')}
-      helperText={t('products.form.barcodeHelper')}
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      autoComplete="off"
-      inputMode="text"
-      maxLength={100}
-    />
-  )
-}
-
 /** Initials thumbnail — shown when no image is set */
 function InitialsThumbnail({ name, className = '' }: { name: string; className?: string }) {
   const initials = name
@@ -133,7 +117,6 @@ export function ProductForm({
     return initial.low_stock_threshold.toString()
   })
   const [category,     setCategory]    = useState(initial?.category ?? '')
-  const [barcode,      setBarcode]     = useState(initial?.barcode ?? '')
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
   const [imagePreview, setImagePreview]= useState<string | null>(initial?.image_url ?? null)
   const [imageFile,    setImageFile]   = useState<File | null>(null)
@@ -226,7 +209,7 @@ export function ProductForm({
           ? -1
           : (threshold.trim() ? parseFloat(threshold) : null),
       image_url:           finalImageUrl,
-      barcode:             isServiceBased ? null : (barcode.trim() || null),
+      barcode:             null,
       expiry_date:         isServiceBased ? null : (expiryDate.trim() || null),
       expiry_warning_days: isServiceBased ? null : (expiryWarn.trim() ? parseInt(expiryWarn) : 30),
       category:            category.trim() || null,
@@ -465,11 +448,6 @@ export function ProductForm({
         />
       )}
 
-      {/* ── Barcode — product only, not F&B-untracked ────────────────────── */}
-      {!isServiceBased && (!isFnbMenu || trackStock) && (
-        <BarcodeField value={barcode} onChange={setBarcode} />
-      )}
-
       {/* ── Category ─────────────────────────────────────────────────────── */}
       <Select
         label={t('products.form.category')}
@@ -482,9 +460,6 @@ export function ProductForm({
       {/* ── Expiry — product only ─────────────────────────────────────────── */}
       {!isServiceBased && (
         <div className="rounded-xl border border-border bg-background p-4 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-            {t('products.form.expirySection')}
-          </p>
           <Input
             label={t('products.form.expiryDate')}
             helperText={t('products.form.expiryDateHelper')}

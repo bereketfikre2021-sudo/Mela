@@ -22,7 +22,6 @@ import { isStockTrackingDisabled, isServiceItem, isUnlimitedStock } from '../mod
 import type { CartItem, PaymentMethod } from '../modules/retail/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { ReceiptSheet, type ReceiptData } from '../components/ReceiptSheet'
-import { BarcodeScanButton } from '../components/BarcodeScanner'
 import { useStaff } from '../modules/staff/StaffContext'
 import { CustomerPicker } from '../components/CustomerPicker'
 
@@ -207,17 +206,6 @@ export function PosPage() {
 
   const subtotal = cart.reduce((s, c) => s + c.product.selling_price * c.quantity, 0)
 
-  // ── Barcode scan ───────────────────────────────────────────────────────────
-  function handleBarcodeDetected(barcode: string) {
-    const product = products.find(p => p.barcode === barcode && p.selling_price > 0)
-    if (!product) {
-      setSearch(barcode) // fall back to search with the scanned value
-      return
-    }
-    addToCart(product.id)
-    notify({ tone: 'success', title: `${product.name} added` })
-  }
-
   // ── Checkout ───────────────────────────────────────────────────────────────
   async function handleCheckout() {
     if (!user || cart.length === 0) return
@@ -381,7 +369,6 @@ export function PosPage() {
                   aria-label={t(`businessTypes.posSearchPlaceholder.${effType}`)}
                 />
               </div>
-              <BarcodeScanButton onDetected={handleBarcodeDetected} />
             </div>
             {filtered.length === 0 ? (
               <p className="mt-6 text-center text-sm text-secondary">
