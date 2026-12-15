@@ -101,6 +101,7 @@ export function QuickExpenseForm({
   const [amount,       setAmount]      = useState('')
   const [note,         setNote]        = useState('')
   const [recurrence,   setRecurrence]  = useState<ExpenseRecurrence>('none')
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const [amountError,  setAmountError] = useState('')
   const [capturedAt]                   = useState(() => new Date())
 
@@ -251,30 +252,42 @@ export function QuickExpenseForm({
         placeholder={t('expenses.quick.notePlaceholder')}
       />
 
-      {/* Recurrence */}
-      <div className="space-y-1.5">
-        <p className="text-xs font-medium text-secondary">{t('expenses.form.recurrence')} <span className="font-normal text-muted">({t('common.optional', 'optional')})</span></p>
-        <div className="flex flex-wrap gap-1.5">
-          {EXPENSE_RECURRENCES.map(r => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRecurrence(r)}
-              className={[
-                'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all',
-                recurrence === r
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-border bg-background text-secondary hover:border-primary/40 hover:text-text',
-              ].join(' ')}
-            >
-              {RECURRENCE_LABEL[r]}
-            </button>
-          ))}
-        </div>
-        {recurrence !== 'none' && (
-          <p className="text-xs text-primary">
-            ↻ Reminds you to record this {RECURRENCE_LABEL[recurrence].toLowerCase()}
-          </p>
+      {/* Advanced: Recurrence */}
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowAdvanced(v => !v)}
+          className="flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-primary transition-colors"
+        >
+          <span className={`inline-block transition-transform ${showAdvanced ? 'rotate-90' : ''}`}>▶</span>
+          {t('common.advanced', 'Advanced options')}
+        </button>
+        {showAdvanced && (
+          <div className="mt-3 space-y-1.5 rounded-xl border border-border bg-background p-3">
+            <p className="text-xs font-medium text-secondary">{t('expenses.form.recurrence')} <span className="font-normal text-muted">({t('common.optional', 'optional')})</span></p>
+            <div className="flex flex-wrap gap-1.5">
+              {EXPENSE_RECURRENCES.map(r => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRecurrence(r)}
+                  className={[
+                    'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all',
+                    recurrence === r
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-border bg-surface text-secondary hover:border-primary/40 hover:text-text',
+                  ].join(' ')}
+                >
+                  {RECURRENCE_LABEL[r]}
+                </button>
+              ))}
+            </div>
+            {recurrence !== 'none' && (
+              <p className="text-xs text-primary">
+                ↻ {t('expenses.form.nextDue', 'Next due')}: {RECURRENCE_LABEL[recurrence].toLowerCase()}
+              </p>
+            )}
+          </div>
         )}
       </div>
 

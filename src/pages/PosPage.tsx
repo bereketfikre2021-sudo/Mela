@@ -9,7 +9,6 @@ import { Input } from '../design-system/Input'
 import { EmptyState } from '../design-system/EmptyState'
 import { Skeleton } from '../design-system/LoadingState'
 import { useNotification } from '../design-system/Notification'
-import { Select } from '../design-system/Select'
 import { useAuth } from '../modules/auth/AuthContext'
 import { completeSale } from '../modules/retail/salesApi'
 import { enqueueSale } from '../lib/offlineQueue'
@@ -76,14 +75,14 @@ export function PosPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [submitting, setSubmitting] = useState(false)
   const [salesBannerDismissed, setSalesBannerDismissed] = useState(false)
-  // Receipt shown after a successful sale
   const [receipt, setReceipt] = useState<ReceiptData | null>(null)
 
   // Customer fields
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
   const [customCustomerName, setCustomCustomerName] = useState('')
   const [notes,              setNotes]              = useState('')
-  const [customerExpanded,   setCustomerExpanded]   = useState(false)
+  // Show advanced checkout options (payment method + customer for product businesses)
+  const [showMoreOptions,    setShowMoreOptions]    = useState(false)
   // One UUID per checkout attempt. Regenerated after each successful sale or
   // when the dialog is opened, so retries on the same open dialog are safe.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
@@ -100,7 +99,7 @@ export function PosPage() {
     setSelectedCustomerId(null)
     setCustomCustomerName('')
     setNotes('')
-    setCustomerExpanded(false)
+    setShowMoreOptions(false)
     setReceipt(null)
     setCheckoutOpen(true)
   }
@@ -111,7 +110,7 @@ export function PosPage() {
     setSelectedCustomerId(customerId)
     setCustomCustomerName(customerName)
     setNotes('')
-    setCustomerExpanded(true)
+    setShowMoreOptions(true)
     setReceipt(null)
     setCheckoutOpen(true)
   }
@@ -279,7 +278,7 @@ export function PosPage() {
   }
 
   // Show payment selector for all business types — service businesses also use Telebirr/CBE Birr
-  const showPaymentSelector = true
+  // Payment method is now shown as chips in the checkout dialog directly.
 
   // ── Loading / no products ──────────────────────────────────────────────────
   if (status === 'loading') {
@@ -585,7 +584,7 @@ export function PosPage() {
           </div>
 
           {/* Customer / client — always visible for service businesses;
-               collapsed behind a toggle for product businesses */}
+               payment method chips + optional extras for product businesses */}
           {isService ? (
             <div className="space-y-2">
               <CustomerPicker
@@ -604,50 +603,62 @@ export function PosPage() {
               />
             </div>
           ) : (
-            <>
-              {!customerExpanded && (
-                <button type="button" onClick={() => setCustomerExpanded(true)}
-                  className="text-sm text-secondary hover:text-primary flex items-center gap-1">
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('pos.addCustomerOrNote')}
-                </button>
-              )}
-              <div className={customerExpanded ? 'space-y-2' : 'hidden'}>
-                <CustomerPicker
-                  customers={customers}
-                  selectedId={selectedCustomerId}
-                  onSelect={(id, name) => { setSelectedCustomerId(id); setCustomCustomerName(name ?? '') }}
-                  onCustomerCreated={c => { void c }}
-                  label={t('pos.customer')}
-                  optional
-                />
+            <div className="space-y-3">
+              {/* Payment method chips — cash highlighted by default */}
+              <div>
+                <p className="mb-1.5 text-sm font-medium text-text">{t('pos.paymentMethod')}</p>
+                <div className="flex flex-wrap gap-2">
+                  {([
+                    { value: 'cash',          label: t('pos.payment.cash') },
+                    { value: 'telebirr',      label: t('pos.payment.telebirr') },
+                    { value: 'cbe_birr',      label: t('pos.payment.cbe_birr') },
+                    { value: 'bank_transfer', label: t('pos.payment.bank_transfer') },
+                  ] as { value: PaymentMethod; label: string }[]).map(opt => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(opt.value)}
+                      className={[
+                        'rounded-xl border px-3 py-1.5 text-sm font-medium transition-all',
+                        paymentMethod === opt.value
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-border bg-background text-secondary hover:border-primary/40 hover:text-text',
+                      ].join(' ')}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </>
-          )}
 
-          {showPaymentSelector && (
-            <Select
-              label={t('pos.paymentMethod')}
-              options={[
-                { value: 'cash',          label: t('pos.payment.cash') },
-                { value: 'telebirr',      label: t('pos.payment.telebirr') },
-                { value: 'cbe_birr',      label: t('pos.payment.cbe_birr') },
-                { value: 'bank_transfer', label: t('pos.payment.bank_transfer') },
-              ]}
-              value={paymentMethod}
-              onChange={e => setPaymentMethod(e.target.value as PaymentMethod)}
-            />
-          )}
-
-          {/* Notes for product businesses (shown when customer section expanded) */}
-          {!isService && (
-            <div className={customerExpanded ? '' : 'hidden'}>
-              <Input
-                label={t('pos.notes')}
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                placeholder={t('pos.notesPlaceholder')}
-              />
+              {/* More options: customer + notes — collapsed by default */}
+              {!showMoreOptions ? (
+                <button
+                  type="button"
+                  onClick={() => setShowMoreOptions(true)}
+                  className="flex items-center gap-1.5 text-sm text-secondary hover:text-primary transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('pos.moreOptions', 'Add customer / note')}
+                </button>
+              ) : (
+                <div className="space-y-2 rounded-xl border border-border bg-background p-3">
+                  <CustomerPicker
+                    customers={customers}
+                    selectedId={selectedCustomerId}
+                    onSelect={(id, name) => { setSelectedCustomerId(id); setCustomCustomerName(name ?? '') }}
+                    onCustomerCreated={c => { void c }}
+                    label={t('pos.customer')}
+                    optional
+                  />
+                  <Input
+                    label={t('pos.notes')}
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    placeholder={t('pos.notesPlaceholder')}
+                  />
+                </div>
+              )}
             </div>
           )}
           </div>

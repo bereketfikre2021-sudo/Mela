@@ -546,6 +546,7 @@
     "cartService": "የተመረጡ",
     "quantity": "መጠን",
     "addCustomerOrNote": "ደንበኛ ወይም ማስታወሻ ጨምር",
+    "moreOptions": "ደንበኛ / ማስታወሻ ጨምር",
     "newSaleFor": "ለ{{name}} ሸጥ"
   },
   "sales": {
@@ -643,7 +644,8 @@
     "back": "ተመለስ",
     "optional": "አማራጭ",
     "refresh": "አድስ",
-    "export": "ላክ"
+    "export": "ላክ",
+    "advanced": "የላቀ አማራጮች"
   },
   "status": {
     "paid": "ተከፍሏል",
@@ -756,6 +758,7 @@
       "submitAdd": "ወጪ ጨምር",
       "submitEdit": "ለውጦችን አስቀምጥ",
       "recurrence": "ይደጋገማል",
+      "nextDue": "ቀጣይ ቀን",
       "errors": {
         "invalidAmount": "ከዜሮ በላይ የሆነ ትክክለኛ መጠን ያስገቡ።"
       }
@@ -1152,7 +1155,17 @@
       "confirm": "ለውጥ አስቀምጥ",
       "success": "ዕቃ ተስተካክሏል",
       "invalidQty": "ከዜሮ በላይ ትክክለኛ መጠን ያስገቡ።",
-      "negativeStock": "በቂ ዕቃ የለም። ያለ፦ {{available}}"
+      "negativeStock": "በቂ ዕቃ የለም። ያለ፦ {{available}}",
+      "whyLabel": "ለምን ነው ማስተካከያ የሚያደርጉት?",
+      "howMany": "ስንቱን ያስወጡ?",
+      "newCount": "አዲስ የክምችት ቁጥር",
+      "stockCountHelper": "አሁን ያለዎትን ትክክለኛ ቁጥር ያስገቡ",
+      "reason": {
+        "damaged": "የተጎዳ ዕቃ",
+        "expired": "ጊዜው ያለፈ",
+        "missing": "የጠፋ / ያልተገኘ",
+        "stockcount": "የክምችት ቆጠራ ማስተካከያ"
+      }
     },
     "alerts": {
       "title": "የዕቃ ማስጠንቀቂያዎች",
@@ -2186,7 +2199,9 @@
   },
   "transfers": {
     "title": "የፈንድ ዝውውሮች",
+    "titleSimple": "ወደ ግል ዝውወር",
     "subtitle": "ከንግድዎ ወደ ግል ቦርሳዎ ገንዘብ ያስተላልፉ።",
+    "subtitleSimple": "ከንግድ ወደ ግል ቦርሳ የወሰዱትን ጥሬ ገንዘብ ይዝግቡ።",
     "initiateShort": "ወደ ግል ዝውወር",
     "selectBusiness": "ንግድ ይምረጡ",
     "selectBusinessPlaceholder": "ንግድ ይምረጡ...",

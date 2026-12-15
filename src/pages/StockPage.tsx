@@ -28,7 +28,7 @@ import { createProduct, updateProduct, deleteProduct } from '../modules/retail/a
 import { friendlyError } from '../lib/errorMessage'
 import { ProductForm } from '../modules/retail/ProductForm'
 import { ProductImport } from '../modules/retail/ProductImport'
-import { MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
+import { MANUAL_MOVEMENT_TYPES as _MANUAL_MOVEMENT_TYPES } from '../modules/retail/inventoryTypes'
 import { ProductImage } from '../components/ProductImage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
@@ -243,9 +243,18 @@ export function StockPage() {
   async function handleAdjust() {
     if (!user || !adjProduct) return
     const n = parseFloat(adjQty)
-    if (isNaN(n) || n <= 0) { setAdjError(t('inventory.adjust.invalidQty')); return }
-    const sign = adjType === 'purchase' || adjType === 'return' ? 1 : -1
-    const change = sign * Math.abs(n)
+    if (isNaN(n) || n < 0) { setAdjError(t('inventory.adjust.invalidQty')); return }
+
+    let change: number
+    if (adjReason === 'stockcount') {
+      // Absolute count — compute delta from current stock
+      change = n - adjProduct.stock_quantity
+    } else {
+      // All other reasons remove stock
+      if (n <= 0) { setAdjError(t('inventory.adjust.invalidQty')); return }
+      change = -Math.abs(n)
+    }
+
     if (adjProduct.stock_quantity + change < 0) {
       setAdjError(t('inventory.adjust.negativeStock', { available: fmtQty(adjProduct.stock_quantity) }))
       return
@@ -1096,6 +1105,7 @@ export function StockPage() {
         }>
         {adjProduct && (
           <div className="flex flex-col gap-4">
+            {/* Current stock summary */}
             <div className="rounded-xl border border-border bg-background p-3 text-sm">
               <p className="text-secondary">{t('inventory.adjust.currentStock')}</p>
               <p className="mt-0.5 text-xl font-semibold text-figures text-text">
@@ -1103,14 +1113,62 @@ export function StockPage() {
               </p>
               <p className="font-medium text-text">{adjProduct.name}</p>
             </div>
-            <Select label={t('inventory.adjust.type')}
-              options={MANUAL_MOVEMENT_TYPES.map(mt => ({ value: mt, label: t(`inventory.movementType.${mt}`) }))}
-              value={adjType} onChange={e => { setAdjType(e.target.value as MovementType); setAdjError('') }} />
-            <Input label={t('inventory.adjust.quantity')} helperText={t('inventory.adjust.quantityHelper')}
-              inputMode="decimal" value={adjQty}
-              onChange={e => { setAdjQty(e.target.value); setAdjError('') }} error={adjError} />
-            <Input label={t('inventory.adjust.reason')} helperText={t('inventory.adjust.reasonHelper')}
-              value={adjReason} onChange={e => setAdjReason(e.target.value)} maxLength={500} />
+
+            {/* Reason tiles — simple, label-driven */}
+            <div>
+              <p className="mb-2 text-sm font-medium text-text">{t('inventory.adjust.whyLabel', 'Why are you adjusting?')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { type: 'damaged'    as const, label: t('inventory.adjust.reason.damaged',   'Damaged goods'),       sign: -1 },
+                  { type: 'damaged'    as const, label: t('inventory.adjust.reason.expired',   'Expired items'),       sign: -1, key: 'expired' },
+                  { type: 'adjustment' as const, label: t('inventory.adjust.reason.missing',   'Missing / lost'),      sign: -1, key: 'missing' },
+                  { type: 'adjustment' as const, label: t('inventory.adjust.reason.stockcount','Stock count fix'),     sign:  0, key: 'stockcount' },
+                ].map(opt => {
+                  const key = opt.key ?? opt.type
+                  const isSelected = adjReason === key
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        setAdjReason(key)
+                        setAdjType(opt.type)
+                        // For stock count, default sign is determined by qty sign
+                        if (opt.sign === -1) setAdjQty(adjQty || '')
+                        setAdjError('')
+                      }}
+                      className={[
+                        'rounded-xl border px-3 py-2.5 text-sm font-medium text-left transition-all',
+                        isSelected
+                          ? 'border-primary bg-primary-soft text-primary'
+                          : 'border-border bg-background text-text hover:border-primary/40',
+                      ].join(' ')}
+                    >
+                      {opt.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Quantity with +/- for stock count fix */}
+            {adjReason && (
+              <div>
+                {adjReason === 'stockcount' ? (
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-text">{t('inventory.adjust.newCount', 'New stock count')}</p>
+                    <Input label="" helperText={t('inventory.adjust.stockCountHelper', 'Enter the actual quantity you have now')}
+                      inputMode="decimal" value={adjQty}
+                      onChange={e => { setAdjQty(e.target.value); setAdjError('') }} error={adjError} />
+                  </div>
+                ) : (
+                  <Input label={t('inventory.adjust.howMany', 'How many to remove?')}
+                    helperText={`${t('inventory.adjust.currentStock')}: ${fmtQty(adjProduct.stock_quantity)} ${adjProduct.unit}`}
+                    inputMode="decimal" value={adjQty}
+                    onChange={e => { setAdjQty(e.target.value); setAdjError('') }} error={adjError} />
+                )}
+              </div>
+            )}
           </div>
         )}
       </Dialog>

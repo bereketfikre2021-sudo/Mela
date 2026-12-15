@@ -154,41 +154,28 @@ export function FundTransferPage() {
     <div className="py-6 md:py-10">
 
       {/* ── Page header ──────────────────────────────────────────────── */}
-      <div className="mb-8">
-        <h1 className="heading text-2xl md:text-3xl">{t('transfers.title')}</h1>
-        <p className="mt-1 text-sm text-secondary">
-          {t('transfers.subtitle')}
-        </p>
-      </div>
-
-      {/* ── Disclaimer ───────────────────────────────────────────────── */}
-      <div className="mb-8 flex gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3">
-        <span className="mt-0.5 text-lg leading-none">⚠️</span>
-        <p className="text-sm text-warning-dark">
-          {t('transfers.balanceWarning')}
-        </p>
+      <div className="mb-6">
+        <h1 className="heading text-2xl">{t('transfers.titleSimple', 'Move Money to Personal')}</h1>
+        <p className="mt-1 text-sm text-secondary">{t('transfers.subtitleSimple', 'Record cash you take from your business to your personal wallet.')}</p>
       </div>
 
       {/* ── Transfer form ─────────────────────────────────────────────── */}
-      <section aria-labelledby="transfer-form-heading" className="mb-10">
+      <section aria-labelledby="transfer-form-heading" className="mb-8">
         <div className="rounded-xl border border-border bg-surface p-5 max-w-lg">
-          <h2 id="transfer-form-heading" className="mb-5 text-base font-semibold text-text">
-            {t('transfers.title')}
-          </h2>
 
           {!hasBusinesses ? (
-            <p className="text-sm text-secondary">
-              {t('transfers.needBusiness')}
-            </p>
+            <p className="text-sm text-secondary">{t('transfers.needBusiness')}</p>
           ) : (
             <div className="space-y-4">
-              <Select
-                label={t('transfers.selectBusiness')}
-                options={businessOptions}
-                value={businessId}
-                onChange={e => setBusinessId(e.target.value)}
-                error={errors.businessId}
-              />
+              {businessOptions.length > 1 && (
+                <Select
+                  label={t('transfers.selectBusiness')}
+                  options={businessOptions}
+                  value={businessId}
+                  onChange={e => setBusinessId(e.target.value)}
+                  error={errors.businessId}
+                />
+              )}
 
               <MoneyInput
                 label={t('transfers.amount')}
@@ -206,14 +193,6 @@ export function FundTransferPage() {
                 maxLength={200}
               />
 
-              <Input
-                label={t('transfers.date')}
-                type="date"
-                value={transferDate}
-                onChange={e => setTransferDate(e.target.value)}
-                error={errors.transferDate}
-              />
-
               <Button
                 size="lg"
                 fullWidth
@@ -223,6 +202,8 @@ export function FundTransferPage() {
               >
                 {t('transfers.confirm')}
               </Button>
+
+              <p className="text-xs text-secondary text-center">{t('transfers.balanceWarning')}</p>
             </div>
           )}
         </div>

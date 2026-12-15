@@ -114,8 +114,8 @@ export function ProductForm({
   })
   const [unit,         setUnit]        = useState(initial?.unit ?? (isServiceBased ? 'session' : 'pcs'))
   const [threshold,    setThreshold]   = useState(() => {
-    if (!initial) return ''
-    if (initial.low_stock_threshold === null || initial.low_stock_threshold === -1) return ''
+    if (!initial) return '5'   // sensible default for new products
+    if (initial.low_stock_threshold === null || initial.low_stock_threshold === -1) return '5'
     return initial.low_stock_threshold.toString()
   })
   const [category,     setCategory]    = useState(initial?.category ?? '')
@@ -127,6 +127,10 @@ export function ProductForm({
   const [expiryWarn,   setExpiryWarn]  = useState(initial?.expiry_warning_days?.toString() ?? '30')
   // Duration in minutes — only for service items (optional)
   const [duration,     setDuration]    = useState(initial?.duration_minutes?.toString() ?? '')
+  // Advanced section open by default only when editing a product that already has non-default values
+  const [showAdvanced, setShowAdvanced] = useState(
+    !!(initial?.expiry_date || (initial?.low_stock_threshold != null && initial.low_stock_threshold !== 5))
+  )
   const [errors,       setErrors]      = useState<Record<string, string>>({})
 
   function blur(field: string, value: string) {
@@ -437,19 +441,6 @@ export function ProductForm({
         </div>
       )}
 
-      {/* ── Low-stock threshold — product only, tracking enabled ────────── */}
-      {!isServiceBased && (!isFnbMenu || trackStock) && (
-        <Input
-          label={t('products.form.lowStockThreshold')}
-          helperText={t('products.form.lowStockThresholdHelper')}
-          inputMode="decimal"
-          value={threshold}
-          onChange={e => setThreshold(e.target.value)}
-          onBlur={e => blur('low_stock_threshold', e.target.value)}
-          error={errors.low_stock_threshold}
-        />
-      )}
-
       {/* ── Category ─────────────────────────────────────────────────────── */}
       <Select
         label={t('products.form.category')}
@@ -459,25 +450,49 @@ export function ProductForm({
         onChange={e => setCategory(e.target.value)}
       />
 
-      {/* ── Expiry — product only ─────────────────────────────────────────── */}
+      {/* ── Advanced: low-stock alert + expiry ──────────────────────────── */}
       {!isServiceBased && (
-        <div className="rounded-xl border border-border bg-background p-4 space-y-3">
-          <Input
-            label={t('products.form.expiryDate')}
-            helperText={t('products.form.expiryDateHelper')}
-            type="date"
-            value={expiryDate}
-            onChange={e => setExpiryDate(e.target.value)}
-          />
-          {expiryDate && (
-            <Input
-              label={t('products.form.expiryWarnDays')}
-              helperText={t('products.form.expiryWarnDaysHelper')}
-              inputMode="numeric"
-              value={expiryWarn}
-              onChange={e => setExpiryWarn(e.target.value)}
-              placeholder="30"
-            />
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowAdvanced(v => !v)}
+            className="flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-primary transition-colors"
+          >
+            <span className={`inline-block transition-transform ${showAdvanced ? 'rotate-90' : ''}`}>▶</span>
+            {t('common.advanced', 'Advanced options')}
+          </button>
+
+          {showAdvanced && (
+            <div className="mt-3 space-y-4 rounded-xl border border-border bg-background p-4">
+              {(!isFnbMenu || trackStock) && (
+                <Input
+                  label={t('products.form.lowStockThreshold')}
+                  helperText={t('products.form.lowStockThresholdHelper')}
+                  inputMode="decimal"
+                  value={threshold}
+                  onChange={e => setThreshold(e.target.value)}
+                  onBlur={e => blur('low_stock_threshold', e.target.value)}
+                  error={errors.low_stock_threshold}
+                />
+              )}
+              <Input
+                label={t('products.form.expiryDate')}
+                helperText={t('products.form.expiryDateHelper')}
+                type="date"
+                value={expiryDate}
+                onChange={e => setExpiryDate(e.target.value)}
+              />
+              {expiryDate && (
+                <Input
+                  label={t('products.form.expiryWarnDays')}
+                  helperText={t('products.form.expiryWarnDaysHelper')}
+                  inputMode="numeric"
+                  value={expiryWarn}
+                  onChange={e => setExpiryWarn(e.target.value)}
+                  placeholder="30"
+                />
+              )}
+            </div>
           )}
         </div>
       )}

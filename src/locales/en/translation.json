@@ -541,6 +541,7 @@
     "cartService": "Selected",
     "quantity": "Quantity",
     "addCustomerOrNote": "Add customer or note",
+    "moreOptions": "Add customer / note",
     "newSaleFor": "Sell to {{name}}"
   },
   "sales": {
@@ -638,7 +639,8 @@
     "back": "Back",
     "optional": "optional",
     "refresh": "Refresh",
-    "export": "Export"
+    "export": "Export",
+    "advanced": "Advanced options"
   },
   "status": {
     "paid": "Paid",
@@ -772,6 +774,7 @@
       "submitAdd": "Add expense",
       "submitEdit": "Save changes",
       "recurrence": "Repeats",
+      "nextDue": "Next due",
       "errors": {
         "invalidAmount": "Enter a valid amount greater than zero."
       }
@@ -1146,7 +1149,17 @@
       "confirm": "Save adjustment",
       "success": "Stock updated",
       "invalidQty": "Enter a valid quantity greater than zero.",
-      "negativeStock": "Not enough stock. Available: {{available}}"
+      "negativeStock": "Not enough stock. Available: {{available}}",
+      "whyLabel": "Why are you adjusting?",
+      "howMany": "How many to remove?",
+      "newCount": "New stock count",
+      "stockCountHelper": "Enter the actual quantity you have now",
+      "reason": {
+        "damaged": "Damaged goods",
+        "expired": "Expired items",
+        "missing": "Missing / lost",
+        "stockcount": "Stock count fix"
+      }
     },
     "alerts": {
       "title": "Stock alerts",
@@ -2179,7 +2192,9 @@
   },
   "transfers": {
     "title": "Fund Transfers",
+    "titleSimple": "Move Money to Personal",
     "subtitle": "Transfer money from your business to your personal wallet.",
+    "subtitleSimple": "Record cash you take from your business to your personal wallet.",
     "initiateShort": "Transfer to Personal",
     "selectBusiness": "Select business",
     "selectBusinessPlaceholder": "Choose a business...",

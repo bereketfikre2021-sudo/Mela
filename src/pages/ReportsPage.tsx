@@ -746,13 +746,16 @@ function BusinessReports({
   const maxProductRev = r.topProductsByRevenue[0]?.totalRevenue   ?? 1
   const maxExpenseCat = r.expensesByCategory[0]?.totalAmount      ?? 1
 
-  const bizTabs: { id: BusinessTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'summary',   label: t('reports.tab.summary'),                                      icon: <BarChart2 className="h-3.5 w-3.5" /> },
-    { id: 'sales',     label: isService ? t('reports.tab.services') : t('reports.tab.sales'), icon: <CreditCard className="h-3.5 w-3.5" /> },
-    { id: 'breakdown', label: isService ? t('reports.tab.topServices') : t('reports.tab.topProducts'), icon: <Layers className="h-3.5 w-3.5" /> },
-    { id: 'expenses',  label: t('reports.tab.expenses'),                                      icon: <TrendingDown className="h-3.5 w-3.5" /> },
-    { id: 'staff',     label: t('reports.tab.staff'),                                         icon: <Users className="h-3.5 w-3.5" /> },
+  const primaryTabs: { id: BusinessTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'summary',  label: t('reports.tab.summary'),                                       icon: <BarChart2 className="h-3.5 w-3.5" /> },
+    { id: 'sales',    label: isService ? t('reports.tab.services') : t('reports.tab.sales'), icon: <CreditCard className="h-3.5 w-3.5" /> },
+    { id: 'expenses', label: t('reports.tab.expenses'),                                       icon: <TrendingDown className="h-3.5 w-3.5" /> },
   ]
+  const moreTabs: { id: BusinessTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'breakdown', label: isService ? t('reports.tab.topServices') : t('reports.tab.topProducts'), icon: <Layers className="h-3.5 w-3.5" /> },
+    { id: 'staff',     label: t('reports.tab.staff'),                                                   icon: <Users className="h-3.5 w-3.5" /> },
+  ]
+  const bizTabs = [...primaryTabs, ...moreTabs]
 
   return (
     <div className="space-y-5">
