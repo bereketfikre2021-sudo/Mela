@@ -108,6 +108,28 @@ export async function updateAccountBillingOption(
   return { data: undefined, error: null }
 }
 
+export async function createAccountBillingOption(
+  input: Pick<AccountBillingOptionAdmin, 'plan' | 'billing_cycle' | 'price_etb' | 'badge_text' | 'is_active' | 'is_featured' | 'display_order'>
+): Result<AccountBillingOptionAdmin> {
+  if (!db) return noClient()
+  const { data, error } = await db
+    .from('account_billing_options')
+    .insert(input)
+    .select('*')
+    .single()
+  if (error) return { data: null, error: { message: error.message } }
+  return { data: data as AccountBillingOptionAdmin, error: null }
+}
+
+export async function deleteAccountBillingOption(id: string): Promise<{ error: { message: string } | null }> {
+  if (!db) return { error: { message: 'Supabase not configured' } }
+  const { error } = await db
+    .from('account_billing_options')
+    .delete()
+    .eq('id', id)
+  return { error: error ? { message: error.message } : null }
+}
+
 type Result<T> = Promise<{ data: T; error: null } | { data: null; error: { message: string } }>
 
 function noClient() { return { data: null, error: { message: 'Supabase not configured' } } as const }
