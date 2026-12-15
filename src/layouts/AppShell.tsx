@@ -5,6 +5,7 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { BottomNav, type NavItem } from '../design-system/BottomNav'
 import { cn } from '../design-system/cn'
 import { TopBar } from '../design-system/TopBar'
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight'
 
 export interface AppShellProps {
   brand: ReactNode
@@ -119,6 +120,10 @@ export function AppShell({
   fullWidth = false,
   children,
 }: AppShellProps) {
+  // Writes --keyboard-height to #root so bottom-pinned elements can offset
+  // themselves when the iOS virtual keyboard opens.
+  useKeyboardHeight()
+
   const hasNav = navItems.length > 0
 
   const desktopNav = hasNav ? (
@@ -135,7 +140,20 @@ export function AppShell({
   ) : null
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-background text-text">
+    /*
+     * Outer shell: fixed to the full dynamic viewport height so the iOS
+     * Safari chrome (top URL bar + bottom gesture strip) never pushes
+     * content off-screen.  All scrolling happens inside the <main> below.
+     *
+     * safe-area-inset-left / right guard against landscape notch on iPhone.
+     */
+    <div
+      className="fixed inset-0 overflow-hidden bg-background text-text"
+      style={{
+        paddingLeft:  'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
+      }}
+    >
       {/* Skip to main content — keyboard/screen-reader navigation */}
       <a
         href="#main-content"
@@ -143,6 +161,8 @@ export function AppShell({
       >
         Skip to main content
       </a>
+
+      {/* TopBar already applies pt-[env(safe-area-inset-top)] internally */}
       <TopBar
         brand={brand}
         nav={desktopNav}
@@ -153,15 +173,44 @@ export function AppShell({
           </div>
         }
       />
+
+      {/*
+       * Scrollable content area.
+       * - overflow-y-auto  : only this container scrolls, not the page body
+       * - overscroll-none  : prevents pull-to-refresh hijacking on iOS
+       * - flex-1 / h-0     : fills the remaining height between TopBar and
+       *                      BottomNav without escaping the fixed outer shell
+       * - pb padding keeps content above the BottomNav + keyboard if open
+       */}
       <main
         id="main-content"
-        className={fullWidth
-          ? 'w-full'
-          : 'mx-auto w-full max-w-5xl px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:pt-6 md:pb-14 md:pt-8'
+        className={cn(
+          'flex-1 overflow-y-auto overscroll-none',
+          // On mobile with BottomNav: pad bottom enough for the nav bar
+          // (≈4rem) + safe-area + any open keyboard.  On md+ the bottom nav
+          // is hidden, so only a modest bottom pad is needed.
+          fullWidth
+            ? 'h-[calc(100%-3.5rem)]'          // 3.5rem = TopBar h-14
+            : 'h-[calc(100%-3.5rem)]',
+        )}
+        style={
+          fullWidth
+            ? undefined
+            : {
+                // Mobile: 7rem nav clearance + safe-area-bottom + keyboard.
+                // md+: 3.5rem modest padding, keyboard irrelevant on desktop.
+                paddingBottom: hasNav
+                  ? 'calc(7rem + env(safe-area-inset-bottom) + var(--keyboard-height, 0px))'
+                  : 'calc(1rem + env(safe-area-inset-bottom))',
+              }
         }
       >
-        {children}
+        <div className={fullWidth ? 'w-full' : 'mx-auto w-full max-w-5xl px-3 pt-4 sm:px-4 sm:pt-6'}>
+          {children}
+        </div>
       </main>
+
+      {/* BottomNav: already adds pb-[env(safe-area-inset-bottom)] internally */}
       {hasNav && (
         <BottomNav
           items={navItems}

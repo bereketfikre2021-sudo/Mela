@@ -15,6 +15,9 @@
 
 @layer base {
   :root {
+    /* Updated by useKeyboardHeight hook when the iOS virtual keyboard opens. */
+    --keyboard-height: 0px;
+
     --color-primary:             18 61 53;
     --color-primary-interactive: 28 107 83;
     --color-primary-soft:        217 240 228;
@@ -54,6 +57,15 @@
   #root {
     overflow-x: hidden;
     width: 100%;
+  }
+
+  /* ── iOS input zoom prevention ──────────────────────────────────────
+     Font size below 16px triggers iOS Safari auto-zoom on focus.
+     Enforce 16px for all input-like elements on mobile screens.         */
+  @media (max-width: 768px) {
+    input, textarea, select {
+      font-size: 16px;
+    }
   }
 
   :focus-visible {
