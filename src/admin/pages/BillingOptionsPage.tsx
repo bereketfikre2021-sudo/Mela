@@ -487,6 +487,39 @@ export function BillingOptionsPage() {
                   onChange={e => setForm(f => ({ ...f, price_etb: parseFloat(e.target.value) || 0 }))} />
               </Field>
 
+              {/* Discount % — only shown for multi-month cycles where a monthly reference exists */}
+              {modalMonths > 1 && modalMonthlyRef > 0 && (
+                <Field label="Discount % (off monthly rate)">
+                  <div className="flex items-center gap-2">
+                    <input
+                      className={INPUT}
+                      type="number"
+                      min={0}
+                      max={99}
+                      step={1}
+                      placeholder="e.g. 17"
+                      value={
+                        form.price_etb > 0
+                          ? Math.round(((modalMonthlyRef * modalMonths - form.price_etb) / (modalMonthlyRef * modalMonths)) * 100)
+                          : ''
+                      }
+                      onChange={e => {
+                        const pct = parseFloat(e.target.value)
+                        if (!isNaN(pct) && pct >= 0 && pct < 100) {
+                          const full       = modalMonthlyRef * modalMonths
+                          const discounted = Math.round(full * (1 - pct / 100))
+                          setForm(f => ({ ...f, price_etb: discounted }))
+                        }
+                      }}
+                    />
+                    <span className="shrink-0 text-sm font-semibold text-gray-500">%</span>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-400">
+                    Full price without discount: ETB {(modalMonthlyRef * modalMonths).toLocaleString()}
+                  </p>
+                </Field>
+              )}
+
               <Field label="Badge text (optional)">
                 <input className={INPUT} value={form.badge_text}
                   onChange={e => setForm(f => ({ ...f, badge_text: e.target.value }))}
