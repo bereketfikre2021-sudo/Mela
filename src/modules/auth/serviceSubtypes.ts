@@ -56,6 +56,7 @@ export type RetailSubtype =
   | 'retail_cosmetics'
   | 'retail_baltina'
   | 'retail_liquor'
+  | 'retail_furniture'
 
 export type FastfoodSubtype =
   | 'fastfood_ethiopian'
@@ -466,6 +467,28 @@ const RETAIL_SUBTYPES: SubtypeConfig[] = [
       { title: 'Marketing',             category: 'marketing'    },
       { title: 'Bank charges',          category: 'bank_charges' },
     ],
+  },
+
+  // ── Liquor Store — DB-valid subtype, not shown in picker, falls back to retail_grocery presets
+  {
+    subtype:     'retail_liquor',
+    parentType:  'retail',
+    icon:        ShoppingBag,
+    label:       'Liquor Store',
+    description: 'Whisky, vodka, rum, gin, beer, wine & spirits',
+    starterProducts: getBusinessConfig('retail').starterProducts,
+    starterExpenses:  getBusinessConfig('retail').starterExpenses,
+  },
+
+  // ── Furniture — DB-valid subtype, not shown in picker, falls back to retail presets
+  {
+    subtype:     'retail_furniture',
+    parentType:  'retail',
+    icon:        ShoppingBag,
+    label:       'Furniture & Furnishing',
+    description: 'Sofas, beds, cabinets, tables & custom woodwork',
+    starterProducts: getBusinessConfig('retail').starterProducts,
+    starterExpenses:  getBusinessConfig('retail').starterExpenses,
   },
 
 ]
@@ -1349,43 +1372,67 @@ export const ALL_RETAIL_SUBTYPES   = RETAIL_SUBTYPES
 export const ALL_FASTFOOD_SUBTYPES = FASTFOOD_SUBTYPES
 export const ALL_SALON_SUBTYPES    = SALON_SUBTYPES
 
-/** Full list of F&B choices: cafés + bakery + restaurant styles. */
-const FNB_ALL_SUBTYPES: SubtypeConfig[] = [...FNB_SUBTYPES, ...FASTFOOD_SUBTYPES]
+// ── Onboarding picker lists (10 entries total across 3 parent categories) ────
+// These are what the user SEES in onboarding. All other subtype configs remain
+// available via getSubtypeConfig() so existing businesses continue to work.
+// No DB migration needed — all string values are already in the DB constraint.
+
+/** Retail: 4 clear choices covering all shop types */
+const RETAIL_PICKER: SubtypeConfig[] = [
+  RETAIL_SUBTYPES.find(s => s.subtype === 'retail_grocery')!,
+  RETAIL_SUBTYPES.find(s => s.subtype === 'retail_clothing')!,
+  RETAIL_SUBTYPES.find(s => s.subtype === 'retail_hardware')!,
+  RETAIL_SUBTYPES.find(s => s.subtype === 'retail_general')!,
+]
+
+/** F&B: 3 clear choices covering all food & drink businesses */
+const FNB_PICKER: SubtypeConfig[] = [
+  FASTFOOD_SUBTYPES.find(s => s.subtype === 'fastfood_ethiopian')!,
+  FNB_SUBTYPES.find(s => s.subtype === 'fnb_cafe')!,
+  FNB_SUBTYPES.find(s => s.subtype === 'fnb_bakery')!,
+]
 
 /**
- * Service sub-type list shown in step 1.5.
- * salon_general appears as ONE entry — "Beauty Salon & Spa".
- * When chosen it expands to 3 specific options in step 1.75.
- * salon_mens / salon_womens / spa are NOT shown here directly.
+ * Service: 3 choices. salon_general is the single entry for all beauty/spa
+ * businesses — the 3-way salon detail step (step 1.75) is removed entirely.
+ * salon_mens / salon_womens / spa remain in ALL_SALON_SUBTYPES so existing
+ * businesses that chose them still resolve correctly.
  */
-const SERVICE_ALL_SUBTYPES: SubtypeConfig[] = [
+const SERVICE_PICKER: SubtypeConfig[] = [
   SALON_SUBTYPES.find(s => s.subtype === 'salon_general')!,
-  ...SERVICE_SUBTYPES,
+  SERVICE_SUBTYPES.find(s => s.subtype === 'service_repairs')!,
+  SERVICE_SUBTYPES.find(s => s.subtype === 'service_general')!,
 ]
 
 /** Parent types that show a sub-type picker before the name step. */
 export const TYPES_WITH_SUBTYPES: ParentBusinessType[] = ['retail', 'fnb', 'service']
 
+/**
+ * Returns the full config for any subtype, including legacy ones no longer
+ * shown in the picker. Used by profile pages, stock page, reports, etc.
+ * to resolve the effective config for existing businesses.
+ */
 export function getSubtypeConfig(subtype: Subtype): SubtypeConfig | undefined {
   return [
-    ...SERVICE_ALL_SUBTYPES,
-    ...FNB_ALL_SUBTYPES,
-    ...RETAIL_SUBTYPES,
+    ...ALL_SALON_SUBTYPES,
+    ...ALL_SERVICE_SUBTYPES,
+    ...ALL_FNB_SUBTYPES,
+    ...ALL_FASTFOOD_SUBTYPES,
+    ...ALL_RETAIL_SUBTYPES,
   ].find(s => s.subtype === subtype)
 }
 
+/** Returns the picker options shown in onboarding step 1.5. */
 export function getSubtypesForType(type: ParentBusinessType | BusinessType): SubtypeConfig[] {
-  if (type === 'service')  return SERVICE_ALL_SUBTYPES
-  if (type === 'fnb')      return FNB_ALL_SUBTYPES
-  if (type === 'retail')   return RETAIL_SUBTYPES
+  if (type === 'service') return SERVICE_PICKER
+  if (type === 'fnb')     return FNB_PICKER
+  if (type === 'retail')  return RETAIL_PICKER
   return []
 }
 
-/**
- * When the user picks "Beauty Salon & Spa" (salon_general) on step 1.5,
- * show this nested picker so they can choose one of the 3 specific salon types.
- * Returns the 3 specific salon sub-types (not salon_general itself).
- */
-export const SALON_DETAIL_SUBTYPES: SubtypeConfig[] = SALON_SUBTYPES.filter(
+// SALON_DETAIL_SUBTYPES is kept for backward-compat but no longer used in
+// onboarding — the step 1.75 salon detail picker has been removed.
+// @deprecated — do not use in new code.
+export const SALON_DETAIL_SUBTYPES: SubtypeConfig[] = ALL_SALON_SUBTYPES.filter(
   s => s.subtype !== 'salon_general'
 )
