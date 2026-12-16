@@ -33,7 +33,7 @@ import { ProductImage } from '../components/ProductImage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
-import { isStockTrackingDisabled, isServiceItem } from '../modules/retail/types'
+import { isStockTrackingDisabled, isServiceItem, SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
 import { getSubtypeConfig } from '../modules/auth/serviceSubtypes'
 import type { Product, ProductInput } from '../modules/retail/types'
 import type { MovementType } from '../modules/retail/inventoryTypes'
@@ -207,7 +207,7 @@ export function StockPage() {
     const converting_to_service = !svcCheck(p)
     const patch: Partial<ProductInput> = {
       is_service:          converting_to_service,
-      stock_quantity:      converting_to_service ? 999999 : 0,
+      stock_quantity:      converting_to_service ? SERVICE_STOCK_SENTINEL : 0,
       low_stock_threshold: converting_to_service ? null : p.low_stock_threshold,
     }
     const { error } = await updateProduct(p.id, patch, user.id)
@@ -224,7 +224,10 @@ export function StockPage() {
     await reload()
   }
 
-  // Helper: is this item a service (business-aware)
+  // Display helper: treat item as service if its own flag says so,
+  // OR if the business only does services (pure service business has
+  // no physical products to track). Used ONLY for UI display decisions,
+  // never for determining what to save to the database.
   function svcCheck(p: Product): boolean {
     return isServiceItem(p) || bizConfig.isServiceBased
   }
@@ -487,7 +490,7 @@ export function StockPage() {
             sku:                 null,
             selling_price:       p.defaultPrice,
             cost_price:          p.costPrice != null ? p.costPrice : null,
-            stock_quantity:      bizConfig.isServiceBased ? 999999 : 0,
+            stock_quantity:      bizConfig.isServiceBased ? SERVICE_STOCK_SENTINEL : 0,
             unit:                p.unit,
             low_stock_threshold: null,
             image_url:           null,
@@ -1213,12 +1216,13 @@ export function StockPage() {
 
       {/* ── Edit product/service dialog ────────────────────────────────────── */}
       <Dialog open={editProduct !== null} onOpenChange={o => { if (!o) setEditProduct(null) }}
-        title={editProduct && (isServiceItem(editProduct) || bizConfig.isServiceBased) ? t('products.form.titleEditService') : t('products.form.titleEdit')}
+        title={editProduct && isServiceItem(editProduct) ? t('products.form.titleEditService') : t('products.form.titleEdit')}
         closeLabel={t('common.close')}>
         {editProduct && (
           <>
-            {/* Convert type toggle — only shown on mixed businesses */}
-            {!bizConfig.isServiceBased && (
+            {/* Convert type toggle — shown on all business types so any
+                business can have mixed physical + service items */}
+            {(
               <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-background px-4 py-2.5">
                 <span className="text-sm text-secondary">
                   {isServiceItem(editProduct) ? t('stock.currentlyService') : t('stock.currentlyProduct')}
@@ -1236,7 +1240,7 @@ export function StockPage() {
             <ProductForm
               mode="edit"
               initial={editProduct}
-              isServiceBased={isServiceItem(editProduct) || bizConfig.isServiceBased}
+              isServiceBased={isServiceItem(editProduct)}
               businessType={bizType}
               subtype={profile?.subtype ?? null}
               onSubmit={handleEdit}

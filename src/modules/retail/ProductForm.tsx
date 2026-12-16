@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
 import { compressImage } from '../../lib/imageCompress'
 import { serviceUnitsForType } from './serviceUnits'
+import { SERVICE_STOCK_SENTINEL, STOCK_TRACKING_DISABLED, isStockTrackingDisabled } from './types'
 import type { Product, ProductInput } from './types'
 import { ProductImage } from '../../components/ProductImage'
 
@@ -84,30 +85,30 @@ export function ProductForm({
   const imgRef   = useRef<HTMLInputElement>(null)
 
   // F&B / bakery menu items can opt into stock tracking.
-  // We use low_stock_threshold = -1 as the "tracking OFF" sentinel.
+  // Uses STOCK_TRACKING_DISABLED (-1) as the "tracking OFF" sentinel.
   const isFnbMenu = !isServiceBased && (
     businessType === 'fnb' || businessType === 'bakery' || businessType === 'fastfood'
   )
   const [trackStock, setTrackStock] = useState<boolean>(() => {
     if (!isFnbMenu) return true // non-F&B always tracks stock
     if (!initial)   return false // new F&B item: default OFF
-    return initial.low_stock_threshold !== -1 // existing: ON unless sentinel
+    return !isStockTrackingDisabled(initial) // existing: ON unless sentinel
   })
 
   const [name,         setName]        = useState(initial?.name ?? '')
   const [sellingPrice, setSellingPrice]= useState(initial?.selling_price.toString() ?? '')
   const [costPrice,    setCostPrice]   = useState(initial?.cost_price?.toString() ?? '')
   const [stockQty,     setStockQty]    = useState(() => {
-    if (isServiceBased) return '999999'
+    if (isServiceBased) return String(SERVICE_STOCK_SENTINEL)
     if (initial != null) {
-      return initial.low_stock_threshold === -1 ? '0' : initial.stock_quantity.toString()
+      return isStockTrackingDisabled(initial) ? '0' : initial.stock_quantity.toString()
     }
     return '0'
   })
   const [unit,         setUnit]        = useState(initial?.unit ?? (isServiceBased ? 'session' : 'pcs'))
   const [threshold,    setThreshold]   = useState(() => {
     if (!initial) return '5'   // sensible default for new products
-    if (initial.low_stock_threshold === null || initial.low_stock_threshold === -1) return '5'
+    if (initial.low_stock_threshold === null || isStockTrackingDisabled(initial)) return '5'
     return initial.low_stock_threshold.toString()
   })
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
@@ -197,12 +198,12 @@ export function ProductForm({
       sku:                 null,
       selling_price:       parseFloat(sellingPrice),
       cost_price:          costPrice.trim() ? parseFloat(costPrice) : null,
-      stock_quantity:      isServiceBased ? 999999 : (isFnbMenu && !trackStock ? 0 : parseFloat(stockQty)),
+      stock_quantity:      isServiceBased ? SERVICE_STOCK_SENTINEL : (isFnbMenu && !trackStock ? 0 : parseFloat(stockQty)),
       unit:                unit.trim() || 'pcs',
       low_stock_threshold: isServiceBased
         ? null
         : isFnbMenu && !trackStock
-          ? -1
+          ? STOCK_TRACKING_DISABLED
           : (threshold.trim() ? parseFloat(threshold) : null),
       image_url:           finalImageUrl,
       barcode:             null,

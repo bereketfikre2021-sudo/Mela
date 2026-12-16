@@ -36,19 +36,28 @@ const STOCK_ONLY_PERMISSIONS: PermissionKey[] = [
 
 /** Returns the permissions relevant for a given business type */
 export function getPermissionsForType(type: BusinessType | string): PermissionKey[] {
-  const isService = type === 'service'
+  // A business is service-based when its effective type is any of these.
+  // Using an explicit set here avoids importing businessConfig (circular dep risk)
+  // and mirrors the isServiceBased = true entries in CONFIGS.
+  const SERVICE_TYPES = new Set([
+    'service', 'salon', 'salon_mens', 'salon_womens', 'spa',
+  ])
+  const isServiceBased = SERVICE_TYPES.has(type)
   const isPersonal = type === 'personal'
   if (isPersonal) return ['manage_expenses', 'view_reports']
-  if (isService) return ALL_PERMISSIONS.filter(p => !STOCK_ONLY_PERMISSIONS.includes(p))
+  if (isServiceBased) return ALL_PERMISSIONS.filter(p => !STOCK_ONLY_PERMISSIONS.includes(p))
   return ALL_PERMISSIONS
 }
 
 /** Returns the roles relevant for a given business type */
 export function getRolesForType(type: BusinessType | string): StaffRole[] {
-  const isService = type === 'service'
+  const SERVICE_TYPES = new Set([
+    'service', 'salon', 'salon_mens', 'salon_womens', 'spa',
+  ])
+  const isServiceBased = SERVICE_TYPES.has(type)
   const isPersonal = type === 'personal'
   if (isPersonal) return ['accountant']
-  if (isService) {
+  if (isServiceBased) {
     // No inventory role for service businesses — they don't track stock
     return ['manager', 'cashier', 'accountant']
   }

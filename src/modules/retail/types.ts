@@ -142,21 +142,37 @@ export function salePaymentStatus(total: number, amountPaid: number): PaymentSta
 }
 
 /**
+ * Sentinel value used as stock_quantity for service items created before
+ * migration 0050 added the is_service column. New code should use
+ * is_service = true instead, but this sentinel must be preserved for
+ * backward compatibility with existing rows.
+ */
+export const SERVICE_STOCK_SENTINEL = 999999
+
+/**
+ * Sentinel value used as low_stock_threshold to mark F&B / bakery menu
+ * items that have stock tracking explicitly disabled (not the same as
+ * having no threshold set). Rows with this value are treated as unlimited
+ * for POS and stock display purposes.
+ */
+export const STOCK_TRACKING_DISABLED = -1
+
+/**
  * Returns true when a menu item has stock tracking explicitly disabled.
- * Uses low_stock_threshold = -1 as the sentinel value — no DB change needed.
+ * Uses low_stock_threshold = STOCK_TRACKING_DISABLED as the sentinel value.
  * Applies to F&B / bakery menu items only; retail/service items are unaffected.
  */
 export function isStockTrackingDisabled(p: Pick<Product, 'low_stock_threshold'>): boolean {
-  return p.low_stock_threshold === -1
+  return p.low_stock_threshold === STOCK_TRACKING_DISABLED
 }
 
 /**
  * Returns true when this product row represents a service.
  * Uses the explicit is_service flag; falls back to the legacy stock_quantity
- * sentinel (999999) for rows created before migration 0050.
+ * sentinel (SERVICE_STOCK_SENTINEL) for rows created before migration 0050.
  */
 export function isServiceItem(p: Pick<Product, 'is_service' | 'stock_quantity'>): boolean {
-  return p.is_service || p.stock_quantity === 999999
+  return p.is_service || p.stock_quantity === SERVICE_STOCK_SENTINEL
 }
 
 /**

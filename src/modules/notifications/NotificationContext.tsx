@@ -32,6 +32,7 @@ import type { AppNotification } from './types'
 import { useAuth } from '../auth/AuthContext'
 import { getFinancialSummary } from '../overview/financials'
 import { getProducts } from '../retail/api'
+import { SERVICE_STOCK_SENTINEL } from '../retail/types'
 import { getOutstandingBalances } from '../retail/salesApi'
 import { getPaymentHistory, getSubscription } from '../subscriptions/api'
 
@@ -231,12 +232,12 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     if (!products) return
 
     const low = products.filter(p =>
-      !p.is_service && p.stock_quantity !== 999999 &&
+      !p.is_service && p.stock_quantity !== SERVICE_STOCK_SENTINEL &&
       p.low_stock_threshold && p.low_stock_threshold > 0 &&
       p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
     )
     const out = products.filter(p =>
-      !p.is_service && p.stock_quantity !== 999999 &&
+      !p.is_service && p.stock_quantity !== SERVICE_STOCK_SENTINEL &&
       p.stock_quantity === 0 && p.low_stock_threshold && p.low_stock_threshold > 0
     )
     if (low.length === 0 && out.length === 0) return

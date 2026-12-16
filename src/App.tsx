@@ -163,44 +163,38 @@ function AppRoutes() {
   const { t }           = useTranslation()
   const navigate        = useNavigate()
   const { status, profile } = useAuth()
+  // Guard: derive business config only after profile is loaded.
+  // While profile is null, default to 'retail' — routes are gated by
+  // RequireBusiness anyway so users never see content in this state.
   const effType    = getEffectiveType(profile?.type, profile?.subtype)
   const bizConfig  = getBusinessConfig(effType)
   const isService  = bizConfig.isServiceBased
+  const isPersonal = effType === 'personal'
 
   /**
-   * Product businesses:
-   *   retail/cosmetics: Home | Sales | Stock | Customers | Expenses
-   *   fnb/bakery:       Home | Sales | Menu/Stock | Purchases | Reports
-   * Service businesses: Home | Sales | Expenses | Services | Clients | Reports
-   * Personal:           Home | Income | Expenses | Contacts | Reports
+   * Nav items — two variants:
+   *   Personal: Home | Tasks | Income | Goals | Reports
+   *   All business types (retail, fnb, service, salon…):
+   *     Home | Sales | Stock/Services | Expenses | Reports
+   *     The stock/services item uses bizConfig.stockLabelKey for the label
+   *     and routes to /app/products for service businesses, /app/stock otherwise.
    */
-  const isFnbOrBakery = effType === 'fnb' || effType === 'bakery' || effType === 'fastfood'
-  const isPersonal    = effType === 'personal'
+  const stockNavItem: NavItem = isService
+    ? { id: '/app/products', label: t('nav.services'), icon: PackageSearch }
+    : { id: '/app/stock',    label: t(bizConfig.stockLabelKey), icon: Package }
 
   const appNav: NavItem[] = isPersonal ? [
-    { id: '/app',          label: t('nav.home'),     icon: Home         },
-    { id: '/app/tasks',    label: t('nav.tasks'),    icon: CheckSquare  },
-    { id: '/app/income',   label: t('nav.income'),   icon: TrendingUp   },
-    { id: '/app/goals',    label: t('nav.goals'),    icon: Target       },
-    { id: '/app/reports',  label: t('nav.reports'),  icon: BarChart2    },
-  ] : isService ? [
-    { id: '/app',           label: t('nav.home'),     icon: Home },
-    { id: '/app/sales',     label: t('nav.sales'),    icon: Receipt },
-    { id: '/app/expenses',  label: t('nav.expenses'), icon: Wallet },
-    { id: '/app/products',  label: t('nav.services'), icon: PackageSearch },
-    { id: '/app/reports',   label: t('nav.reports'),  icon: BarChart2 },
-  ] : isFnbOrBakery ? [
-    { id: '/app',           label: t('nav.home'),                    icon: Home },
-    { id: '/app/sales',     label: t('nav.sales'),                   icon: Receipt },
-    { id: '/app/stock',     label: t(bizConfig.stockLabelKey),       icon: Package },
-    { id: '/app/expenses',  label: t('nav.expenses'),                icon: Wallet },
-    { id: '/app/reports',   label: t('nav.reports'),                 icon: BarChart2 },
+    { id: '/app',          label: t('nav.home'),     icon: Home        },
+    { id: '/app/tasks',    label: t('nav.tasks'),    icon: CheckSquare },
+    { id: '/app/income',   label: t('nav.income'),   icon: TrendingUp  },
+    { id: '/app/goals',    label: t('nav.goals'),    icon: Target      },
+    { id: '/app/reports',  label: t('nav.reports'),  icon: BarChart2   },
   ] : [
-    { id: '/app',           label: t('nav.home'),                    icon: Home },
-    { id: '/app/sales',     label: t('nav.sales'),                   icon: Receipt },
-    { id: '/app/stock',     label: t(bizConfig.stockLabelKey),       icon: Package },
-    { id: '/app/expenses',  label: t('nav.expenses'),                icon: Wallet },
-    { id: '/app/reports',   label: t('nav.reports'),                 icon: BarChart2 },
+    { id: '/app',          label: t('nav.home'),     icon: Home    },
+    { id: '/app/sales',    label: t('nav.sales'),    icon: Receipt },
+    stockNavItem,
+    { id: '/app/expenses', label: t('nav.expenses'), icon: Wallet  },
+    { id: '/app/reports',  label: t('nav.reports'),  icon: BarChart2 },
   ]
 
   const publicShell = (children: React.ReactNode) => (

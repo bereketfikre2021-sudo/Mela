@@ -28,6 +28,7 @@ import { Download, FileSpreadsheet, Upload, X, CheckCircle2, AlertCircle } from 
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../design-system/Button'
 import { createProduct } from './api'
+import { SERVICE_STOCK_SENTINEL, STOCK_TRACKING_DISABLED } from './types'
 import type { ProductInput } from './types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -325,11 +326,11 @@ export function ProductImport({ userId, isServiceBased, isFnbBusiness = false, o
         sku:                 row.sku,
         selling_price:       row.selling_price,
         cost_price:          row.cost_price,
-        stock_quantity:      isServiceBased ? 999999 : row.stock_quantity,
+        stock_quantity:      isServiceBased ? SERVICE_STOCK_SENTINEL : row.stock_quantity,
         unit:                row.unit,
         low_stock_threshold: isServiceBased
           ? null
-          : (row.low_stock_threshold ?? (isFnbBusiness ? -1 : null)),
+          : (row.low_stock_threshold ?? (isFnbBusiness ? STOCK_TRACKING_DISABLED : null)),
         image_url:           null,
         barcode:             row.barcode,
         category:            row.category ?? null,

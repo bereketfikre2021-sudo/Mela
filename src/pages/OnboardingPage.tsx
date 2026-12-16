@@ -13,6 +13,7 @@ import { useAuth } from '../modules/auth/AuthContext'
 import { createBusiness } from '../modules/auth/api'
 import { friendlyError } from '../lib/errorMessage'
 import { createProduct, getProducts } from '../modules/retail/api'
+import { SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
 import { ALL_BUSINESS_TYPES, getBusinessConfig, getEffectiveType, type ParentBusinessType } from '../modules/auth/businessConfig'
 import {
   TYPES_WITH_SUBTYPES,
@@ -228,7 +229,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
             sku:                 null,
             selling_price:       p.defaultPrice,   // use the preset price, not 0
             cost_price:          p.costPrice != null ? p.costPrice : null,
-            stock_quantity:      isService ? 999999 : 0,
+            stock_quantity:      isService ? SERVICE_STOCK_SENTINEL : 0,
             unit:                p.unit,
             low_stock_threshold: null,
             image_url:           null,

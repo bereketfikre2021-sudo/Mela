@@ -44,6 +44,7 @@ import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessCon
 import { type FinancialSummary, getFinancialSummary } from '../modules/overview/financials'
 import { periodRange } from '../modules/overview/dateRange'
 import { useProducts } from '../modules/retail/useProducts'
+import { SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
 import { getOutstandingBalances } from '../modules/retail/salesApi'
 import { getSupplierOutstanding } from '../modules/suppliers/api'
 import { getIncomeForPeriod } from '../modules/income/api'
@@ -773,7 +774,7 @@ export function OverviewPage() {
 
       {/* COGS incomplete banner */}
       {!isPersonal && !bizConfig.isServiceBased && s.sales.length > 0 &&
-        products.some(p => !p.is_service && p.stock_quantity !== 999999 && (p.cost_price === null || p.cost_price === undefined)) && (
+        products.some(p => !p.is_service && p.stock_quantity !== SERVICE_STOCK_SENTINEL && (p.cost_price === null || p.cost_price === undefined)) && (
         <button type="button" onClick={() => navigate('/app/stock')}
           className="w-full flex items-start justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
           <div className="flex items-start gap-2.5 min-w-0">
