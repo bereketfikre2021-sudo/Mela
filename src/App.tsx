@@ -12,7 +12,6 @@ import { PublicOnly, RequireBusiness, RequireCanAddBusiness, RequireProfile } fr
 import { ProfileMenu } from './components/ProfileMenu'
 import { SyncBadge } from './components/SyncBadge'
 import { NotificationBell } from './components/NotificationBell'
-import { PWAInstallBanner } from './components/PWAInstallBanner'
 import { PaywallGate } from './components/PaywallGate'
 import { TrialBanner } from './components/TrialBanner'
 import { SyncProvider } from './context/SyncContext'
@@ -147,7 +146,6 @@ export function App() {
                       </Suspense>
                     </PaywallGate>
                     <TourOverlay />
-                    <PWAInstallBanner />
                   </AppNotificationProvider>
                 </StaffProvider>
               </SubscriptionProvider>
