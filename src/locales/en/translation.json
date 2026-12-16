@@ -44,37 +44,37 @@
     "goals": "Goals"
   },
   "welcome": {
-    "eyebrow": "MADE FOR ETHIOPIAN BUSINESSES",
-    "title": "Your business, under control",
-    "subheading": "Everything you need to run your business, in one simple place.",
-    "description": "Manage sales, track expenses, monitor stock, follow customer payments and understand your business performance without complicated software.",
-    "cta": "Get Started",
+    "eyebrow": "PERSONAL & BUSINESS FINANCE",
+    "title": "One app for your money — business and personal",
+    "subheading": "MELA gives you a complete picture of your finances, whether you run a business or manage your personal income and goals.",
+    "description": "Sales, expenses, inventory, staff, customer balances, personal income tracking and goals — all in one offline-ready app, in English and Amharic.",
+    "cta": "Get Started Free",
     "checks": [
-      "No accounting degree required",
+      "Manage up to 3 businesses + personal workspace",
       "Works offline on any device",
       "English and Amharic interface",
-      "Built for Ethiopian businesses"
+      "Built exclusively for Ethiopia"
     ],
     "featuresEyebrow": "Everything in one place",
-    "featuresTitle": "Built for how Ethiopian businesses actually work",
-    "ctaTitle": "Ready to take control?",
-    "ctaSubtitle": "Set up in under 5 minutes.",
+    "featuresTitle": "Premium finance management, made for Ethiopia",
+    "ctaTitle": "Start managing your money properly",
+    "ctaSubtitle": "Free to start. Set up in under 5 minutes.",
     "features": {
       "sales": {
-        "title": "Sales & Payments",
-        "desc": "Record sales, accept different payment methods and track outstanding customer balances."
+        "title": "Sales & POS",
+        "desc": "Record sales instantly, accept cash, Telebirr and bank transfers, and track every customer's outstanding balance."
       },
       "inventory": {
-        "title": "Products & Inventory",
-        "desc": "Manage products, monitor stock and know when it's time to reorder."
+        "title": "Products, Stock & Services",
+        "desc": "Manage physical products with real-time stock tracking or service menus — both in the same app, in the same sale."
       },
       "expenses": {
         "title": "Expenses & Profit",
-        "desc": "Track business expenses and understand how much your business actually earns."
+        "desc": "Track every expense, set budgets and see your real net profit after costs — not just revenue."
       },
       "insights": {
-        "title": "Business Insights",
-        "desc": "See daily performance, sales trends and business reports at a glance."
+        "title": "Reports & Personal Finance",
+        "desc": "Daily reports, monthly trends, staff performance — and a personal workspace to track your own income, savings and goals."
       }
     }
   },

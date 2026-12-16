@@ -1,6 +1,6 @@
 ﻿import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ShoppingBag, Boxes, Wallet, LineChart, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { Receipt, Package, Wallet, BarChart2, ArrowRight, CheckCircle2, Users, Target } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
 
@@ -9,10 +9,10 @@ export function WelcomePage() {
   const navigate = useNavigate()
 
   const features = [
-    { icon: ShoppingBag, title: t('welcome.features.sales.title'),     desc: t('welcome.features.sales.desc') },
-    { icon: Boxes,       title: t('welcome.features.inventory.title'), desc: t('welcome.features.inventory.desc') },
-    { icon: Wallet,      title: t('welcome.features.expenses.title'),  desc: t('welcome.features.expenses.desc') },
-    { icon: LineChart,   title: t('welcome.features.insights.title'),  desc: t('welcome.features.insights.desc') },
+    { icon: Receipt,   title: t('welcome.features.sales.title'),     desc: t('welcome.features.sales.desc') },
+    { icon: Package,   title: t('welcome.features.inventory.title'), desc: t('welcome.features.inventory.desc') },
+    { icon: Wallet,    title: t('welcome.features.expenses.title'),  desc: t('welcome.features.expenses.desc') },
+    { icon: BarChart2, title: t('welcome.features.insights.title'),  desc: t('welcome.features.insights.desc') },
   ]
 
   return (
@@ -99,10 +99,10 @@ export function WelcomePage() {
                 {/* Stat cards */}
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { label: 'Revenue',    val: 'ETB 4,200', cls: 'bg-primary-soft' },
-                    { label: 'Expenses',   val: 'ETB 1,650', cls: 'bg-danger-soft'  },
-                    { label: 'Net Profit', val: 'ETB 2,550', cls: 'bg-success-soft' },
-                    { label: 'Pending',    val: 'ETB 800',   cls: 'bg-warning-soft' },
+                    { label: 'Revenue',    val: 'ETB 12,400', cls: 'bg-primary-soft' },
+                    { label: 'Expenses',   val: 'ETB 4,800',  cls: 'bg-danger-soft'  },
+                    { label: 'Net Profit', val: 'ETB 7,600',  cls: 'bg-success-soft' },
+                    { label: 'Goals',      val: '3 Active',   cls: 'bg-warning-soft' },
                   ].map(s => (
                     <div key={s.label} className={`rounded-lg ${s.cls} p-2.5`}>
                       <p className="text-[9px] font-medium uppercase tracking-wide text-secondary">{s.label}</p>
@@ -115,8 +115,8 @@ export function WelcomePage() {
                   <p className="mb-2 text-[9px] font-semibold uppercase tracking-wide text-secondary">Revenue vs Expenses</p>
                   <div className="space-y-1.5">
                     {[
-                      { label: 'Revenue',  val: 'ETB 4.2K', w: '85%', bg: 'bg-primary-soft', fill: 'bg-primary' },
-                      { label: 'Expenses', val: 'ETB 1.6K', w: '38%', bg: 'bg-danger-soft',  fill: 'bg-danger'  },
+                      { label: 'Revenue',  val: 'ETB 12.4K', w: '85%', bg: 'bg-primary-soft', fill: 'bg-primary' },
+                      { label: 'Expenses', val: 'ETB 4.8K',  w: '38%', bg: 'bg-danger-soft',  fill: 'bg-danger'  },
                     ].map(b => (
                       <div key={b.label}>
                         <div className="mb-0.5 flex justify-between text-[8px] text-secondary">
@@ -134,7 +134,7 @@ export function WelcomePage() {
                   <div className="border-b border-border px-2.5 py-2">
                     <p className="text-[9px] font-semibold uppercase tracking-wide text-secondary">Recent Sales</p>
                   </div>
-                  {['ETB 450', 'ETB 1,200', 'ETB 680'].map(amt => (
+                  {['ETB 1,850', 'ETB 3,200', 'ETB 980'].map(amt => (
                     <div key={amt} className="flex items-center justify-between border-b border-border px-2.5 py-1.5 last:border-0">
                       <div className="h-1.5 w-20 rounded bg-text/10" />
                       <span className="text-[8px] font-bold text-figures text-primary">{amt}</span>
@@ -186,6 +186,32 @@ export function WelcomePage() {
               </div>
             )
           })}
+
+          {/* Personal workspace card */}
+          <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-primary-soft p-6 transition-shadow hover:shadow-layer">
+            <span className="pointer-events-none absolute right-5 top-5 select-none text-6xl font-black leading-none text-primary/[0.06]">05</span>
+            <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
+              <Target className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h3 className="text-lg font-semibold leading-snug text-text">Personal Finance Workspace</h3>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-secondary">
+              Track your personal income, savings goals and expenses separately from your business — in one account, with one app.
+            </p>
+            <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-primary transition-all duration-300 group-hover:w-full" aria-hidden="true" />
+          </div>
+
+          {/* Multi-business card */}
+          <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-6 transition-shadow hover:shadow-layer">
+            <span className="pointer-events-none absolute right-5 top-5 select-none text-6xl font-black leading-none text-text/[0.04]">06</span>
+            <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <Users className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h3 className="text-lg font-semibold leading-snug text-text">Multi-Business & Staff</h3>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-secondary">
+              Manage up to 3 separate businesses from one account. Add staff members with custom roles and 4-digit PIN access — no extra accounts needed.
+            </p>
+            <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-primary transition-all duration-300 group-hover:w-full" aria-hidden="true" />
+          </div>
         </div>
       </section>
 

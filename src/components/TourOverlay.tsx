@@ -41,10 +41,18 @@ export function TourOverlay() {
   const [visible, setVisible] = useState(false)
   const [step,    setStep]    = useState(0)
 
+  // Tour is no longer shown automatically on first visit.
+  // It is triggered manually via "Take the tour" in the profile menu,
+  // which calls resetTour() then reloads. We detect that reload by checking
+  // if localStorage does NOT have the key set — but only if the user
+  // explicitly removed it (manual trigger), not on a fresh first load.
+  // The auto-start is intentionally removed to prevent iOS layout issues.
   useEffect(() => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
-      // Small delay so the page renders first
-      const id = setTimeout(() => setVisible(true), 800)
+    // Only show if the user explicitly triggered it via resetTour()
+    // We detect this by checking a separate "tour_triggered" flag.
+    if (localStorage.getItem('mela_tour_triggered') === '1') {
+      localStorage.removeItem('mela_tour_triggered')
+      const id = setTimeout(() => setVisible(true), 400)
       return () => clearTimeout(id)
     }
   }, [])
@@ -171,5 +179,6 @@ export function TourOverlay() {
 
 /** Re-trigger the tour — call from a "Take the tour" help button */
 export function resetTour() {
+  localStorage.setItem('mela_tour_triggered', '1')
   localStorage.removeItem(STORAGE_KEY)
 }
