@@ -8,7 +8,6 @@ import { MoneyInput } from '../../design-system/MoneyInput'
 import { Select, type SelectOption } from '../../design-system/Select'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
-import { getCategoriesForType } from './productCategories'
 import { compressImage } from '../../lib/imageCompress'
 import { serviceUnitsForType } from './serviceUnits'
 import type { Product, ProductInput } from './types'
@@ -64,7 +63,7 @@ function validate(field: string, value: string, t: (k: string) => string): strin
       return isNaN(n) || n < 0 ? t('products.form.errors.invalidQty') : ''
     }
     case 'unit':
-      return value.trim().length === 0 ? t('validation.required') : ''
+      return ''  // unit is optional — defaults to pcs on submit
     default:
       return ''
   }
@@ -95,13 +94,6 @@ export function ProductForm({
     return initial.low_stock_threshold !== -1 // existing: ON unless sentinel
   })
 
-  const categoryOptions: SelectOption[] = [
-    { value: '', label: t('products.form.categoryNone') },
-    // Use the subtype first (e.g. retail_electronics) for specific categories;
-    // fall back to the parent businessType if no subtype-specific list exists.
-    ...getCategoriesForType(subtype ?? businessType).map(c => ({ value: c, label: t(`products.categories.${c}`) })),
-  ]
-
   const [name,         setName]        = useState(initial?.name ?? '')
   const [sellingPrice, setSellingPrice]= useState(initial?.selling_price.toString() ?? '')
   const [costPrice,    setCostPrice]   = useState(initial?.cost_price?.toString() ?? '')
@@ -118,7 +110,6 @@ export function ProductForm({
     if (initial.low_stock_threshold === null || initial.low_stock_threshold === -1) return '5'
     return initial.low_stock_threshold.toString()
   })
-  const [category,     setCategory]    = useState(initial?.category ?? '')
   const [imageUrl,     setImageUrl]    = useState(initial?.image_url ?? '')
   const [imagePreview, setImagePreview]= useState<string | null>(initial?.image_url ?? null)
   const [imageFile,    setImageFile]   = useState<File | null>(null)
@@ -182,7 +173,6 @@ export function ProductForm({
       selling_price:       validate('selling_price',       sellingPrice, t),
       cost_price:          validate('cost_price',          costPrice,    t),
       stock_quantity:      validate('stock_quantity',      stockQty,     t),
-      unit:                validate('unit',                unit,         t),
       low_stock_threshold: validate('low_stock_threshold', threshold,    t),
     }
     setErrors(next)
@@ -208,7 +198,7 @@ export function ProductForm({
       selling_price:       parseFloat(sellingPrice),
       cost_price:          costPrice.trim() ? parseFloat(costPrice) : null,
       stock_quantity:      isServiceBased ? 999999 : (isFnbMenu && !trackStock ? 0 : parseFloat(stockQty)),
-      unit:                unit.trim(),
+      unit:                unit.trim() || 'pcs',
       low_stock_threshold: isServiceBased
         ? null
         : isFnbMenu && !trackStock
@@ -218,7 +208,7 @@ export function ProductForm({
       barcode:             null,
       expiry_date:         isServiceBased ? null : (expiryDate.trim() || null),
       expiry_warning_days: isServiceBased ? null : (expiryWarn.trim() ? parseInt(expiryWarn) : 30),
-      category:            category.trim() || null,
+      category:            null,
       is_service:          isServiceBased,
       duration_minutes:    isServiceBased && duration.trim() ? parseInt(duration) : null,
     }
@@ -421,7 +411,6 @@ export function ProductForm({
                     if (e.target.value === 'other') setUnit('')
                     else setUnit(e.target.value)
                   }}
-                  error={errors.unit}
                 />
                 {(isCustom || unit === '') && (
                   <Input
@@ -440,15 +429,6 @@ export function ProductForm({
           })()}
         </div>
       )}
-
-      {/* ── Category ─────────────────────────────────────────────────────── */}
-      <Select
-        label={t('products.form.category')}
-        helperText={isServiceBased ? t('products.form.categoryHelperService') : t('products.form.categoryHelper')}
-        options={categoryOptions}
-        value={category}
-        onChange={e => setCategory(e.target.value)}
-      />
 
       {/* ── Advanced: low-stock alert + expiry ──────────────────────────── */}
       {!isServiceBased && (
