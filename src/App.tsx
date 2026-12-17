@@ -21,6 +21,7 @@ import { AppNotificationProvider } from './modules/notifications/NotificationCon
 import { getBusinessConfig, getEffectiveType } from './modules/auth/businessConfig'
 import { TourOverlay } from './components/TourOverlay'
 import { StaffBar } from './components/StaffBar'
+import { StaffGuard } from './components/StaffGuard'
 
 import { lazy, Suspense } from 'react'
 import { Spinner } from './design-system/LoadingState'
@@ -238,44 +239,44 @@ function AppRoutes() {
       <Route path="/app/pos"
         element={isPersonal
           ? <Navigate to="/app/income" replace />
-          : appShell(<RequireBusiness><PosPage /></RequireBusiness>, '/app/sales')} />
+          : appShell(<RequireBusiness><StaffGuard permission="pos"><PosPage /></StaffGuard></RequireBusiness>, '/app/sales')} />
 
       <Route path="/app/sales"
         element={isPersonal
           ? appShell(<RequireBusiness><IncomePage /></RequireBusiness>, '/app/income')
-          : appShell(<RequireBusiness><SalesPage /></RequireBusiness>, '/app/sales')} />
+          : appShell(<RequireBusiness><StaffGuard permission="pos"><SalesPage /></StaffGuard></RequireBusiness>, '/app/sales')} />
 
       <Route path="/app/expenses"
-        element={appShell(<RequireBusiness><ExpensesPage /></RequireBusiness>, '/app/expenses')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_expenses"><ExpensesPage /></StaffGuard></RequireBusiness>, '/app/expenses')} />
 
       <Route path="/app/reports"
-        element={appShell(<RequireBusiness><ReportsPage /></RequireBusiness>, isService ? '/app/reports' : '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="view_reports"><ReportsPage /></StaffGuard></RequireBusiness>, isService ? '/app/reports' : '/app')} />
 
       {/* ── /app/more — redirect to profile/settings ───────────────────── */}
       <Route path="/app/more"
         element={<Navigate to="/app/profile" replace />} />
       <Route path="/app/products"
         element={isService
-          ? appShell(<RequireBusiness><StockPage /></RequireBusiness>, '/app/products')
+          ? appShell(<RequireBusiness><StaffGuard permission="manage_products"><StockPage /></StaffGuard></RequireBusiness>, '/app/products')
           : <Navigate to="/app/stock" replace />} />
       <Route path="/app/stock"
-        element={appShell(<RequireBusiness><StockPage /></RequireBusiness>, '/app/stock')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_products"><StockPage /></StaffGuard></RequireBusiness>, '/app/stock')} />
       <Route path="/app/inventory"
         element={(isService || isPersonal)
           ? <Navigate to="/app" replace />
-          : appShell(<RequireBusiness><InventoryPage /></RequireBusiness>, '/app')} />
+          : appShell(<RequireBusiness><StaffGuard permission="stock_adjustments"><InventoryPage /></StaffGuard></RequireBusiness>, '/app')} />
       <Route path="/app/purchases"
-        element={appShell(<RequireBusiness><PurchasesPage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="receive_purchases"><PurchasesPage /></StaffGuard></RequireBusiness>, '/app')} />
       <Route path="/app/customers"
-        element={appShell(<RequireBusiness><CustomersPage /></RequireBusiness>, '/app/customers')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_customers"><CustomersPage /></StaffGuard></RequireBusiness>, '/app/customers')} />
       <Route path="/app/suppliers"
-        element={appShell(<RequireBusiness><SuppliersPage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_suppliers"><SuppliersPage /></StaffGuard></RequireBusiness>, '/app')} />
       <Route path="/app/staff"
-        element={appShell(<RequireBusiness><StaffPage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_staff"><StaffPage /></StaffGuard></RequireBusiness>, '/app')} />
       <Route path="/app/profile"
-        element={appShell(<RequireBusiness><EditBusinessProfilePage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_business_settings"><EditBusinessProfilePage /></StaffGuard></RequireBusiness>, '/app')} />
       <Route path="/app/subscription"
-        element={appShell(<RequireBusiness><SubscriptionPage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_subscription"><SubscriptionPage /></StaffGuard></RequireBusiness>, '/app')} />
       {/* ── Personal income route ─────────────────────────────────────────── */}
       <Route path="/app/income"
         element={appShell(<RequireBusiness><IncomePage /></RequireBusiness>, '/app/income')} />
@@ -296,14 +297,14 @@ function AppRoutes() {
 
       {/* ── Daily Report ─────────────────────────────────────────────────── */}
       <Route path="/app/daily-report"
-        element={appShell(<RequireBusiness><DailyReportPage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="view_reports"><DailyReportPage /></StaffGuard></RequireBusiness>, '/app')} />
 
       {/* ── Fund Transfers ───────────────────────────────────────────────── */}
       <Route path="/app/transfers"
-        element={appShell(<RequireBusiness><FundTransferPage /></RequireBusiness>, '/app')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_business_settings"><FundTransferPage /></StaffGuard></RequireBusiness>, '/app')} />
 
       <Route path="/app/contacts"
-        element={appShell(<RequireBusiness><ContactsPage /></RequireBusiness>, '/app/customers')} />
+        element={appShell(<RequireBusiness><StaffGuard permission="manage_customers"><ContactsPage /></StaffGuard></RequireBusiness>, '/app/customers')} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

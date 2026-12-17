@@ -1972,6 +1972,11 @@
       "activeAs": "Active as {{name}}",
       "switch": "Switch"
     },
+    "guard": {
+      "title": "No access",
+      "desc": "You don't have permission to access this section. Ask the owner to update your role.",
+      "signedAs": "Signed in as"
+    },
     "signinHelp": {
       "title": "How do staff members sign in?",
       "desc": "Staff do not need their own MELA account. When a staff member starts their shift, they tap the green bar at the top of the screen and enter their 4-digit PIN. The app then records all actions under their name until the owner switches back.",

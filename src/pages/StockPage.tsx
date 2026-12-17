@@ -35,6 +35,7 @@ import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { isStockTrackingDisabled, isServiceItem, SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
 import { getSubtypeConfig as _getSubtypeConfig } from '../modules/auth/serviceSubtypes'
+import { useStaff } from '../modules/staff/StaffContext'
 import type { Product, ProductInput } from '../modules/retail/types'
 import type { MovementType } from '../modules/retail/inventoryTypes'
 
@@ -81,6 +82,7 @@ export function StockPage() {
   const { t }    = useTranslation()
   const navigate = useNavigate()
   const { user, profile, activeBusiness } = useAuth()
+  const { canDo } = useStaff()
   const effType    = getEffectiveType(profile?.type, profile?.subtype)
   const bizConfig = getBusinessConfig(effType)
   const bizType   = effType
@@ -88,6 +90,10 @@ export function StockPage() {
   const { products, status, errorMessage, reload } = useProducts()
   const { suppliers } = useSuppliers()
   const { notify } = useNotification()
+
+  // Action-level permission flags (page-level access is handled by StaffGuard in App.tsx)
+  const canManageProducts   = canDo('manage_products')
+  const canReceivePurchases = canDo('receive_purchases')
 
   const [search,      setSearch]      = useState('')
   const debouncedSearch = useDebounce(search, 150)
@@ -506,10 +512,12 @@ export function StockPage() {
             </p>
           </div>
           <div className="page-header-actions">
-            <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-              onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
-              {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
-            </Button>
+            {canManageProducts && (
+              <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
+                {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -615,11 +623,11 @@ export function StockPage() {
           <EmptyState icon={AlertTriangle}
             title={bizConfig.isServiceBased ? t('stock.emptyServices') : t('products.empty.title')}
             description={t(`businessTypes.stockEmptyDesc.${bizType}`)}
-            action={
+            action={canManageProducts ? (
               <Button leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
                 {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
               </Button>
-            }
+            ) : undefined}
           />
         ) : filtered.length === 0 ? (
           <p className="text-center text-sm text-secondary py-8">{t('contacts.noResults')}</p>
@@ -803,33 +811,39 @@ export function StockPage() {
                   {/* Action buttons — service items */}
                   {!bulkMode && svc && (
                     <div className="flex shrink-0 items-center gap-1">
-                      <button type="button"
-                        onClick={() => void handleConvert(p)}
-                        aria-label={t('stock.convertToProduct')}
-                        title={t('stock.convertToProduct')}
-                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
-                        <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button type="button"
-                        onClick={() => setEditProduct(p)}
-                        aria-label={t('products.actions.edit', { name: p.name })}
-                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button type="button"
-                        onClick={() => setDeleteProductState(p)}
-                        aria-label={t('products.actions.delete', { name: p.name })}
-                        className="rounded p-1.5 text-secondary hover:bg-danger-soft hover:text-danger">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      {canManageProducts && (
+                        <button type="button"
+                          onClick={() => void handleConvert(p)}
+                          aria-label={t('stock.convertToProduct')}
+                          title={t('stock.convertToProduct')}
+                          className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
+                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      {canManageProducts && (
+                        <button type="button"
+                          onClick={() => setEditProduct(p)}
+                          aria-label={t('products.actions.edit', { name: p.name })}
+                          className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      {canManageProducts && (
+                        <button type="button"
+                          onClick={() => setDeleteProductState(p)}
+                          aria-label={t('products.actions.delete', { name: p.name })}
+                          className="rounded p-1.5 text-secondary hover:bg-danger-soft hover:text-danger">
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   )}
 
                   {/* Action buttons — physical product items */}
                   {!bulkMode && !svc && (
                     <div className="flex shrink-0 items-center gap-1">
-                      {/* Quick restock — only for tracked items */}
-                      {st !== 'untracked' && (
+                      {/* Quick restock — only for tracked items, only if permitted */}
+                      {st !== 'untracked' && canReceivePurchases && (
                       <button type="button"
                         onClick={() => {
                           setRstProduct(p)
@@ -843,25 +857,31 @@ export function StockPage() {
                         <ClipboardList className="h-4 w-4" aria-hidden="true" />
                       </button>
                       )}
-                      <button type="button"
-                        onClick={() => setEditProduct(p)}
-                        aria-label={t('products.actions.edit', { name: p.name })}
-                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button type="button"
-                        onClick={() => void handleConvert(p)}
-                        aria-label={t('stock.convertToService')}
-                        title={t('stock.convertToService')}
-                        className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
-                        <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button type="button"
-                        onClick={() => setDeleteProductState(p)}
-                        aria-label={t('products.actions.delete', { name: p.name })}
-                        className="rounded p-1.5 text-secondary hover:bg-danger-soft hover:text-danger">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      {canManageProducts && (
+                        <button type="button"
+                          onClick={() => setEditProduct(p)}
+                          aria-label={t('products.actions.edit', { name: p.name })}
+                          className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      {canManageProducts && (
+                        <button type="button"
+                          onClick={() => void handleConvert(p)}
+                          aria-label={t('stock.convertToService')}
+                          title={t('stock.convertToService')}
+                          className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
+                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      {canManageProducts && (
+                        <button type="button"
+                          onClick={() => setDeleteProductState(p)}
+                          aria-label={t('products.actions.delete', { name: p.name })}
+                          className="rounded p-1.5 text-secondary hover:bg-danger-soft hover:text-danger">
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
