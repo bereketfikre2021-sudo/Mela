@@ -34,7 +34,7 @@ import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { isStockTrackingDisabled, isServiceItem, SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
-import { getSubtypeConfig } from '../modules/auth/serviceSubtypes'
+import { getSubtypeConfig as _getSubtypeConfig } from '../modules/auth/serviceSubtypes'
 import type { Product, ProductInput } from '../modules/retail/types'
 import type { MovementType } from '../modules/retail/inventoryTypes'
 
@@ -468,45 +468,6 @@ export function StockPage() {
     await reload()
   }
 
-  // ── Reseed preset services ─────────────────────────────────────────────────
-  // Adds any preset services that don't already exist by name.
-  // Safe to run on existing businesses — never deletes or overwrites.
-  const [reseedSubmitting, setReseedSubmitting] = useState(false)
-
-  async function handleReseedPresets() {
-    if (!user || !activeBusiness) return
-    const subtypeConf = profile?.subtype ? getSubtypeConfig(profile.subtype as Parameters<typeof getSubtypeConfig>[0]) : null
-    if (!subtypeConf) return
-    setReseedSubmitting(true)
-    const existingNames = new Set(products.map(p => p.name.toLowerCase()))
-    const toAdd = subtypeConf.starterProducts.filter(
-      p => !existingNames.has(p.name.toLowerCase())
-    )
-    if (toAdd.length > 0) {
-      await Promise.allSettled(
-        toAdd.map(p =>
-          createProduct({
-            name:                p.name,
-            sku:                 null,
-            selling_price:       p.defaultPrice,
-            cost_price:          p.costPrice != null ? p.costPrice : null,
-            stock_quantity:      bizConfig.isServiceBased ? SERVICE_STOCK_SENTINEL : 0,
-            unit:                p.unit,
-            low_stock_threshold: null,
-            image_url:           null,
-            barcode:             null,
-            is_service:          bizConfig.isServiceBased,
-          }, user.id, activeBusiness.id)
-        )
-      )
-      notify({ tone: 'success', title: t('stock.reseedDone', { count: toAdd.length }) })
-      await reload()
-    } else {
-      notify({ tone: 'success', title: t('stock.reseedUpToDate') })
-    }
-    setReseedSubmitting(false)
-  }
-
   const supplierOptions = [
     { value: '', label: t('purchases.form.noSupplier') },
     ...suppliers.map(s => ({ value: s.id, label: s.name })),
@@ -598,13 +559,6 @@ export function StockPage() {
               leadingIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
               onClick={() => setImportOpen(true)}>
               {t('products.import.button')}
-            </Button>
-          )}
-          {bizConfig.isServiceBased && profile?.subtype && getSubtypeConfig(profile.subtype as Parameters<typeof getSubtypeConfig>[0]) && (
-            <Button size="sm" variant="secondary"
-              loading={reseedSubmitting}
-              onClick={() => void handleReseedPresets()}>
-              {t('stock.loadPresets')}
             </Button>
           )}
           {/* Bulk Restock */}

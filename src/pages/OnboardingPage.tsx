@@ -14,23 +14,25 @@ import { createBusiness } from '../modules/auth/api'
 import { friendlyError } from '../lib/errorMessage'
 import { ALL_BUSINESS_TYPES, type ParentBusinessType } from '../modules/auth/businessConfig'
 import {
-  TYPES_WITH_SUBTYPES,
-  getSubtypesForType,
-  type Subtype,
+  TYPES_WITH_SUBTYPES as _TYPES_WITH_SUBTYPES,
+  getSubtypesForType as _getSubtypesForType,
+  type Subtype as _Subtype,
 } from '../modules/auth/serviceSubtypes'
 import { supportedLanguages } from '../locales/i18n'
 import type { BusinessInput } from '../modules/auth/types'
 
-// Step 0 is the welcome fork — only shown for first-time registration (addingNew === false).
-// Step 1.5 shows the sub-type picker for retail / fnb / service.
-type Step = 0 | 1 | 1.5 | 2 | 3
+// Step 0 is the welcome fork — only shown for first-time registration.
+// Step 1 is the business type picker (Retail / F&B / Service / Personal).
+// Step 2 is the business name. Step 3 is owner details.
+// Subcategory step (1.5) has been removed — only 3 parent types are used.
+type Step = 0 | 1 | 2 | 3
 
 const TOTAL_STEPS = 3  // progress bar always shows 3 steps
 
 function ProgressBar({ current, total }: { current: Step; total: number }) {
   const { t } = useTranslation()
   // Map step 1.5 to progress bar step 1 (still on first stage)
-  const displayStep = current === 1.5 ? 1 : Math.floor(current) as 1 | 2 | 3
+  const displayStep = current === 1 ? 1 : Math.floor(current) as 1 | 2 | 3
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-2">
@@ -82,7 +84,6 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   // addingNew skips step 0 and goes straight to the business type picker (step 1)
   const [step,        setStep]       = useState<Step>(addingNew ? 1 : 0)
   const [bizType,     setBizType]    = useState<ParentBusinessType>('retail')
-  const [subtype,     setSubtype]    = useState<Subtype | null>(null)
   const [bizName,     setBizName]    = useState('')
   const [ownerName,   setOwnerName]  = useState(addingNew ? (existingBusiness?.owner_name ?? '') : '')
   const [phone,       setPhone]      = useState(addingNew ? (existingBusiness?.phone ?? '') : '')
@@ -102,8 +103,6 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const [personalName, setPersonalName] = useState(defaultPersonalName)
 
   const languageOptions = supportedLanguages.map(l => ({ value: l.code, label: l.label }))
-  const hasSubtypes     = TYPES_WITH_SUBTYPES.includes(bizType)
-  const subtypeOptions  = getSubtypesForType(bizType)
 
   function validateStep2() {
     const next: Record<string, string> = {}
@@ -122,29 +121,15 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   }
 
   function next() {
-    if (step === 1) {
-      if (hasSubtypes) {
-        if (!subtype) setSubtype(subtypeOptions[0]?.subtype ?? null)
-        setStep(1.5)
-      } else {
-        setSubtype(null)
-        setStep(2)
-      }
-      return
-    }
-    if (step === 1.5) { setStep(2); return }
+    if (step === 1) { setStep(2); return }
     if (step === 2 && !validateStep2()) return
-    if (step === 2) {
-      setStep(3)
-      return
-    }
+    if (step === 2) { setStep(3); return }
   }
 
   function back() {
-    if (step === 1)   { if (!addingNew) setStep(0); return }
-    if (step === 1.5) { setStep(1); return }
-    if (step === 2)   { setStep(hasSubtypes ? 1.5 : 1); return }
-    if (step === 3)   { setStep(2); return }
+    if (step === 1) { if (!addingNew) setStep(0); return }
+    if (step === 2) { setStep(1); return }
+    if (step === 3) { setStep(2); return }
   }
 
   async function handleSubmit() {
@@ -159,7 +144,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     const input: BusinessInput = {
       name:         bizName.trim(),
       type:         bizType,
-      subtype:      subtype,
+      subtype:      null,
       owner_name:   bizType === 'personal' ? bizName.trim() : ownerName.trim(),
       phone:        phone.trim(),
       language,
@@ -354,7 +339,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                 <button
                   key={config.type}
                   type="button"
-                  onClick={() => { setBizType(config.type); setSubtype(null) }}
+                  onClick={() => { setBizType(config.type) }}
                   className={[
                     'group relative flex items-center gap-4 rounded-2xl border p-4 text-left transition-all',
                     selected
@@ -428,67 +413,6 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
           </div>
         </div>
       )}
-      {step === 1.5 && (
-        <div>
-          <h1 className="text-2xl font-bold text-text">
-            {t(`onboarding.subtype.title.${bizType}`)}
-          </h1>
-          <p className="mt-1 text-sm text-secondary">
-            {t(`onboarding.subtype.subtitle`)}
-          </p>
-
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {subtypeOptions.map(cfg => {
-              const selected = subtype === cfg.subtype
-              return (
-                <button
-                  key={cfg.subtype}
-                  type="button"
-                  onClick={() => setSubtype(cfg.subtype)}
-                  className={[
-                    'group relative flex items-start gap-4 rounded-xl border p-4 text-left transition-all',
-                    selected
-                      ? 'border-primary bg-primary-soft shadow-sm'
-                      : 'border-border bg-surface hover:border-primary/50 hover:bg-background hover:shadow-sm',
-                  ].join(' ')}
-                >
-                  {selected && (
-                    <span className="absolute top-3 right-3 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
-                      <Check className="h-2.5 w-2.5 text-white" />
-                    </span>
-                  )}
-                  <span className={[
-                    'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-                    selected
-                      ? 'bg-primary text-white'
-                      : 'bg-background text-secondary group-hover:bg-primary/10 group-hover:text-primary',
-                  ].join(' ')}>
-                    <cfg.icon className="h-4.5 w-4.5" aria-hidden="true" />
-                  </span>
-                  <div className="flex flex-col gap-0.5 pr-5">
-                    <span className={`text-sm font-semibold leading-snug ${selected ? 'text-primary' : 'text-text'}`}>
-                      {t(`businessTypes.subtypes.${cfg.subtype}`)}
-                    </span>
-                    <span className="text-xs text-secondary leading-snug">
-                      {t(`businessTypes.subtypes.${cfg.subtype}_desc`)}
-                    </span>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="mt-8 flex gap-3">
-            <Button variant="ghost" size="lg" leadingIcon={<ArrowLeft className="h-4 w-4" />} onClick={back}>
-              {t('common.back')}
-            </Button>
-            <Button size="lg" fullWidth trailingIcon={<ArrowRight className="h-4 w-4" />} onClick={next}>
-              {t('onboarding.pickType.continue')}
-            </Button>
-          </div>
-        </div>
-      )}
-
       {/* ── Step 2: Name ───────────────────────────────────────────────── */}
       {step === 2 && (
         <div>
