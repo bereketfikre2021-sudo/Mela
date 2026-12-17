@@ -185,7 +185,7 @@ export function AppShell({
       <main
         id="main-content"
         className={cn(
-          'flex-1 overflow-y-auto overscroll-none',
+          'flex-1 overflow-y-auto overflow-x-hidden overscroll-none',
           // On mobile with BottomNav: pad bottom enough for the nav bar
           // (≈4rem) + safe-area + any open keyboard.  On md+ the bottom nav
           // is hidden, so only a modest bottom pad is needed.
@@ -205,7 +205,7 @@ export function AppShell({
               }
         }
       >
-        <div className={fullWidth ? 'w-full' : 'mx-auto w-full max-w-5xl px-3 pt-4 sm:px-4 sm:pt-6'}>
+        <div className={fullWidth ? 'w-full' : 'mx-auto w-full max-w-5xl overflow-x-hidden px-3 pt-4 sm:px-4 sm:pt-6'}>
           {children}
         </div>
       </main>

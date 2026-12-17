@@ -1,7 +1,7 @@
 import { useEffect, Component, type ReactNode, type ErrorInfo } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BarChart2, CheckSquare, Home, Package, PackageSearch, Receipt, Target, TrendingUp, Wallet } from 'lucide-react'
+import { BarChart2, CheckSquare, Home, Package, PackageSearch, Receipt, Target, TrendingUp, User, Wallet } from 'lucide-react'
 
 import { NotificationProvider } from './design-system/Notification'
 import type { NavItem } from './design-system/BottomNav'
@@ -182,7 +182,7 @@ function AppRoutes() {
     : { id: '/app/stock',    label: t(bizConfig.stockLabelKey), icon: Package }
 
   const appNav: NavItem[] = isPersonal ? [
-    { id: '/app',          label: t('nav.home'),     icon: Home        },
+    { id: '/app',          label: t('nav.home'),     icon: User        },
     { id: '/app/tasks',    label: t('nav.tasks'),    icon: CheckSquare },
     { id: '/app/income',   label: t('nav.income'),   icon: TrendingUp  },
     { id: '/app/goals',    label: t('nav.goals'),    icon: Target      },

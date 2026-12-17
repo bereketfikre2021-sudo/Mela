@@ -10,7 +10,7 @@
  */
 
 export const DB_NAME    = 'mela_offline'
-export const DB_VERSION = 3
+export const DB_VERSION = 4
 
 export type QueueStatus = 'pending' | 'syncing' | 'done' | 'failed'
 
@@ -57,6 +57,12 @@ export function openDB(): Promise<IDBDatabase> {
         const gs = db.createObjectStore('goals', { keyPath: 'id' })
         gs.createIndex('by_owner', 'owner_id', { unique: false })
         gs.createIndex('by_target', 'target_date', { unique: false })
+      }
+      // v4 stores
+      if (!db.objectStoreNames.contains('notification_dismissed')) {
+        // Stores suppressed notification IDs so they are never re-inserted
+        // after the user dismisses them. keyPath = id of the notification.
+        db.createObjectStore('notification_dismissed', { keyPath: 'id' })
       }
     }
     req.onsuccess = e => {

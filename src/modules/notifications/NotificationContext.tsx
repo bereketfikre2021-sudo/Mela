@@ -21,12 +21,14 @@ import {
 } from 'react'
 
 import {
-  notifAdd,
   notifDelete,
   notifDeleteBeforeDate,
   notifGetForBusiness,
   notifMarkAllRead,
   notifMarkRead,
+  notifSuppress,
+  notifGetSuppressedIds,
+  notifAdd,
 } from './db'
 import type { AppNotification } from './types'
 import { useAuth } from '../auth/AuthContext'
@@ -99,7 +101,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       created_at: Date.now(),
       read:       false,
     }
-    await notifAdd(item)
+    await safeAdd(item)
     await refresh()
   }, [refresh, activeBusiness?.id])
 
@@ -115,8 +117,16 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
 
   const deleteNotification = useCallback(async (id: string) => {
     await notifDelete(id)
+    await notifSuppress(id)   // prevent regeneration
     await refresh()
   }, [refresh])
+
+  // ── Helper: add only if not suppressed ──────────────────────────────────
+  const safeAdd = useCallback(async (item: AppNotification): Promise<void> => {
+    const suppressed = await notifGetSuppressedIds()
+    if (suppressed.has(item.id)) return
+    await notifAdd(item)
+  }, [])
 
   // ── Daily report ─────────────────────────────────────────────────────────
   // Generates a report for today (after closing time) AND missed days since
@@ -216,7 +226,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         data:        { revenue: paidRevenue, expenses: totalExpenses, netProfit, saleCount: sales.length, date: dateStr },
       }
 
-      await notifAdd(item)
+      await safeAdd(item)
     }
     await refresh()
   }, [profile?.closing_time, activeBusiness?.id, activeBusiness?.created_at, user?.created_at, refresh])
@@ -256,7 +266,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       created_at:  Date.now(),
       data:        { lowCount: low.length, outCount: out.length },
     }
-    await notifAdd(item)
+    await safeAdd(item)
     await refresh()
   }, [activeBusiness?.id, refresh])
 
@@ -283,7 +293,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       created_at:  Date.now(),
       data:        { count: balances.length, total },
     }
-    await notifAdd(item)
+    await safeAdd(item)
     await refresh()
   }, [activeBusiness?.id, refresh])
 
@@ -303,7 +313,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         const ends = new Date(sub.current_period_end).toLocaleDateString('en-ET', {
           month: 'short', day: 'numeric', year: 'numeric',
         })
-        await notifAdd({
+        await safeAdd({
           id:          key,
           business_id: activeBusiness.id,
           kind:        'subscription',
@@ -324,7 +334,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
       if (daysLeft <= 7 && daysLeft > 0) {
         const key = `sub_expiring_${activeBusiness.id}_${sub.current_period_end.slice(0, 10)}`
         if (!existing.some(n => n.id === key)) {
-          await notifAdd({
+          await safeAdd({
             id:          key,
             business_id: activeBusiness.id,
             kind:        'subscription',
@@ -342,7 +352,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
     if (sub.status === 'grace' || sub.status === 'expired') {
       const key = `sub_${activeBusiness.id}_${sub.status}_${todayStr()}`
       if (!existing.some(n => n.id === key)) {
-        await notifAdd({
+        await safeAdd({
           id:          key,
           business_id: activeBusiness.id,
           kind:        'subscription',
@@ -373,7 +383,7 @@ export function AppNotificationProvider({ children }: { children: ReactNode }) {
         const key = `payment_${p.id}_${p.status}`
         if (existing.some(n => n.id === key)) continue
 
-        await notifAdd({
+        await safeAdd({
           id:          key,
           business_id: activeBusiness.id,
           kind:        'payment_update',

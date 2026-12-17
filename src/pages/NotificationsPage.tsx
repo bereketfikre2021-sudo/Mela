@@ -14,10 +14,10 @@ import {
   BarChart2,
   CheckCheck,
   CreditCard,
-  Home,
   Receipt,
   Star,
   Trash2,
+  User,
   X,
 } from 'lucide-react'
 
@@ -156,7 +156,7 @@ export function NotificationsPage() {
               ].join(' ')}
             >
               {isPersonal
-                ? <Home className="h-3.5 w-3.5" />
+                ? <User className="h-3.5 w-3.5" />
                 : <BusinessAvatar business={biz} size="sm" className="h-5 w-5 rounded-full" />}
               <span className="max-w-[120px] truncate">{isPersonal ? 'Personal' : biz.name}</span>
             </button>
