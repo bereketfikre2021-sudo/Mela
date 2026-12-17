@@ -85,6 +85,11 @@ export async function createProduct(input: ProductInput, ownerId: string, busine
   const { duration_minutes: _dm, ...safeInput } = input
   const row: Record<string, unknown> = {
     ...safeInput,
+    // DB constraint: char_length(trim(unit)) between 1 and 30.
+    // Guard empty string — default to 'pcs' so the insert never 400s.
+    unit:     (typeof safeInput.unit === 'string' && safeInput.unit.trim().length > 0)
+                ? safeInput.unit.trim()
+                : 'pcs',
     owner_id: ownerId,
     ...(businessId ? { business_id: businessId } : {}),
   }
@@ -97,7 +102,14 @@ export async function updateProduct(id: string, patch: Partial<ProductInput>, ow
   if (!supabase) return noClient()
   // Strip duration_minutes until migration 0051 is applied on the live DB.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { duration_minutes: _dm, ...safePatch } = patch
+  const { duration_minutes: _dm, ...rawPatch } = patch
+  // Guard empty unit string
+  const safePatch: typeof rawPatch = {
+    ...rawPatch,
+    ...(rawPatch.unit !== undefined
+      ? { unit: (rawPatch.unit?.trim().length ?? 0) > 0 ? rawPatch.unit!.trim() : 'pcs' }
+      : {}),
+  }
   const { data, error } = await supabase.from('products').update(safePatch).eq('id', id).eq('owner_id', ownerId).select('*').single()
   if (error) return { data: null, error: { message: error.message } }
   return { data: data as Product, error: null }

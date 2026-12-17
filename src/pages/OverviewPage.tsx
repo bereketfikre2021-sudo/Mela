@@ -17,7 +17,6 @@ import {
   BarChart2,
   CheckSquare,
   HelpCircle,
-  PackageSearch,
   Receipt,
   ShoppingBag,
   ShoppingCart,
@@ -826,10 +825,10 @@ export function OverviewPage() {
               { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
               { icon: <Users className="h-5 w-5" />,          label: t('nav.customers'),         route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
             ] : [
-              { icon: <TrendingDown className="h-5 w-5" />,   label: t('nav.expenses'),          route: '/app/expenses',  iconBg: 'bg-danger-soft',  iconColor: 'text-danger'   },
               { icon: <Users className="h-5 w-5" />,          label: t('nav.clients'),           route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
-              { icon: <PackageSearch className="h-5 w-5" />,  label: t('nav.services'),          route: '/app/products',  iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
-              { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
+              { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
+              { icon: <Truck className="h-5 w-5" />,          label: t('home.quickSuppliers'),   route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
+              { icon: <BarChart2 className="h-5 w-5" />,      label: t('nav.reports'),           route: '/app/reports',   iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
             ]).map(a => (
               <QuickTile
                 key={a.route}

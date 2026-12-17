@@ -96,10 +96,11 @@ export function PosPage() {
 
   function openCheckout() {
     setIdempotencyKey(crypto.randomUUID())
-    setSelectedCustomerId(null)
-    setCustomCustomerName('')
+    // Do NOT reset selectedCustomerId/customCustomerName here —
+    // the user may have already picked a client from the pre-select
+    // CustomerPicker above the cart. We only reset notes and the receipt.
     setNotes('')
-    setShowMoreOptions(false)
+    setShowMoreOptions(selectedCustomerId !== null || customCustomerName !== '')
     setReceipt(null)
     setCheckoutOpen(true)
   }
@@ -274,6 +275,10 @@ export function PosPage() {
       businessPhone: activeBusiness?.phone ?? null,
     })
     clearCart()
+    // Reset client selection after successful sale so next sale starts fresh
+    setSelectedCustomerId(null)
+    setCustomCustomerName('')
+    setShowMoreOptions(false)
     void reloadProducts()
   }
 

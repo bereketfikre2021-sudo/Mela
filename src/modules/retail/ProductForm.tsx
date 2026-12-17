@@ -5,11 +5,9 @@ import { Camera, X } from 'lucide-react'
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
 import { MoneyInput } from '../../design-system/MoneyInput'
-import { Select, type SelectOption } from '../../design-system/Select'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
 import { compressImage } from '../../lib/imageCompress'
-import { serviceUnitsForType } from './serviceUnits'
 import { SERVICE_STOCK_SENTINEL, STOCK_TRACKING_DISABLED, isStockTrackingDisabled } from './types'
 import type { Product, ProductInput } from './types'
 import { ProductImage } from '../../components/ProductImage'
@@ -75,7 +73,7 @@ export function ProductForm({
   initial,
   isServiceBased = false,
   businessType = 'retail',
-  subtype = null,
+  subtype: _subtype = null,
   onSubmit,
   onCancel,
   submitting,
@@ -105,7 +103,7 @@ export function ProductForm({
     }
     return '0'
   })
-  const [unit,         setUnit]        = useState(initial?.unit ?? (isServiceBased ? 'session' : 'pcs'))
+  const [unit, setUnit] = useState(initial?.unit ?? 'pcs')
   const [threshold,    setThreshold]   = useState(() => {
     if (!initial) return '5'   // sensible default for new products
     if (initial.low_stock_threshold === null || isStockTrackingDisabled(initial)) return '5'
@@ -346,40 +344,18 @@ export function ProductForm({
         </label>
       )}
 
-      {/* ── Unit — service items use a business-aware selector ──────────── */}
-      {isServiceBased && (() => {
-        const rawOptions = serviceUnitsForType(businessType, subtype)
-        const serviceUnitOptions: SelectOption[] = rawOptions.map(o => ({
-          value: o.value,
-          label: t(`products.form.units.${o.labelKey}`, o.value),
-        }))
-        const knownValues = rawOptions.map(o => o.value)
-        const isCustom = !!unit && !knownValues.includes(unit)
-        return (
-          <div>
-            <Select
-              label={t('products.form.unit')}
-              options={serviceUnitOptions}
-              value={isCustom ? 'other' : (unit || rawOptions[0]?.value || 'session')}
-              onChange={e => {
-                if (e.target.value === 'other') setUnit('')
-                else setUnit(e.target.value)
-              }}
-            />
-            {(isCustom || unit === '') && (
-              <Input
-                className="mt-2"
-                placeholder={t('products.form.unitCustomPlaceholder')}
-                value={unit}
-                onChange={e => setUnit(e.target.value)}
-                maxLength={30}
-              />
-            )}
-          </div>
-        )
-      })()}
+      {/* ── Unit — service items (optional, free-text) ──────────────────── */}
+      {isServiceBased && (
+        <Input
+          label={`${t('products.form.unit')} (${t('common.optional', 'optional')})`}
+          value={unit === 'pcs' || unit === 'session' ? '' : unit}
+          placeholder={t('products.form.unitCustomPlaceholder', 'e.g. session, hour, job')}
+          onChange={e => setUnit(e.target.value || 'pcs')}
+          maxLength={30}
+        />
+      )}
 
-      {/* ── Stock & Unit — product only ───────────────────────────────────── */}
+      {/* ── Unit — optional for all items, pcs default ──────────────────── */}
       {!isServiceBased && (!isFnbMenu || trackStock) && (
         <div className="grid grid-cols-2 gap-3">
           <Input
@@ -391,43 +367,13 @@ export function ProductForm({
             onBlur={e => blur('stock_quantity', e.target.value)}
             error={errors.stock_quantity}
           />
-          {(() => {
-            const unitOptions = [
-              { value: 'pcs',     label: t('products.form.units.pcs')     },
-              { value: 'kg',      label: t('products.form.units.kg')      },
-              { value: 'L',       label: t('products.form.units.L')       },
-              { value: 'pack',    label: t('products.form.units.pack')    },
-              { value: 'box',     label: t('products.form.units.box')     },
-              { value: 'other',   label: t('products.form.units.other')   },
-            ]
-            const knownValues = unitOptions.map(o => o.value)
-            const isCustom = !!unit && !knownValues.includes(unit)
-            return (
-              <div>
-                <Select
-                  label={t('products.form.unit')}
-                  options={unitOptions}
-                  value={isCustom ? 'other' : (unit || 'pcs')}
-                  onChange={e => {
-                    if (e.target.value === 'other') setUnit('')
-                    else setUnit(e.target.value)
-                  }}
-                />
-                {(isCustom || unit === '') && (
-                  <Input
-                    className="mt-2"
-                    placeholder={t('products.form.unitCustomPlaceholder')}
-                    value={unit}
-                    onChange={e => setUnit(e.target.value)}
-                    onBlur={e => blur('unit', e.target.value)}
-                    error={isCustom ? undefined : errors.unit}
-                    maxLength={30}
-                    autoFocus
-                  />
-                )}
-              </div>
-            )
-          })()}
+          <Input
+            label={`${t('products.form.unit')} (${t('common.optional', 'optional')})`}
+            value={unit === 'pcs' ? '' : unit}
+            placeholder="pcs"
+            onChange={e => setUnit(e.target.value || 'pcs')}
+            maxLength={30}
+          />
         </div>
       )}
 

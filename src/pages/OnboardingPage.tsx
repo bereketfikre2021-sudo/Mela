@@ -12,13 +12,10 @@ import { Spinner } from '../design-system/LoadingState'
 import { useAuth } from '../modules/auth/AuthContext'
 import { createBusiness } from '../modules/auth/api'
 import { friendlyError } from '../lib/errorMessage'
-import { createProduct, getProducts } from '../modules/retail/api'
-import { SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
-import { ALL_BUSINESS_TYPES, getBusinessConfig, getEffectiveType, type ParentBusinessType } from '../modules/auth/businessConfig'
+import { ALL_BUSINESS_TYPES, type ParentBusinessType } from '../modules/auth/businessConfig'
 import {
   TYPES_WITH_SUBTYPES,
   getSubtypesForType,
-  getSubtypeConfig,
   type Subtype,
 } from '../modules/auth/serviceSubtypes'
 import { supportedLanguages } from '../locales/i18n'
@@ -158,7 +155,6 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     // The business record stores the simplified PARENT type + the specific
     // subtype. The subtype drives the effective config (labels, defaults,
     // starter products) everywhere in the app.
-    const effectiveType = getEffectiveType(bizType, subtype)
 
     const input: BusinessInput = {
       name:         bizName.trim(),
@@ -192,35 +188,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
       return
     }
 
-    // Resolve products: sub-type config takes priority, falls back to effective type config
-    const subtypeConf  = subtype ? getSubtypeConfig(subtype) : null
-    const parentConfig = getBusinessConfig(effectiveType)
-    const products     = subtypeConf?.starterProducts ?? parentConfig.starterProducts
-    const isService    = parentConfig.isServiceBased
-
-    // Seed starter products for the new business.
-    // Use the new business ID to check — not the global products list which
-    // would see other businesses and wrongly skip seeding.
-    const { data: existing } = await getProducts(newBiz?.id)
-    const shouldSeed = !existing || existing.length === 0
-    if (shouldSeed && newBiz) {
-      await Promise.allSettled(
-        products.map(p =>
-          createProduct({
-            name:                p.name,
-            sku:                 null,
-            selling_price:       p.defaultPrice,   // use the preset price, not 0
-            cost_price:          p.costPrice != null ? p.costPrice : null,
-            stock_quantity:      isService ? SERVICE_STOCK_SENTINEL : 0,
-            unit:                p.unit,
-            low_stock_threshold: null,
-            image_url:           null,
-            barcode:             null,
-            is_service:          isService,
-          }, user.id, newBiz.id)
-        )
-      )
-    }
+    // Preset products/services are no longer seeded — users add their own.
 
     notify({ tone: 'success', title: t('business.createSuccess.title'), description: t('business.createSuccess.desc') })
     await refreshProfile()
