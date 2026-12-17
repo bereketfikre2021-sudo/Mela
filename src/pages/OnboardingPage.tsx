@@ -113,9 +113,12 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
 
   function validateStep3() {
     const next: Record<string, string> = {}
-    // Personal: name was collected in step 2 (bizName), no separate owner name
-    if (bizType !== 'personal' && ownerName.trim().length < 2) next.ownerName = t('validation.nameMin')
-    if (phone.trim().length < 7) next.phone = t('validation.phone')
+    // When adding a second business, owner name and phone are already on the
+    // account — skip validation for those fields.
+    if (!addingNew) {
+      if (bizType !== 'personal' && ownerName.trim().length < 2) next.ownerName = t('validation.nameMin')
+      if (phone.trim().length < 7) next.phone = t('validation.phone')
+    }
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -451,12 +454,17 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
       {/* ── Step 3: About you + preferences ────────────────────────────── */}
       {step === 3 && (
         <div>
-          <h1 className="text-2xl font-bold text-text">{t('onboarding.step3.title')}</h1>
-          <p className="mt-1 text-sm text-secondary">{t('onboarding.step3.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-text">
+            {addingNew ? t('onboarding.step3.titleNew', 'Almost done') : t('onboarding.step3.title')}
+          </h1>
+          <p className="mt-1 text-sm text-secondary">
+            {addingNew ? t('onboarding.step3.subtitleNew', 'Set your language preference and closing time.') : t('onboarding.step3.subtitle')}
+          </p>
 
           <div className="mt-6 space-y-4">
-            {/* Personal: name was collected in step 2, skip separate owner name */}
-            {bizType !== 'personal' && (
+            {/* When adding a second/third business, owner name and phone are
+                already on the account — only ask for language and closing time */}
+            {!addingNew && bizType !== 'personal' && (
               <Input
                 label={t('business.form.ownerName')}
                 helperText={t('business.form.ownerNameHelper')}
@@ -468,17 +476,19 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
                 autoFocus
               />
             )}
-            <Input
-              label={t('business.form.phone')}
-              helperText={t('business.form.phoneHelper')}
-              value={phone}
-              onChange={e => setPhone(e.target.value)}
-              error={errors.phone}
-              inputMode="tel"
-              autoComplete="tel"
-              maxLength={20}
-              autoFocus={bizType === 'personal'}
-            />
+            {!addingNew && (
+              <Input
+                label={t('business.form.phone')}
+                helperText={t('business.form.phoneHelper')}
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                error={errors.phone}
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={20}
+                autoFocus={bizType === 'personal' && !addingNew}
+              />
+            )}
             <Select
               label={t('business.form.language')}
               helperText={t('business.form.languageHelper')}

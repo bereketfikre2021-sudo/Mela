@@ -1444,17 +1444,17 @@
   },
   "businessTypes": {
     "retail": "Retail",
-    "retail_desc": "Shops & stores — grocery, clothing, electronics, cosmetics, baltina",
+    "retail_desc": "Cosmetics & makeup · Grocery & liquor · Clothing & fashion · Hardware & building materials · Baltina · General shops",
     "cosmetics": "Cosmetics",
     "cosmetics_desc": "Beauty products, skincare, makeup",
     "fnb": "Food & Beverage",
-    "fnb_desc": "Restaurants, cafés, bakeries, juice houses & food",
+    "fnb_desc": "Coffee houses & cafés · Burger & fast food houses · Ethiopian & local restaurants · Bakery & pastry",
     "fastfood": "Fast Food / Restaurant",
     "fastfood_desc": "Meals, local food, takeaway & delivery",
     "bakery": "Bakery / Pastry",
     "bakery_desc": "Bread, pastries, cakes",
     "service": "Services",
-    "service_desc": "Repairs, professional services",
+    "service_desc": "Men's & women's beauty salons · Wellness & spa · Laundry & cleaning · Repairs & technicians",
     "salon": "Beauty Salon & Spa",
     "salon_desc": "Hair, nails, massage, spa & skin treatments",
     "salon_mens": "Men's Barber Shop",
@@ -1670,7 +1670,9 @@
     },
     "step3": {
       "title": "About you",
-      "subtitle": "A few details about the owner."
+      "subtitle": "A few details about the owner.",
+      "titleNew": "Almost done",
+      "subtitleNew": "Set your language preference and closing time."
     },
     "fork": {
       "title": "How would you like to start?",
