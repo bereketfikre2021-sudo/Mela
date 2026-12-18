@@ -5,7 +5,7 @@
  * All advanced features (CRUD, adjustments, purchase, inventory history)
  * are accessible via action buttons — nothing is removed.
  */
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { AlertTriangle, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, ArrowLeftRight, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
@@ -134,17 +134,6 @@ export function StockPage() {
   const [rstCost,     setRstCost]     = useState('')
   const [rstSubmit,   setRstSubmit]   = useState(false)
   const [rstKey]      = useState(() => crypto.randomUUID())
-
-  // Move menu: which product's move menu is open
-  const [moveMenuId, setMoveMenuId] = useState<string | null>(null)
-
-  // Close move menu on outside click
-  useEffect(() => {
-    if (!moveMenuId) return
-    function handler() { setMoveMenuId(null) }
-    document.addEventListener('click', handler)
-    return () => document.removeEventListener('click', handler)
-  }, [moveMenuId])
 
   // Bulk selection state
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -685,67 +674,25 @@ export function StockPage() {
                     'relative flex items-center gap-3 bg-surface px-4 py-3 transition-opacity',
                   ].join(' ')}
                 >
-                  {/* Move button — shown in both bulk and normal mode left side */}
+                  {/* Sort order number — tap to edit, blur saves */}
                   {!bulkMode && (
-                    <div className="relative shrink-0">
-                      <button
-                        type="button"
-                        onClick={e => { e.stopPropagation(); setMoveMenuId(moveMenuId === p.id ? null : p.id) }}
-                        className="rounded p-1.5 text-muted hover:bg-background hover:text-text"
-                        aria-label={t('stock.reorder')}
-                        title={t('stock.moveUpDown')}
-                      >
-                        {/* Move icon: two arrows stacked */}
-                        <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M8 3 L5 6 M8 3 L11 6" />
-                          <path d="M8 13 L5 10 M8 13 L11 10" />
-                          <line x1="8" y1="3" x2="8" y2="13" strokeWidth="1" strokeDasharray="2 2" />
-                        </svg>
-                      </button>
-                      {moveMenuId === p.id && (
-                        <div
-                          className="absolute left-0 top-full z-30 mt-1 w-32 overflow-hidden rounded-xl border border-border bg-surface shadow-lg"
-                          onClick={e => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            disabled={filtered.indexOf(p) === 0}
-                            onClick={async () => {
-                              setMoveMenuId(null)
-                              if (!user) return
-                              const idx = filtered.indexOf(p)
-                              if (idx <= 0) return
-                              const prev = filtered[idx - 1]
-                              await updateProduct(p.id,    { sort_order: prev.sort_order }, user.id)
-                              await updateProduct(prev.id, { sort_order: p.sort_order },    user.id)
-                              await reload()
-                            }}
-                            className="flex w-full items-center gap-2 px-3 py-2.5 text-sm text-text hover:bg-background disabled:opacity-30 disabled:cursor-not-allowed"
-                          >
-                            <svg className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2 L10 8 L2 8 Z"/></svg>
-                            {t('stock.moveUp')}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={filtered.indexOf(p) === filtered.length - 1}
-                            onClick={async () => {
-                              setMoveMenuId(null)
-                              if (!user) return
-                              const idx = filtered.indexOf(p)
-                              if (idx >= filtered.length - 1) return
-                              const next = filtered[idx + 1]
-                              await updateProduct(p.id,    { sort_order: next.sort_order }, user.id)
-                              await updateProduct(next.id, { sort_order: p.sort_order },    user.id)
-                              await reload()
-                            }}
-                            className="flex w-full items-center gap-2 border-t border-border px-3 py-2.5 text-sm text-text hover:bg-background disabled:opacity-30 disabled:cursor-not-allowed"
-                          >
-                            <svg className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10 L2 4 L10 4 Z"/></svg>
-                            {t('stock.moveDown')}
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      title={t('stock.reorder', 'Order')}
+                      defaultValue={p.sort_order}
+                      onBlur={async e => {
+                        const val = parseInt(e.target.value, 10)
+                        if (!isNaN(val) && val !== p.sort_order && user) {
+                          await updateProduct(p.id, { sort_order: val }, user.id)
+                          await reload()
+                        }
+                      }}
+                      onClick={e => e.stopPropagation()}
+                      className="w-10 rounded border border-border bg-background text-center text-xs font-medium text-muted focus:border-primary focus:outline-none focus:text-text"
+                      style={{ fontSize: '13px' }}
+                    />
                   )}
                   {/* Bulk checkbox */}
                   {bulkMode && (

@@ -86,10 +86,14 @@ export async function createProduct(input: ProductInput, ownerId: string, busine
   const row: Record<string, unknown> = {
     ...safeInput,
     // DB constraint: char_length(trim(unit)) between 1 and 30.
-    // Guard empty string — default to 'pcs' so the insert never 400s.
     unit:     (typeof safeInput.unit === 'string' && safeInput.unit.trim().length > 0)
                 ? safeInput.unit.trim()
                 : 'pcs',
+    // DB constraint: low_stock_threshold >= 0.
+    // STOCK_TRACKING_DISABLED (-1) is an in-memory sentinel; convert to null before insert.
+    low_stock_threshold: (typeof safeInput.low_stock_threshold === 'number' && safeInput.low_stock_threshold < 0)
+                           ? null
+                           : safeInput.low_stock_threshold,
     owner_id: ownerId,
     ...(businessId ? { business_id: businessId } : {}),
   }
@@ -108,6 +112,11 @@ export async function updateProduct(id: string, patch: Partial<ProductInput>, ow
     ...rawPatch,
     ...(rawPatch.unit !== undefined
       ? { unit: (rawPatch.unit?.trim().length ?? 0) > 0 ? rawPatch.unit!.trim() : 'pcs' }
+      : {}),
+    ...(rawPatch.low_stock_threshold !== undefined
+      ? { low_stock_threshold: (typeof rawPatch.low_stock_threshold === 'number' && rawPatch.low_stock_threshold < 0)
+            ? null
+            : rawPatch.low_stock_threshold }
       : {}),
   }
   const { data, error } = await supabase.from('products').update(safePatch).eq('id', id).eq('owner_id', ownerId).select('*').single()

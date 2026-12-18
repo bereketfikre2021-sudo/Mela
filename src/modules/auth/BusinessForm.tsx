@@ -150,7 +150,7 @@ export function BusinessForm({ mode, initial, preselectedType, hasData = false, 
         <input
           ref={imgRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           className="hidden"
           onChange={handleAvatarChange}
         />

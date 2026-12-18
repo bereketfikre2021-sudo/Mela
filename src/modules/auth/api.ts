@@ -172,14 +172,18 @@ export async function uploadBusinessAvatar(
   if (!supabase) return { url: null, error: { message: clientUnavailableError().error.message } }
 
   const BUCKET = 'business-avatars'
-  const ext  = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
-  const path = `${userId}/${businessId}.${ext}`
+  // Always use a fixed path with no extension variant so repeated uploads
+  // overwrite the same file and don't leave orphans in storage.
+  // compressImage already re-encodes to WebP or JPEG, but we store as .jpg
+  // for universal CDN compatibility.
+  const path = `${userId}/${businessId}.jpg`
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(path, file, { upsert: true, contentType: file.type })
+    .upload(path, file, { upsert: true, contentType: 'image/jpeg' })
   if (uploadError) return { url: null, error: { message: uploadError.message } }
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
-  return { url: data.publicUrl, error: null }
+  // Bust the CDN cache so the new image shows immediately
+  return { url: `${data.publicUrl}?t=${Date.now()}`, error: null }
 }
 
 export function mapAuthError(t: (key: string) => string, message: string): string {
@@ -192,10 +196,16 @@ export function mapAuthError(t: (key: string) => string, message: string): strin
   return t('auth.errors.generic')
 }
 
-/** Delete a business row. Cascades to subscriptions, staff, and payment_submissions.
- *  Products, sales, expenses etc. are keyed to owner_id and are NOT deleted.
- *  RLS requires owner_id = auth.uid().
- *  Personal workspaces cannot be deleted. */
+/**
+ * Delete a business workspace and ALL its data.
+ *
+ * Deletes in dependency order: child rows first, then the business row.
+ * Also removes the avatar from storage if present.
+ * Products, sales, expenses, customers, suppliers, purchases, inventory
+ * movements, and staff are all deleted. This is permanent and unrecoverable.
+ *
+ * Personal workspaces cannot be deleted.
+ */
 export async function deleteBusiness(
   id: string,
   userId: string
@@ -205,7 +215,7 @@ export async function deleteBusiness(
   // Guard: personal workspace cannot be deleted.
   const { data: bizData } = await supabase
     .from('businesses')
-    .select('type')
+    .select('type, avatar_url')
     .eq('id', id)
     .eq('owner_id', userId)
     .maybeSingle()
@@ -213,6 +223,54 @@ export async function deleteBusiness(
     return { error: { message: 'Personal workspace cannot be deleted.' } }
   }
 
+  // ── 1. Delete all business-scoped data rows ────────────────────────────
+  // Order matters: tables with FKs to other tables in this list go first.
+  const tables = [
+    'staff_activity',
+    'staff',
+    'inventory_movements',
+    'sale_items',
+    'sales',
+    'purchase_items',
+    'purchases',
+    'expenses',
+    'customers',
+    'suppliers',
+    'products',
+    'subscriptions',
+    'payment_submissions',
+    'fund_transfers',
+  ]
+
+  for (const table of tables) {
+    const { error: tErr } = await supabase
+      .from(table)
+      .delete()
+      .eq('business_id', id)
+    // PGRST116 = no rows matched — fine
+    if (tErr && tErr.code !== 'PGRST116') {
+      // Non-fatal: log and continue — don't block business deletion over orphan rows
+      console.warn(`[deleteBusiness] Failed to delete from ${table}:`, tErr.message)
+    }
+  }
+
+  // Also delete rows keyed by owner_id + business_id for tables that use that pattern
+  const ownerKeyedTables = ['staff', 'subscriptions', 'payment_submissions']
+  for (const table of ownerKeyedTables) {
+    await supabase.from(table).delete().eq('business_id', id).eq('owner_id', userId)
+  }
+
+  // ── 2. Remove avatar from storage ─────────────────────────────────────
+  if (bizData?.avatar_url) {
+    // Extract the storage path from the URL — format is .../business-avatars/{userId}/{businessId}.jpg
+    const urlParts = bizData.avatar_url.split('/business-avatars/')
+    if (urlParts.length > 1) {
+      const storagePath = urlParts[1].split('?')[0] // strip cache-bust query
+      await supabase.storage.from('business-avatars').remove([storagePath])
+    }
+  }
+
+  // ── 3. Delete the business row itself ──────────────────────────────────
   const { error } = await supabase
     .from('businesses')
     .delete()

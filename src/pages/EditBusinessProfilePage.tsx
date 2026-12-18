@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { EmptyState } from '../design-system/EmptyState'
 import { useNotification } from '../design-system/Notification'
 import { Spinner } from '../design-system/LoadingState'
@@ -9,19 +9,12 @@ import { Button } from '../design-system/Button'
 import { Dialog } from '../design-system/Dialog'
 import { Input } from '../design-system/Input'
 import { useAuth } from '../modules/auth/AuthContext'
-import { updateBusiness, getBusinessDataSummary, uploadBusinessAvatar } from '../modules/auth/api'
+import { updateBusiness, uploadBusinessAvatar } from '../modules/auth/api'
 import { friendlyError } from '../lib/errorMessage'
 import { BusinessForm } from '../modules/auth/BusinessForm'
 import { getProducts } from '../modules/retail/api'
 
 import type { BusinessInput } from '../modules/auth/types'
-
-interface DataSummary {
-  products:  number
-  sales:     number
-  expenses:  number
-  customers: number
-}
 
 /** Edit the existing business profile, with a danger-zone delete section. */
 export function EditBusinessProfilePage() {
@@ -32,13 +25,9 @@ export function EditBusinessProfilePage() {
 
   const [submitting,    setSubmitting]    = useState(false)
   const [hasData,       setHasData]       = useState(false)
-
-  // Danger zone state
   const [deleteOpen,    setDeleteOpen]    = useState(false)
   const [confirmName,   setConfirmName]   = useState('')
   const [deleting,      setDeleting]      = useState(false)
-  const [dataSummary,   setDataSummary]   = useState<DataSummary | null>(null)
-  const [summaryLoading, setSummaryLoading] = useState(false)
 
   const isLastBusiness = businesses.length <= 1
   const nameMatches    = confirmName.trim() === (profile?.name ?? '')
@@ -50,16 +39,6 @@ export function EditBusinessProfilePage() {
       if (data && data.length > 0) setHasData(true)
     })
   }, [user])
-
-  // Load data summary when delete dialog opens
-  useEffect(() => {
-    if (!deleteOpen || !user || dataSummary) return
-    setSummaryLoading(true)
-    getBusinessDataSummary(user.id).then(summary => {
-      setDataSummary(summary)
-      setSummaryLoading(false)
-    })
-  }, [deleteOpen, user, dataSummary])
 
   async function handleSubmit(input: BusinessInput, avatarFile?: File) {
     if (!user || !profile) return
@@ -191,30 +170,18 @@ export function EditBusinessProfilePage() {
       </div>
 
       {/* ── Danger zone ─────────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-danger/30 bg-danger-soft/20 p-5">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
-          <div className="flex-1">
-            <h2 className="text-sm font-semibold text-danger">{t('business.delete.dangerZone')}</h2>
-            <p className="mt-1 text-sm text-secondary">{t('business.delete.dangerDesc')}</p>
-
-            {isLastBusiness && (
-              <p className="mt-2 text-xs font-medium text-warning">
-                {t('business.delete.lastBusinessWarning')}
-              </p>
-            )}
-
-            <Button
-              variant="danger"
-              size="sm"
-              className="mt-4"
-              leadingIcon={<Trash2 className="h-4 w-4" />}
-              onClick={openDelete}
-            >
-              {t('business.delete.button', { name: profile.name })}
-            </Button>
-          </div>
-        </div>
+      <div className="rounded-xl border border-danger/30 p-5">
+        <h2 className="text-sm font-semibold text-danger">{t('business.delete.dangerZone')}</h2>
+        <p className="mt-1 text-sm text-secondary">{t('business.delete.dangerDesc')}</p>
+        <Button
+          variant="danger"
+          size="sm"
+          className="mt-3"
+          leadingIcon={<Trash2 className="h-4 w-4" />}
+          onClick={openDelete}
+        >
+          {t('business.delete.button', { name: profile.name })}
+        </Button>
       </div>
 
       {/* ── Delete confirmation dialog ───────────────────────────────────────── */}
@@ -225,35 +192,16 @@ export function EditBusinessProfilePage() {
         closeLabel={t('common.cancel')}
       >
         <div className="flex flex-col gap-4">
+          <p className="text-sm text-secondary">
+            {t('business.delete.willDeleteAll', 'This permanently deletes all products, sales, expenses, customers, staff and settings for')} <strong>{profile.name}</strong>. {t('business.delete.cannotUndo', 'This cannot be undone.')}
+          </p>
 
-          {/* What will be deleted */}
-          <div className="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
-            <p className="font-semibold">{t('business.delete.willDelete')}</p>
-            <ul className="mt-2 space-y-0.5 text-xs">
-              <li>✗ {t('business.delete.item.profile')}</li>
-              <li>✗ {t('business.delete.item.subscription')}</li>
-              <li>✗ {t('business.delete.item.staff')}</li>
-              <li>✗ {t('business.delete.item.payments')}</li>
-            </ul>
-          </div>
+          {isLastBusiness && (
+            <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning">
+              {t('business.delete.lastBusinessWarning')}
+            </p>
+          )}
 
-          {/* What will NOT be deleted */}
-          <div className="rounded-lg border border-border bg-background px-4 py-3 text-sm">
-            <p className="font-semibold text-text">{t('business.delete.willNotDelete')}</p>
-            {summaryLoading ? (
-              <p className="mt-1 text-xs text-secondary">{t('common.loading')}</p>
-            ) : dataSummary ? (
-              <ul className="mt-2 space-y-0.5 text-xs text-secondary">
-                <li>→ {t('business.delete.item.products', { count: dataSummary.products })}</li>
-                <li>→ {t('business.delete.item.sales', { count: dataSummary.sales })}</li>
-                <li>→ {t('business.delete.item.expenses', { count: dataSummary.expenses })}</li>
-                <li>→ {t('business.delete.item.customers', { count: dataSummary.customers })}</li>
-              </ul>
-            ) : null}
-            <p className="mt-2 text-xs text-secondary">{t('business.delete.dataNote')}</p>
-          </div>
-
-          {/* Type the business name to confirm */}
           <div>
             <p className="mb-2 text-sm text-text">
               {t('business.delete.typeToConfirm', { name: profile.name })}
@@ -269,14 +217,8 @@ export function EditBusinessProfilePage() {
             )}
           </div>
 
-          {/* Actions */}
           <div className="flex gap-2 pt-1">
-            <Button
-              variant="ghost"
-              onClick={() => setDeleteOpen(false)}
-              disabled={deleting}
-              fullWidth
-            >
+            <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={deleting} fullWidth>
               {t('common.cancel')}
             </Button>
             <Button
@@ -290,7 +232,6 @@ export function EditBusinessProfilePage() {
               {t('business.delete.confirmButton')}
             </Button>
           </div>
-
         </div>
       </Dialog>
 
