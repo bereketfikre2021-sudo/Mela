@@ -117,9 +117,24 @@ export async function createBusiness(
   userId: string
 ): Promise<{ data: Business | null; error: { message: string } | null }> {
   if (!supabase) return { data: null, error: { message: clientUnavailableError().error.message } }
+  // Only send columns that exist in the businesses table.
+  // Spreading the full BusinessInput can include fields like
+  // show_product_images or avatar_url that don't exist as columns yet,
+  // causing a 400 Bad Request from the DB.
+  const row: Record<string, unknown> = {
+    name:         input.name,
+    type:         input.type,
+    owner_id:     userId,
+    owner_name:   input.owner_name,
+    phone:        input.phone,
+    language:     input.language,
+    closing_time: input.closing_time ?? null,
+  }
+  if (input.subtype   !== undefined) row.subtype   = input.subtype ?? null
+  if (input.avatar_url !== undefined) row.avatar_url = input.avatar_url ?? null
   const { data, error } = await supabase
     .from('businesses')
-    .insert({ ...input, owner_id: userId })
+    .insert(row)
     .select('*')
     .single()
   if (error) return { data: null, error: { message: error.message } }
