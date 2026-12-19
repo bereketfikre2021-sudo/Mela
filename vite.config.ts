@@ -72,6 +72,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [
+          /^\/assets\//,         // never serve HTML as a JS/CSS chunk
           /^\/auth\/v1\//,
           /^\/rest\/v1\//,
           /^\/admin\//,
@@ -79,8 +80,8 @@ export default defineConfig({
           /\/sw\.js$/,
           /\/workbox-.*\.js$/,
         ],
-        skipWaiting: false,
-        clientsClaim: false,
+        skipWaiting: true,     // new worker activates immediately on deploy
+        clientsClaim: true,    // new worker takes control of all open tabs
         runtimeCaching: [
           {
             urlPattern: /\/fonts\/Google_Sans\/.*\.ttf$/,

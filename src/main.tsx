@@ -45,9 +45,23 @@ function renderCrashScreen(message: string) {
   `
 }
 
+// Startup watchdog — if a stale service worker serves mismatched chunks, the
+// app bundle can fail silently and leave #root empty (white screen on iOS).
+// If React has not mounted within 8s, show a plain-HTML reload prompt instead.
+let appMounted = false
+function startMountWatchdog() {
+  window.setTimeout(() => {
+    if (!appMounted && rootElement!.childElementCount === 0) {
+      console.error('[mela] App did not mount within 8s — likely a stale cached bundle.')
+      renderCrashScreen('MELA did not finish loading. This is usually fixed by reloading once to pick up the latest version.')
+    }
+  }, 8000)
+}
+
 // Route admin panel separately — zero shared state with the customer app.
 // The admin app needs BrowserRouter here; the customer App provides its own.
 if (window.location.pathname.startsWith('/admin')) {
+  startMountWatchdog()
   import('./admin/AdminApp')
     .then(({ AdminApp }) => {
       createRoot(rootElement).render(
@@ -57,12 +71,14 @@ if (window.location.pathname.startsWith('/admin')) {
           </BrowserRouter>
         </StrictMode>
       )
+      appMounted = true
     })
     .catch((err: unknown) => {
       console.error('[mela] Failed to load AdminApp chunk:', err)
       renderCrashScreen('Could not load the admin panel. Please check your connection and reload.')
     })
 } else {
+  startMountWatchdog()
   import('./App')
     .then(({ App }) => {
       createRoot(rootElement).render(
@@ -70,6 +86,7 @@ if (window.location.pathname.startsWith('/admin')) {
           <App />
         </StrictMode>
       )
+      appMounted = true
     })
     .catch((err: unknown) => {
       console.error('[mela] Failed to load App chunk:', err)

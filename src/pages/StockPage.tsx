@@ -1196,7 +1196,7 @@ export function StockPage() {
                           ...prev,
                           [p.id]: e.target.value,
                         }))}
-                        className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-text placeholder:text-muted focus:border-primary focus:outline-none"
+                        className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-base text-text placeholder:text-muted focus:border-primary focus:outline-none"
                         aria-label={`Quantity for ${p.name}`}
                       />
                     </div>

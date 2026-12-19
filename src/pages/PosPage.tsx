@@ -494,7 +494,7 @@ export function PosPage() {
                           inputMode="numeric"
                           value={item.quantity}
                           onChange={e => setQty(item.product.id, e.target.value)}
-                          className="w-10 rounded border border-border bg-background text-center text-sm font-medium text-text focus:border-primary focus:outline-none"
+                          className="w-10 rounded border border-border bg-background text-center text-base font-medium text-text focus:border-primary focus:outline-none"
                           aria-label={t('pos.quantity')}
                         />
                         <button
