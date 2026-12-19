@@ -1,4 +1,4 @@
--- MELA 0069: Fix business deletion - make fund_transfers FKs ON DELETE CASCADE.
+-- MELA 0070: Fix business deletion - make fund_transfers FKs ON DELETE CASCADE.
 --
 -- Problem:
 --   Deleting a businesses row returns 409 Conflict because fund_transfers has
