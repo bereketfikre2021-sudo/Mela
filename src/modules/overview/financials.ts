@@ -129,13 +129,15 @@ export async function getFinancialSummary(range: DateRange, businessId?: string)
     .limit(10000)
   if (businessId) expensesQ = expensesQ.eq('business_id', businessId)
 
-  // F4: fetch only stocked products for inventory valuation.
-  // stock_quantity > 0 excludes sold-out and zero-qty products.
+  // F4: fetch only stocked, non-service physical products for inventory valuation.
+  // stock_quantity > 0 excludes sold-out/zero products.
+  // is_service filter excludes the SERVICE_STOCK_SENTINEL (999999) rows — C4 fix.
   // We only need four fields; no need to pull all columns.
   let productsQ = supabase
     .from('products')
-    .select('id, stock_quantity, cost_price, selling_price')
+    .select('id, stock_quantity, cost_price, selling_price, is_service')
     .gte('stock_quantity', 1)
+    .neq('is_service', true)      // C4: exclude service items (sentinel = 999999)
     .limit(10000)
   if (businessId) productsQ = productsQ.eq('business_id', businessId)
 
@@ -192,7 +194,9 @@ export async function getFinancialSummary(range: DateRange, businessId?: string)
   let inventoryCostIncomplete = false
 
   if (!productsRes.error && productsRes.data && productsRes.data.length > 0) {
-    const stockedProducts = productsRes.data as Pick<Product, 'id' | 'stock_quantity' | 'cost_price' | 'selling_price'>[]
+    const stockedProducts = (productsRes.data as Pick<Product, 'id' | 'stock_quantity' | 'cost_price' | 'selling_price' | 'is_service'>[])
+      // C4: double-filter client-side: exclude service sentinel and tracking-disabled rows
+      .filter(p => !p.is_service && p.stock_quantity > 0 && p.stock_quantity !== 999999 && p.stock_quantity !== -1)
     let costSum  = 0
     let retailSum = 0
     let hasAnyCostPrice = false

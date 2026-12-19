@@ -417,16 +417,22 @@ export function OverviewPage() {
     p.low_stock_threshold && p.low_stock_threshold > 0 && p.stock_quantity <= p.low_stock_threshold
   )
   const today = new Date()
+  // M13 fix: parse YYYY-MM-DD as local midnight, not UTC midnight.
+  // new Date('2024-01-15') is treated as UTC by JS, shifting the day boundary.
+  function localDateFromISO(iso: string): Date {
+    const [y, m, d] = iso.split('-').map(Number)
+    return new Date(y, m - 1, d)
+  }
   const expiringItems = products.filter(p => {
     if (!p.expiry_date) return false
-    const expiry   = new Date(p.expiry_date)
+    const expiry   = localDateFromISO(p.expiry_date)
     const warnDays = p.expiry_warning_days ?? 30
     const warnDate = new Date(expiry.getTime() - warnDays * 24 * 60 * 60 * 1000)
     return today >= warnDate && today <= expiry
   })
   const expiredItems = products.filter(p => {
     if (!p.expiry_date) return false
-    return new Date(p.expiry_date) < today
+    return localDateFromISO(p.expiry_date) < today
   })
 
   // ── Loading ────────────────────────────────────────────────────────────

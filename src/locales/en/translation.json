@@ -105,7 +105,8 @@
       "emailInUse": "An account with this email already exists.",
       "emailNotConfirmed": "Check your email to confirm your account before logging in.",
       "generic": "Something went wrong. Please try again.",
-      "businessLimitReached": "You can only have 3 businesses per account."
+      "businessLimitReached": "You can only have 3 businesses per account.",
+      "salesLimitReached": "Monthly sales limit reached. Upgrade your plan to continue."
     },
     "google": "Continue with Google",
     "googleNote": "New users are signed up automatically. Existing users will be signed in.",

@@ -100,7 +100,9 @@ export function ExpensesPage() {
     if (!user) return
     setSubmitting(true)
     if (!isOnline) {
-      await enqueueExpense({ ...input, owner_id: user.id })
+      // H2 fix: include business_id and performed_by so the queued expense
+      // lands in the correct workspace regardless of which business is active at sync time.
+      await enqueueExpense({ ...input, owner_id: user.id, business_id: activeBusiness?.id ?? null, performed_by: currentStaffMember?.id ?? null })
       await refreshCount()
       setSubmitting(false)
       notify({ tone: 'warning', title: t('sync.savedOffline'), description: t('sync.savedOfflineDesc') })

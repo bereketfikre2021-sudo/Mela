@@ -42,7 +42,7 @@ export async function enqueueSale(
 }
 
 export async function enqueueExpense(
-  payload: ExpenseInput & { owner_id: string }
+  payload: ExpenseInput & { owner_id: string; business_id?: string | null; performed_by?: string | null }
 ): Promise<string> {
   const item = makeItem('expense', payload)
   await queueAdd(item)

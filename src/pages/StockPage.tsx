@@ -5,7 +5,7 @@
  * All advanced features (CRUD, adjustments, purchase, inventory history)
  * are accessible via action buttons — nothing is removed.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AlertTriangle, ClipboardList, Copy, FileSpreadsheet, History, PackageX, Pencil, Plus, ArrowLeftRight, Trash2, Truck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../lib/useDebounce'
@@ -134,7 +134,10 @@ export function StockPage() {
   const [rstQty,      setRstQty]      = useState('')
   const [rstCost,     setRstCost]     = useState('')
   const [rstSubmit,   setRstSubmit]   = useState(false)
-  const [rstKey]      = useState(() => crypto.randomUUID())
+  // C5 fix: key regenerated inside each submit so a second restock in the same
+  // session uses a fresh idempotency key instead of reusing the first.
+  // The ref holds the latest value; we regenerate it after a successful submit.
+  const rstKeyRef = useRef(crypto.randomUUID())
 
   // Bulk selection state
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -281,7 +284,7 @@ export function StockPage() {
       supplier_id:     rstSupplier || null,
       purchase_date:   (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()),
       notes:           t('inventory.restock.defaultNote', { name: rstProduct.name }),
-      idempotency_key: rstKey,
+      idempotency_key: rstKeyRef.current,
       items:           [{ product_id: rstProduct.id, quantity: qty, unit_cost: cost }],
     }
 
@@ -310,15 +313,22 @@ export function StockPage() {
     }
     notify({ tone: 'success', title: t('inventory.restock.success') })
     setRstProduct(null)
+    rstKeyRef.current = crypto.randomUUID() // C5: fresh key for next restock
     await reload()
   }
 
   async function handleBulkDelete() {
     if (!user || selectedIds.size === 0) return
+    let failed = 0
     for (const id of selectedIds) {
-      await deleteProduct(id, user.id)
+      const { error } = await deleteProduct(id, user.id)
+      if (error) failed++
     }
-    notify({ tone: 'success', title: t('products.notifications.deleted') })
+    if (failed > 0) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: `${failed} product(s) could not be deleted.` })
+    } else {
+      notify({ tone: 'success', title: t('products.notifications.deleted') })
+    }
     setSelectedIds(new Set())
     setBulkMode(false)
     await reload()
@@ -327,6 +337,7 @@ export function StockPage() {
   async function handleBulkDuplicate() {
     if (!user || selectedIds.size === 0) return
     const toDuplicate = products.filter(p => selectedIds.has(p.id))
+    let failed = 0
     for (const p of toDuplicate) {
       const input: ProductInput = {
         name: t('stock.copyOf', { name: p.name }),
@@ -341,9 +352,14 @@ export function StockPage() {
         expiry_date:          p.expiry_date,
         expiry_warning_days:  p.expiry_warning_days,
       }
-      await createProduct(input, user.id, activeBusiness?.id)
+      const { error } = await createProduct(input, user.id, activeBusiness?.id)
+      if (error) failed++
     }
-    notify({ tone: 'success', title: t('products.notifications.added') })
+    if (failed > 0) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: `${failed} product(s) could not be duplicated.` })
+    } else {
+      notify({ tone: 'success', title: t('products.notifications.added') })
+    }
     setSelectedIds(new Set())
     setBulkMode(false)
     await reload()
@@ -691,7 +707,9 @@ export function StockPage() {
                           <StockIndicator status={st} qty={p.stock_quantity} unit={p.unit} />
                           <span className="text-xs text-secondary">{fmtPrice(p.selling_price)}</span>
                           {p.cost_price != null && p.cost_price > 0 && (() => {
-                            const margin = Math.round(((p.selling_price - p.cost_price) / p.selling_price) * 100)
+                            const margin = p.selling_price > 0
+                                ? Math.round(((p.selling_price - p.cost_price) / p.selling_price) * 100)
+                                : 0
                             return (
                               <span className={`text-[10px] font-semibold rounded-md px-1.5 py-0.5 ${
                                 margin >= 30 ? 'bg-success-soft text-success'

@@ -105,7 +105,8 @@
       "emailInUse": "ይህ ኢሜይል ቀደም ሲል ተመዝግቧል።",
       "emailNotConfirmed": "ከመግባትዎ በፊት ኢሜይልዎን ያረጋግጡ።",
       "generic": "ስህተት ተፈጥሯል። እንደገና ይሞክሩ።",
-      "businessLimitReached": "በአንድ መለያ ከሦስት ንግዶች መብለጥ አይቻልም።"
+      "businessLimitReached": "በአንድ መለያ ከሦስት ንግዶች መብለጥ አይቻልም።",
+      "salesLimitReached": "ወርሃዊ የሽያጭ ገደብ ደርሷል። ፕላኑን አሻሽሉ።"
     },
     "google": "በGoogle ይቀጥሉ",
     "googleNote": "አዲስ ተጠቃሚዎች በራስ-ሰር ይመዘገባሉ። ያሉ ተጠቃሚዎች ይገባሉ።",
