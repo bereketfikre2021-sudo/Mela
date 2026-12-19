@@ -155,7 +155,6 @@ export function SalesPage() {
   const paymentMethodOptions: { value: PaymentMethod; label: string }[] = [
     { value: 'cash',          label: t('pos.payment.cash') },
     { value: 'telebirr',      label: t('pos.payment.telebirr') },
-    { value: 'cbe_birr',      label: t('pos.payment.cbe_birr') },
     { value: 'bank_transfer', label: t('pos.payment.bank_transfer') },
   ]
 

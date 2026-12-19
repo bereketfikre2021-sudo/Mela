@@ -1,15 +1,17 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Camera, X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
+import { Select } from '../../design-system/Select'
 import { MoneyInput } from '../../design-system/MoneyInput'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
 import { compressImage } from '../../lib/imageCompress'
 import { SERVICE_STOCK_SENTINEL, STOCK_TRACKING_DISABLED, isStockTrackingDisabled } from './types'
 import type { Product, ProductInput } from './types'
+import { FIXED_UNIT, serviceUnitsForType } from './serviceUnits'
 import { ProductImage } from '../../components/ProductImage'
 
 /** Initials thumbnail — shown when no image is set */
@@ -73,7 +75,7 @@ export function ProductForm({
   initial,
   isServiceBased = false,
   businessType = 'retail',
-  subtype: _subtype = null,
+  subtype = null,
   onSubmit,
   onCancel,
   submitting,
@@ -103,7 +105,18 @@ export function ProductForm({
     }
     return '0'
   })
-  const [unit, setUnit] = useState(initial?.unit ?? 'pcs')
+  // Unit: services default to fixed-price (no unit); products default to pcs.
+  const [unit, setUnit] = useState(initial?.unit ?? (isServiceBased ? FIXED_UNIT : 'pcs'))
+  // Measurement-unit options for the service branch (engineering, woodworking,
+  // salon … sets resolved from business type + subtype).
+  const serviceUnitOptions = useMemo(
+    () => serviceUnitsForType(businessType, subtype),
+    [businessType, subtype]
+  )
+  // "Other (custom)" turns the dropdown into free-text entry.
+  const [customUnit, setCustomUnit] = useState(() =>
+    isServiceBased && !!initial?.unit && !serviceUnitsForType(businessType, subtype).some(o => o.value === initial.unit)
+  )
   const [threshold,    setThreshold]   = useState(() => {
     if (!initial) return '5'   // sensible default for new products
     if (initial.low_stock_threshold === null || isStockTrackingDisabled(initial)) return '5'
@@ -197,7 +210,9 @@ export function ProductForm({
       selling_price:       parseFloat(sellingPrice),
       cost_price:          costPrice.trim() ? parseFloat(costPrice) : null,
       stock_quantity:      isServiceBased ? SERVICE_STOCK_SENTINEL : (isFnbMenu && !trackStock ? 0 : parseFloat(stockQty)),
-      unit:                unit.trim() || 'pcs',
+      unit:                isServiceBased
+                           ? (customUnit ? (unit.trim() || FIXED_UNIT) : unit)
+                           : (unit.trim() || 'pcs'),
       low_stock_threshold: isServiceBased
         ? null
         : isFnbMenu && !trackStock
@@ -306,6 +321,42 @@ export function ProductForm({
           />
         )}
       </div>
+
+      {/* ── Measurement unit — service items: dropdown incl. fixed price ── */}
+      {isServiceBased && !customUnit && (
+        <Select
+          label={t('products.form.unit')}
+          helperText={t('products.form.unitServiceHelper')}
+          options={serviceUnitOptions.map(o => ({
+            value: o.value,
+            label: t(`products.form.units.${o.labelKey}`),
+          }))}
+          value={unit}
+          onChange={e => {
+            if (e.target.value === 'other') { setCustomUnit(true); setUnit('') }
+            else setUnit(e.target.value)
+          }}
+        />
+      )}
+      {isServiceBased && customUnit && (
+        <div className="flex flex-col gap-2">
+          <Input
+            label={t('products.form.unit')}
+            helperText={t('products.form.unitCustomPlaceholder')}
+            value={unit}
+            placeholder="e.g. m2"
+            onChange={e => setUnit(e.target.value)}
+            maxLength={30}
+          />
+          <button
+            type="button"
+            onClick={() => { setCustomUnit(false); setUnit(FIXED_UNIT) }}
+            className="self-start text-xs font-medium text-primary hover:text-primary-interactive"
+          >
+            {t('products.form.unitBackToDropdown', 'Back to unit list')}
+          </button>
+        </div>
+      )}
 
       {/* ── Duration — service items only, optional ──────────────────────── */}
       {isServiceBased && (

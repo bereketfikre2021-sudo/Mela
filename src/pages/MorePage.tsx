@@ -4,7 +4,7 @@
  */
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BarChart2, ClipboardList, History } from 'lucide-react'
+import { BarChart2, ClipboardList, History, Package } from 'lucide-react'
 
 import { useAuth } from '../modules/auth/AuthContext'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
@@ -64,6 +64,14 @@ export function MorePage() {
       desc:  t('more.desc.inventory'),
       route: '/app/inventory',
       show:  !isService,
+    },
+    // Stock — service businesses that also sell physical products
+    {
+      icon:  <Package className="h-5 w-5" aria-hidden="true" />,
+      label: t('nav.stock'),
+      desc:  t('more.desc.stock'),
+      route: '/app/stock',
+      show:  isService,
     },
   ].filter(t => t.show)
 

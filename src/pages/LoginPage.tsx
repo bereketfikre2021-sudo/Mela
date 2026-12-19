@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-
 import { Button } from '../design-system/Button'
 import { useNotification } from '../design-system/Notification'
 import { GoogleIcon } from '../modules/auth/GoogleIcon'
@@ -21,21 +20,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm space-y-8">
+    <div className="flex min-h-[100dvh] items-center justify-center px-4">
+      <div className="w-full max-w-xs space-y-8 text-center">
 
-        {/* Brand mark */}
-        <div className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-sm">
-            <img src="/Logo.svg" alt="MELA" className="h-8 w-8 brightness-0 invert" />
+        {/* Logo */}
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-primary shadow-md">
+            <img src="/Logo.svg" alt="MELA" className="h-11 w-11 brightness-0 invert" />
           </div>
-          <h1 className="text-2xl font-bold text-text">{t('auth.login.title')}</h1>
-          <p className="mt-1 text-sm text-secondary">{t('app.tagline')}</p>
-        </div>
-
-        {/* Info banner */}
-        <div className="rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-secondary text-center">
-          {t('auth.googleNote', 'New users are signed up automatically. Existing users will be signed in.')}
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-text">{t('auth.login.title')}</h1>
+            <p className="mt-1.5 text-sm text-secondary">{t('app.tagline')}</p>
+          </div>
         </div>
 
         {/* Google sign-in */}
@@ -50,6 +46,10 @@ export function LoginPage() {
           {t('auth.google')}
         </Button>
 
+        {/* Subtle note — no box */}
+        <p className="text-xs text-muted">
+          {t('auth.googleNote', 'New users are signed up automatically. Existing users will be signed in.')}
+        </p>
       </div>
     </div>
   )

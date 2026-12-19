@@ -362,12 +362,13 @@ export function ExpensesPage() {
             <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
               {filtered.map(exp => (
                 <div key={exp.id} className="flex items-start gap-3 bg-surface px-4 py-3">
-                  {/* Left: title + meta */}
+                  {/* Left: category + date */}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-text">{exp.title}</p>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-secondary">
-                      <span>{t(`expenses.categories.${exp.category}`)}</span>
-                      <span className="text-muted">·</span>
+                      <span className="inline-flex items-center rounded-md bg-background border border-border px-1.5 py-0.5 text-xs font-medium text-text">
+                        {t(`expenses.categories.${exp.category}`)}
+                      </span>
                       <span>{fmtDate(exp.expense_date)}</span>
                     </div>
                     {exp.recurrence !== 'none' && (

@@ -18,6 +18,7 @@ import { friendlyError } from '../lib/errorMessage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useCustomers } from '../modules/customers/useCustomers'
 import { isStockTrackingDisabled, isServiceItem, isUnlimitedStock } from '../modules/retail/types'
+import { displayUnit } from '../modules/retail/serviceUnits'
 import type { CartItem, PaymentMethod } from '../modules/retail/types'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { ReceiptSheet, type ReceiptData } from '../components/ReceiptSheet'
@@ -411,7 +412,7 @@ export function PosPage() {
                           'mt-0.5 text-xs',
                           p.stock_quantity <= 3 ? 'text-warning' : 'text-secondary'
                         ].join(' ')}>
-                          {t('pos.stock', { qty: p.stock_quantity, unit: p.unit })}
+                          {t('pos.stock', { qty: p.stock_quantity, unit: displayUnit(p.unit) })}
                           {inCart > 0 && ` · ${t('pos.inCart', { qty: inCart })}`}
                         </span>
                       )}
@@ -588,8 +589,39 @@ export function PosPage() {
             </div>
           </div>
 
+          {/* Payment method chips — every business type, including service
+              providers. Cash marks the sale paid via complete_sale(); non-cash
+              methods create a pending (unpaid) sale settled later from Sales. */}
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-text">{t('pos.paymentMethod')}</p>
+            <div className="flex flex-wrap gap-2">
+              {([
+                { value: 'cash',          label: t('pos.payment.cash') },
+                { value: 'telebirr',      label: t('pos.payment.telebirr') },
+                { value: 'bank_transfer', label: t('pos.payment.bank_transfer') },
+              ] as { value: PaymentMethod; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setPaymentMethod(opt.value)}
+                  className={[
+                    'rounded-xl border px-3 py-1.5 text-sm font-medium transition-all',
+                    paymentMethod === opt.value
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-border bg-background text-secondary hover:border-primary/40 hover:text-text',
+                  ].join(' ')}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {paymentMethod !== 'cash' && (
+              <p className="mt-1.5 text-xs text-secondary">{t('pos.nonCashHint')}</p>
+            )}
+          </div>
+
           {/* Customer / client — always visible for service businesses;
-               payment method chips + optional extras for product businesses */}
+               optional extras stay collapsed for product businesses */}
           {isService ? (
             <div className="space-y-2">
               <CustomerPicker
@@ -609,33 +641,6 @@ export function PosPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {/* Payment method chips — cash highlighted by default */}
-              <div>
-                <p className="mb-1.5 text-sm font-medium text-text">{t('pos.paymentMethod')}</p>
-                <div className="flex flex-wrap gap-2">
-                  {([
-                    { value: 'cash',          label: t('pos.payment.cash') },
-                    { value: 'telebirr',      label: t('pos.payment.telebirr') },
-                    { value: 'cbe_birr',      label: t('pos.payment.cbe_birr') },
-                    { value: 'bank_transfer', label: t('pos.payment.bank_transfer') },
-                  ] as { value: PaymentMethod; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setPaymentMethod(opt.value)}
-                      className={[
-                        'rounded-xl border px-3 py-1.5 text-sm font-medium transition-all',
-                        paymentMethod === opt.value
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-border bg-background text-secondary hover:border-primary/40 hover:text-text',
-                      ].join(' ')}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* More options: customer + notes — collapsed by default */}
               {!showMoreOptions ? (
                 <button

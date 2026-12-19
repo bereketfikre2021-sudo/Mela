@@ -66,7 +66,38 @@ function simulateCreate(parentType: ParentBusinessType, subtype: string | null) 
   return { input, effectiveType, parentConfig, subtypeConf, products, isService }
 }
 
-// ── Main test suite ──────────────────────────────────────────────────────────
+import {
+  isBusinessLimitError,
+  isPersonalWorkspaceDuplicate,
+} from '../lib/errorMessage'
+// ── Creation-error classification mirrors OnboardingPage branches ───────────
+// The old client code swallowed ANY insert error containing
+// "duplicate|unique|constraint" as a benign duplicate. These tests pin the
+// exact benign/blocked message shapes so a regression fails loudly here.
+describe('business-creation error classification', () => {
+  it('treats only the personal-workspace unique-index error as a duplicate', () => {
+    expect(isPersonalWorkspaceDuplicate(
+      'duplicate key value violates unique constraint "businesses_owner_personal_unique"'
+    )).toBe(true)
+    expect(isPersonalWorkspaceDuplicate(
+      'duplicate key value violates unique constraint "businesses_owner_id_key"'
+    )).toBe(false)
+    expect(isPersonalWorkspaceDuplicate(
+      'null value in column "subtype" violates not-null constraint'
+    )).toBe(false)
+    expect(isPersonalWorkspaceDuplicate(null)).toBe(false)
+  })
+  it('classifies plan-limit messages from check_business_limit()', () => {
+    expect(isBusinessLimitError(
+      'Business limit reached for your plan (standard). Maximum 1 business(es). Upgrade to add more.'
+    )).toBe(true)
+    expect(isBusinessLimitError('You can register a maximum of 3 businesses')).toBe(true)
+    expect(isBusinessLimitError(
+      'new row violates row-level security policy for table "businesses"'
+    )).toBe(false)
+    expect(isBusinessLimitError('duplicate key value violates unique constraint')).toBe(false)
+  })
+  })
 
 describe('ALL_BUSINESS_TYPES — 3 user-selectable categories (personal is auto-provisioned)', () => {
   it('exports exactly 3 types', () => {

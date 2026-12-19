@@ -137,7 +137,17 @@ export async function createBusiness(
     .insert(row)
     .select('*')
     .single()
-  if (error) return { data: null, error: { message: error.message } }
+  if (error) {
+    // Full diagnostics — message alone hides check-constraint, unique-index
+    // and trigger errors behind a generic string.
+    console.error('[createBusiness] FULL ERROR:', {
+      message: error.message,
+      details: error.details,
+      hint:    error.hint,
+      code:    error.code,
+    })
+    return { data: null, error: { message: error.message } }
+  }
   return { data: data as Business, error: null }
 }
 
@@ -207,7 +217,7 @@ export function mapAuthError(t: (key: string) => string, message: string): strin
   if (msg.includes('already registered') || msg.includes('already in use') || msg.includes('user already'))
     return t('auth.errors.emailInUse')
   if (msg.includes('email not confirmed') || msg.includes('not confirmed')) return t('auth.errors.emailNotConfirmed')
-  if (msg.includes('maximum of 3')) return t('auth.errors.businessLimitReached')
+  if (msg.includes('maximum of 3') || /business limit reached|maximum \d+ business/i.test(msg)) return t('auth.errors.businessLimitReached')
   return t('auth.errors.generic')
 }
 

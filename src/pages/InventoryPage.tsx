@@ -20,6 +20,7 @@ import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import type { MovementType } from '../modules/retail/inventoryTypes'
 import type { Product } from '../modules/retail/types'
+import { displayUnit } from '../modules/retail/serviceUnits'
 
 function fmtQty(n: number) { return n % 1 === 0 ? n.toFixed(0) : n.toFixed(2) }
 
@@ -236,7 +237,7 @@ export function InventoryPage() {
                         <tr key={p.id}>
                           <td className="px-4 py-3 font-medium">{p.name}</td>
                           <td className={`px-4 py-3 text-right text-figures ${p.stock_quantity === 0 ? 'text-danger font-semibold' : 'text-warning font-semibold'}`}>
-                            {fmtQty(p.stock_quantity)} {p.unit}
+                            {fmtQty(p.stock_quantity)} {displayUnit(p.unit)}
                           </td>
                           <td className="hidden px-4 py-3 text-right text-figures text-secondary sm:table-cell">
                             {threshold > 0 ? fmtQty(threshold) : '—'}
@@ -342,7 +343,7 @@ export function InventoryPage() {
               <p className="mt-0.5 text-secondary">
                 {t('inventory.restock.currentStock')}{' '}
                 <span className="font-semibold text-figures text-text">
-                  {fmtQty(restockProduct.stock_quantity)} {restockProduct.unit}
+                  {fmtQty(restockProduct.stock_quantity)} {displayUnit(restockProduct.unit)}
                 </span>
               </p>
             </div>

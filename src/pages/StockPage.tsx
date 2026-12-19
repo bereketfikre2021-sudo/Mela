@@ -34,6 +34,7 @@ import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { isStockTrackingDisabled, isServiceItem } from '../modules/retail/types'
+import { displayUnit } from '../modules/retail/serviceUnits'
 import { getSubtypeConfig as _getSubtypeConfig } from '../modules/auth/serviceSubtypes'
 import { useStaff } from '../modules/staff/StaffContext'
 import type { Product, ProductInput } from '../modules/retail/types'
@@ -68,12 +69,12 @@ function StockIndicator({ status, qty, unit }: { status: 'out' | 'low' | 'ok' | 
   if (status === 'low') return (
     <span className="flex items-center gap-1 text-xs font-semibold text-warning">
       <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-      {fmtQty(qty)} {unit}
+      {fmtQty(qty)} {displayUnit(unit)}
     </span>
   )
   return (
     <span className="text-xs text-figures font-medium text-text">
-      {fmtQty(qty)} {unit}
+      {fmtQty(qty)} {displayUnit(unit)}
     </span>
   )
 }
@@ -943,7 +944,7 @@ export function StockPage() {
             <div className="rounded-xl border border-border bg-background p-3 text-sm">
               <p className="text-secondary">{t('inventory.adjust.currentStock')}</p>
               <p className="mt-0.5 text-xl font-semibold text-figures text-text">
-                {fmtQty(adjProduct.stock_quantity)} {adjProduct.unit}
+                {fmtQty(adjProduct.stock_quantity)} {displayUnit(adjProduct.unit)}
               </p>
               <p className="font-medium text-text">{adjProduct.name}</p>
             </div>
@@ -997,7 +998,7 @@ export function StockPage() {
                   </div>
                 ) : (
                   <Input label={t('inventory.adjust.howMany', 'How many to remove?')}
-                    helperText={`${t('inventory.adjust.currentStock')}: ${fmtQty(adjProduct.stock_quantity)} ${adjProduct.unit}`}
+                    helperText={`${t('inventory.adjust.currentStock')}: ${fmtQty(adjProduct.stock_quantity)} ${displayUnit(adjProduct.unit)}`}
                     inputMode="decimal" value={adjQty}
                     onChange={e => { setAdjQty(e.target.value); setAdjError('') }} error={adjError} />
                 )}
@@ -1024,7 +1025,7 @@ export function StockPage() {
               <p className="font-semibold text-text">{rstProduct.name}</p>
               <p className="mt-0.5 text-secondary">
                 {t('inventory.restock.currentStock')}{' '}
-                <span className="font-semibold text-figures text-text">{fmtQty(rstProduct.stock_quantity)} {rstProduct.unit}</span>
+                <span className="font-semibold text-figures text-text">{fmtQty(rstProduct.stock_quantity)} {displayUnit(rstProduct.unit)}</span>
               </p>
             </div>
             <Select label={t('purchases.form.supplier')} options={supplierOptions}
@@ -1181,7 +1182,7 @@ export function StockPage() {
                       <p className="text-sm font-medium text-text truncate">{p.name}</p>
                       <p className="text-xs text-secondary">
                         {t('inventory.restock.currentStock')}{' '}
-                        <span className="font-medium text-text">{fmtQty(p.stock_quantity)} {p.unit}</span>
+                        <span className="font-medium text-text">{fmtQty(p.stock_quantity)} {displayUnit(p.unit)}</span>
                       </p>
                     </div>
                     {/* Per-product quantity override */}

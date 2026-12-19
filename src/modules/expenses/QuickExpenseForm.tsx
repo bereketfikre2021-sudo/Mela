@@ -1,4 +1,4 @@
-/**
+﻿/**
  * QuickExpenseForm
  *
  * A fast, tap-first expense entry flow:
@@ -44,35 +44,33 @@ import { EXPENSE_CATEGORIES, EXPENSE_RECURRENCES, RECURRENCE_LABEL, type Expense
 import type { LucideIcon } from 'lucide-react'
 
 // ── Category icon + colour map ────────────────────────────────────────────────
-const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string; label: string }> = {
-  rent:             { icon: Home,              colour: 'bg-blue-100 text-blue-700',      label: 'Rent'              },
-  utilities:        { icon: Plug,              colour: 'bg-yellow-100 text-yellow-700',  label: 'Utilities'         },
-  transport:        { icon: Bike,              colour: 'bg-orange-100 text-orange-700',  label: 'Transport'         },
-  food_ingredients: { icon: UtensilsCrossed,   colour: 'bg-green-100 text-green-700',   label: 'Food'              },
-  supplies:         { icon: ShoppingCart,      colour: 'bg-purple-100 text-purple-700', label: 'Supplies'          },
-  salaries:         { icon: Briefcase,         colour: 'bg-indigo-100 text-indigo-700', label: 'Salaries'          },
-  marketing:        { icon: Paintbrush,        colour: 'bg-pink-100 text-pink-700',     label: 'Marketing'         },
-  maintenance:      { icon: Wrench,            colour: 'bg-stone-100 text-stone-700',   label: 'Maintenance'       },
-  packaging:        { icon: Package,           colour: 'bg-amber-100 text-amber-700',   label: 'Packaging'         },
-  bank_charges:     { icon: PiggyBank,         colour: 'bg-teal-100 text-teal-700',     label: 'Bank / Savings'    },
-  taxes_fees:       { icon: CircleDollarSign,  colour: 'bg-red-100 text-red-700',       label: 'Taxes & Fees'      },
-  equipment:        { icon: Zap,               colour: 'bg-cyan-100 text-cyan-700',     label: 'Equipment'         },
-  other:            { icon: HandCoins,         colour: 'bg-gray-100 text-gray-700',     label: 'Other'             },
-  owner_withdrawal: { icon: Banknote,          colour: 'bg-rose-100 text-rose-700',     label: 'Owner Withdrawal'  },
+const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string }> = {
+  rent:             { icon: Home,              colour: 'bg-blue-100 text-blue-700'       },
+  utilities:        { icon: Plug,              colour: 'bg-yellow-100 text-yellow-700'   },
+  transport:        { icon: Bike,              colour: 'bg-orange-100 text-orange-700'   },
+  food_ingredients: { icon: UtensilsCrossed,   colour: 'bg-green-100 text-green-700'    },
+  supplies:         { icon: ShoppingCart,      colour: 'bg-purple-100 text-purple-700'  },
+  salaries:         { icon: Briefcase,         colour: 'bg-indigo-100 text-indigo-700'  },
+  marketing:        { icon: Paintbrush,        colour: 'bg-pink-100 text-pink-700'      },
+  maintenance:      { icon: Wrench,            colour: 'bg-stone-100 text-stone-700'    },
+  packaging:        { icon: Package,           colour: 'bg-amber-100 text-amber-700'    },
+  bank_charges:     { icon: PiggyBank,         colour: 'bg-teal-100 text-teal-700'      },
+  taxes_fees:       { icon: CircleDollarSign,  colour: 'bg-red-100 text-red-700'        },
+  equipment:        { icon: Zap,               colour: 'bg-cyan-100 text-cyan-700'      },
+  other:            { icon: HandCoins,         colour: 'bg-gray-100 text-gray-700'      },
+  owner_withdrawal: { icon: Banknote,          colour: 'bg-rose-100 text-rose-700'      },
 }
-
-// Extra personal-finance tiles that map to existing categories
-// (shown only when personalMode = true)
-const PERSONAL_EXTRAS: { key: string; category: ExpenseCategory; icon: LucideIcon; colour: string; label: string }[] = [
-  { key: 'health',    category: 'supplies',   icon: Stethoscope,     colour: 'bg-rose-100 text-rose-700',    label: 'Health'         },
-  { key: 'education', category: 'supplies',   icon: GraduationCap,   colour: 'bg-sky-100 text-sky-700',      label: 'Education'      },
-  { key: 'family',    category: 'other',      icon: Heart,           colour: 'bg-fuchsia-100 text-fuchsia-700', label: 'Family'      },
-  { key: 'social',    category: 'other',      icon: Gift,            colour: 'bg-lime-100 text-lime-700',    label: 'Social / Gifts' },
-  { key: 'fitness',   category: 'other',      icon: Dumbbell,        colour: 'bg-emerald-100 text-emerald-700', label: 'Fitness'     },
-  { key: 'loans',     category: 'bank_charges', icon: Banknote,      colour: 'bg-violet-100 text-violet-700', label: 'Loan / Equb'  },
-  { key: 'business',  category: 'other',      icon: Building2,       colour: 'bg-slate-100 text-slate-700',  label: 'Business exp.'  },
-  { key: 'delivery',  category: 'transport',  icon: Truck,           colour: 'bg-orange-100 text-orange-700', label: 'Delivery'      },
-  { key: 'reading',   category: 'supplies',   icon: BookOpen,        colour: 'bg-indigo-100 text-indigo-700', label: 'Books / Media' },
+// Extra personal-finance tiles — labels come from i18n expenses.personalCategories.*
+const PERSONAL_EXTRA_KEYS: { key: string; category: ExpenseCategory; icon: LucideIcon; colour: string }[] = [
+  { key: 'health',    category: 'supplies',     icon: Stethoscope,     colour: 'bg-rose-100 text-rose-700'       },
+  { key: 'education', category: 'supplies',     icon: GraduationCap,   colour: 'bg-sky-100 text-sky-700'         },
+  { key: 'family',    category: 'other',        icon: Heart,           colour: 'bg-fuchsia-100 text-fuchsia-700' },
+  { key: 'social',    category: 'other',        icon: Gift,            colour: 'bg-lime-100 text-lime-700'       },
+  { key: 'fitness',   category: 'other',        icon: Dumbbell,        colour: 'bg-emerald-100 text-emerald-700' },
+  { key: 'loans',     category: 'bank_charges', icon: Banknote,        colour: 'bg-violet-100 text-violet-700'   },
+  { key: 'business',  category: 'other',        icon: Building2,       colour: 'bg-slate-100 text-slate-700'     },
+  { key: 'delivery',  category: 'transport',    icon: Truck,           colour: 'bg-orange-100 text-orange-700'   },
+  { key: 'reading',   category: 'supplies',     icon: BookOpen,        colour: 'bg-indigo-100 text-indigo-700'   },
 ]
 
 function formatDateTime(d: Date): string {
@@ -107,24 +105,29 @@ export function QuickExpenseForm({
 
   // Auto-focus amount input when step changes — handled by autoFocus prop on MoneyInput
 
-  // Build tile list
+  // Build tile list — all labels come from i18n
   const standardTiles = EXPENSE_CATEGORIES.map(c => ({
     key:      c,
-    category: c,
+    category: c as ExpenseCategory,
     icon:     CATEGORY_META[c].icon,
     colour:   CATEGORY_META[c].colour,
     label:    t(`expenses.categories.${c}`),
   }))
-
+  const personalExtraTiles = PERSONAL_EXTRA_KEYS.map(e => ({
+    key:      e.key,
+    category: e.category,
+    icon:     e.icon,
+    colour:   e.colour,
+    label:    t(`expenses.personalCategories.${e.key}`),
+  }))
   const tiles = personalMode
     ? [
-        ...PERSONAL_EXTRAS.map(e => ({ ...e, label: e.label })),
-        ...standardTiles.filter(t =>
-          !['salaries', 'marketing', 'packaging'].includes(t.key)
+        ...personalExtraTiles,
+        ...standardTiles.filter(st =>
+          !['salaries', 'marketing', 'packaging'].includes(st.key)
         ),
       ]
     : standardTiles
-
   function handlePickCategory(cat: ExpenseCategory, label: string) {
     setCategory(cat)
     setCategoryLabel(label)

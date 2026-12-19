@@ -261,6 +261,8 @@
       "unit": "Unit",
       "unitHelper": "e.g. pcs, kg, litre",
       "unitCustomPlaceholder": "Type custom unit...",
+      "unitServiceHelper": "Choose how this service is measured. Fixed price sells it without a unit.",
+      "unitBackToDropdown": "Back to unit list",
       "units": {
         "pcs": "Pieces (pcs)",
         "kg": "Kilograms (kg)",
@@ -278,6 +280,17 @@
         "glass": "Glass",
         "plate": "Plate",
         "bowl": "Bowl",
+        "fixed": "Fixed price (no unit)",
+        "cm": "Centimetre (cm)",
+        "mm": "Millimetre (mm)",
+        "km": "Kilometre (km)",
+        "ft2": "Square foot (ft2)",
+        "ft3": "Cubic foot (ft3)",
+        "plank": "Plank",
+        "bundle": "Bundle",
+        "trip": "Trip",
+        "sack": "Sack",
+        "quintal": "Quintal (100 kg)",
         "session": "Session",
         "job": "Job",
         "month": "Month",
@@ -517,6 +530,7 @@
     "newSale": "New sale",
     "orderSummary": "Order summary",
     "paymentMethod": "Payment method",
+    "nonCashHint": "Non-cash methods record this sale as unpaid. Collect it later from Sales - Record payment.",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "remove": "Remove {{name}}",
@@ -814,6 +828,17 @@
       "amountLabel": "Budget (ETB)",
       "amountPlaceholder": "e.g. 5000",
       "save": "Save"
+    },
+    "personalCategories": {
+      "health": "Health",
+      "education": "Education",
+      "family": "Family",
+      "social": "Social / Gifts",
+      "fitness": "Fitness",
+      "loans": "Loan / Equb",
+      "business": "Business exp.",
+      "delivery": "Delivery",
+      "reading": "Books / Media"
     }
   },
   "reports": {
@@ -1145,7 +1170,12 @@
       "quantity": "Quantity",
       "quantityHelper": "Enter the amount to add or remove.",
       "preview": "Stock after adjustment:",
-      "reason": "Reason",
+      "reason": {
+        "damaged": "Damaged goods",
+        "expired": "Expired items",
+        "missing": "Missing / lost",
+        "stockcount": "Stock count fix"
+      },
       "reasonHelper": "Optional note about this adjustment.",
       "confirm": "Save adjustment",
       "success": "Stock updated",
@@ -1154,13 +1184,7 @@
       "whyLabel": "Why are you adjusting?",
       "howMany": "How many to remove?",
       "newCount": "New stock count",
-      "stockCountHelper": "Enter the actual quantity you have now",
-      "reason": {
-        "damaged": "Damaged goods",
-        "expired": "Expired items",
-        "missing": "Missing / lost",
-        "stockcount": "Stock count fix"
-      }
+      "stockCountHelper": "Enter the actual quantity you have now"
     },
     "alerts": {
       "title": "Stock alerts",
