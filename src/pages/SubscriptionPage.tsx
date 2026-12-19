@@ -1,12 +1,11 @@
 /**
- * SubscriptionPage — Account-level pricing (Standard / Pro / Premium).
+ * SubscriptionPage — single-plan model: Premium is the only purchasable plan.
  * Billing cycles: Monthly · 3 Months · 6 Months · Yearly.
  *
  * Trial model:
- *   • 30-day free trial — full feature access, 1 business slot (Standard limit).
- *   • After trial: pay to unlock the plan you want.
- *   • No automatic Premium during trial — prevents 3-business creation that
- *     can't be sustained after payment.
+ *   • 30-day free trial of full Premium features, 1 business slot.
+ *   • After trial: 3-day grace, then a hard paywall — Premium is the only
+ *     way to keep full access and unlock 3 business slots.
  */
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, CreditCard, Upload, Building2, Sparkles } from 'lucide-react'
@@ -19,9 +18,9 @@ import { useNotification } from '../design-system/Notification'
 import { StatusBadge } from '../design-system/StatusBadge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../design-system/Table'
 import { useAuth } from '../modules/auth/AuthContext'
-import { getPaymentHistory, submitAccountPayment, getSiteSettingsPublic, setBusinessActive } from '../modules/subscriptions/api'
+import { getPaymentHistory, submitAccountPayment, getSiteSettingsPublic } from '../modules/subscriptions/api'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
-import { ACCOUNT_PLAN_PRICES, ACCOUNT_PLAN_BUSINESS_LIMITS } from '../modules/subscriptions/types'
+import { ACCOUNT_PLAN_PRICES } from '../modules/subscriptions/types'
 import type { AccountBillingOption, AccountPlan, BillingCycle, PaymentSubmission } from '../modules/subscriptions/types'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -40,13 +39,19 @@ function cycleSavings(cycle: BillingCycle, monthlyPrice: number, cyclePrice: num
 
 // ── Static plan config ────────────────────────────────────────────────────────
 
-interface PlanMeta { plan: AccountPlan; label: string; slots: number }
-const PLAN_META: PlanMeta[] = [
-  { plan: 'standard', label: 'Standard', slots: 1 },
-  { plan: 'pro',      label: 'Pro',      slots: 2 },
-  { plan: 'premium',  label: 'Premium',  slots: 3 },
-]
-const PLAN_ORDER: AccountPlan[] = ['standard', 'pro', 'premium']
+/** Labels for displaying the CURRENT account tier. Premium is the only plan
+ *  that can be purchased; 'standard' is the free/trial tier and 'pro' is a
+ *  legacy grandfathered label. */
+const PLAN_LABELS: Record<AccountPlan, string> = {
+  standard: 'Free',
+  pro:      'Pro',
+  premium:  'Premium',
+}
+const PLAN_SLOTS: Record<AccountPlan, number> = {
+  standard: 1,
+  pro:      2,
+  premium:  3,
+}
 
 const CYCLE_LABELS: Record<BillingCycle, string> = {
   monthly:   'Monthly',
@@ -65,7 +70,7 @@ function PaymentStatusBadge({ status }: { status: 'pending' | 'approved' | 'reje
 
 export function SubscriptionPage() {
   const { t } = useTranslation()
-  const { user, activeBusiness, businesses, refreshProfile } = useAuth()
+  const { user, activeBusiness } = useAuth()
   const {
     accountPlan, accountStatus, accountSub,
     accountBillingOptions, accountIsInTrial, accountTrialDaysLeft,
@@ -74,15 +79,13 @@ export function SubscriptionPage() {
   } = useSubscription()
   const { notify } = useNotification()
 
-  // Billing cycle toggle — per plan (each plan independently selectable)
+  // Premium-only storefront: filter at the client so non-premium rows can
+  // never be rendered or purchased even if one is briefly active in the DB.
+  const premiumOptions = accountBillingOptions.filter(o => o.plan === 'premium')
+
+  // Billing cycle toggle
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('monthly')
   const [upgradingPlan, setUpgradingPlan] = useState<AccountPlan | null>(null)
-
-  // Downgrade wizard
-  const [downgradingTo,       setDowngradingTo]       = useState<AccountPlan | null>(null)
-  const [downgradeSelections, setDowngradeSelections] = useState<Record<string, boolean>>({})
-  const [downgradeSubmitting, setDowngradeSubmitting] = useState(false)
-  const [downgradeMsg,        setDowngradeMsg]        = useState('')
 
   // Payment form
   const [paymentMethod,     setPaymentMethod]     = useState<'telebirr' | 'cbe_birr' | 'bank_transfer'>('telebirr')
@@ -134,62 +137,35 @@ export function SubscriptionPage() {
     catch { /* silent */ }
   }
 
-  function findOption(plan: AccountPlan, cycle: BillingCycle): AccountBillingOption | undefined {
-    return accountBillingOptions.find(o => o.plan === plan && o.billing_cycle === cycle)
+  function findOption(cycle: BillingCycle): AccountBillingOption | undefined {
+    return premiumOptions.find(o => o.billing_cycle === cycle)
   }
 
-  function displayPrice(plan: AccountPlan): number {
-    const opt = findOption(plan, selectedCycle)
-    return opt ? opt.price_etb : ACCOUNT_PLAN_PRICES[plan][selectedCycle]
+  function displayPrice(): number {
+    const opt = findOption(selectedCycle)
+    return opt ? opt.price_etb : ACCOUNT_PLAN_PRICES.premium[selectedCycle]
   }
 
-  // Auto-correct selectedCycle: if the current choice has no active options, pick the first that does
+  // Auto-correct selectedCycle: if the current choice has no active premium
+  // option, pick the first cycle that does.
   useEffect(() => {
-    if (accountBillingOptions.length === 0) return
-    const hasCurrentCycle = accountBillingOptions.some(o => o.billing_cycle === selectedCycle)
+    if (premiumOptions.length === 0) return
+    const hasCurrentCycle = premiumOptions.some(o => o.billing_cycle === selectedCycle)
     if (!hasCurrentCycle) {
       const first = (['monthly','quarterly','biannual','yearly'] as BillingCycle[])
-        .find(c => accountBillingOptions.some(o => o.billing_cycle === c))
+        .find(c => premiumOptions.some(o => o.billing_cycle === c))
       if (first) setSelectedCycle(first)
     }
-  }, [accountBillingOptions, selectedCycle])
+  }, [premiumOptions, selectedCycle])
 
-  function handleClickUpgrade(plan: AccountPlan) {
-    setUpgradingPlan(plan)
+  function handleClickUpgrade() {
+    setUpgradingPlan('premium')
     setScreenshot(null); setScreenshotPreview(null); setScreenshotError('')
   }
 
-  // ── Downgrade wizard ───────────────────────────────────────────────────────
-  function handleClickDowngrade(plan: AccountPlan) {
-    const newMax = ACCOUNT_PLAN_BUSINESS_LIMITS[plan]
-    const nonPersonal = businesses.filter(b => b.type !== 'personal' && b.is_active !== false)
-    const initial: Record<string, boolean> = {}
-    nonPersonal.forEach((b, i) => { initial[b.id] = i < newMax })
-    setDowngradeSelections(initial)
-    setDowngradingTo(plan)
-    setDowngradeMsg('')
-  }
-
-  async function handleConfirmDowngrade() {
-    if (!downgradingTo) return
-    const newMax = ACCOUNT_PLAN_BUSINESS_LIMITS[downgradingTo]
-    const activeCount = Object.values(downgradeSelections).filter(Boolean).length
-    if (activeCount > newMax) {
-      setDowngradeMsg(`Select at most ${newMax} business${newMax > 1 ? 'es' : ''} to keep active.`)
-      return
-    }
-    setDowngradeSubmitting(true)
-    const errors: string[] = []
-    for (const [bizId, active] of Object.entries(downgradeSelections)) {
-      const { error } = await setBusinessActive(bizId, active)
-      if (error) errors.push(error.message)
-    }
-    setDowngradeSubmitting(false)
-    if (errors.length > 0) { setDowngradeMsg(`Failed: ${errors[0]}`); return }
-    setDowngradeMsg('Workspaces updated. Plan billing changes at the end of your current period.')
-    await refreshProfile(); await refresh()
-    setTimeout(() => { setDowngradingTo(null); setDowngradeMsg('') }, 4000)
-  }
+  // ── Downgrade wizard removed: Premium is the only purchasable plan, so
+  //    there is no plan switch to manage — paid access simply lapses at the
+  //    period end and slot limits apply again automatically.
 
   // ── Payment submit ─────────────────────────────────────────────────────────
   async function handleSubmitPayment() {
@@ -220,7 +196,7 @@ export function SubscriptionPage() {
       return
     }
 
-    const opt = findOption(upgradingPlan, selectedCycle)
+    const opt = findOption(selectedCycle)
     if (!opt) {
       notify({ tone: 'danger', title: t('subscription.form.submitError'), description: 'Billing option not found. Please try again.' })
       setSubmitting(false)
@@ -252,8 +228,7 @@ export function SubscriptionPage() {
     )
   }
 
-  const currentPlanIdx   = PLAN_ORDER.indexOf(accountPlan)
-  const accountPlanLabel = PLAN_META.find(m => m.plan === accountPlan)?.label ?? accountPlan
+  const accountPlanLabel = PLAN_LABELS[accountPlan] ?? accountPlan
 
   function statusTone(s: string | null): 'success' | 'warning' | 'danger' | 'neutral' {
     if (s === 'active')          return 'success'
@@ -279,7 +254,7 @@ export function SubscriptionPage() {
       {/* ── Current plan card ────────────────────────────────────────── */}
       <div className="rounded-2xl border border-border bg-surface overflow-hidden">
         {/* coloured top bar */}
-        <div className={`h-1 w-full ${accountPlan === 'premium' ? 'bg-warning' : accountPlan === 'pro' ? 'bg-primary' : 'bg-border'}`} />
+        <div className={`h-1 w-full ${accountPlan === 'premium' ? 'bg-warning' : 'bg-border'}`} />
         <div className="p-5">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-secondary">
             {t('subscription.currentPlan.heading', 'Your plan')}
@@ -295,7 +270,7 @@ export function SubscriptionPage() {
                 </StatusBadge>
               </div>
               <p className="mt-1 text-sm text-secondary">
-                Personal + {PLAN_META.find(m => m.plan === accountPlan)?.slots ?? 1} business workspace{PLAN_META.find(m => m.plan === accountPlan)?.slots !== 1 ? 'es' : ''}
+                Personal + {PLAN_SLOTS[accountPlan] ?? 1} business workspace{PLAN_SLOTS[accountPlan] !== 1 ? 'es' : ''}
               </p>
               <p className="mt-0.5 text-xs text-muted">
                 {activeBusinessCount} of {maxBusinesses} business slot{maxBusinesses !== 1 ? 's' : ''} used
@@ -316,7 +291,7 @@ export function SubscriptionPage() {
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <p className="text-xs text-primary">
                 <span className="font-semibold">Free trial active.</span>{' '}
-                Full features unlocked · 1 business workspace · Choose a plan below to unlock more slots and keep access after the trial.
+                Full features unlocked · 1 business workspace · Choose Premium below to keep full access and unlock 3 slots after the trial.
               </p>
             </div>
           )}
@@ -327,21 +302,21 @@ export function SubscriptionPage() {
       <div>
         <h2 className="mb-4 text-base font-semibold text-text">{t('subscription.pricing.heading', 'Plans')}</h2>
 
-        {/* Billing cycle pills — only cycles with at least one active option */}
-        {accountBillingOptions.length === 0 && subLoading ? (
+        {/* Billing cycle pills — only cycles with an active premium option */}
+        {premiumOptions.length === 0 && subLoading ? (
           <div className="mb-5 flex gap-2">
             {[1,2,3,4].map(i => <Skeleton key={i} className="h-9 w-24 rounded-full" />)}
           </div>
-        ) : accountBillingOptions.length === 0 ? (
+        ) : premiumOptions.length === 0 ? (
           <div className="mb-5 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-warning">
             No active billing plans configured. Contact your administrator.
           </div>
         ) : (
         <div className="mb-5 flex flex-wrap gap-2">
           {(['monthly', 'quarterly', 'biannual', 'yearly'] as BillingCycle[])
-            .filter(c => accountBillingOptions.some(o => o.billing_cycle === c))
+            .filter(c => premiumOptions.some(o => o.billing_cycle === c))
             .map(cycle => {
-              const savings = cycleSavings(cycle, ACCOUNT_PLAN_PRICES.standard.monthly, ACCOUNT_PLAN_PRICES.standard[cycle])
+              const savings = cycleSavings(cycle, ACCOUNT_PLAN_PRICES.premium.monthly, ACCOUNT_PLAN_PRICES.premium[cycle])
               const isSelected = selectedCycle === cycle
               return (
                 <button
@@ -367,91 +342,73 @@ export function SubscriptionPage() {
         </div>
         )}
 
-        {/* Plan cards — only plans with an active option for the selected cycle */}
-        {accountBillingOptions.length === 0 && subLoading ? (
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[1,2,3].map(i => <Skeleton key={i} className="h-56 w-full rounded-2xl" />)}
-          </div>
-        ) : accountBillingOptions.length === 0 ? null : (
-        <div className="grid gap-4 sm:grid-cols-3">
-          {PLAN_META.filter(meta => accountBillingOptions.some(o => o.plan === meta.plan && o.billing_cycle === selectedCycle)).map(meta => {
-            const price     = displayPrice(meta.plan)
-            const monthly   = ACCOUNT_PLAN_PRICES[meta.plan].monthly
+        {/* Single plan card — Premium (the only purchasable plan) */}
+        {premiumOptions.length === 0 && subLoading ? (
+          <Skeleton className="h-56 w-full max-w-sm rounded-2xl" />
+        ) : premiumOptions.length === 0 ? null : (
+        <div className="grid gap-4 max-w-sm">
+          {(() => {
+            const price     = displayPrice()
+            const monthly   = ACCOUNT_PLAN_PRICES.premium.monthly
             const savings   = cycleSavings(selectedCycle, monthly, price)
-            const isCurrent   = accountPlan === meta.plan && !accountIsInTrial
-            const isTrialPlan = accountIsInTrial && meta.plan === 'standard'
-            const planIdx     = PLAN_ORDER.indexOf(meta.plan)
-            const isDowngrade = planIdx < currentPlanIdx && !accountIsInTrial
-            const isLoading   = accountBillingOptions.length === 0
-            const isFeatured  = meta.plan === 'pro'
+            const isCurrent = accountPlan === 'premium' && !accountIsInTrial
 
             return (
               <div
-                key={meta.plan}
                 className={[
                   'relative flex flex-col rounded-2xl border-2 overflow-hidden transition-all',
                   isCurrent
                     ? 'border-primary bg-primary-soft/30'
-                    : isFeatured
-                      ? 'border-primary/40 bg-surface'
-                      : 'border-border bg-surface',
+                    : 'border-primary/40 bg-surface',
                 ].join(' ')}
               >
-                {isFeatured && (
-                  <div className="bg-primary px-4 py-1 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white">
-                      {t('subscription.billingBadge.popular', 'Most popular')}
-                    </span>
-                  </div>
-                )}
+                <div className="bg-primary px-4 py-1 text-center">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-white">
+                    {t('subscription.billingBadge.popular', 'Most popular')}
+                  </span>
+                </div>
 
                 <div className="flex flex-1 flex-col p-4">
                   {/* Plan header */}
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div>
-                      <p className="text-sm font-bold text-text">{meta.label}</p>
+                      <p className="text-sm font-bold text-text">Premium</p>
                       <div className="flex items-center gap-1 mt-0.5">
                         <Building2 className="h-3 w-3 text-secondary" />
-                      <p className="text-xs text-secondary">
-                        {t('subscription.tiers.' + meta.plan + '.desc', meta.slots + ' business' + (meta.slots > 1 ? 'es' : '') + ' + Personal')}
-                      </p>
+                        <p className="text-xs text-secondary">
+                          {t('subscription.tiers.premium.desc', '3 businesses + Personal')}
+                        </p>
                       </div>
                     </div>
-                    {(isCurrent || isTrialPlan) && (
+                    {accountIsInTrial && (
                       <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                        {isTrialPlan ? t('subscription.status.trial', 'Trial') : t('subscription.currentPlanLabel', 'Current')}
+                        {t('subscription.status.trial', 'Trial')}
                       </span>
                     )}
                   </div>
 
                   {/* Price */}
                   <div className="mb-4">
-                    {isLoading ? (
-                      <Skeleton className="h-8 w-28" />
-                    ) : (
-                      <>
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-2xl font-bold text-text">
-                            ETB {price.toLocaleString('en-ET')}
-                          </span>
-                          <span className="text-xs text-secondary">
-                            {selectedCycle === 'monthly' ? `/${t('subscription.perMoShort','mo')}`
-                              : selectedCycle === 'quarterly' ? '/3mo'
-                              : selectedCycle === 'biannual'  ? '/6mo'
-                              : `/${t('subscription.billingCycle.yearly','yr').slice(0,2)}`}
-                          </span>
-                        </div>
-                        {savings > 0 && (
-                          <span className="mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
-                            {t('subscription.billingBadge.save_17', 'Save {{pct}}%').replace('{{pct}}', String(savings))}
-                          </span>
-                        )}
-                        {selectedCycle !== 'monthly' && (
-                          <p className="mt-0.5 text-[10px] text-muted">
-                            ≈ ETB {Math.round(price / (selectedCycle === 'quarterly' ? 3 : selectedCycle === 'biannual' ? 6 : 12)).toLocaleString('en-ET')}/mo
-                          </p>
-                        )}
-                      </>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-bold text-text">
+                        ETB {price.toLocaleString('en-ET')}
+                      </span>
+                      <span className="text-xs text-secondary">
+                        {selectedCycle === 'monthly' ? `/${t('subscription.perMoShort','mo')}`
+                          : selectedCycle === 'quarterly' ? '/3mo'
+                          : selectedCycle === 'biannual'  ? '/6mo'
+                          : `/${t('subscription.billingCycle.yearly','yr').slice(0,2)}`}
+                      </span>
+                    </div>
+                    {savings > 0 && (
+                      <span className="mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
+                        {t('subscription.billingBadge.save_17', 'Save {{pct}}%').replace('{{pct}}', String(savings))}
+                      </span>
+                    )}
+                    {selectedCycle !== 'monthly' && (
+                      <p className="mt-0.5 text-[10px] text-muted">
+                        ≈ ETB {Math.round(price / (selectedCycle === 'quarterly' ? 3 : selectedCycle === 'biannual' ? 6 : 12)).toLocaleString('en-ET')}/mo
+                      </p>
                     )}
                   </div>
 
@@ -461,97 +418,24 @@ export function SubscriptionPage() {
                       <div className="flex items-center justify-center gap-1.5 rounded-xl bg-primary/10 py-2 text-xs font-semibold text-primary">
                         <Check className="h-3.5 w-3.5" /> {t('subscription.currentPlanLabel', 'Current plan')}
                       </div>
-                    ) : isDowngrade ? (
-                      <button
-                        type="button"
-                        onClick={() => handleClickDowngrade(meta.plan)}
-                        className="w-full rounded-xl border border-border py-2 text-xs font-medium text-secondary transition-colors hover:border-primary/40 hover:text-primary"
-                      >
-                        {t('subscription.downgrade.manageWorkspaces', 'Manage workspaces')}
-                      </button>
                     ) : (
                       <Button
-                        variant={isFeatured ? 'primary' : 'secondary'}
+                        variant="primary"
                         size="sm"
                         fullWidth
-                        onClick={() => handleClickUpgrade(meta.plan)}
+                        onClick={() => handleClickUpgrade()}
                       >
-                        {accountIsInTrial ? `Choose ${meta.label}` : 'Upgrade'}
+                        {accountIsInTrial ? 'Choose Premium' : 'Upgrade'}
                       </Button>
                     )}
                   </div>
                 </div>
               </div>
             )
-          })}
+          })()}
         </div>
         )}
       </div>
-
-      {/* ── Downgrade wizard ──────────────────────────────────────────── */}
-      {downgradingTo && (
-        <div className="rounded-2xl border border-warning/40 bg-warning-soft p-5">
-          <h3 className="mb-1 text-base font-semibold text-text">Manage active workspaces</h3>
-          <p className="mb-4 text-sm text-secondary">
-            {t('subscription.downgrade.desc', {
-              plan: PLAN_META.find(m => m.plan === downgradingTo)?.label ?? downgradingTo,
-              max: ACCOUNT_PLAN_BUSINESS_LIMITS[downgradingTo],
-            })}
-          </p>
-          <div className="mb-4 space-y-2">
-            {businesses.filter(b => b.type !== 'personal').map(biz => {
-              const checked = downgradeSelections[biz.id] ?? false
-              const newMax  = ACCOUNT_PLAN_BUSINESS_LIMITS[downgradingTo]
-              const cnt     = Object.values(downgradeSelections).filter(Boolean).length
-              const wouldExceed = !checked && cnt >= newMax
-              return (
-                <label key={biz.id} className={[
-                  'flex items-center gap-3 rounded-xl border p-3 transition-colors',
-                  checked ? 'cursor-pointer border-primary bg-primary-soft' : 'cursor-pointer border-border bg-surface',
-                  wouldExceed ? 'opacity-50 cursor-not-allowed' : '',
-                ].join(' ')}>
-                  <input type="checkbox" checked={checked}
-                    disabled={wouldExceed && !checked}
-                    onChange={e => setDowngradeSelections(prev => ({ ...prev, [biz.id]: e.target.checked }))}
-                    className="h-4 w-4 rounded border-border text-primary"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-text">{biz.name}</p>
-                    <p className="text-xs text-secondary">{biz.subtype ?? biz.type}</p>
-                  </div>
-                  <span className={`shrink-0 text-xs font-medium ${checked ? 'text-primary' : 'text-muted'}`}>
-                    {checked ? 'Keep' : 'Pause'}
-                  </span>
-                </label>
-              )
-            })}
-            {/* Personal always stays */}
-            {businesses.find(b => b.type === 'personal') && (
-              <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary-soft/40 p-3">
-                <Check className="h-4 w-4 shrink-0 text-primary" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-text">{businesses.find(b => b.type === 'personal')?.name}</p>
-                  <p className="text-xs text-muted">Personal — always active</p>
-                </div>
-              </div>
-            )}
-          </div>
-          {downgradeMsg && (
-            <p className={`mb-3 text-sm ${downgradeMsg.startsWith('Failed') || downgradeMsg.startsWith('Select') ? 'text-danger' : 'text-secondary'}`}>
-              {downgradeMsg}
-            </p>
-          )}
-          <p className="mb-3 text-xs text-muted">{t('subscription.downgrade.billingNote')}</p>
-          <div className="flex gap-3">
-            <Button loading={downgradeSubmitting} onClick={() => void handleConfirmDowngrade()}>
-              Apply changes
-            </Button>
-            <Button variant="ghost" onClick={() => { setDowngradingTo(null); setDowngradeMsg('') }}>
-              {t('common.cancel')}
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* ── Payment form ──────────────────────────────────────────────── */}
       {upgradingPlan && (
@@ -563,9 +447,9 @@ export function SubscriptionPage() {
               <div>
                 <p className="text-xs text-secondary">{t('subscription.form.amount')}</p>
                 <p className="text-lg font-bold text-text">
-                  ETB {displayPrice(upgradingPlan).toLocaleString('en-ET')}
+                  ETB {displayPrice().toLocaleString('en-ET')}
                   <span className="ml-1 text-sm font-normal text-secondary">
-                    · {PLAN_META.find(m => m.plan === upgradingPlan)?.label} · {CYCLE_LABELS[selectedCycle]}
+                    · {PLAN_LABELS.premium} · {CYCLE_LABELS[selectedCycle]}
                   </span>
                 </p>
               </div>

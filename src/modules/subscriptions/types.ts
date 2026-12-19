@@ -5,7 +5,10 @@
 /** Legacy per-business plan (kept for backward compat with existing subscription rows). */
 export type SubscriptionPlan = 'free' | 'premium'
 
-/** Account-level plan — governs how many businesses the owner can have active. */
+/** Account-level plan — governs how many businesses the owner can have active.
+ *  Single-plan model: 'premium' is the only purchasable plan. 'standard' is
+ *  the internal free/trial tier, and 'pro' survives only as a legacy label
+ *  for accounts grandfathered before the single-plan simplification. */
 export type AccountPlan = 'standard' | 'pro' | 'premium'
 
 /** All billing cycles supported. */
@@ -30,14 +33,14 @@ export const ACCOUNT_PLAN_PRICES: Record<AccountPlan, Record<BillingCycle, numbe
 }
 
 /**
- * Trial policy:
- * - Every new account gets a 30-day free trial.
- * - During trial the FEATURES of all plans are unlocked (unlimited products,
- *   sales, etc.) but the BUSINESS SLOT count stays at Standard (1 business).
- * - This prevents users from creating 3 businesses during trial and expecting
- *   to keep them all when they hit the paywall.
- * - After trial expires, the account falls back to Standard (1 slot) until
- *   a plan is purchased.
+ * Trial policy (single-plan model):
+ * - Every new account gets one 30-day free trial of full Premium features.
+ * - The account-level trial date is authoritative — per-business rows cannot
+ *   extend it, and creating a new business never mints a fresh trial.
+ * - During trial the FEATURES are unlocked (unlimited products, sales, etc.)
+ *   but the BUSINESS SLOT count stays at 1, so trial users cannot stock up on
+ *   workspaces they would lose after the trial.
+ * - Trial expiry → 3-day grace → hard paywall. The only paid plan is Premium.
  */
 export const TRIAL_BUSINESS_LIMIT = 1
 

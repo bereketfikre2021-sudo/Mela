@@ -168,6 +168,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [usage, setUsage] = useState<UsageCounts>(DEFAULT_USAGE)
   const [loading, setLoading] = useState(false)
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null)
+  // Legacy per-business paid window (mirrors account_subscriptions columns)
+  const [periodEndsAt, setPeriodEndsAt] = useState<string | null>(null)
+  const [graceEndsAt, setGraceEndsAt] = useState<string | null>(null)
 
   // Account-level subscription state
   const [accountSub, setAccountSub] = useState<AccountSubscription | null>(null)
@@ -197,6 +200,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       setPlan(resolvedPlan)
       setStatus(resolvedStatus)
       setTrialEndsAt(sub?.trial_ends_at ?? null)
+      setPeriodEndsAt(sub?.current_period_end ?? null)
+      setGraceEndsAt(sub?.grace_ends_at ?? null)
 
       // 2. Fetch plan limits
       const { data: planData } = await getPlanLimits(resolvedPlan)
@@ -244,6 +249,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       setLimits(null)
       setUsage(DEFAULT_USAGE)
       setTrialEndsAt(null)
+      setPeriodEndsAt(null)
+      setGraceEndsAt(null)
       setAccountSub(null)
       setLoading(false)
     }
@@ -254,28 +261,49 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     await loadBillingOptions()
   }, [activeBusiness, user, load, loadBillingOptions])
 
-  // isActive: premium AND in an access-granting status.
+  // isActive: paid premium AND still inside its paid window.
   // Check BOTH the per-business subscription AND the account-level subscription
   // so users who subscribed via the new account system get full access even if
   // the per-business row hasn't been updated yet.
+  // The paid window honours current_period_end plus a grace window
+  // (explicit grace_ends_at, or 3 days after the period end) so a single
+  // approved payment can never grant premium forever.
+  const now = Date.now()
+  const paidWindowOpen = (periodEndIso: string | null, graceEndIso: string | null): boolean => {
+    if (!periodEndIso) return false // rows without a period are never treated as paid
+    const grace = graceEndIso
+      ? new Date(graceEndIso).getTime()
+      : new Date(periodEndIso).getTime() + 3 * 24 * 60 * 60 * 1000
+    return grace > now
+  }
+
   const accountSubIsActive = !!accountSub && (
     accountSub.status === 'active' || accountSub.status === 'grace'
   ) && accountSub.plan !== 'standard'
+    && paidWindowOpen(accountSub.current_period_end, accountSub.grace_ends_at)
 
   const isActive = accountSubIsActive ||
-    (plan === 'premium' && (status === 'active' || status === 'grace'))
+    (plan === 'premium' && (status === 'active' || status === 'grace')
+      && paidWindowOpen(periodEndsAt, graceEndsAt))
 
   // ── Trial calculations (must come before can* helpers) ───────────────────
-  const now       = Date.now()
   const trialEnd  = trialEndsAt ? new Date(trialEndsAt).getTime() : 0
-  // Also check account-level trial
+  // Account-level trial is authoritative when the account row exists;
+  // legacy per-business rows can no longer extend the trial.
   const acctTrialEnd = accountSub?.trial_ends_at ? new Date(accountSub.trial_ends_at).getTime() : 0
-  const effectiveTrialEnd = Math.max(trialEnd, acctTrialEnd)
-  const graceEnd  = effectiveTrialEnd + 3 * 24 * 60 * 60 * 1000  // 3 days after trial
+  const effectiveTrialEnd = acctTrialEnd > 0 ? acctTrialEnd : trialEnd
   const isInTrial     = effectiveTrialEnd > 0 && now < effectiveTrialEnd
   const trialDaysLeft = isInTrial ? Math.ceil((effectiveTrialEnd - now) / (24 * 60 * 60 * 1000)) : 0
-  const trialExpired  = effectiveTrialEnd > 0 && now >= effectiveTrialEnd && !isActive
-  const isBlocked     = trialExpired && now >= graceEnd
+  // Access window that applies when not on an active paid plan: the trial end
+  // for trialing users, or the (now lapsed) paid period end for ex-payers.
+  // Both get the same 3-day grace before the hard paywall, matching the DB.
+  const acctPaidEnd   = accountSub?.current_period_end ? new Date(accountSub.current_period_end).getTime() : 0
+  const legacyPaidEnd = periodEndsAt ? new Date(periodEndsAt).getTime() : 0
+  const paidEnd = Math.max(acctPaidEnd, legacyPaidEnd)
+  const accessEnd     = paidEnd > effectiveTrialEnd ? paidEnd : effectiveTrialEnd
+  const accessGraceEnd = accessEnd + 3 * 24 * 60 * 60 * 1000
+  const trialExpired  = accessEnd > 0 && now >= accessEnd && !isActive
+  const isBlocked     = trialExpired && now >= accessGraceEnd
 
   // can* helpers — bypass ALL limits during trial or on paid premium
   // The DB enforces atomically; these are UI-only pre-checks
