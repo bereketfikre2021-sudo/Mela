@@ -24,7 +24,7 @@ import {
   type ReactNode,
 } from 'react'
 import { flushQueue } from '../lib/sync'
-import { queueCountPending, queueGetAll } from '../lib/db'
+import { queueCountPending, queueGetAll, queueUpdate } from '../lib/db'
 
 interface SyncContextValue {
   isOnline:      boolean
@@ -86,8 +86,18 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // ── Initial load ───────────────────────────────────────────────────────────
   useEffect(() => {
-    void refreshCount()
-    if (navigator.onLine) void triggerSync()
+    // C3 fix: reset any items stuck in 'syncing' from a previous crashed session
+    // so they are picked up on the next flush. The idempotency keys make retries safe.
+    const resetSyncing = async () => {
+      const items = await queueGetAll()
+      for (const item of items.filter(i => i.status === 'syncing')) {
+        await queueUpdate({ ...item, status: 'pending' })
+      }
+    }
+    void resetSyncing().then(async () => {
+      await refreshCount()
+      if (navigator.onLine) void triggerSync()
+    })
   }, [refreshCount, triggerSync])
 
   // ── Periodic sync every 30 s when online ──────────────────────────────────

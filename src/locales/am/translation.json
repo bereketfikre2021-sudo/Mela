@@ -105,7 +105,8 @@
       "emailInUse": "ይህ ኢሜይል ቀደም ሲል ተመዝግቧል።",
       "emailNotConfirmed": "ከመግባትዎ በፊት ኢሜይልዎን ያረጋግጡ።",
       "generic": "ስህተት ተፈጥሯል። እንደገና ይሞክሩ።",
-      "businessLimitReached": "በአንድ መለያ ከሦስት ንግዶች መብለጥ አይቻልም።"
+      "businessLimitReached": "በአንድ መለያ ከሦስት ንግዶች መብለጥ አይቻልም።",
+      "salesLimitReached": "ወርሃዊ የሽያጭ ገደብ ደርሷል። ፕላኑን አሻሽሉ።"
     },
     "google": "በGoogle ይቀጥሉ",
     "googleNote": "አዲስ ተጠቃሚዎች በራስ-ሰር ይመዘገባሉ። ያሉ ተጠቃሚዎች ይገባሉ።",
@@ -297,6 +298,8 @@
       "durationHelper": "አማራጭ። ይህ አገልግሎት ምን ያህል ጊዜ ይወስዳል?",
       "durationPlaceholder": "ለምሳሌ 60",
       "unitCustomPlaceholder": "ብጁ ዩኒት ይፃፉ...",
+      "unitServiceHelper": "የአገልግሎቱን መለኪያ ይምረጡ። ቋሚ ዋጋ ያለ መለኪያ ይሸጣል።",
+      "unitBackToDropdown": "ወደ መለኪያ ዝርዝር ተመለስ",
       "units": {
         "pcs": "ቁርጥ (pcs)",
         "kg": "ኪሎግራም (kg)",
@@ -314,6 +317,17 @@
         "glass": "ብርጭቆ",
         "plate": "ሳህን",
         "bowl": "ጎድጓዳ",
+        "fixed": "ቋሚ ዋጋ (ያለ መለኪያ)",
+        "cm": "ሴንቲ ሜትር (cm)",
+        "mm": "ሚሊ ሜትር (mm)",
+        "km": "ኪሎ ሜትር (km)",
+        "ft2": "ካሬ ጫማ (ft2)",
+        "ft3": "ኪዩቢክ ጫማ (ft3)",
+        "plank": "ሰሌዳ (plank)",
+        "bundle": "ጥቅል",
+        "trip": "ጉዞ",
+        "sack": "ከረጢት (sack)",
+        "quintal": "ኩንታል (quintal)",
         "session": "ሴሽን",
         "job": "ስራ",
         "month": "ወር",
@@ -522,6 +536,7 @@
     "newSale": "አዲስ ሽያጭ",
     "orderSummary": "የትዕዛዝ ማጠቃለያ",
     "paymentMethod": "የክፍያ ዓይነት",
+    "nonCashHint": "ያልተከፈለ ይመዘገባል። ኋላ በሽያጮች ገጽ ላይ ክፍያውን ይመዝግቡ።",
     "decrease": "ቀንስ",
     "increase": "ጨምር",
     "remove": "{{name}} አስወግድ",
@@ -798,6 +813,17 @@
       "amountLabel": "በጀት (ETB)",
       "amountPlaceholder": "ለምሳሌ 5000",
       "save": "አስቀምጥ"
+    },
+    "personalCategories": {
+      "health": "ጤና",
+      "education": "ትምህርት",
+      "family": "ቤተሰብ",
+      "social": "ማህበራዊ / ስጦታ",
+      "fitness": "ስፖርት",
+      "loans": "ብድር / እቁብ",
+      "business": "የንግድ ወጪ",
+      "delivery": "ዴሊቨሪ",
+      "reading": "መጽሐፍ / ሚዲያ"
     }
   },
   "reports": {
@@ -1151,7 +1177,12 @@
       "quantity": "መጠን",
       "quantityHelper": "የሚጨምሩ ወይም የሚቀንሱ መጠን ያስገቡ።",
       "preview": "ከማስተካከያ በኋላ ያለ ዕቃ፦",
-      "reason": "ምክንያት",
+      "reason": {
+        "damaged": "የተጎዳ ዕቃ",
+        "expired": "ጊዜው ያለፈ",
+        "missing": "የጠፋ / ያልተገኘ",
+        "stockcount": "የክምችት ቆጠራ ማስተካከያ"
+      },
       "reasonHelper": "አማራጭ ማስታወሻ።",
       "confirm": "ለውጥ አስቀምጥ",
       "success": "ዕቃ ተስተካክሏል",
@@ -1160,13 +1191,7 @@
       "whyLabel": "ለምን ነው ማስተካከያ የሚያደርጉት?",
       "howMany": "ስንቱን ያስወጡ?",
       "newCount": "አዲስ የክምችት ቁጥር",
-      "stockCountHelper": "አሁን ያለዎትን ትክክለኛ ቁጥር ያስገቡ",
-      "reason": {
-        "damaged": "የተጎዳ ዕቃ",
-        "expired": "ጊዜው ያለፈ",
-        "missing": "የጠፋ / ያልተገኘ",
-        "stockcount": "የክምችት ቆጠራ ማስተካከያ"
-      }
+      "stockCountHelper": "አሁን ያለዎትን ትክክለኛ ቁጥር ያስገቡ"
     },
     "alerts": {
       "title": "የዕቃ ማስጠንቀቂያዎች",

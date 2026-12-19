@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AlertTriangle, History, PackageX, ShoppingBag } from 'lucide-react'
 import { DatePicker } from '../design-system/DatePicker'
 import { useTranslation } from 'react-i18next'
@@ -15,11 +15,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { useAuth } from '../modules/auth/AuthContext'
 import { friendlyError } from '../lib/errorMessage'
 import { receivePurchase } from '../modules/purchases/api'
+import { enqueuePurchase } from '../lib/offlineQueue'
+import { useSyncContext } from '../context/SyncContext'
 import { useMovements } from '../modules/retail/useMovements'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import type { MovementType } from '../modules/retail/inventoryTypes'
 import type { Product } from '../modules/retail/types'
+import { displayUnit } from '../modules/retail/serviceUnits'
 
 function fmtQty(n: number) { return n % 1 === 0 ? n.toFixed(0) : n.toFixed(2) }
 
@@ -50,6 +53,7 @@ export function InventoryPage() {
   const { products, reload: reloadProducts } = useProducts()
   const { suppliers } = useSuppliers()
   const { notify } = useNotification()
+  const { isOnline, refreshCount } = useSyncContext()
 
   // ── Movement filters ───────────────────────────────────────────────────────
   const [filterProduct, setFilterProduct] = useState('')
@@ -64,7 +68,8 @@ export function InventoryPage() {
   const [restockQty,       setRestockQty]       = useState('')
   const [restockCost,      setRestockCost]      = useState('')
   const [restockSubmitting, setRestockSubmitting] = useState(false)
-  const [idempotencyKey]  = useState(() => crypto.randomUUID())
+  // C5 fix: regenerate per submit so a second restock never reuses the first key
+  const rstKeyRef = useRef(crypto.randomUUID())
 
   function openRestock(p: Product) {
     setRestockProduct(p)
@@ -81,19 +86,42 @@ export function InventoryPage() {
     if (isNaN(cost) || cost < 0) { notify({ tone: 'danger', title: t('purchases.form.errors.invalidCost') }); return }
 
     setRestockSubmitting(true)
-    const { error } = await receivePurchase({
+    const rstPayload = {
       owner_id:        user.id,
       business_id:     activeBusiness?.id,
       supplier_id:     restockSupplierId || null,
       purchase_date:   (d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()),
       notes:           `Restock: ${restockProduct.name}`,
-      idempotency_key: idempotencyKey,
+      idempotency_key: rstKeyRef.current, // C5: per-submit key
       items: [{ product_id: restockProduct.id, quantity: qty, unit_cost: cost }],
-    })
+    }
+
+    // H7: offline path like StockPage
+    if (!isOnline) {
+      await enqueuePurchase(rstPayload)
+      await refreshCount()
+      setRestockSubmitting(false)
+      notify({ tone: 'warning', title: t('sync.savedOffline'), description: t('sync.savedOfflineDesc') })
+      setRestockProduct(null)
+      return
+    }
+
+    const { error } = await receivePurchase(rstPayload)
     setRestockSubmitting(false)
-    if (error) { notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) }); return }
+    if (error) {
+      if (!navigator.onLine || error.message.toLowerCase().includes('fetch') || error.message.toLowerCase().includes('network')) {
+        await enqueuePurchase(rstPayload)
+        await refreshCount()
+        notify({ tone: 'warning', title: t('sync.savedOffline'), description: t('sync.savedOfflineDesc') })
+        setRestockProduct(null)
+        return
+      }
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
+      return
+    }
     notify({ tone: 'success', title: t('inventory.restock.success') })
     setRestockProduct(null)
+    rstKeyRef.current = crypto.randomUUID() // C5: fresh key for next submit
     await Promise.all([reloadProducts(), reloadMov()])
   }
 
@@ -236,7 +264,7 @@ export function InventoryPage() {
                         <tr key={p.id}>
                           <td className="px-4 py-3 font-medium">{p.name}</td>
                           <td className={`px-4 py-3 text-right text-figures ${p.stock_quantity === 0 ? 'text-danger font-semibold' : 'text-warning font-semibold'}`}>
-                            {fmtQty(p.stock_quantity)} {p.unit}
+                            {fmtQty(p.stock_quantity)} {displayUnit(p.unit)}
                           </td>
                           <td className="hidden px-4 py-3 text-right text-figures text-secondary sm:table-cell">
                             {threshold > 0 ? fmtQty(threshold) : '—'}
@@ -342,7 +370,7 @@ export function InventoryPage() {
               <p className="mt-0.5 text-secondary">
                 {t('inventory.restock.currentStock')}{' '}
                 <span className="font-semibold text-figures text-text">
-                  {fmtQty(restockProduct.stock_quantity)} {restockProduct.unit}
+                  {fmtQty(restockProduct.stock_quantity)} {displayUnit(restockProduct.unit)}
                 </span>
               </p>
             </div>

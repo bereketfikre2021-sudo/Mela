@@ -11,7 +11,11 @@ import { useNotification } from '../design-system/Notification'
 import { Spinner } from '../design-system/LoadingState'
 import { useAuth } from '../modules/auth/AuthContext'
 import { createBusiness } from '../modules/auth/api'
-import { friendlyError } from '../lib/errorMessage'
+import {
+  friendlyError,
+  isBusinessLimitError,
+  isPersonalWorkspaceDuplicate,
+} from '../lib/errorMessage'
 import { ALL_BUSINESS_TYPES, type ParentBusinessType } from '../modules/auth/businessConfig'
 import {
   TYPES_WITH_SUBTYPES as _TYPES_WITH_SUBTYPES,
@@ -156,22 +160,33 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
 
     const { data: newBiz, error } = await createBusiness(input, user.id)
 
-    if (error && /duplicate|unique|constraint/i.test(error.message)) {
+    if (error && isPersonalWorkspaceDuplicate(error.message)) {
       await refreshProfile()
       setSubmitting(false)
       navigate('/app')
       return
     }
 
-    if (error && /maximum of 3/i.test(error.message)) {
-      notify({ tone: 'danger', title: t('auth.errors.businessLimitReached') })
+    if (error && isBusinessLimitError(error.message)) {
+      notify({
+        tone: 'danger',
+        title: t('auth.errors.businessLimitReached'),
+        description: friendlyError(error),
+      })
       setSubmitting(false)
       navigate('/select-business')
       return
     }
 
     if (error) {
-      notify({ tone: 'danger', title: t('auth.errors.generic'), description: friendlyError(error) })
+      // Real failure (RLS, check constraint, lingering unique index, trigger
+      // error) — surface it instead of navigating away silently.
+      console.error('[OnboardingPage] createBusiness failed:', error.message)
+      notify({
+        tone: 'danger',
+        title: t('auth.errors.generic'),
+        description: friendlyError(error),
+      })
       setSubmitting(false)
       return
     }
@@ -182,7 +197,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
     await refreshProfile()
     // If adding new, switch to it then go to business picker so user confirms
     if (addingNew && newBiz) {
-      await switchBusiness(newBiz.id)
+      await switchBusiness(newBiz.id, newBiz)
       setSubmitting(false)
       navigate('/select-business', { replace: true })
     } else {
@@ -213,15 +228,31 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
 
     const { error } = await createBusiness(input, user.id)
 
-    if (error && /duplicate|unique|constraint/i.test(error.message)) {
+    if (error && isPersonalWorkspaceDuplicate(error.message)) {
       await refreshProfile()
       setSubmitting(false)
       navigate('/app')
       return
     }
 
+    if (error && isBusinessLimitError(error.message)) {
+      notify({
+        tone: 'danger',
+        title: t('auth.errors.businessLimitReached'),
+        description: friendlyError(error),
+      })
+      setSubmitting(false)
+      navigate('/app')
+      return
+    }
+
     if (error) {
-      notify({ tone: 'danger', title: t('auth.errors.generic'), description: friendlyError(error) })
+      console.error('[OnboardingPage] createPersonal failed:', error.message)
+      notify({
+        tone: 'danger',
+        title: t('auth.errors.generic'),
+        description: friendlyError(error),
+      })
       setSubmitting(false)
       return
     }

@@ -17,6 +17,7 @@ import {
   BarChart2,
   CheckSquare,
   HelpCircle,
+  Package,
   Receipt,
   ShoppingBag,
   ShoppingCart,
@@ -416,16 +417,22 @@ export function OverviewPage() {
     p.low_stock_threshold && p.low_stock_threshold > 0 && p.stock_quantity <= p.low_stock_threshold
   )
   const today = new Date()
+  // M13 fix: parse YYYY-MM-DD as local midnight, not UTC midnight.
+  // new Date('2024-01-15') is treated as UTC by JS, shifting the day boundary.
+  function localDateFromISO(iso: string): Date {
+    const [y, m, d] = iso.split('-').map(Number)
+    return new Date(y, m - 1, d)
+  }
   const expiringItems = products.filter(p => {
     if (!p.expiry_date) return false
-    const expiry   = new Date(p.expiry_date)
+    const expiry   = localDateFromISO(p.expiry_date)
     const warnDays = p.expiry_warning_days ?? 30
     const warnDate = new Date(expiry.getTime() - warnDays * 24 * 60 * 60 * 1000)
     return today >= warnDate && today <= expiry
   })
   const expiredItems = products.filter(p => {
     if (!p.expiry_date) return false
-    return new Date(p.expiry_date) < today
+    return localDateFromISO(p.expiry_date) < today
   })
 
   // ── Loading ────────────────────────────────────────────────────────────
@@ -828,7 +835,7 @@ export function OverviewPage() {
               { icon: <Users className="h-5 w-5" />,          label: t('nav.clients'),           route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
               { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
               { icon: <Truck className="h-5 w-5" />,          label: t('home.quickSuppliers'),   route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
-              { icon: <BarChart2 className="h-5 w-5" />,      label: t('nav.reports'),           route: '/app/reports',   iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
+              { icon: <Package className="h-5 w-5" />,         label: t('nav.stock'),             route: '/app/stock',     iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
             ]).map(a => (
               <QuickTile
                 key={a.route}

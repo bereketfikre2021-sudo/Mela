@@ -137,7 +137,17 @@ export async function createBusiness(
     .insert(row)
     .select('*')
     .single()
-  if (error) return { data: null, error: { message: error.message } }
+  if (error) {
+    // Full diagnostics — message alone hides check-constraint, unique-index
+    // and trigger errors behind a generic string.
+    console.error('[createBusiness] FULL ERROR:', {
+      message: error.message,
+      details: error.details,
+      hint:    error.hint,
+      code:    error.code,
+    })
+    return { data: null, error: { message: error.message } }
+  }
   return { data: data as Business, error: null }
 }
 
@@ -207,17 +217,18 @@ export function mapAuthError(t: (key: string) => string, message: string): strin
   if (msg.includes('already registered') || msg.includes('already in use') || msg.includes('user already'))
     return t('auth.errors.emailInUse')
   if (msg.includes('email not confirmed') || msg.includes('not confirmed')) return t('auth.errors.emailNotConfirmed')
-  if (msg.includes('maximum of 3')) return t('auth.errors.businessLimitReached')
+  if (msg.includes('maximum of 3') || /business limit reached|maximum \d+ business/i.test(msg)) return t('auth.errors.businessLimitReached')
+  if (/plan limit|monthly sales limit|sales.*limit.*reached|upgrade/i.test(msg)) return t('auth.errors.salesLimitReached')
   return t('auth.errors.generic')
 }
 
 /**
  * Delete a business workspace and ALL its data.
  *
- * Deletes in dependency order: child rows first, then the business row.
- * Also removes the avatar from storage if present.
- * Products, sales, expenses, customers, suppliers, purchases, inventory
- * movements, and staff are all deleted. This is permanent and unrecoverable.
+ * Migration 0070 adds ON DELETE CASCADE FKs on every child table, so deleting
+ * the businesses row is sufficient — the DB cleans up all child rows atomically.
+ * The old client-side sweep over 14 tables was fragile (table-name drift, partial
+ * failure left a half-deleted workspace) and is replaced by a single DELETE here.
  *
  * Personal workspaces cannot be deleted.
  */
@@ -238,54 +249,17 @@ export async function deleteBusiness(
     return { error: { message: 'Personal workspace cannot be deleted.' } }
   }
 
-  // ── 1. Delete all business-scoped data rows ────────────────────────────
-  // Order matters: tables with FKs to other tables in this list go first.
-  const tables = [
-    'staff_activity',
-    'staff',
-    'inventory_movements',
-    'sale_items',
-    'sales',
-    'purchase_items',
-    'purchases',
-    'expenses',
-    'customers',
-    'suppliers',
-    'products',
-    'subscriptions',
-    'payment_submissions',
-    'fund_transfers',
-  ]
-
-  for (const table of tables) {
-    const { error: tErr } = await supabase
-      .from(table)
-      .delete()
-      .eq('business_id', id)
-    // PGRST116 = no rows matched — fine
-    if (tErr && tErr.code !== 'PGRST116') {
-      // Non-fatal: log and continue — don't block business deletion over orphan rows
-      console.warn(`[deleteBusiness] Failed to delete from ${table}:`, tErr.message)
-    }
-  }
-
-  // Also delete rows keyed by owner_id + business_id for tables that use that pattern
-  const ownerKeyedTables = ['staff', 'subscriptions', 'payment_submissions']
-  for (const table of ownerKeyedTables) {
-    await supabase.from(table).delete().eq('business_id', id).eq('owner_id', userId)
-  }
-
-  // ── 2. Remove avatar from storage ─────────────────────────────────────
+  // ── 1. Remove avatar from storage (best-effort, before row delete) ─────
   if (bizData?.avatar_url) {
-    // Extract the storage path from the URL — format is .../business-avatars/{userId}/{businessId}.jpg
     const urlParts = bizData.avatar_url.split('/business-avatars/')
     if (urlParts.length > 1) {
-      const storagePath = urlParts[1].split('?')[0] // strip cache-bust query
+      const storagePath = urlParts[1].split('?')[0]
       await supabase.storage.from('business-avatars').remove([storagePath])
     }
   }
 
-  // ── 3. Delete the business row itself ──────────────────────────────────
+  // ── 2. Delete the business row — CASCADE handles all child tables ──────
+  // Migration 0070 confirmed ON DELETE CASCADE on every referencing table.
   const { error } = await supabase
     .from('businesses')
     .delete()

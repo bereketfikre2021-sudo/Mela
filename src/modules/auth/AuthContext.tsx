@@ -39,8 +39,10 @@ interface AuthContextValue {
   // The personal workspace for this account (auto-provisioned)
   personalWorkspace: Business | null
   profileStatus:  ProfileStatus
-  // Switch the active business – persists to cloud via user_profiles
-  switchBusiness: (businessId: string) => Promise<void>
+  // Switch the active business – persists to cloud via user_profiles.
+  // The optional `business` argument lets callers pass a freshly created row
+  // (onboarding) so the switch works before the refreshed list re-renders.
+  switchBusiness: (businessId: string, business?: Business) => Promise<void>
   // Delete a business – removes it from the list and switches to another
   deleteBusiness: (businessId: string) => Promise<{ error: { message: string } | null }>
   refreshProfile: () => Promise<void>
@@ -288,8 +290,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // ── switchBusiness ────────────────────────────────────────────────────────
-  const switchBusiness = useCallback(async (businessId: string) => {
-    const target = businesses.find(b => b.id === businessId)
+  const switchBusiness = useCallback(async (businessId: string, business?: Business) => {
+    const target = business ?? businesses.find(b => b.id === businessId)
     if (!target || !userRef.current) return
     setActiveBusiness_(target)
     void setActiveBusiness(userRef.current.id, businessId)

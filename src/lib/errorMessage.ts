@@ -43,3 +43,29 @@ export function friendlyError(error: { message: string } | null | undefined): st
   }
   return FRIENDLY.default
 }
+
+// ── Business-creation error classification ─────────────────────────────────
+// The onboarding flow previously swallowed ANY insert error containing
+// "duplicate|unique|constraint", which hid real failures (not-null/check
+// violations, a lingering one-business-per-owner index) as silent no-ops.
+// Only the exact benign case is treated as a duplicate below.
+
+/**
+ * True only for the benign race where the user's personal workspace already
+ * exists (unique partial index businesses_owner_personal_unique from
+ * migration 0058). In that case the workspace exists and we can continue.
+ */
+export function isPersonalWorkspaceDuplicate(message: string | null | undefined): boolean {
+  return typeof message === 'string' && /businesses_owner_personal_unique/i.test(message)
+}
+
+/**
+ * True for plan-limit failures raised by check_business_limit() (migration
+ * 0055): "Business limit reached for your plan (standard). Maximum 1
+ * business(es). Upgrade to add more." Also matches the legacy
+ * "maximum of 3" message so older deployments keep working.
+ */
+export function isBusinessLimitError(message: string | null | undefined): boolean {
+  return typeof message === 'string'
+    && /business limit reached|maximum \d+ business|maximum of \d+/i.test(message)
+}

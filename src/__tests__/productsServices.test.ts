@@ -15,6 +15,7 @@ import { describe, it, expect } from 'vitest'
 import { isStockTrackingDisabled, isServiceItem, isUnlimitedStock } from '../modules/retail/types'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import type { Product } from '../modules/retail/types'
+import { FIXED_UNIT, displayUnit, serviceUnitsForType } from '../modules/retail/serviceUnits'
 
 // ── Minimal product factory ──────────────────────────────────────────────────
 function makeProduct(overrides: Partial<Product> = {}): Product {
@@ -328,4 +329,42 @@ describe('getEffectiveType + isServiceBased for all subtypes', () => {
       expect(getBusinessConfig(eff).isServiceBased).toBe(false)
     })
   }
+})
+describe('serviceUnitsForType - measurement units per provider type', () => {
+  const values = (t: string, s?: string | null) => serviceUnitsForType(t, s).map(o => o.value)
+  it('engineering / architecture list covers measurement units', () => {
+    const v = values('service', 'service_architecture')
+    for (const x of ['m','cm','mm','km','m2','m3','ft','ft2','ft3','kg','ton','quintal','bag','sack','piece','set','point','roll','bundle','trip','hour','day','month']) {
+      expect(v).toContain(x)
+    }
+  })
+  it('woodwork list covers timber units for both service and retail furniture', () => {
+    const v = values('service', 'service_furniture')
+    for (const x of ['plank','sheet','bundle','m','cm','mm','m2','m3','ft','ft2','ft3']) {
+      expect(v).toContain(x)
+    }
+    expect(values('retail', 'retail_furniture')).toEqual(expect.arrayContaining(['plank', 'sheet']))
+  })
+  it('every service list offers fixed (no-unit) and custom options', () => {
+    const cases: Array<[string, string | null]> = [
+      ['service', 'service_repairs'], ['service', 'salon_general'], ['service', 'salon_mens'],
+      ['service', 'salon_womens'], ['service', 'spa'], ['service', 'service_general'],
+      ['service', 'service_carwash'], ['service', 'service_creative'],
+      ['service', 'service_laundry'], ['service', 'service_tailoring'],
+      ['salon', null], ['service', null], ['retail', 'retail_cosmetics'],
+    ]
+    for (const [t, s] of cases) {
+      const v = values(t, s)
+      expect(v).toContain(FIXED_UNIT)
+      expect(v).toContain('other')
+    }
+  })
+  it('salon providers keep session/hour units', () => {
+    expect(values('service', 'salon_mens')).toEqual(expect.arrayContaining(['session', 'hour']))
+  })
+  it('displayUnit hides only the fixed sentinel', () => {
+    expect(displayUnit(FIXED_UNIT)).toBe('')
+    expect(displayUnit('m2')).toBe('m2')
+    expect(displayUnit(null)).toBe('')
+  })
 })
