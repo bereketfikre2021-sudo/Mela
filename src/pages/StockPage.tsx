@@ -33,7 +33,7 @@ import { ProductImage } from '../components/ProductImage'
 import { useProducts } from '../modules/retail/useProducts'
 import { useSuppliers } from '../modules/suppliers/useSuppliers'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
-import { isStockTrackingDisabled, isServiceItem, SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
+import { isStockTrackingDisabled, isServiceItem } from '../modules/retail/types'
 import { getSubtypeConfig as _getSubtypeConfig } from '../modules/auth/serviceSubtypes'
 import { useStaff } from '../modules/staff/StaffContext'
 import type { Product, ProductInput } from '../modules/retail/types'
@@ -197,36 +197,7 @@ export function StockPage() {
     await reload()
   }
 
-  async function handleConvert(p: Product) {
-    if (!user) return
-    const converting_to_service = !svcCheck(p)
-    const patch: Partial<ProductInput> = {
-      is_service:          converting_to_service,
-      stock_quantity:      converting_to_service ? SERVICE_STOCK_SENTINEL : 0,
-      low_stock_threshold: converting_to_service ? null : p.low_stock_threshold,
-    }
-    const { error } = await updateProduct(p.id, patch, user.id)
-    if (error) {
-      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
-      return
-    }
-    notify({
-      tone: 'success',
-      title: converting_to_service
-        ? t('stock.convertedToService', { name: p.name })
-        : t('stock.convertedToProduct', { name: p.name }),
-    })
-    await reload()
-  }
-
   // Display helper: treat item as service if its own flag says so,
-  // OR if the business only does services (pure service business has
-  // no physical products to track). Used ONLY for UI display decisions,
-  // never for determining what to save to the database.
-  function svcCheck(p: Product): boolean {
-    return isServiceItem(p) || bizConfig.isServiceBased
-  }
-
   async function handleDelete() {
     if (!user || !deleteProductState) return
     setDeleteSubmit(true)
@@ -674,26 +645,6 @@ export function StockPage() {
                     'relative flex items-center gap-3 bg-surface px-4 py-3 transition-opacity',
                   ].join(' ')}
                 >
-                  {/* Sort order number — tap to edit, blur saves */}
-                  {!bulkMode && (
-                    <input
-                      type="number"
-                      min={0}
-                      step={1}
-                      title={t('stock.reorder', 'Order')}
-                      defaultValue={p.sort_order}
-                      onBlur={async e => {
-                        const val = parseInt(e.target.value, 10)
-                        if (!isNaN(val) && val !== p.sort_order && user) {
-                          await updateProduct(p.id, { sort_order: val }, user.id)
-                          await reload()
-                        }
-                      }}
-                      onClick={e => e.stopPropagation()}
-                      className="w-10 rounded border border-border bg-background text-center text-xs font-medium text-muted focus:border-primary focus:outline-none focus:text-text"
-                      style={{ fontSize: '13px' }}
-                    />
-                  )}
                   {/* Bulk checkbox */}
                   {bulkMode && (
                     <input type="checkbox" checked={selectedIds.has(p.id)}
@@ -760,15 +711,6 @@ export function StockPage() {
                     <div className="flex shrink-0 items-center gap-1">
                       {canManageProducts && (
                         <button type="button"
-                          onClick={() => void handleConvert(p)}
-                          aria-label={t('stock.convertToProduct')}
-                          title={t('stock.convertToProduct')}
-                          className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
-                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      )}
-                      {canManageProducts && (
-                        <button type="button"
                           onClick={() => setEditProduct(p)}
                           aria-label={t('products.actions.edit', { name: p.name })}
                           className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
@@ -810,15 +752,6 @@ export function StockPage() {
                           aria-label={t('products.actions.edit', { name: p.name })}
                           className="rounded p-1.5 text-secondary hover:bg-background hover:text-text">
                           <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      )}
-                      {canManageProducts && (
-                        <button type="button"
-                          onClick={() => void handleConvert(p)}
-                          aria-label={t('stock.convertToService')}
-                          title={t('stock.convertToService')}
-                          className="rounded p-1.5 text-secondary hover:bg-background hover:text-primary">
-                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
                       {canManageProducts && (
@@ -982,29 +915,6 @@ export function StockPage() {
       <Dialog open={addOpen} onOpenChange={o => { if (!o) setAddOpen(false) }}
         title={addAsService ? t('products.form.titleAddService') : t('products.form.titleAdd')}
         closeLabel={t('common.close')}>
-        {/* Product ↔ Service toggle — available to all business types */}
-        <div className="mb-4 flex rounded-xl border border-border overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setAddAsService(false)}
-            className={[
-              'flex-1 py-2 text-sm font-medium transition-colors',
-              !addAsService ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
-            ].join(' ')}
-          >
-            {t('products.form.titleAdd')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setAddAsService(true)}
-            className={[
-              'flex-1 py-2 text-sm font-medium transition-colors',
-              addAsService ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
-            ].join(' ')}
-          >
-            {t('products.form.titleAddService')}
-          </button>
-        </div>
         <ProductForm
           mode="add"
           isServiceBased={addAsService}
@@ -1141,23 +1051,6 @@ export function StockPage() {
         closeLabel={t('common.close')}>
         {editProduct && (
           <>
-            {/* Convert type toggle — shown on all business types so any
-                business can have mixed physical + service items */}
-            {(
-              <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-background px-4 py-2.5">
-                <span className="text-sm text-secondary">
-                  {isServiceItem(editProduct) ? t('stock.currentlyService') : t('stock.currentlyProduct')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleConvert(editProduct).then(() => setEditProduct(null))}
-                  className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                >
-                  <ArrowLeftRight className="h-3.5 w-3.5" />
-                  {isServiceItem(editProduct) ? t('stock.convertToProduct') : t('stock.convertToService')}
-                </button>
-              </div>
-            )}
             <ProductForm
               mode="edit"
               initial={editProduct}

@@ -11,6 +11,7 @@ import { Delete, UserCheck } from 'lucide-react'
 import { Dialog } from '../design-system/Dialog'
 import { Button } from '../design-system/Button'
 import { useStaff } from '../modules/staff/StaffContext'
+import { verifyPin } from '../modules/staff/permissions'
 import type { StaffMember } from '../modules/staff/types'
 
 interface StaffSwitcherProps {
@@ -52,6 +53,17 @@ export function StaffSwitcher({ open, onClose, staffList, ownerName }: StaffSwit
   }
 
   function handleSelectOwner() {
+    // If a staff member is currently active, require their PIN to prove
+    // the owner is physically present before switching to owner context.
+    // This prevents staff from casually tapping "Owner" to get full access.
+    if (currentStaffMember) {
+      // Re-use the PIN flow: set a special "owner" sentinel
+      setSelectedStaff(null)
+      setPin('')
+      setError(false)
+      setView('pin')
+      return
+    }
     switchToOwner()
     onClose()
   }
@@ -72,7 +84,25 @@ export function StaffSwitcher({ open, onClose, staffList, ownerName }: StaffSwit
   }
 
   const handleConfirmPin = useCallback(async (enteredPin: string) => {
-    if (!selectedStaff) return
+    // selectedStaff === null means the user is switching TO the owner context.
+    // In that case, verify the PIN against the CURRENT staff member's PIN
+    // to confirm the owner is present before granting full access.
+    if (!selectedStaff) {
+      if (!currentStaffMember) { switchToOwner(); onClose(); return }
+      setVerifying(true)
+      const ok = await verifyPin(enteredPin, currentStaffMember.pin_hash)
+      setVerifying(false)
+      if (ok) {
+        switchToOwner()
+        onClose()
+      } else {
+        setError(true)
+        setShaking(true)
+        setPin('')
+        setTimeout(() => setShaking(false), 500)
+      }
+      return
+    }
     setVerifying(true)
     const ok = await switchToStaff(selectedStaff, enteredPin)
     setVerifying(false)
@@ -84,7 +114,7 @@ export function StaffSwitcher({ open, onClose, staffList, ownerName }: StaffSwit
       setPin('')
       setTimeout(() => setShaking(false), 500)
     }
-  }, [selectedStaff, switchToStaff, onClose])
+  }, [selectedStaff, currentStaffMember, switchToStaff, switchToOwner, onClose])
 
   const activeStaff = staffList.filter(s => s.status === 'active')
 
@@ -95,7 +125,9 @@ export function StaffSwitcher({ open, onClose, staffList, ownerName }: StaffSwit
       title={
         view === 'list'
           ? t('staff.switcher.title')
-          : t('staff.switcher.enterPin', { name: selectedStaff?.name })
+          : selectedStaff
+            ? t('staff.switcher.enterPin', { name: selectedStaff.name })
+            : t('staff.switcher.enterOwnerPin', 'Enter your PIN to switch to owner')
       }
     >
       {view === 'list' && (
@@ -157,8 +189,14 @@ export function StaffSwitcher({ open, onClose, staffList, ownerName }: StaffSwit
         </div>
       )}
 
-      {view === 'pin' && selectedStaff && (
+      {view === 'pin' && (
         <div className="flex flex-col items-center gap-6 py-4">
+          {/* Context note for owner switch */}
+          {!selectedStaff && (
+            <p className="text-sm text-secondary text-center px-2">
+              {t('staff.switcher.ownerPinNote', 'Enter your 4-digit PIN to confirm')}
+            </p>
+          )}
           {/* PIN dots */}
           <div className={`flex gap-3 ${shaking ? 'animate-pulse' : ''}`}>
             {[0, 1, 2, 3].map(i => (

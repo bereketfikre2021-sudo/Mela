@@ -17,14 +17,12 @@ import {
   Receipt,
   Star,
   Trash2,
-  User,
   X,
 } from 'lucide-react'
 
 import { Button }               from '../design-system/Button'
 import { EmptyState }           from '../design-system/EmptyState'
 import { Skeleton }             from '../design-system/LoadingState'
-import { BusinessAvatar }       from '../components/BusinessAvatar'
 import { useAuth }              from '../modules/auth/AuthContext'
 import { notifGetForBusiness }  from '../modules/notifications/db'
 import { useAppNotifications }  from '../modules/notifications/NotificationContext'
@@ -72,22 +70,22 @@ function iconBg(kind: AppNotification['kind']): string {
 export function NotificationsPage() {
   const { t }             = useTranslation()
   const navigate          = useNavigate()
-  const { businesses, activeBusiness } = useAuth()
+  const { activeBusiness } = useAuth()
   const { loading, markRead, markAllRead, deleteNotification } = useAppNotifications()
 
-  // Selected workspace — default to active business
-  const [selectedId, setSelectedId]             = useState<string | null>(activeBusiness?.id ?? null)
+  // Always show notifications for the currently active workspace only.
+  // No tabs — the user sees their current context's notifications.
   const [wsNotifs,   setWsNotifs]               = useState<AppNotification[]>([])
   const [wsLoading,  setWsLoading]              = useState(false)
 
-  // Load notifications for the selected workspace
+  // Reload whenever the active business changes
   useEffect(() => {
     setWsLoading(true)
-    notifGetForBusiness(selectedId).then(all => {
+    notifGetForBusiness(activeBusiness?.id ?? null).then(all => {
       setWsNotifs(all)
       setWsLoading(false)
     }).catch(() => setWsLoading(false))
-  }, [selectedId])
+  }, [activeBusiness?.id])
 
   const unread = wsNotifs.filter(n => !n.read).length
 
@@ -136,32 +134,6 @@ export function NotificationsPage() {
             {t('notifications.markAllRead')}
           </Button>
         )}
-      </div>
-
-      {/* Workspace tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {businesses.map(biz => {
-          const isSelected = selectedId === biz.id
-          const isPersonal = biz.type === 'personal'
-          return (
-            <button
-              key={biz.id}
-              type="button"
-              onClick={() => setSelectedId(biz.id)}
-              className={[
-                'flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-all',
-                isSelected
-                  ? 'border-primary bg-primary text-white shadow-sm'
-                  : 'border-border bg-surface text-secondary hover:border-primary/50 hover:text-text',
-              ].join(' ')}
-            >
-              {isPersonal
-                ? <User className="h-3.5 w-3.5" />
-                : <BusinessAvatar business={biz} size="sm" className="h-5 w-5 rounded-full" />}
-              <span className="max-w-[120px] truncate">{isPersonal ? 'Personal' : biz.name}</span>
-            </button>
-          )
-        })}
       </div>
 
       {/* Loading */}

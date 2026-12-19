@@ -97,7 +97,7 @@ export function ProductForm({
   const [sellingPrice, setSellingPrice]= useState(initial?.selling_price.toString() ?? '')
   const [costPrice,    setCostPrice]   = useState(initial?.cost_price?.toString() ?? '')
   const [stockQty,     setStockQty]    = useState(() => {
-    if (isServiceBased) return String(SERVICE_STOCK_SENTINEL)
+    if (isServiceBased) return '0'   // services don't track stock; 0 is cleaner than sentinel
     if (initial != null) {
       return isStockTrackingDisabled(initial) ? '0' : initial.stock_quantity.toString()
     }
@@ -342,17 +342,6 @@ export function ProductForm({
             ].join(' ')} />
           </button>
         </label>
-      )}
-
-      {/* ── Unit — service items (optional, free-text) ──────────────────── */}
-      {isServiceBased && (
-        <Input
-          label={`${t('products.form.unit')} (${t('common.optional', 'optional')})`}
-          value={unit === 'pcs' || unit === 'session' ? '' : unit}
-          placeholder={t('products.form.unitCustomPlaceholder', 'e.g. session, hour, job')}
-          onChange={e => setUnit(e.target.value || 'pcs')}
-          maxLength={30}
-        />
       )}
 
       {/* ── Unit — optional for all items, pcs default ──────────────────── */}
