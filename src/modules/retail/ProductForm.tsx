@@ -1,17 +1,16 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Camera, X } from 'lucide-react'
 
 import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
-import { Select } from '../../design-system/Select'
 import { MoneyInput } from '../../design-system/MoneyInput'
 import { useAuth } from '../auth/AuthContext'
 import { uploadProductImage } from './api'
 import { compressImage } from '../../lib/imageCompress'
 import { SERVICE_STOCK_SENTINEL, STOCK_TRACKING_DISABLED, isStockTrackingDisabled } from './types'
 import type { Product, ProductInput } from './types'
-import { FIXED_UNIT, serviceUnitsForType } from './serviceUnits'
+import { FIXED_UNIT } from './serviceUnits'
 import { ProductImage } from '../../components/ProductImage'
 
 /** Initials thumbnail — shown when no image is set */
@@ -41,12 +40,14 @@ interface ProductFormProps {
   submitting: boolean
 }
 
-function validate(field: string, value: string, t: (k: string) => string): string {
+function validate(field: string, value: string, t: (k: string) => string, isServiceBased = false): string {
   switch (field) {
     case 'name':
       return value.trim().length === 0 ? t('validation.required') : ''
     case 'selling_price': {
       const n = parseFloat(value)
+      // Services allow empty/0 price — manual pricing agreed at POS
+      if (isServiceBased) return (value.trim() !== '' && (isNaN(n) || n < 0)) ? t('products.form.errors.invalidPrice') : ''
       return isNaN(n) || n < 0 ? t('products.form.errors.invalidPrice') : ''
     }
     case 'cost_price': {
@@ -105,18 +106,12 @@ export function ProductForm({
     }
     return '0'
   })
-  // Unit: services default to fixed-price (no unit); products default to pcs.
-  const [unit, setUnit] = useState(initial?.unit ?? (isServiceBased ? FIXED_UNIT : 'pcs'))
-  // Measurement-unit options for the service branch (engineering, woodworking,
-  // salon … sets resolved from business type + subtype).
-  const serviceUnitOptions = useMemo(
-    () => serviceUnitsForType(businessType, subtype),
-    [businessType, subtype]
-  )
-  // "Other (custom)" turns the dropdown into free-text entry.
-  const [customUnit, setCustomUnit] = useState(() =>
-    isServiceBased && !!initial?.unit && !serviceUnitsForType(businessType, subtype).some(o => o.value === initial.unit)
-  )
+  // Unit: services and products both use a plain text input.
+  // For services, empty/blank defaults to FIXED_UNIT on save.
+  const [unit, setUnit] = useState(() => {
+    if (initial?.unit) return initial.unit === FIXED_UNIT ? '' : initial.unit
+    return isServiceBased ? '' : 'pcs'
+  })
   const [threshold,    setThreshold]   = useState(() => {
     if (!initial) return '5'   // sensible default for new products
     if (initial.low_stock_threshold === null || isStockTrackingDisabled(initial)) return '5'
@@ -137,7 +132,7 @@ export function ProductForm({
   const [errors,       setErrors]      = useState<Record<string, string>>({})
 
   function blur(field: string, value: string) {
-    setErrors(prev => ({ ...prev, [field]: validate(field, value, t) }))
+    setErrors(prev => ({ ...prev, [field]: validate(field, value, t, isServiceBased) }))
   }
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -181,11 +176,11 @@ export function ProductForm({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const next: Record<string, string> = {
-      name:                validate('name',                name,         t),
-      selling_price:       validate('selling_price',       sellingPrice, t),
-      cost_price:          validate('cost_price',          costPrice,    t),
-      stock_quantity:      validate('stock_quantity',      stockQty,     t),
-      low_stock_threshold: validate('low_stock_threshold', threshold,    t),
+      name:                validate('name',                name,         t, isServiceBased),
+      selling_price:       validate('selling_price',       sellingPrice, t, isServiceBased),
+      cost_price:          validate('cost_price',          costPrice,    t, isServiceBased),
+      stock_quantity:      validate('stock_quantity',      stockQty,     t, isServiceBased),
+      low_stock_threshold: validate('low_stock_threshold', threshold,    t, isServiceBased),
     }
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
@@ -207,11 +202,11 @@ export function ProductForm({
     const input: ProductInput = {
       name:                name.trim(),
       sku:                 null,
-      selling_price:       parseFloat(sellingPrice),
+      selling_price:       isServiceBased && sellingPrice.trim() === '' ? 0 : parseFloat(sellingPrice),
       cost_price:          costPrice.trim() ? parseFloat(costPrice) : null,
       stock_quantity:      isServiceBased ? SERVICE_STOCK_SENTINEL : (isFnbMenu && !trackStock ? 0 : parseFloat(stockQty)),
       unit:                isServiceBased
-                           ? (customUnit ? (unit.trim() || FIXED_UNIT) : unit)
+                           ? (unit.trim() || FIXED_UNIT)
                            : (unit.trim() || 'pcs'),
       low_stock_threshold: isServiceBased
         ? null
@@ -303,8 +298,10 @@ export function ProductForm({
       {/* ── Price ─────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
         <MoneyInput
-          label={isServiceBased ? t('products.form.servicePrice') : t('products.form.sellingPrice')}
-          helperText="ETB"
+          label={isServiceBased
+            ? `${t('products.form.servicePrice')} (${t('common.optional', 'optional')})`
+            : t('products.form.sellingPrice')}
+          helperText={isServiceBased ? t('products.form.servicePriceHelper') : 'ETB'}
           value={sellingPrice}
           onChange={v => setSellingPrice(v)}
           onBlur={e => blur('selling_price', e.target.value.replace(/,/g, ''))}
@@ -322,40 +319,16 @@ export function ProductForm({
         )}
       </div>
 
-      {/* ── Measurement unit — service items: dropdown incl. fixed price ── */}
-      {isServiceBased && !customUnit && (
-        <Select
-          label={t('products.form.unit')}
+      {/* ── Unit — text input for both products and services ─────────────── */}
+      {isServiceBased && (
+        <Input
+          label={`${t('products.form.unit')} (${t('common.optional', 'optional')})`}
           helperText={t('products.form.unitServiceHelper')}
-          options={serviceUnitOptions.map(o => ({
-            value: o.value,
-            label: t(`products.form.units.${o.labelKey}`),
-          }))}
           value={unit}
-          onChange={e => {
-            if (e.target.value === 'other') { setCustomUnit(true); setUnit('') }
-            else setUnit(e.target.value)
-          }}
+          placeholder={t('products.form.unitServicePlaceholder', 'e.g. m², hr, session — leave blank for fixed price')}
+          onChange={e => setUnit(e.target.value)}
+          maxLength={30}
         />
-      )}
-      {isServiceBased && customUnit && (
-        <div className="flex flex-col gap-2">
-          <Input
-            label={t('products.form.unit')}
-            helperText={t('products.form.unitCustomPlaceholder')}
-            value={unit}
-            placeholder="e.g. m2"
-            onChange={e => setUnit(e.target.value)}
-            maxLength={30}
-          />
-          <button
-            type="button"
-            onClick={() => { setCustomUnit(false); setUnit(FIXED_UNIT) }}
-            className="self-start text-xs font-medium text-primary hover:text-primary-interactive"
-          >
-            {t('products.form.unitBackToDropdown', 'Back to unit list')}
-          </button>
-        </div>
       )}
 
       {/* ── Duration — service items only, optional ──────────────────────── */}

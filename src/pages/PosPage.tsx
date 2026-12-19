@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Minus, Plus, ShoppingCart, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Minus, Plus, Pencil, ShoppingCart, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -84,6 +84,12 @@ export function PosPage() {
   const [notes,              setNotes]              = useState('')
   // Show advanced checkout options (payment method + customer for product businesses)
   const [showMoreOptions,    setShowMoreOptions]    = useState(false)
+  // ── Price-override popover (service items) ────────────────────────────────
+  // When a service item is tapped, show a small inline popover asking whether
+  // to use the catalogue price or enter an agreed amount.
+  const [overrideProduct,   setOverrideProduct]   = useState<typeof products[number] | null>(null)
+  const [overrideInput,     setOverrideInput]      = useState('')
+  const overrideRef = useRef<HTMLInputElement>(null)
   // One UUID per checkout attempt. Regenerated after each successful sale or
   // when the dialog is opened, so retries on the same open dialog are safe.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
@@ -160,7 +166,7 @@ export function PosPage() {
     return cart.find(c => c.product.id === productId)?.quantity ?? 0
   }
 
-  function addToCart(productId: string) {
+  function addToCart(productId: string, agreedPrice?: number) {
     const product = products.find(p => p.id === productId)
     if (!product) return
     setCart(prev => {
@@ -169,12 +175,34 @@ export function PosPage() {
       if (existing) {
         if (!unlimited && existing.quantity >= product.stock_quantity) return prev
         return prev.map(c => c.product.id === productId
-          ? { ...c, quantity: c.quantity + 1 }
+          ? { ...c, quantity: c.quantity + 1, overridePrice: agreedPrice ?? c.overridePrice }
           : c)
       }
       if (!unlimited && product.stock_quantity < 1) return prev
-      return [...prev, { product, quantity: 1 }]
+      return [...prev, { product, quantity: 1, overridePrice: agreedPrice }]
     })
+  }
+
+  /** For service items: open the price-override popover. For products: add directly. */
+  function handleGridTap(product: typeof products[number]) {
+    if (isServiceItem(product)) {
+      setOverrideProduct(product)
+      setOverrideInput('')
+      // Focus the input after render
+      setTimeout(() => overrideRef.current?.focus(), 50)
+    } else {
+      addToCart(product.id)
+    }
+  }
+
+  function confirmOverride(useCatalogue: boolean) {
+    if (!overrideProduct) return
+    const price = useCatalogue
+      ? undefined
+      : (parseFloat(overrideInput) > 0 ? parseFloat(overrideInput) : undefined)
+    addToCart(overrideProduct.id, price)
+    setOverrideProduct(null)
+    setOverrideInput('')
   }
 
   function decreaseQty(productId: string) {
@@ -205,7 +233,7 @@ export function PosPage() {
 
   function clearCart() { setCart([]) }
 
-  const subtotal = cart.reduce((s, c) => s + c.product.selling_price * c.quantity, 0)
+  const subtotal = cart.reduce((s, c) => s + (c.overridePrice ?? c.product.selling_price) * c.quantity, 0)
 
   // ── Checkout ───────────────────────────────────────────────────────────────
   async function handleCheckout() {
@@ -222,7 +250,11 @@ export function PosPage() {
       sale_number:     genSaleNumber(),
       payment_method:  paymentMethod,
       idempotency_key: idempotencyKey,
-      items:           cart.map(c => ({ product_id: c.product.id, quantity: c.quantity })),
+      items:           cart.map(c => ({
+        product_id: c.product.id,
+        quantity: c.quantity,
+        ...(c.overridePrice != null ? { unit_price: c.overridePrice } : {}),
+      })),
       customer_name:   resolvedCustomerName,
       customer_id:     selectedCustomerId,
       notes:           notes.trim() || null,
@@ -267,7 +299,7 @@ export function PosPage() {
     setReceipt({
       saleNumber:    payload.sale_number,
       soldAt:        new Date(),
-      items:         [...cart],          // snapshot before clear
+      items:         cart.map(c => ({ ...c, product: { ...c.product, selling_price: c.overridePrice ?? c.product.selling_price } })),
       total:         subtotal,
       paymentMethod,
       customerName:  resolvedName,
@@ -392,7 +424,7 @@ export function PosPage() {
                       key={p.id}
                       type="button"
                       disabled={outOfStock}
-                      onClick={() => addToCart(p.id)}
+                      onClick={() => handleGridTap(p)}
                       className={[
                         'flex flex-col rounded-lg border p-3 text-left transition-colors',
                         outOfStock
@@ -404,7 +436,12 @@ export function PosPage() {
                     >
                       <span className="truncate text-sm font-medium text-text">{p.name}</span>
                       <span className="mt-2 text-sm font-semibold text-figures text-text">
-                        {fmtPrice(p.selling_price)}
+                        {p.selling_price > 0 ? fmtPrice(p.selling_price) : (
+                          <span className="text-secondary text-xs">{t('pos.priceAtAgreement', 'Price on agreement')}</span>
+                        )}
+                        {svc && displayUnit(p.unit) && (
+                          <span className="ml-1 text-xs font-normal text-muted">/{displayUnit(p.unit)}</span>
+                        )}
                       </span>
                       {/* Physical product only: show stock count */}
                       {!svc && !isStockTrackingDisabled(p) && (
@@ -416,10 +453,11 @@ export function PosPage() {
                           {inCart > 0 && ` · ${t('pos.inCart', { qty: inCart })}`}
                         </span>
                       )}
-                      {/* Service: show in-cart count only, no stock */}
+                      {/* Service: show unit and in-cart count */}
                       {svc && inCart > 0 && (
                         <span className="mt-0.5 text-xs text-secondary">
                           {t('pos.inCart', { qty: inCart })}
+                          {displayUnit(p.unit) && ` ${displayUnit(p.unit)}`}
                         </span>
                       )}
                     </button>
@@ -479,9 +517,27 @@ export function PosPage() {
                     <li key={item.product.id} className="flex items-center gap-2 px-4 py-3">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-text">{item.product.name}</p>
-                        <p className="text-xs text-secondary">{fmtPrice(item.product.selling_price)}</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs text-secondary">{fmtPrice(item.overridePrice ?? item.product.selling_price)}</p>
+                          {item.overridePrice != null && item.overridePrice !== item.product.selling_price && (
+                            <span className="rounded-full bg-warning-soft px-1.5 py-0.5 text-[10px] font-semibold text-warning">
+                              {t('pos.agreedBadge', 'agreed')}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="flex items-center gap-1">
+                        {/* Re-open price popover for service items */}
+                        {isServiceItem(item.product) && (
+                          <button
+                            type="button"
+                            onClick={() => { setOverrideProduct(item.product); setOverrideInput(String(item.overridePrice ?? item.product.selling_price)) }}
+                            aria-label={t('pos.editPrice', 'Edit agreed price')}
+                            className="rounded p-1 text-secondary hover:bg-background hover:text-primary"
+                          >
+                            <Pencil className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => decreaseQty(item.product.id)}
@@ -509,7 +565,7 @@ export function PosPage() {
                         </button>
                       </div>
                       <p className="w-20 text-right text-sm text-figures font-medium">
-                        {fmtPrice(item.product.selling_price * item.quantity)}
+                        {fmtPrice((item.overridePrice ?? item.product.selling_price) * item.quantity)}
                       </p>
                       <button
                         type="button"
@@ -544,6 +600,55 @@ export function PosPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Price-override popover ─────────────────────────────────────────── */}
+      {overrideProduct && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+          onClick={() => { setOverrideProduct(null) }}
+        >
+          <div
+            className="w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-border bg-surface p-5 shadow-layer"
+            onClick={e => e.stopPropagation()}
+          >
+            <p className="mb-1 text-sm font-semibold text-text truncate">{overrideProduct.name}</p>
+            {overrideProduct.selling_price > 0 ? (
+              <p className="mb-4 text-xs text-secondary">
+                {t('pos.cataloguePrice')}: <span className="font-medium text-text">
+                  {fmtPrice(overrideProduct.selling_price)}
+                  {displayUnit(overrideProduct.unit) && <span className="text-muted"> /{displayUnit(overrideProduct.unit)}</span>}
+                </span>
+              </p>
+            ) : (
+              <p className="mb-4 text-xs text-secondary">{t('pos.priceAtAgreement')}</p>
+            )}
+            <p className="mb-2 text-xs font-medium text-secondary">{t('pos.agreedPrice')}</p>
+            <div className="flex gap-2 items-center mb-4">
+              <span className="text-sm text-secondary">ETB</span>
+              <input
+                ref={overrideRef}
+                type="text"
+                inputMode="decimal"
+                value={overrideInput}
+                onChange={e => setOverrideInput(e.target.value.replace(/[^0-9.]/g, ''))}
+                onKeyDown={e => { if (e.key === 'Enter') confirmOverride(false) }}
+                placeholder={overrideProduct.selling_price > 0 ? String(overrideProduct.selling_price) : '0.00'}
+                className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-lg font-semibold text-text focus:border-primary focus:outline-none"
+              />
+            </div>
+            <div className="flex gap-2">
+              {overrideProduct.selling_price > 0 && (
+                <Button variant="secondary" fullWidth onClick={() => confirmOverride(true)}>
+                  {t('pos.useCataloguePrice')}
+                </Button>
+              )}
+              <Button fullWidth onClick={() => confirmOverride(false)}>
+                {parseFloat(overrideInput) > 0 ? t('pos.addAgreed') : t('pos.addAtPrice')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Checkout dialog ────────────────────────────────────────────────── */}
       <Dialog

@@ -490,10 +490,17 @@ export function StockPage() {
           </div>
           <div className="page-header-actions">
             {canManageProducts && (
-              <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
-                {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
-              </Button>
+              <>
+                <Button size="sm" variant="secondary"
+                  leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                  onClick={() => { setAddAsService(!bizConfig.isServiceBased); setAddOpen(true) }}>
+                  {bizConfig.isServiceBased ? t('products.addProduct') : t('stock.addService')}
+                </Button>
+                <Button size="sm" leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                  onClick={() => { setAddAsService(bizConfig.isServiceBased); setAddOpen(true) }}>
+                  {bizConfig.isServiceBased ? t('stock.addService') : t('products.addProduct')}
+                </Button>
+              </>
             )}
           </div>
         </div>

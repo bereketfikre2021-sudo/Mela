@@ -17,17 +17,13 @@ import {
   LogOut,
   Plus,
   User,
-  UserCog,
   Users2,
 } from 'lucide-react'
 import { useAuth } from '../modules/auth/AuthContext'
 import { useSubscription } from '../modules/subscriptions/SubscriptionContext'
 import { useStaff } from '../modules/staff/StaffContext'
-import { listStaff } from '../modules/staff/api'
-import { StaffSwitcher } from './StaffSwitcher'
 import { BusinessAvatar } from './BusinessAvatar'
 import { resetTour } from './TourOverlay'
-import type { StaffMember } from '../modules/staff/types'
 
 function initials(name: string): string {
   return name
@@ -65,20 +61,8 @@ export function ProfileMenu() {
   const { currentStaffMember } = useStaff()
 
   const [open,         setOpen]         = useState(false)
-  const [switcherOpen, setSwitcherOpen] = useState(false)
-  const [staffList,    setStaffList]    = useState<StaffMember[]>([])
   const [switching,    setSwitching]    = useState<string | null>(null)
-
   const rootRef = useRef<HTMLDivElement>(null)
-
-  // Load staff list when Premium is active
-  useEffect(() => {
-    if (isActive && user) {
-      void listStaff(user.id).then(({ data }) => {
-        if (data) setStaffList(data.filter(s => s.status === 'active'))
-      })
-    }
-  }, [isActive, user])
 
   // Close on outside click or Escape
   useEffect(() => {
@@ -118,17 +102,11 @@ export function ProfileMenu() {
     navigate(path)
   }
 
-  function openSwitcher() {
-    setOpen(false)
-    setSwitcherOpen(true)
-  }
-
   // Split businesses into personal vs non-personal
   const nonPersonalBusinesses = businesses.filter(b => b.type !== 'personal')
 
   return (
-    <>
-      <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative">
         {/* Avatar button */}
         <button
           type="button"
@@ -307,13 +285,6 @@ export function ProfileMenu() {
                   onClick={() => go('/app/staff')}
                 />
               )}
-              {isActive && staffList.length > 0 && (
-                <MenuItem
-                  icon={<UserCog className="h-4 w-4" />}
-                  label={t('profileMenu.switchStaff')}
-                  onClick={openSwitcher}
-                />
-              )}
               <MenuItem
                 icon={<HelpCircle className="h-4 w-4" />}
                 label={t('tour.retake')}
@@ -329,15 +300,6 @@ export function ProfileMenu() {
           </div>
         )}
       </div>
-
-      {/* Staff Switcher Sheet */}
-      <StaffSwitcher
-        open={switcherOpen}
-        onClose={() => setSwitcherOpen(false)}
-        staffList={staffList}
-        ownerName={ownerName}
-      />
-    </>
   )
 }
 

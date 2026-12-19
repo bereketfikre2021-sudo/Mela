@@ -88,7 +88,8 @@
       "toRegister": "Don't have an account? Register",
       "usePassword": "Sign in with email & password",
       "showPassword": "Show password",
-      "hidePassword": "Hide password"
+      "hidePassword": "Hide password",
+      "continueWith": "Continue with"
     },
     "register": {
       "title": "Create your account",
@@ -339,7 +340,9 @@
       "expiryDate": "Expiry date",
       "expiryDateHelper": "Optional. When does this product expire?",
       "expiryWarnDays": "Warn me how many days before expiry?",
-      "expiryWarnDaysHelper": "You will see a warning on the home screen this many days before the expiry date."
+      "expiryWarnDaysHelper": "You will see a warning on the home screen this many days before the expiry date.",
+      "servicePriceHelper": "Leave blank to set price at checkout",
+      "unitServicePlaceholder": "e.g. m2, hr, session — blank = fixed price"
     },
     "delete": {
       "title": "Delete product",
@@ -558,7 +561,15 @@
     "quantity": "Quantity",
     "addCustomerOrNote": "Add customer or note",
     "moreOptions": "Add customer / note",
-    "newSaleFor": "Sell to {{name}}"
+    "newSaleFor": "Sell to {{name}}",
+    "cataloguePrice": "Catalogue price",
+    "agreedPrice": "Agreed price with client (optional)",
+    "useCataloguePrice": "Use catalogue price",
+    "addAgreed": "Add at agreed price",
+    "addAtPrice": "Add",
+    "agreedBadge": "agreed",
+    "editPrice": "Edit price",
+    "priceAtAgreement": "Price on agreement"
   },
   "sales": {
     "title": "Sales",
@@ -2023,7 +2034,9 @@
         "staff_deactivated": "Deactivated a staff member",
         "staff_deleted": "Removed a staff member"
       }
-    }
+    },
+    "switchStaff": "Switch staff",
+    "switchStaffDesc": "Switch between owner and staff member sessions"
   },
   "dailyReport": {
     "title": "Daily Report",

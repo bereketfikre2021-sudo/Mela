@@ -86,6 +86,8 @@ export interface SaleWithItems extends Sale {
 export interface CartItem {
   product: Product
   quantity: number
+  /** Agreed price that overrides the catalogue selling_price for this line. */
+  overridePrice?: number
 }
 
 export interface CheckoutPayload {
@@ -94,7 +96,7 @@ export interface CheckoutPayload {
   sale_number: string
   payment_method: PaymentMethod
   idempotency_key: string
-  items: { product_id: string; quantity: number }[]
+  items: { product_id: string; quantity: number; unit_price?: number }[]
   customer_name?: string | null
   customer_id?: string | null
   notes?: string | null

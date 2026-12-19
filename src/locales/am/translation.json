@@ -88,7 +88,8 @@
       "toRegister": "መለያ የለዎትም? ይመዝገቡ",
       "usePassword": "በኢሜይልና የይለፍ ቃል ይግቡ",
       "showPassword": "የይለፍ ቃልን አሳይ",
-      "hidePassword": "የይለፍ ቃልን ደብቅ"
+      "hidePassword": "የይለፍ ቃልን ደብቅ",
+      "continueWith": "በ"
     },
     "register": {
       "title": "መለያ ይፍጠሩ",
@@ -344,7 +345,9 @@
         "unit": "ዩኒት",
         "room": "ክፍል",
         "other": "ሌላ (ብጁ)..."
-      }
+      },
+      "servicePriceHelper": "ባዶ ይተው — ዋጋ ሲሸጡ ያስገቡ",
+      "unitServicePlaceholder": "ለምሳሌ፦ m2፣ ሰዓት፣ ሴሽን — ባዶ = ቋሚ ዋጋ"
     },
     "delete": {
       "title": "ምርት ሰርዝ",
@@ -563,7 +566,15 @@
     "quantity": "መጠን",
     "addCustomerOrNote": "ደንበኛ ወይም ማስታወሻ ጨምር",
     "moreOptions": "ደንበኛ / ማስታወሻ ጨምር",
-    "newSaleFor": "ለ{{name}} ሸጥ"
+    "newSaleFor": "ለ{{name}} ሸጥ",
+    "cataloguePrice": "የዝርዝር ዋጋ",
+    "agreedPrice": "ከደንበኛ ጋር የተስማሙ ዋጋ (አማራጭ)",
+    "useCataloguePrice": "የዝርዝር ዋጋ ተጠቀም",
+    "addAgreed": "በተስማሙ ዋጋ ጨምር",
+    "addAtPrice": "ጨምር",
+    "agreedBadge": "የተስማሙ",
+    "editPrice": "ዋጋ ቀይር",
+    "priceAtAgreement": "ዋጋ በስምምነት"
   },
   "sales": {
     "title": "የሽያጭ ታሪክ",
@@ -2030,7 +2041,9 @@
         "staff_deactivated": "ሠራተኛ ታግዷል",
         "staff_deleted": "ሠራተኛ ተወግዷል"
       }
-    }
+    },
+    "switchStaff": "ሰራተኛ ቀይር",
+    "switchStaffDesc": "በባለቤት እና በሰራተኛ ሂሳብ መካከል ቀይር"
   },
   "dailyReport": {
     "title": "ዕለታዊ ሪፖርት",

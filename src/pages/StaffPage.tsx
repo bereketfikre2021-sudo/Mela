@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, Pencil, Plus, Shield, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Shield, Trash2, UserCog } from 'lucide-react'
 
 import { Button }          from '../design-system/Button'
 import { Dialog }          from '../design-system/Dialog'
@@ -41,6 +41,7 @@ import {
 } from '../modules/staff/api'
 import { getDefaultPermissions, getRolesForType, getPermissionsForType, hashPin } from '../modules/staff/permissions'
 import { getEffectiveType } from '../modules/auth/businessConfig'
+import { StaffSwitcher } from '../components/StaffSwitcher'
 import type { ActivityLogEntry, StaffMember, StaffPermissions, StaffRole } from '../modules/staff/types'
 
 type DialogMode = 'add' | 'editPerms' | 'delete' | null
@@ -69,6 +70,7 @@ export function StaffPage() {
   const [dialogMode,  setDialogMode]  = useState<DialogMode>(null)
   const [selected,    setSelected]    = useState<StaffMember | null>(null)
   const [submitting,  setSubmitting]  = useState(false)
+  const [switcherOpen, setSwitcherOpen] = useState(false)
 
   // Add staff form state
   const [newName,    setNewName]    = useState('')
@@ -290,6 +292,26 @@ export function StaffPage() {
           {t('staff.addStaff')}
         </Button>
       </div>
+
+      {/* Switch Staff — inline at top of staff page */}
+      {staffList.filter(s => s.status === 'active').length > 0 && (
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-text">{t('staff.switchStaff')}</p>
+              <p className="mt-0.5 text-xs text-secondary">{t('staff.switchStaffDesc')}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              leadingIcon={<UserCog className="h-4 w-4" />}
+              onClick={() => setSwitcherOpen(true)}
+            >
+              {t('staff.switchStaff')}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Staff list */}
       {loading ? (
@@ -543,6 +565,14 @@ export function StaffPage() {
           </Button>
         </div>
       </Dialog>
+
+      {/* Staff Switcher — triggered from the Switch Staff section above */}
+      <StaffSwitcher
+        open={switcherOpen}
+        onClose={() => setSwitcherOpen(false)}
+        staffList={staffList.filter(s => s.status === 'active')}
+        ownerName={profile?.owner_name ?? user?.email ?? ''}
+      />
     </div>
   )
 }
