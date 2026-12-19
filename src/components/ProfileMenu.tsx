@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ProfileMenu – top-bar profile avatar + dropdown.
  *
  * Three sections:
@@ -148,7 +148,7 @@ export function ProfileMenu() {
         {open && (
           <div
             role="menu"
-            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-layer"
+            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-layer flex flex-col max-h-[85dvh]"
           >
             {/* ── ACCOUNT PROFILE ───────────────────────────────────────── */}
             <div className="border-b border-border px-4 py-3 space-y-2">
@@ -185,8 +185,8 @@ export function ProfileMenu() {
             </div>
 
             {/* ── WORKSPACES ─────────────────────────────────────────────── */}
-            <div className="border-b border-border py-2">
-              <p className="px-4 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
+            <div className="border-b border-border py-2 overflow-y-auto flex-1 min-h-0">
+              <p className="px-4 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted sticky top-0 bg-surface">
                 {t('profileMenu.workspaces')}
               </p>
 
@@ -298,8 +298,8 @@ export function ProfileMenu() {
               )}
             </div>
 
-            {/* ── ACTIONS ────────────────────────────────────────────────── */}
-            <div className="py-1">
+            {/* ── STAFF + ACTIONS ───────────────────────────────────────── */}
+            <div className="border-t border-border py-1 flex-shrink-0">
               {isActive && (
                 <MenuItem
                   icon={<Users2 className="h-4 w-4" />}
@@ -314,9 +314,6 @@ export function ProfileMenu() {
                   onClick={openSwitcher}
                 />
               )}
-            </div>
-
-            <div className="border-t border-border py-1">
               <MenuItem
                 icon={<HelpCircle className="h-4 w-4" />}
                 label={t('tour.retake')}
