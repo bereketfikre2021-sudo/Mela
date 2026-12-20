@@ -11,7 +11,7 @@ export interface TopBarProps {
 export function TopBar({ brand, trailing, nav, className }: TopBarProps) {
   return (
     <header className={cn(
-      'sticky top-0 z-20 border-b border-border bg-surface',
+      'sticky top-0 z-20 border-b border-border/60 bg-surface/80 backdrop-blur-md',
       'pt-[env(safe-area-inset-top)]',
       className
     )}>

@@ -86,7 +86,7 @@ function DesktopNavItem({
       {open && (
         <div
           role="menu"
-          className="absolute left-0 top-full z-50 mt-1 min-w-[160px] overflow-hidden rounded-xl border border-border bg-surface shadow-layer"
+          className="absolute left-0 top-full z-50 mt-1 min-w-[160px] overflow-hidden rounded-xl border border-border/60 bg-surface/90 shadow-layer backdrop-blur-md"
         >
           {item.children.map(child => {
             const childActive = activeId === child.id

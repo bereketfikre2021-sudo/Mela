@@ -126,7 +126,7 @@ export function ProfileMenu() {
         {open && (
           <div
             role="menu"
-            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-layer flex flex-col max-h-[85dvh]"
+            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-border/60 bg-surface/90 shadow-layer backdrop-blur-md flex flex-col max-h-[85dvh]"
           >
             {/* ── ACCOUNT PROFILE ───────────────────────────────────────── */}
             <div className="border-b border-border px-4 py-3 space-y-2">

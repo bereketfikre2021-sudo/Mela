@@ -22,7 +22,7 @@ export function BottomNav({ items, activeId, onSelect, className }: BottomNavPro
     <nav
       aria-label="Primary"
       className={cn(
-        'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface',
+        'fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-surface/85 backdrop-blur-md',
         'pb-[env(safe-area-inset-bottom)]',
         className
       )}
