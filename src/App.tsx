@@ -10,6 +10,7 @@ import { AuthProvider } from './modules/auth/AuthContext'
 import { useAuth } from './modules/auth/AuthContext'
 import { PublicOnly, RequireBusiness, RequireCanAddBusiness, RequireProfile } from './modules/auth/RouteGuards'
 import { ProfileMenu } from './components/ProfileMenu'
+import { LanguageSwitcher } from './components/LanguageSwitcher'
 import { SyncBadge } from './components/SyncBadge'
 import { NotificationBell } from './components/NotificationBell'
 import { PaywallGate } from './components/PaywallGate'
@@ -200,6 +201,18 @@ function AppRoutes() {
     <AppShell brand={brand} fullWidth>{children}</AppShell>
   )
 
+  // Login gets its own bare wrapper — no TopBar consuming vertical space,
+  // so the centered card sits at true viewport center on mobile.
+  const loginShell = (children: React.ReactNode) => (
+    <div className="fixed inset-0 overflow-auto">
+      {/* Floating language switcher top-right */}
+      <div className="absolute right-4 top-4 z-50">
+        <LanguageSwitcher />
+      </div>
+      {children}
+    </div>
+  )
+
   const profileMenu = status === 'authenticated'
     ? <div className="flex items-center gap-1"><SyncBadge /><NotificationBell /><ProfileMenu /></div>
     : null
@@ -224,7 +237,7 @@ function AppRoutes() {
       <Route path="/terms"         element={publicShell(<TermsPage />)} />
       <Route path="/contact"       element={publicShell(<ContactPage />)} />
       <Route path="/auth/callback" element={publicShell(<AuthCallbackPage />)} />
-      <Route path="/login"         element={publicShell(<PublicOnly><LoginPage /></PublicOnly>)} />
+      <Route path="/login"         element={loginShell(<PublicOnly><LoginPage /></PublicOnly>)} />
       <Route path="/register"      element={publicShell(<PublicOnly><RegisterPage /></PublicOnly>)} />
       <Route path="/onboarding"    element={publicShell(<RequireProfile><OnboardingPage /></RequireProfile>)} />
       {/* ── Add second / third business ────────────────────────────────── */}

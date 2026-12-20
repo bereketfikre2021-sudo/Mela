@@ -77,17 +77,15 @@ export function LoginPage() {
 
         {/* Logo — real MELA SVG, not the icon square */}
         <div className="flex flex-col items-center gap-4">
-          {/* Outer glow ring */}
+        {/* Logo — the SVG already has its own dark green rounded background */}
           <div className="relative">
             <div className="absolute inset-0 rounded-3xl bg-primary/40 blur-2xl scale-150" />
-            <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-white shadow-2xl ring-2 ring-white/30">
-              <img
-                src="/Logo.svg"
-                alt="MELA"
-                className="h-12 w-12"
-                draggable={false}
-              />
-            </div>
+            <img
+              src="/Logo.svg"
+              alt="MELA"
+              className="relative h-24 w-24 drop-shadow-2xl"
+              draggable={false}
+            />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/50 mb-1">MELA</p>
