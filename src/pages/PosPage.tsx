@@ -129,7 +129,7 @@ export function PosPage() {
   // and a retail business can have services. The business type only controls
   // which tab is shown first (primary).
   const allServices = useMemo(
-    () => products.filter(p => isServiceItem(p) && p.selling_price > 0),
+    () => products.filter(p => isServiceItem(p)),
     [products]
   )
   const allPhysical = useMemo(
