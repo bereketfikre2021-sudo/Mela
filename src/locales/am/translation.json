@@ -347,7 +347,7 @@
         "other": "ሌላ (ብጁ)..."
       },
       "servicePriceHelper": "ባዶ ይተው — ዋጋ ሲሸጡ ያስገቡ",
-      "unitServicePlaceholder": "ለምሳሌ፦ m2፣ ሰዓት፣ ሴሽን — ባዶ = ቋሚ ዋጋ"
+      "unitServicePlaceholder": "ሜትር, ካሬ, ስራ, ሴሽን, ቁርጥ, ሰዓት..."
     },
     "delete": {
       "title": "ምርት ሰርዝ",

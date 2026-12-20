@@ -342,7 +342,7 @@
       "expiryWarnDays": "Warn me how many days before expiry?",
       "expiryWarnDaysHelper": "You will see a warning on the home screen this many days before the expiry date.",
       "servicePriceHelper": "Leave blank to set price at checkout",
-      "unitServicePlaceholder": "e.g. m2, hr, session — blank = fixed price"
+      "unitServicePlaceholder": "meter, kare, job, session, pcs, hr..."
     },
     "delete": {
       "title": "Delete product",

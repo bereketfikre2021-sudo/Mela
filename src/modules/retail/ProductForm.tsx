@@ -120,8 +120,6 @@ export function ProductForm({
   const [imageUploading, setImageUploading] = useState(false)
   const [expiryDate,   setExpiryDate]  = useState(initial?.expiry_date ?? '')
   const [expiryWarn,   setExpiryWarn]  = useState(initial?.expiry_warning_days?.toString() ?? '30')
-  // Duration in minutes — only for service items (optional)
-  const [duration,     setDuration]    = useState(initial?.duration_minutes?.toString() ?? '')
   // Advanced section open by default only when editing a product that already has non-default values
   const [showAdvanced, setShowAdvanced] = useState(
     !!(initial?.expiry_date || (initial?.low_stock_threshold != null && initial.low_stock_threshold !== 5))
@@ -216,7 +214,7 @@ export function ProductForm({
       expiry_warning_days: isServiceBased ? null : (expiryWarn.trim() ? parseInt(expiryWarn) : 30),
       category:            null,
       is_service:          isServiceBased,
-      duration_minutes:    isServiceBased && duration.trim() ? parseInt(duration) : null,
+      duration_minutes:    null,
     }
     await onSubmit(input)
   }
@@ -316,27 +314,15 @@ export function ProductForm({
         )}
       </div>
 
-      {/* ── Unit — text input for both products and services ─────────────── */}
+      {/* ── Unit — text input for services ───────────────────────────────── */}
       {isServiceBased && (
         <Input
           label={`${t('products.form.unit')} (${t('common.optional', 'optional')})`}
           helperText={t('products.form.unitServiceHelper')}
           value={unit}
-          placeholder={t('products.form.unitServicePlaceholder', 'e.g. m², hr, session — leave blank for fixed price')}
+          placeholder={t('products.form.unitServicePlaceholder')}
           onChange={e => setUnit(e.target.value)}
           maxLength={30}
-        />
-      )}
-
-      {/* ── Duration — service items only, optional ──────────────────────── */}
-      {isServiceBased && (
-        <Input
-          label={t('products.form.duration')}
-          helperText={t('products.form.durationHelper')}
-          inputMode="numeric"
-          value={duration}
-          onChange={e => setDuration(e.target.value.replace(/\D/g, ''))}
-          placeholder={t('products.form.durationPlaceholder')}
         />
       )}
 
