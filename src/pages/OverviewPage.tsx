@@ -17,7 +17,6 @@ import {
   BarChart2,
   CheckSquare,
   HelpCircle,
-  Package,
   Receipt,
   ShoppingBag,
   ShoppingCart,
@@ -835,7 +834,7 @@ export function OverviewPage() {
               { icon: <Users className="h-5 w-5" />,          label: t('nav.clients'),           route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
               { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
               { icon: <Truck className="h-5 w-5" />,          label: t('home.quickSuppliers'),   route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
-              { icon: <Package className="h-5 w-5" />,         label: t('nav.stock'),             route: '/app/stock',     iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
+              { icon: <ShoppingBag className="h-5 w-5" />,    label: t('home.quickReceiveStock'), route: '/app/purchases', iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
             ]).map(a => (
               <QuickTile
                 key={a.route}

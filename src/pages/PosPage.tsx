@@ -608,43 +608,55 @@ export function PosPage() {
           onClick={() => { setOverrideProduct(null) }}
         >
           <div
-            className="w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-border bg-surface p-5 shadow-layer"
+            className="w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-border bg-surface shadow-layer overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
-            <p className="mb-1 text-sm font-semibold text-text truncate">{overrideProduct.name}</p>
-            {overrideProduct.selling_price > 0 ? (
-              <p className="mb-4 text-xs text-secondary">
-                {t('pos.cataloguePrice')}: <span className="font-medium text-text">
-                  {fmtPrice(overrideProduct.selling_price)}
-                  {displayUnit(overrideProduct.unit) && <span className="text-muted"> /{displayUnit(overrideProduct.unit)}</span>}
-                </span>
-              </p>
-            ) : (
-              <p className="mb-4 text-xs text-secondary">{t('pos.priceAtAgreement')}</p>
-            )}
-            <p className="mb-2 text-xs font-medium text-secondary">{t('pos.agreedPrice')}</p>
-            <div className="flex gap-2 items-center mb-4">
-              <span className="text-sm text-secondary">ETB</span>
-              <input
-                ref={overrideRef}
-                type="text"
-                inputMode="decimal"
-                value={overrideInput}
-                onChange={e => setOverrideInput(e.target.value.replace(/[^0-9.]/g, ''))}
-                onKeyDown={e => { if (e.key === 'Enter') confirmOverride(false) }}
-                placeholder={overrideProduct.selling_price > 0 ? String(overrideProduct.selling_price) : '0.00'}
-                className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-lg font-semibold text-text focus:border-primary focus:outline-none"
-              />
-            </div>
-            <div className="flex gap-2">
-              {overrideProduct.selling_price > 0 && (
-                <Button variant="secondary" fullWidth onClick={() => confirmOverride(true)}>
-                  {t('pos.useCataloguePrice')}
-                </Button>
+            {/* Header strip */}
+            <div className="px-5 pt-5 pb-4 border-b border-border">
+              <p className="text-sm font-semibold text-text truncate">{overrideProduct.name}</p>
+              {overrideProduct.selling_price > 0 ? (
+                <p className="mt-0.5 text-xs text-secondary">
+                  {t('pos.cataloguePrice')}: <span className="font-medium text-text">
+                    {fmtPrice(overrideProduct.selling_price)}
+                    {displayUnit(overrideProduct.unit) && <span className="text-muted"> /{displayUnit(overrideProduct.unit)}</span>}
+                  </span>
+                </p>
+              ) : (
+                <p className="mt-0.5 text-xs text-secondary">{t('pos.priceAtAgreement')}</p>
               )}
-              <Button fullWidth onClick={() => confirmOverride(false)}>
-                {parseFloat(overrideInput) > 0 ? t('pos.addAgreed') : t('pos.addAtPrice')}
-              </Button>
+            </div>
+
+            {/* Body */}
+            <div className="px-5 py-4 space-y-4">
+              <div>
+                <p className="mb-2 text-xs font-medium text-secondary">{t('pos.agreedPrice')}</p>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-secondary pointer-events-none">
+                    ETB
+                  </span>
+                  <input
+                    ref={overrideRef}
+                    type="text"
+                    inputMode="decimal"
+                    value={overrideInput}
+                    onChange={e => setOverrideInput(e.target.value.replace(/[^0-9.]/g, ''))}
+                    onKeyDown={e => { if (e.key === 'Enter') confirmOverride(false) }}
+                    placeholder={overrideProduct.selling_price > 0 ? String(overrideProduct.selling_price) : '0.00'}
+                    className="w-full rounded-xl border border-border bg-background pl-12 pr-4 py-3 text-xl font-semibold text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                {overrideProduct.selling_price > 0 && (
+                  <Button variant="secondary" fullWidth onClick={() => confirmOverride(true)}>
+                    {t('pos.useCataloguePrice')}
+                  </Button>
+                )}
+                <Button fullWidth onClick={() => confirmOverride(false)}>
+                  {parseFloat(overrideInput) > 0 ? t('pos.addAgreed') : t('pos.addAtPrice')}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

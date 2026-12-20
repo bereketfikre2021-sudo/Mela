@@ -70,7 +70,7 @@ export function MorePage() {
       icon:  <Package className="h-5 w-5" aria-hidden="true" />,
       label: t('nav.stock'),
       desc:  t('more.desc.stock'),
-      route: '/app/stock',
+      route: '/app/products',
       show:  isService,
     },
   ].filter(t => t.show)
