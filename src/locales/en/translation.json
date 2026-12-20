@@ -1403,7 +1403,19 @@
     "bulkPricePctUpAmt": "Increase by (%)",
     "bulkPricePctDownAmt": "Decrease by (%)",
     "bulkRestock": "Bulk Restock",
-    "related": "Related"
+    "related": "Related",
+    "useFromStock": {
+      "button": "Use from stock",
+      "title": "Use from Stock",
+      "material": "Material",
+      "qty": "Quantity used",
+      "available": "Available",
+      "note": "Job / service note",
+      "noteHelper": "What was this material used for?",
+      "notePlaceholder": "e.g. Kitchen cabinet for Kebede Alemu",
+      "confirm": "Record use",
+      "success": "Stock updated — {{name}}"
+    }
   },
   "advanced": {
     "title": "Advanced tools"

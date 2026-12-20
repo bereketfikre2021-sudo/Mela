@@ -1409,7 +1409,19 @@
     "bulkPricePctUpAmt": "በ% የሚደብ",
     "bulkPricePctDownAmt": "በ% የሚቀንስ",
     "bulkRestock": "ቀቤ",
-    "related": "ተዛማጅ"
+    "related": "ተዛማጅ",
+    "useFromStock": {
+      "button": "ከዕቃ ተጠቀም",
+      "title": "ከዕቃ ተጠቀም",
+      "material": "ዕቃ",
+      "qty": "የተጠቀሙት መጠን",
+      "available": "ያለ",
+      "note": "ስራ / አገልግሎት ማስታወሻ",
+      "noteHelper": "ይህ ዕቃ ለምን ስራ ዋለ?",
+      "notePlaceholder": "ለምሳሌ፦ ለቀበደ አለሙ ኩሽና ካቢኔ",
+      "confirm": " አጠቃቀም ዝጋ",
+      "success": "ክምችት ተስተካክሏል — {{name}}"
+    }
   },
   "advanced": {
     "title": "የላቀ መሳሪያዎች"

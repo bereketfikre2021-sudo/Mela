@@ -1,8 +1,8 @@
 /** Inventory movement domain types — Phase 6.2. */
 
-export type MovementType = 'purchase' | 'sale' | 'adjustment' | 'return' | 'damaged'
+export type MovementType = 'purchase' | 'sale' | 'adjustment' | 'return' | 'damaged' | 'used'
 
-export const MANUAL_MOVEMENT_TYPES: MovementType[] = ['purchase', 'adjustment', 'return', 'damaged']
+export const MANUAL_MOVEMENT_TYPES: MovementType[] = ['purchase', 'adjustment', 'return', 'damaged', 'used']
 
 export interface InventoryMovement {
   id: string

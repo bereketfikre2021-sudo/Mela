@@ -143,6 +143,13 @@ export function StockPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkMode,    setBulkMode]    = useState(false)
 
+  // "Use from Stock" — raw-material consumption for service businesses
+  const [useProduct,  setUseProduct]  = useState<Product | null>(null)
+  const [useQty,      setUseQty]      = useState('')
+  const [useNote,     setUseNote]     = useState('')
+  const [useSubmit,   setUseSubmit]   = useState(false)
+  const [useError,    setUseError]    = useState('')
+
   // Bulk restock state
   const [bulkRestockOpen, setBulkRestockOpen] = useState(false)
   const [bulkRestockQty,  setBulkRestockQty]  = useState('10')
@@ -314,6 +321,50 @@ export function StockPage() {
     notify({ tone: 'success', title: t('inventory.restock.success') })
     setRstProduct(null)
     rstKeyRef.current = crypto.randomUUID() // C5: fresh key for next restock
+    await reload()
+  }
+
+  async function handleUseFromStock() {
+    if (!user || !useProduct) return
+    const qty = parseFloat(useQty)
+    if (isNaN(qty) || qty <= 0) { setUseError(t('inventory.adjust.invalidQty')); return }
+    if (qty > useProduct.stock_quantity) {
+      setUseError(t('inventory.adjust.negativeStock', { available: fmtQty(useProduct.stock_quantity) }))
+      return
+    }
+    setUseSubmit(true)
+    const payload = {
+      owner_id:        user.id,
+      product_id:      useProduct.id,
+      movement_type:   'used' as const,
+      quantity_change: -qty,
+      reason:          useNote.trim() || null,
+    }
+    if (!isOnline) {
+      await enqueueStockAdjust(payload)
+      await refreshCount()
+      setUseSubmit(false)
+      notify({ tone: 'warning', title: t('sync.savedOffline'), description: t('sync.savedOfflineDesc') })
+      setUseProduct(null)
+      return
+    }
+    const { error } = await adjustStock(payload)
+    setUseSubmit(false)
+    if (error) {
+      if (!navigator.onLine || error.message.toLowerCase().includes('fetch') || error.message.toLowerCase().includes('network')) {
+        await enqueueStockAdjust(payload)
+        await refreshCount()
+        notify({ tone: 'warning', title: t('sync.savedOffline'), description: t('sync.savedOfflineDesc') })
+        setUseProduct(null)
+        return
+      }
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(error) })
+      return
+    }
+    notify({ tone: 'success', title: t('stock.useFromStock.success', { name: useProduct.name }) })
+    setUseProduct(null)
+    setUseQty('')
+    setUseNote('')
     await reload()
   }
 
@@ -757,6 +808,16 @@ export function StockPage() {
                   {/* Action buttons — physical product items */}
                   {!bulkMode && !svc && (
                     <div className="flex shrink-0 items-center gap-1">
+                      {/* Use from Stock — raw material consumption for service businesses */}
+                      {bizConfig.isServiceBased && st !== 'untracked' && canManageProducts && (
+                        <button type="button"
+                          onClick={() => { setUseProduct(p); setUseQty('1'); setUseNote(''); setUseError('') }}
+                          aria-label={t('stock.useFromStock.button')}
+                          title={t('stock.useFromStock.button')}
+                          className="rounded p-1.5 text-secondary hover:bg-warning-soft hover:text-warning">
+                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
                       {/* Quick restock — only for tracked items, only if permitted */}
                       {st !== 'untracked' && canReceivePurchases && (
                       <button type="button"
@@ -1066,6 +1127,63 @@ export function StockPage() {
               <MoneyInput label={t('inventory.restock.unitCost')} helperText="ETB"
                 value={rstCost} onChange={v => setRstCost(v)} />
             </div>
+          </div>
+        )}
+      </Dialog>
+
+      {/* ── Use from Stock dialog (service businesses — raw material consumption) ── */}
+      <Dialog
+        open={useProduct !== null}
+        onOpenChange={o => { if (!o && !useSubmit) { setUseProduct(null); setUseQty(''); setUseNote(''); setUseError('') } }}
+        title={t('stock.useFromStock.title')}
+        closeLabel={t('common.cancel')}
+        footer={
+          useProduct ? (
+            <>
+              <Button variant="ghost" onClick={() => { setUseProduct(null); setUseQty(''); setUseNote('') }} disabled={useSubmit}>
+                {t('common.cancel')}
+              </Button>
+              <Button loading={useSubmit} onClick={() => void handleUseFromStock()}>
+                {t('stock.useFromStock.confirm')}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        {useProduct && (
+          <div className="flex flex-col gap-4">
+            {/* Material name + current stock */}
+            <div className="rounded-xl border border-border bg-background p-3 text-sm">
+              <p className="text-secondary">{t('stock.useFromStock.material')}</p>
+              <p className="font-semibold text-text truncate">{useProduct.name}</p>
+              <p className="mt-1 text-xs text-secondary">
+                {t('inventory.adjust.currentStock')}: <span className="font-medium text-text">
+                  {fmtQty(useProduct.stock_quantity)} {displayUnit(useProduct.unit)}
+                </span>
+              </p>
+            </div>
+
+            {/* Quantity used */}
+            <Input
+              label={t('stock.useFromStock.qty')}
+              helperText={`${t('stock.useFromStock.available')}: ${fmtQty(useProduct.stock_quantity)} ${displayUnit(useProduct.unit)}`}
+              type="text"
+              inputMode="decimal"
+              value={useQty}
+              onChange={e => { setUseQty(e.target.value); setUseError('') }}
+              error={useError}
+              autoFocus
+            />
+
+            {/* Job / note */}
+            <Input
+              label={`${t('stock.useFromStock.note')} (${t('common.optional', 'optional')})`}
+              helperText={t('stock.useFromStock.noteHelper')}
+              value={useNote}
+              onChange={e => setUseNote(e.target.value)}
+              placeholder={t('stock.useFromStock.notePlaceholder')}
+              maxLength={200}
+            />
           </div>
         )}
       </Dialog>
