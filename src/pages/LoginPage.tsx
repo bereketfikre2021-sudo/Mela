@@ -79,12 +79,12 @@ export function LoginPage() {
         <div className="flex flex-col items-center gap-4">
           {/* Outer glow ring */}
           <div className="relative">
-            <div className="absolute inset-0 rounded-3xl bg-white/10 blur-xl scale-125" />
-            <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-white/15 ring-1 ring-white/25 shadow-2xl backdrop-blur-sm">
+            <div className="absolute inset-0 rounded-3xl bg-primary/40 blur-2xl scale-150" />
+            <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-white shadow-2xl ring-2 ring-white/30">
               <img
                 src="/Logo.svg"
                 alt="MELA"
-                className="h-11 w-11 brightness-0 invert"
+                className="h-12 w-12"
                 draggable={false}
               />
             </div>

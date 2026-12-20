@@ -825,17 +825,12 @@ export function OverviewPage() {
             {t('home.otherOptions')}
           </h2>
           <div className="grid grid-cols-4 gap-2">
-            {(!bizConfig.isServiceBased ? [
-              { icon: <ShoppingBag className="h-5 w-5" />,    label: t('home.quickReceiveStock'), route: '/app/purchases', iconBg: 'bg-primary-soft',  iconColor: 'text-primary'  },
-              { icon: <Truck className="h-5 w-5" />,          label: t('home.quickSuppliers'),   route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
-              { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
-              { icon: <Users className="h-5 w-5" />,          label: t('nav.customers'),         route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
-            ] : [
-              { icon: <Users className="h-5 w-5" />,          label: t('nav.clients'),           route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
-              { icon: <Users className="h-5 w-5" />,          label: t('nav.staff'),             route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
-              { icon: <Truck className="h-5 w-5" />,          label: t('home.quickSuppliers'),   route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
-              { icon: <ShoppingBag className="h-5 w-5" />,    label: t('home.quickReceiveStock'), route: '/app/purchases', iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
-            ]).map(a => (
+            {[
+              { icon: <Users className="h-5 w-5" />,       label: bizConfig.isServiceBased ? t('nav.clients') : t('nav.customers'), route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
+              { icon: <Users className="h-5 w-5" />,       label: t('nav.staff'),              route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
+              { icon: <Truck className="h-5 w-5" />,       label: t('home.quickSuppliers'),    route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
+              { icon: <ShoppingBag className="h-5 w-5" />, label: t('home.quickReceiveStock'), route: '/app/purchases', iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
+            ].map(a => (
               <QuickTile
                 key={a.route}
                 icon={a.icon}
