@@ -72,6 +72,37 @@
       Skip to main content
     </a>
     <div id="root"></div>
+
+    <!-- iOS diagnostic: visible marker removed by React on mount.
+         If this text is still visible after 10s, React never mounted. -->
+    <div id="ios-diag" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#123D35;color:#fff;font-size:13px;font-family:monospace;padding:6px 10px;text-align:center;pointer-events:none;">
+      HTML loaded — waiting for React…
+    </div>
+
+    <!-- iOS diagnostic: catch ALL JS errors and unhandled promise rejections
+         before the React bundle runs, and display them on screen. -->
+    <script>
+      (function() {
+        function showErr(msg, src, line) {
+          var el = document.getElementById('ios-err');
+          if (!el) {
+            el = document.createElement('pre');
+            el.id = 'ios-err';
+            el.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;background:rgba(0,0,0,0.92);color:#ff6b6b;font-size:12px;font-family:monospace;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0;';
+            document.body.appendChild(el);
+          }
+          el.textContent += (el.textContent ? '\n---\n' : '') + msg + (src ? '\nat ' + src + (line ? ':' + line : '') : '');
+        }
+        window.addEventListener('error', function(e) {
+          showErr('ERROR: ' + e.message, e.filename, e.lineno);
+        });
+        window.addEventListener('unhandledrejection', function(e) {
+          var msg = e.reason instanceof Error ? e.reason.message : String(e.reason);
+          showErr('UNHANDLED REJECTION: ' + msg);
+        });
+      })();
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -87,6 +87,9 @@ if (window.location.pathname.startsWith('/admin')) {
         </StrictMode>
       )
       appMounted = true
+      // Remove the iOS diagnostic "waiting for React" banner
+      const diag = document.getElementById('ios-diag')
+      if (diag) diag.remove()
     })
     .catch((err: unknown) => {
       console.error('[mela] Failed to load App chunk:', err)
