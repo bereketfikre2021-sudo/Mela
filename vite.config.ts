@@ -5,6 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   build: {
     sourcemap: false,
+    // iOS 14 is the minimum supported target.
+    // Without this, Vite 8 emits logical-assignment operators (??=, ||=, &&=)
+    // which Safari < 14 cannot parse at all — instant blank white screen.
+    target: ['es2020', 'safari14'],
   },
   plugins: [
     react(),

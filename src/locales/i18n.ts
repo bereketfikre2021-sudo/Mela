@@ -19,8 +19,13 @@ const STORAGE_KEY = 'mela.lang'
  */
 function getInitialLanguage(): LanguageCode {
   if (typeof window === 'undefined') return 'en'
-  const stored = window.localStorage.getItem(STORAGE_KEY)
-  if (stored === 'en' || stored === 'am') return stored
+  // Guard: iOS Safari private browsing throws SecurityError on localStorage access
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY)
+    if (stored === 'en' || stored === 'am') return stored
+  } catch {
+    // localStorage unavailable (private browsing) — fall through to browser detection
+  }
   const browser = navigator.language?.toLowerCase() ?? ''
   return browser.startsWith('am') ? 'am' : 'en'
 }
@@ -38,7 +43,7 @@ i18n.use(initReactI18next).init({
 // Persist the active language so a reload keeps the user's choice.
 i18n.on('languageChanged', (lng: string) => {
   if (typeof window !== 'undefined') {
-    window.localStorage.setItem(STORAGE_KEY, lng)
+    try { window.localStorage.setItem(STORAGE_KEY, lng) } catch { /* private browsing */ }
   }
 })
 
