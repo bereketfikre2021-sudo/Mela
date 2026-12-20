@@ -33,8 +33,6 @@ interface ProductFormProps {
   initial?: Product
   isServiceBased?: boolean
   businessType?: string
-  /** Business subtype — used for context-aware unit selection for services. */
-  subtype?: string | null
   onSubmit: (input: ProductInput) => Promise<void>
   onCancel: () => void
   submitting: boolean
@@ -76,7 +74,6 @@ export function ProductForm({
   initial,
   isServiceBased = false,
   businessType = 'retail',
-  subtype = null,
   onSubmit,
   onCancel,
   submitting,

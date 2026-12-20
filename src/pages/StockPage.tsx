@@ -945,7 +945,6 @@ export function StockPage() {
           mode="add"
           isServiceBased={addAsService}
           businessType={bizType}
-          subtype={profile?.subtype ?? null}
           onSubmit={handleAdd}
           onCancel={() => setAddOpen(false)}
           submitting={addSubmit}
@@ -1082,7 +1081,6 @@ export function StockPage() {
               initial={editProduct}
               isServiceBased={isServiceItem(editProduct)}
               businessType={bizType}
-              subtype={profile?.subtype ?? null}
               onSubmit={handleEdit}
               onCancel={() => setEditProduct(null)}
               submitting={editSubmit}
