@@ -32,7 +32,6 @@ import {
   Truck,
   Users,
   Wallet,
-  CreditCard,
 } from 'lucide-react'
 
 import { Button } from '../design-system/Button'
@@ -364,7 +363,6 @@ export function OverviewPage() {
 
   const latestSummary   = notifications.find(n => n.kind === 'daily_summary')
   const lowStockNotif   = notifications.find(n => n.kind === 'low_stock'       && !n.read)
-  const pendingPayNotif = notifications.find(n => n.kind === 'pending_payment' && !n.read)
 
   // ── Quick-add income dialog state (personal workspace) ──────────────────
   const [incomeDialogOpen, setIncomeDialogOpen] = useState(false)
@@ -674,14 +672,10 @@ export function OverviewPage() {
             onClick={() => navigate('/app/pos')}
           />
           <HeroCTA
-            icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
-            label={t('home.pendingRevenue')}
-            sublabel={
-              s.pendingRevenue > 0
-                ? fmtETBCompact(s.pendingRevenue)
-                : t('home.noneOutstanding')
-            }
-            onClick={() => navigate('/app/sales')}
+            icon={<TrendingDown className="h-5 w-5" aria-hidden="true" />}
+            label={t('home.addExpense')}
+            sublabel={t('home.addExpenseSubLabel', 'Tap to record')}
+            onClick={() => setExpenseDialogOpen(true)}
           />
         </div>
       ) : (
@@ -843,21 +837,6 @@ export function OverviewPage() {
         </button>
       )}
 
-      {/* Pending payment notification */}
-      {pendingPayNotif && (
-        <button type="button" onClick={() => navigate('/app/sales')}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Receipt className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-text truncate">{pendingPayNotif.title}</p>
-              <p className="text-xs text-secondary truncate">{pendingPayNotif.body}</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-        </button>
-      )}
-
       {/* ── Money in / out: customer receivables + supplier payables ──────── */}
       {showReceivables && (
         <div className="rounded-2xl border border-border bg-surface px-4 py-1 shadow-sm">
@@ -891,20 +870,6 @@ export function OverviewPage() {
             )}
           </div>
         </div>
-      )}
-
-      {/* Pending payments banner */}
-      {s.pendingRevenue > 0 && (
-        <button type="button" onClick={() => navigate('/app/sales')}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium text-text truncate">
-              {t('home.pendingBanner', { amount: fmtETB(s.pendingRevenue) })}
-            </span>
-          </div>
-          <ArrowRight className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-        </button>
       )}
 
       {/* COGS incomplete banner */}

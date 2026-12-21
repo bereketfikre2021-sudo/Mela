@@ -1350,7 +1350,8 @@
     "youOweSuppliersHint": "Total outstanding supplier balances",
     "noneOutstanding": "None outstanding",
     "pendingRevenue": "Pending payments",
-    "pendingRevenueHint": "Sales recorded but payment not yet collected"
+    "pendingRevenueHint": "Sales recorded but payment not yet collected",
+    "addExpenseSubLabel": "Tap to record"
   },
   "stock": {
     "title": "Stock",

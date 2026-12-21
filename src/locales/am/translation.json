@@ -1356,7 +1356,8 @@
     "personalSummary": "ገቢ: {{income}} · ወጪ: {{expenses}}",
     "addIncome": "ገቢ ጨምር",
     "addExpense": "ወጪ ጨምር",
-    "closingIn": "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})"
+    "closingIn": "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})",
+    "addExpenseSubLabel": "ለመዝገብ ጠቅ ያድርጉ"
   },
   "stock": {
     "title": "ክምችት",
@@ -1408,7 +1409,7 @@
     "bulkPricePctDown": "% ይቀንስ",
     "bulkPricePctUpAmt": "በ% የሚደብ",
     "bulkPricePctDownAmt": "በ% የሚቀንስ",
-    "bulkRestock": "ቀቤ",
+    "bulkRestock": "ብዛት በአንድ ግዜ ጨምር",
     "related": "ተዛማጅ",
     "useFromStock": {
       "button": "ከዕቃ ተጠቀም",
@@ -1569,7 +1570,7 @@
       "cosmetics": "ምርቶችና ክምችት",
       "fnb": "ሜኑ",
       "fastfood": "ሜኑ",
-      "bakery": "የጋገራ ምርቶች",
+      "bakery": "ሜኑ",
       "service": "አገልግሎቶች",
       "salon": "አገልግሎቶች እና ዋጋ",
       "salon_mens": "አገልግሎቶች እና ዋጋ",
