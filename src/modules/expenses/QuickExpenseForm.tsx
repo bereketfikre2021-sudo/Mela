@@ -1,14 +1,8 @@
 ﻿/**
  * QuickExpenseForm — single-step expense entry.
  *
- * New flow:
- *  1. Enter the amount (auto-focused, large input at top)
- *  2. Category chips shown below — tap to select (pre-selected to first)
- *  3. Optional note
- *  4. Submit — date/time captured automatically
- *
- * Used for the Add dialog on all expense pages.
- * Edit mode still uses the full ExpenseForm (needs date control etc.).
+ * Shows amount first, note second, then category chips.
+ * Only 5 chips are visible by default; a "More" button reveals the rest.
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +12,8 @@ import {
   BookOpen,
   Briefcase,
   Building2,
+  ChevronDown,
+  ChevronUp,
   CircleDollarSign,
   Dumbbell,
   Gift,
@@ -49,42 +45,44 @@ import {
 } from './types'
 import type { LucideIcon } from 'lucide-react'
 
-// ── Category icon + colour map ────────────────────────────────────────────────
+// ── Category icon map ─────────────────────────────────────────────────────
 const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string }> = {
-  rent:             { icon: Home,              colour: 'bg-blue-100 text-blue-700'      },
-  utilities:        { icon: Plug,              colour: 'bg-yellow-100 text-yellow-700'  },
-  transport:        { icon: Bike,              colour: 'bg-orange-100 text-orange-700'  },
-  food_ingredients: { icon: UtensilsCrossed,   colour: 'bg-green-100 text-green-700'   },
-  supplies:         { icon: ShoppingCart,      colour: 'bg-purple-100 text-purple-700' },
-  salaries:         { icon: Briefcase,         colour: 'bg-indigo-100 text-indigo-700' },
-  marketing:        { icon: Paintbrush,        colour: 'bg-pink-100 text-pink-700'     },
-  maintenance:      { icon: Wrench,            colour: 'bg-stone-100 text-stone-700'   },
-  packaging:        { icon: Package,           colour: 'bg-amber-100 text-amber-700'   },
-  bank_charges:     { icon: PiggyBank,         colour: 'bg-teal-100 text-teal-700'     },
-  taxes_fees:       { icon: CircleDollarSign,  colour: 'bg-red-100 text-red-700'       },
-  equipment:        { icon: Zap,               colour: 'bg-cyan-100 text-cyan-700'     },
-  other:            { icon: HandCoins,         colour: 'bg-gray-100 text-gray-700'     },
-  owner_withdrawal: { icon: Banknote,          colour: 'bg-rose-100 text-rose-700'     },
+  rent:             { icon: Home,              colour: 'text-blue-600'    },
+  utilities:        { icon: Plug,              colour: 'text-yellow-600'  },
+  transport:        { icon: Bike,              colour: 'text-orange-600'  },
+  food_ingredients: { icon: UtensilsCrossed,   colour: 'text-green-600'   },
+  supplies:         { icon: ShoppingCart,      colour: 'text-purple-600'  },
+  salaries:         { icon: Briefcase,         colour: 'text-indigo-600'  },
+  marketing:        { icon: Paintbrush,        colour: 'text-pink-600'    },
+  maintenance:      { icon: Wrench,            colour: 'text-stone-600'   },
+  packaging:        { icon: Package,           colour: 'text-amber-600'   },
+  bank_charges:     { icon: PiggyBank,         colour: 'text-teal-600'    },
+  taxes_fees:       { icon: CircleDollarSign,  colour: 'text-red-600'     },
+  equipment:        { icon: Zap,               colour: 'text-cyan-600'    },
+  other:            { icon: HandCoins,         colour: 'text-gray-600'    },
+  owner_withdrawal: { icon: Banknote,          colour: 'text-rose-600'    },
 }
 
-// Extra personal-finance tiles — labels come from i18n expenses.personalCategories.*
+// Extra personal tiles
 const PERSONAL_EXTRA_KEYS: { key: string; category: ExpenseCategory; icon: LucideIcon; colour: string }[] = [
-  { key: 'health',    category: 'supplies',     icon: Stethoscope,   colour: 'bg-rose-100 text-rose-700'       },
-  { key: 'education', category: 'supplies',     icon: GraduationCap, colour: 'bg-sky-100 text-sky-700'         },
-  { key: 'family',    category: 'other',        icon: Heart,         colour: 'bg-fuchsia-100 text-fuchsia-700' },
-  { key: 'social',    category: 'other',        icon: Gift,          colour: 'bg-lime-100 text-lime-700'       },
-  { key: 'fitness',   category: 'other',        icon: Dumbbell,      colour: 'bg-emerald-100 text-emerald-700' },
-  { key: 'loans',     category: 'bank_charges', icon: Banknote,      colour: 'bg-violet-100 text-violet-700'   },
-  { key: 'business',  category: 'other',        icon: Building2,     colour: 'bg-slate-100 text-slate-700'     },
-  { key: 'delivery',  category: 'transport',    icon: Truck,         colour: 'bg-orange-100 text-orange-700'   },
-  { key: 'reading',   category: 'supplies',     icon: BookOpen,      colour: 'bg-indigo-100 text-indigo-700'   },
+  { key: 'health',    category: 'supplies',     icon: Stethoscope,   colour: 'text-rose-600'    },
+  { key: 'education', category: 'supplies',     icon: GraduationCap, colour: 'text-sky-600'     },
+  { key: 'family',    category: 'other',        icon: Heart,         colour: 'text-fuchsia-600' },
+  { key: 'social',    category: 'other',        icon: Gift,          colour: 'text-lime-600'    },
+  { key: 'fitness',   category: 'other',        icon: Dumbbell,      colour: 'text-emerald-600' },
+  { key: 'loans',     category: 'bank_charges', icon: Banknote,      colour: 'text-violet-600'  },
+  { key: 'business',  category: 'other',        icon: Building2,     colour: 'text-slate-600'   },
+  { key: 'delivery',  category: 'transport',    icon: Truck,         colour: 'text-orange-600'  },
+  { key: 'reading',   category: 'supplies',     icon: BookOpen,      colour: 'text-indigo-600'  },
 ]
+
+// Number of chips visible before "More" button
+const VISIBLE_COUNT = 5
 
 interface QuickExpenseFormProps {
   onSubmit:      (input: ExpenseInput) => Promise<void>
   onCancel:      () => void
   submitting:    boolean
-  /** When true shows personal-friendly category chips */
   personalMode?: boolean
 }
 
@@ -93,7 +91,6 @@ export function QuickExpenseForm({
 }: QuickExpenseFormProps) {
   const { t } = useTranslation()
 
-  // Build tile list
   const standardTiles = EXPENSE_CATEGORIES.map(c => ({
     key:      c,
     category: c as ExpenseCategory,
@@ -112,15 +109,18 @@ export function QuickExpenseForm({
     ? [...personalExtraTiles, ...standardTiles.filter(st => !['salaries', 'marketing', 'packaging'].includes(st.key))]
     : standardTiles
 
-  // Pre-select the first tile so something is always active
   const [category,      setCategory]      = useState<ExpenseCategory>(tiles[0].category)
   const [categoryLabel, setCategoryLabel] = useState<string>(tiles[0].label)
   const [amount,        setAmount]        = useState('')
   const [note,          setNote]          = useState('')
   const [recurrence,    setRecurrence]    = useState<ExpenseRecurrence>('none')
   const [showAdvanced,  setShowAdvanced]  = useState(false)
+  const [showAllChips,  setShowAllChips]  = useState(false)
   const [amountError,   setAmountError]   = useState('')
   const [capturedAt]                      = useState(() => new Date())
+
+  const visibleTiles = showAllChips ? tiles : tiles.slice(0, VISIBLE_COUNT)
+  const hasMore      = tiles.length > VISIBLE_COUNT
 
   async function handleSubmit() {
     const n = parseFloat(amount)
@@ -128,7 +128,7 @@ export function QuickExpenseForm({
       setAmountError(t('expenses.form.errors.invalidAmount'))
       return
     }
-    const capDate = capturedAt
+    const capDate    = capturedAt
     const expenseDate = `${capDate.getFullYear()}-${String(capDate.getMonth() + 1).padStart(2, '0')}-${String(capDate.getDate()).padStart(2, '0')}`
     const { nextRecurrenceDate } = await import('./types')
     const nextDue = recurrence !== 'none' ? nextRecurrenceDate(expenseDate, recurrence) : null
@@ -147,7 +147,7 @@ export function QuickExpenseForm({
   return (
     <div className="flex flex-col gap-5">
 
-      {/* ── Amount — prominent, auto-focused ─────────────────────────────── */}
+      {/* Amount */}
       <div>
         <label className="mb-1.5 block text-sm font-medium text-text">
           {t('expenses.form.amount')}
@@ -167,7 +167,7 @@ export function QuickExpenseForm({
         {amountError && <p className="mt-1 text-xs text-danger">{amountError}</p>}
       </div>
 
-      {/* ── Note ─────────────────────────────────────────────────────────── */}
+      {/* Note */}
       <Input
         label={`${t('expenses.quick.note')} (${t('common.optional', 'optional')})`}
         helperText={t('expenses.quick.noteHelper')}
@@ -177,13 +177,13 @@ export function QuickExpenseForm({
         placeholder={t('expenses.quick.notePlaceholder')}
       />
 
-      {/* ── Category chips ───────────────────────────────────────────────── */}
+      {/* Category chips — max 5 visible, More button to expand */}
       <div>
         <p className="mb-2 text-sm font-medium text-text">{t('expenses.quick.pickCategory')}</p>
         <div className="flex flex-wrap gap-2">
-          {tiles.map(tile => {
+          {visibleTiles.map(tile => {
             const active = category === tile.category && categoryLabel === tile.label
-            const Icon = tile.icon
+            const Icon   = tile.icon
             return (
               <button
                 key={tile.key}
@@ -196,24 +196,41 @@ export function QuickExpenseForm({
                     : 'border-border bg-background text-secondary hover:border-primary/50 hover:text-text',
                 ].join(' ')}
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full ${active ? 'bg-white/20' : tile.colour}`}>
-                  <Icon className="h-3 w-3" aria-hidden="true" />
-                </span>
+                <Icon
+                  className={`h-3.5 w-3.5 ${active ? 'text-white' : tile.colour}`}
+                  aria-hidden="true"
+                  strokeWidth={2}
+                />
                 {tile.label}
               </button>
             )
           })}
+
+          {/* More / Less toggle */}
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => setShowAllChips(v => !v)}
+              className="flex items-center gap-1 rounded-full border border-dashed border-border bg-background px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:border-primary/50 hover:text-primary"
+            >
+              {showAllChips ? (
+                <><ChevronUp className="h-3 w-3" />{t('common.less', 'Less')}</>
+              ) : (
+                <><ChevronDown className="h-3 w-3" />{t('common.more', 'More')}</>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* ── Advanced: Recurrence ──────────────────────────────────────────── */}
+      {/* Advanced: Recurrence */}
       <div>
         <button
           type="button"
           onClick={() => setShowAdvanced(v => !v)}
           className="flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-primary transition-colors"
         >
-          <span className={`inline-block transition-transform ${showAdvanced ? 'rotate-90' : ''}`}>▶</span>
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showAdvanced ? 'rotate-180' : ''}`} />
           {t('common.advanced', 'Advanced options')}
         </button>
         {showAdvanced && (
@@ -243,7 +260,7 @@ export function QuickExpenseForm({
         )}
       </div>
 
-      {/* ── Actions ──────────────────────────────────────────────────────── */}
+      {/* Actions */}
       <div className="flex gap-2 pt-1">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={submitting} fullWidth>
           {t('common.cancel')}
