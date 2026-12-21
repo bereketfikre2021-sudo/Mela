@@ -126,12 +126,12 @@ export function ProfileMenu() {
         {open && (
           <div
             role="menu"
-            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-border/60 bg-surface/90 shadow-layer backdrop-blur-md flex flex-col max-h-[85dvh]"
+            className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[85dvh]"
           >
             {/* ── ACCOUNT PROFILE ───────────────────────────────────────── */}
-            <div className="border-b border-border px-4 py-3 space-y-2">
+            <div className="border-b border-border px-4 py-3 space-y-2 flex-shrink-0">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-text">{ownerName}</p>
                   {user?.email && (
                     <p className="mt-0.5 truncate text-xs text-muted">{user.email}</p>
