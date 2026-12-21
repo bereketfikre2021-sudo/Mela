@@ -88,6 +88,7 @@ export function PurchasesPage() {
   const [payNote,       setPayNote]       = useState('')
   const [paySubmitting, setPaySubmitting] = useState(false)
   const [payBalance,    setPayBalance]    = useState(0)
+  const [payNowLoading, setPayNowLoading] = useState<string | null>(null)
 
   // ── Form helpers ───────────────────────────────────────────────────────────
   function addLine() {
@@ -222,6 +223,28 @@ export function PurchasesPage() {
     setPayHistoryLoading(false)
     if (detailRes.data) setDetailData(detailRes.data)
     setPayHistory(histRes.data ?? [])
+  }
+
+  // ── Quick Pay from list (skips detail view) ──────────────────────────────
+  async function quickPay(purchaseId: string, balance: number) {
+    setPayNowLoading(purchaseId)
+    const [detailRes, histRes] = await Promise.all([
+      getPurchase(purchaseId),
+      getSupplierPayments(purchaseId),
+    ])
+    setPayNowLoading(null)
+    if (detailRes.error) {
+      notify({ tone: 'danger', title: t('notification.error.title'), description: friendlyError(detailRes.error) })
+      return
+    }
+    setDetailData(detailRes.data)
+    setPayHistory(histRes.data ?? [])
+    setPayBalance(balance)
+    setPayAmount(balance > 0 ? balance.toFixed(2) : '')
+    setPayMethod('cash')
+    setPayDate(todayISO())
+    setPayNote('')
+    setPayOpen(true)
   }
 
   // ── Record payment ────────────────────────────────────────────────────────
@@ -416,6 +439,21 @@ export function PurchasesPage() {
                       <p className="text-[10px] font-bold text-danger">
                         Overdue {fmtDate(p.payment_due_date!)}
                       </p>
+                    )}
+                    {/* Pay now — quick access without opening detail */}
+                    {pStatus !== 'paid' && balance > 0 && (
+                      <button
+                        type="button"
+                        onClick={e => { e.stopPropagation(); void quickPay(p.id, balance) }}
+                        disabled={payNowLoading === p.id}
+                        className="mt-1 inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+                      >
+                        {payNowLoading === p.id
+                          ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                          : <CreditCard className="h-3 w-3" aria-hidden="true" />
+                        }
+                        {t('purchases.payNow', 'Pay now')}
+                      </button>
                     )}
                   </div>
                   <button type="button" onClick={() => void openDetail(p.id)}

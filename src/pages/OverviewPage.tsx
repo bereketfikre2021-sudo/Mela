@@ -19,6 +19,7 @@ import {
   Briefcase,
   Building2,
   CheckSquare,
+  Clock,
   Coins,
   Gift,
   HelpCircle,
@@ -159,9 +160,11 @@ function fmtETB(n: number) {
   return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-function fmtETBCompact(n: number) {
-  if (n >= 1_000_000) return `ETB ${(n / 1_000_000).toFixed(1)}M`
-  if (n >= 1_000)     return `ETB ${(n / 1_000).toFixed(1)}K`
+function fmtETBCompact(n: number, lang = 'en') {
+  const kSuffix = lang === 'am' ? 'ሺ' : 'K'
+  const mSuffix = lang === 'am' ? 'ሚሊ' : 'M'
+  if (n >= 1_000_000) return `ETB ${(n / 1_000_000).toFixed(1)}${mSuffix}`
+  if (n >= 1_000)     return `ETB ${(n / 1_000).toFixed(1)}${kSuffix}`
   return `ETB ${n.toFixed(0)}`
 }
 
@@ -228,44 +231,50 @@ function StatCard({
   hint,
   sub,
   subTone,
+  onClick,
 }: {
   icon: React.ReactNode
-  accentClass: string   // Tailwind classes for the left accent bar colour
+  accentClass: string
   label: string
   value: string
   hint?: string
   sub?: string
   subTone?: 'warning' | 'muted'
+  onClick?: () => void
 }) {
+  const Tag = onClick ? 'button' : 'div'
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-3.5 shadow-sm">
-      {/* Left accent bar */}
-      <span className={`absolute inset-y-0 left-0 w-1 rounded-l-2xl ${accentClass}`} aria-hidden="true" />
+    <Tag
+      {...(onClick ? { type: 'button' as const, onClick } : {})}
+      className={[
+        'group relative flex flex-col rounded-2xl border border-border/70 bg-surface p-4 shadow-sm w-full text-left overflow-hidden',
+        onClick ? 'transition-all hover:shadow-md hover:border-primary/20 active:scale-[0.98] cursor-pointer' : '',
+      ].join(' ')}
+    >
+      {/* Subtle radial gradient glow in top-right */}
+      <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-[0.07] blur-xl bg-current" aria-hidden="true" />
 
-      <div className="flex items-start justify-between gap-1 pl-1">
-        <span className="text-secondary">{icon}</span>
+      <div className="flex items-start justify-between gap-2 mb-3">
+        {/* Icon in a tonal pill */}
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${accentClass} ring-1 ring-inset ring-current/10`}>
+          {icon}
+        </span>
         {hint && (
-          <div className="group relative shrink-0">
+          <div className="group/hint relative shrink-0 mt-0.5">
             <HelpCircle className="h-3.5 w-3.5 text-muted cursor-help" aria-label={hint} />
-            <div className="pointer-events-none invisible absolute right-0 top-5 z-10 w-44 rounded-xl border border-border bg-surface p-2.5 text-xs text-secondary shadow-lg group-hover:visible">
+            <div className="pointer-events-none invisible absolute right-0 top-5 z-10 w-44 rounded-xl border border-border bg-surface p-2.5 text-xs text-secondary shadow-lg group-hover/hint:visible">
               {hint}
             </div>
           </div>
         )}
       </div>
 
-      <p className="mt-2.5 pl-1 text-[10px] font-semibold uppercase tracking-widest text-secondary truncate">
-        {label}
-      </p>
-      <p className="mt-0.5 pl-1 text-xl font-bold tabular-nums text-text truncate">
-        {value}
-      </p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-secondary/80 truncate">{label}</p>
+      <p className="mt-1 text-[1.35rem] font-bold tabular-nums leading-tight text-text truncate">{value}</p>
       {sub && (
-        <p className={`mt-0.5 pl-1 text-[10px] font-medium ${subTone === 'warning' ? 'text-warning' : 'text-muted'}`}>
-          {sub}
-        </p>
+        <p className={`mt-0.5 text-[10px] font-medium ${subTone === 'warning' ? 'text-warning' : 'text-muted'}`}>{sub}</p>
       )}
-    </div>
+    </Tag>
   )
 }
 
@@ -337,14 +346,15 @@ function QuickTile({
 // ── Page ───────────────────────────────────────────────────────────────────
 
 export function OverviewPage() {
-  const { t }    = useTranslation()
+  const { t, i18n }    = useTranslation()
   const navigate = useNavigate()
   const { profile, activeBusiness, user, businesses } = useAuth()
   const effType   = getEffectiveType(profile?.type, profile?.subtype)
   const bizConfig = getBusinessConfig(effType)
   const { products } = useProducts()
-
   const isPersonal = effType === 'personal'
+  // Language-aware compact formatter — threads through to all fmtETBCompact calls
+  const fmt = (n: number) => fmtETBCompact(n, i18n.resolvedLanguage ?? 'en')
 
   const [summary,    setSummary]    = useState<FinancialSummary | null>(null)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
@@ -598,9 +608,10 @@ export function OverviewPage() {
   const displayNetProfit = isPersonal ? personalIncome - s.totalExpenses : s.netProfit
 
   const showInventory   = !bizConfig.isServiceBased
-  const costValueStr    = s.inventoryCostValue !== null ? fmtETBCompact(s.inventoryCostValue) : null
-  const retailValueStr  = s.inventoryRetailValue !== null ? fmtETBCompact(s.inventoryRetailValue) : null
-  const showReceivables = customerOwing > 0 || supplierOwing > 0
+  const costValueStr    = s.inventoryCostValue !== null ? fmt(s.inventoryCostValue) : null
+  const retailValueStr  = s.inventoryRetailValue !== null ? fmt(s.inventoryRetailValue) : null
+  const customerBalance = Math.max(customerOwing, s.pendingRevenue)
+  const showReceivables = customerBalance > 0 || supplierOwing > 0
 
   return (
     <>
@@ -613,15 +624,15 @@ export function OverviewPage() {
           {isPersonal ? (
             <p className="mt-0.5 text-xs text-secondary">
               {t('home.personalSummary', {
-                income:   fmtETBCompact(personalIncome),
-                expenses: fmtETBCompact(s.totalExpenses),
+                income:   fmt(personalIncome),
+                expenses: fmt(s.totalExpenses),
               })}
             </p>
           ) : (
             <p className="mt-0.5 text-xs text-secondary">
               {t('home.todaySummary', {
-                sales:    fmtETBCompact(displayRevenue),
-                expenses: fmtETBCompact(s.totalExpenses),
+                sales:    fmt(displayRevenue),
+                expenses: fmt(s.totalExpenses),
               })}
             </p>
           )}
@@ -701,18 +712,22 @@ export function OverviewPage() {
 
         {/* 1. Revenue / Income */}
         <StatCard
-          icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-          accentClass="bg-primary"
+          icon={isPersonal
+            ? <Wallet className="h-4 w-4" aria-hidden="true" />
+            : <ShoppingCart className="h-4 w-4" aria-hidden="true" />}
+          accentClass="bg-primary-soft text-primary"
           label={isPersonal ? t('home.todayIncome') : t('home.todaySales')}
-          value={fmtETBCompact(displayRevenue)}
+          value={fmt(displayRevenue)}
+          onClick={() => navigate(isPersonal ? '/app/income' : '/app/sales')}
         />
 
         {/* 2. Expenses */}
         <StatCard
-          icon={<TrendingDown className="h-4 w-4" aria-hidden="true" />}
-          accentClass="bg-danger"
+          icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+          accentClass="bg-danger-soft text-danger"
           label={t('home.todayExpenses')}
-          value={fmtETBCompact(s.totalExpenses)}
+          value={fmt(s.totalExpenses)}
+          onClick={() => navigate('/app/expenses')}
         />
 
         {/* Personal card 3+4 */}
@@ -722,13 +737,12 @@ export function OverviewPage() {
               icon={isLoss
                 ? <TrendingDown className="h-4 w-4" aria-hidden="true" />
                 : <TrendingUp className="h-4 w-4" aria-hidden="true" />}
-              accentClass={isLoss ? 'bg-danger' : 'bg-success'}
+              accentClass={isLoss ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}
               label={isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
-              value={fmtETBCompact(Math.abs(displayNetProfit))}
-            />
-            <StatCard
+              value={fmt(Math.abs(displayNetProfit))}
+            />            <StatCard
               icon={<CheckSquare className="h-4 w-4" aria-hidden="true" />}
-              accentClass={todayTasks.length > 0 ? 'bg-warning' : 'bg-success'}
+              accentClass={todayTasks.length > 0 ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success'}
               label={t('personal.overview.tasksDueToday')}
               value={String(todayTasks.length)}
               hint={t('personal.overview.tasksDueTodayHint')}
@@ -740,20 +754,20 @@ export function OverviewPage() {
         {!isPersonal && !bizConfig.isServiceBased ? (
           s.grossProfit !== null ? (
             <StatCard
-              icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-              accentClass={s.grossProfit < 0 ? 'bg-danger' : 'bg-success'}
+              icon={<BarChart2 className="h-4 w-4" aria-hidden="true" />}
+              accentClass={s.grossProfit < 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}
               label={t('overview.metric.grossProfit')}
-              value={fmtETBCompact(s.grossProfit)}
+              value={fmt(s.grossProfit)}
               hint={t('home.grossProfitHint')}
               sub={s.cogsIncomplete ? t('overview.metric.partial') : undefined}
               subTone="warning"
             />
           ) : (
             <StatCard
-              icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-              accentClass="bg-warning"
+              icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+              accentClass="bg-warning-soft text-warning"
               label={t('home.pendingRevenue')}
-              value={s.pendingRevenue > 0 ? fmtETBCompact(s.pendingRevenue) : t('home.noneOutstanding')}
+              value={s.pendingRevenue > 0 ? fmt(s.pendingRevenue) : t('home.noneOutstanding')}
               hint={t('home.pendingRevenueHint')}
             />
           )
@@ -763,9 +777,9 @@ export function OverviewPage() {
         {!isPersonal && (
           <StatCard
             icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            accentClass={isLoss ? 'bg-danger' : 'bg-success'}
+            accentClass={isLoss ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}
             label={isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
-            value={fmtETBCompact(Math.abs(displayNetProfit))}
+            value={fmt(Math.abs(displayNetProfit))}
             hint={t('home.netProfitHint')}
             sub={!bizConfig.isServiceBased && s.cogsIncomplete && s.grossProfit === null ? t('overview.metric.partial') : undefined}
             subTone="warning"
@@ -775,10 +789,10 @@ export function OverviewPage() {
         {/* Service card 5: Customers owe */}
         {!isPersonal && bizConfig.isServiceBased && (
           <StatCard
-            icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-            accentClass="bg-warning"
+            icon={<Users className="h-4 w-4" aria-hidden="true" />}
+            accentClass="bg-warning-soft text-warning"
             label={t('home.customersOwe')}
-            value={customerOwing > 0 ? fmtETBCompact(customerOwing) : t('home.noneOutstanding')}
+            value={customerOwing > 0 ? fmt(customerOwing) : t('home.noneOutstanding')}
             hint={t('home.customersOweHint')}
           />
         )}
@@ -844,14 +858,14 @@ export function OverviewPage() {
             {t('home.receivablesSection')}
           </p>
           <div className="divide-y divide-border">
-            {customerOwing > 0 && (
-              <button type="button" onClick={() => navigate('/app/customers')}
+            {customerBalance > 0 && (
+              <button type="button" onClick={() => navigate('/app/sales')}
                 className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-sm text-secondary truncate">{t('home.customersOwe')}</span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-sm font-bold text-warning tabular-nums">{fmtETBCompact(customerOwing)}</span>
+                  <span className="text-sm font-bold text-warning tabular-nums">{fmt(customerBalance)}</span>
                   <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
                 </div>
               </button>
@@ -863,7 +877,7 @@ export function OverviewPage() {
                   <span className="text-sm text-secondary truncate">{t('home.youOweSuppliers')}</span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-sm font-bold text-danger tabular-nums">{fmtETBCompact(supplierOwing)}</span>
+                  <span className="text-sm font-bold text-danger tabular-nums">{fmt(supplierOwing)}</span>
                   <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
                 </div>
               </button>

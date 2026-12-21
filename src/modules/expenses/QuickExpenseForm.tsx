@@ -9,9 +9,7 @@ import { useTranslation } from 'react-i18next'
 import {
   Banknote,
   Bike,
-  BookOpen,
   Briefcase,
-  Building2,
   ChevronDown,
   ChevronUp,
   CircleDollarSign,
@@ -36,7 +34,6 @@ import { Button } from '../../design-system/Button'
 import { Input } from '../../design-system/Input'
 import { MoneyInput } from '../../design-system/MoneyInput'
 import {
-  EXPENSE_CATEGORIES,
   EXPENSE_RECURRENCES,
   RECURRENCE_LABEL,
   type ExpenseCategory,
@@ -45,39 +42,46 @@ import {
 } from './types'
 import type { LucideIcon } from 'lucide-react'
 
-// ── Category icon map ─────────────────────────────────────────────────────
-const CATEGORY_META: Record<ExpenseCategory, { icon: LucideIcon; colour: string }> = {
-  rent:             { icon: Home,              colour: 'text-blue-600'    },
-  utilities:        { icon: Plug,              colour: 'text-yellow-600'  },
-  transport:        { icon: Bike,              colour: 'text-orange-600'  },
-  food_ingredients: { icon: UtensilsCrossed,   colour: 'text-green-600'   },
-  supplies:         { icon: ShoppingCart,      colour: 'text-purple-600'  },
-  salaries:         { icon: Briefcase,         colour: 'text-indigo-600'  },
-  marketing:        { icon: Paintbrush,        colour: 'text-pink-600'    },
-  maintenance:      { icon: Wrench,            colour: 'text-stone-600'   },
-  packaging:        { icon: Package,           colour: 'text-amber-600'   },
-  bank_charges:     { icon: PiggyBank,         colour: 'text-teal-600'    },
-  taxes_fees:       { icon: CircleDollarSign,  colour: 'text-red-600'     },
-  equipment:        { icon: Zap,               colour: 'text-cyan-600'    },
-  other:            { icon: HandCoins,         colour: 'text-gray-600'    },
-  owner_withdrawal: { icon: Banknote,          colour: 'text-rose-600'    },
-}
-
-// Extra personal tiles
-const PERSONAL_EXTRA_KEYS: { key: string; category: ExpenseCategory; icon: LucideIcon; colour: string }[] = [
-  { key: 'health',    category: 'supplies',     icon: Stethoscope,   colour: 'text-rose-600'    },
-  { key: 'education', category: 'supplies',     icon: GraduationCap, colour: 'text-sky-600'     },
-  { key: 'family',    category: 'other',        icon: Heart,         colour: 'text-fuchsia-600' },
-  { key: 'social',    category: 'other',        icon: Gift,          colour: 'text-lime-600'    },
-  { key: 'fitness',   category: 'other',        icon: Dumbbell,      colour: 'text-emerald-600' },
-  { key: 'loans',     category: 'bank_charges', icon: Banknote,      colour: 'text-violet-600'  },
-  { key: 'business',  category: 'other',        icon: Building2,     colour: 'text-slate-600'   },
-  { key: 'delivery',  category: 'transport',    icon: Truck,         colour: 'text-orange-600'  },
-  { key: 'reading',   category: 'supplies',     icon: BookOpen,      colour: 'text-indigo-600'  },
-]
-
 // Number of chips visible before "More" button
 const VISIBLE_COUNT = 5
+
+// ── Context-aware tile sets ───────────────────────────────────────────────
+// Personal: basics first, lifestyle in More
+const PERSONAL_TILES: { key: string; category: ExpenseCategory; icon: LucideIcon; colour: string; labelKey: string; personal: boolean }[] = [
+  // Top 5 — the most common personal expenses
+  { key: 'rent',             category: 'rent',         icon: Home,           colour: 'text-blue-600',    labelKey: 'expenses.categories.rent',                   personal: true },
+  { key: 'food',             category: 'food_ingredients', icon: UtensilsCrossed, colour: 'text-green-600', labelKey: 'expenses.categories.food_ingredients',   personal: true },
+  { key: 'transport',        category: 'transport',    icon: Bike,           colour: 'text-orange-600',  labelKey: 'expenses.categories.transport',               personal: true },
+  { key: 'utilities',        category: 'utilities',    icon: Plug,           colour: 'text-yellow-600',  labelKey: 'expenses.categories.utilities',               personal: true },
+  { key: 'loans',            category: 'bank_charges', icon: Banknote,       colour: 'text-violet-600',  labelKey: 'expenses.personalCategories.loans',           personal: true },
+  // More — lifestyle / other personal
+  { key: 'health',           category: 'supplies',     icon: Stethoscope,    colour: 'text-rose-600',    labelKey: 'expenses.personalCategories.health',          personal: true },
+  { key: 'education',        category: 'supplies',     icon: GraduationCap,  colour: 'text-sky-600',     labelKey: 'expenses.personalCategories.education',       personal: true },
+  { key: 'family',           category: 'other',        icon: Heart,          colour: 'text-fuchsia-600', labelKey: 'expenses.personalCategories.family',          personal: true },
+  { key: 'social',           category: 'other',        icon: Gift,           colour: 'text-lime-600',    labelKey: 'expenses.personalCategories.social',          personal: true },
+  { key: 'fitness',          category: 'other',        icon: Dumbbell,       colour: 'text-emerald-600', labelKey: 'expenses.personalCategories.fitness',         personal: true },
+  { key: 'other_personal',   category: 'other',        icon: HandCoins,      colour: 'text-gray-600',    labelKey: 'expenses.categories.other',                   personal: true },
+]
+
+// Business: basics first, operational in More
+const BUSINESS_TILES: { key: string; category: ExpenseCategory; icon: LucideIcon; colour: string; labelKey: string; personal: boolean }[] = [
+  // Top 5 — most common business expenses
+  { key: 'rent',             category: 'rent',           icon: Home,            colour: 'text-blue-600',   labelKey: 'expenses.categories.rent',              personal: false },
+  { key: 'utilities',        category: 'utilities',      icon: Plug,            colour: 'text-yellow-600', labelKey: 'expenses.categories.utilities',          personal: false },
+  { key: 'transport',        category: 'transport',      icon: Truck,           colour: 'text-orange-600', labelKey: 'expenses.categories.transport',          personal: false },
+  { key: 'supplies',         category: 'supplies',       icon: ShoppingCart,    colour: 'text-purple-600', labelKey: 'expenses.categories.supplies',           personal: false },
+  { key: 'owner_withdrawal', category: 'owner_withdrawal', icon: Banknote,      colour: 'text-rose-600',   labelKey: 'expenses.categories.owner_withdrawal',   personal: false },
+  // More — operational
+  { key: 'salaries',         category: 'salaries',       icon: Briefcase,       colour: 'text-indigo-600', labelKey: 'expenses.categories.salaries',           personal: false },
+  { key: 'food_ingredients', category: 'food_ingredients', icon: UtensilsCrossed, colour: 'text-green-600', labelKey: 'expenses.categories.food_ingredients', personal: false },
+  { key: 'maintenance',      category: 'maintenance',    icon: Wrench,          colour: 'text-stone-600',  labelKey: 'expenses.categories.maintenance',        personal: false },
+  { key: 'marketing',        category: 'marketing',      icon: Paintbrush,      colour: 'text-pink-600',   labelKey: 'expenses.categories.marketing',          personal: false },
+  { key: 'equipment',        category: 'equipment',      icon: Zap,             colour: 'text-cyan-600',   labelKey: 'expenses.categories.equipment',          personal: false },
+  { key: 'taxes_fees',       category: 'taxes_fees',     icon: CircleDollarSign, colour: 'text-red-600',   labelKey: 'expenses.categories.taxes_fees',         personal: false },
+  { key: 'bank_charges',     category: 'bank_charges',   icon: PiggyBank,       colour: 'text-teal-600',   labelKey: 'expenses.categories.bank_charges',       personal: false },
+  { key: 'packaging',        category: 'packaging',      icon: Package,         colour: 'text-amber-600',  labelKey: 'expenses.categories.packaging',          personal: false },
+  { key: 'other_biz',        category: 'other',          icon: HandCoins,       colour: 'text-gray-600',   labelKey: 'expenses.categories.other',              personal: false },
+]
 
 interface QuickExpenseFormProps {
   onSubmit:      (input: ExpenseInput) => Promise<void>
@@ -91,26 +95,11 @@ export function QuickExpenseForm({
 }: QuickExpenseFormProps) {
   const { t } = useTranslation()
 
-  const standardTiles = EXPENSE_CATEGORIES.map(c => ({
-    key:      c,
-    category: c as ExpenseCategory,
-    icon:     CATEGORY_META[c].icon,
-    colour:   CATEGORY_META[c].colour,
-    label:    t(`expenses.categories.${c}`),
-  }))
-  const personalExtraTiles = PERSONAL_EXTRA_KEYS.map(e => ({
-    key:      e.key,
-    category: e.category,
-    icon:     e.icon,
-    colour:   e.colour,
-    label:    t(`expenses.personalCategories.${e.key}`),
-  }))
-  const tiles = personalMode
-    ? [...personalExtraTiles, ...standardTiles.filter(st => !['salaries', 'marketing', 'packaging'].includes(st.key))]
-    : standardTiles
+  const tileSet = personalMode ? PERSONAL_TILES : BUSINESS_TILES
+  const tiles   = tileSet.map(tile => ({ ...tile, label: t(tile.labelKey) }))
 
-  const [category,      setCategory]      = useState<ExpenseCategory>(tiles[0].category)
-  const [categoryLabel, setCategoryLabel] = useState<string>(tiles[0].label)
+  const [category,      setCategory]      = useState<ExpenseCategory | null>(null)
+  const [categoryLabel, setCategoryLabel] = useState<string>('')
   const [amount,        setAmount]        = useState('')
   const [note,          setNote]          = useState('')
   const [recurrence,    setRecurrence]    = useState<ExpenseRecurrence>('none')
@@ -128,14 +117,17 @@ export function QuickExpenseForm({
       setAmountError(t('expenses.form.errors.invalidAmount'))
       return
     }
-    const capDate    = capturedAt
+    // If no category chosen, silently use 'other'
+    const resolvedCategory = category ?? 'other'
+    const resolvedLabel    = categoryLabel || t('expenses.categories.other')
+    const capDate     = capturedAt
     const expenseDate = `${capDate.getFullYear()}-${String(capDate.getMonth() + 1).padStart(2, '0')}-${String(capDate.getDate()).padStart(2, '0')}`
     const { nextRecurrenceDate } = await import('./types')
     const nextDue = recurrence !== 'none' ? nextRecurrenceDate(expenseDate, recurrence) : null
     await onSubmit({
-      title:         categoryLabel || t(`expenses.categories.${category}`),
+      title:         resolvedLabel,
       amount:        parseFloat(n.toFixed(2)),
-      category,
+      category:      resolvedCategory,
       description:   note.trim() || null,
       expense_date:  expenseDate,
       receipt_url:   null,
@@ -222,7 +214,6 @@ export function QuickExpenseForm({
           )}
         </div>
       </div>
-
       {/* Advanced: Recurrence */}
       <div>
         <button

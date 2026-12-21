@@ -569,7 +569,8 @@
     "addAtPrice": "Add",
     "agreedBadge": "agreed",
     "editPrice": "Edit price",
-    "priceAtAgreement": "Price on agreement"
+    "priceAtAgreement": "Price on agreement",
+    "agreedPriceOptional": "Override price (optional)"
   },
   "sales": {
     "title": "Sales",
@@ -752,7 +753,8 @@
       "note": "Note",
       "noteHelper": "Optional — e.g. 'paid to Abebe', 'monthly fee'",
       "notePlaceholder": "Add a note…",
-      "add": "Add expense"
+      "add": "Add expense",
+      "pickCategoryError": "Please pick a category"
     },
     "empty": {
       "title": "No expenses yet",
@@ -1305,7 +1307,8 @@
         "method": "Method",
         "note": "Note"
       }
-    }
+    },
+    "payNow": "Pay now"
   },
   "home": {
     "todaySales": "Today's sales",

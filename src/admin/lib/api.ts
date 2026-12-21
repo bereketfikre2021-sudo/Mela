@@ -486,17 +486,22 @@ export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | nu
 
   // Query businesses to get all owners (every real user has at least one business)
   // Join with account_subscriptions for the new plan tier
-  const [bizRes, acctSubRes, adminUsersRes] = await Promise.all([
+  const [bizRes, acctSubRes, emailRes] = await Promise.all([
     db.from('businesses').select('*').order('created_at', { ascending: true }).limit(5000),
     db.from('account_subscriptions').select('owner_id, plan, status').limit(5000),
-    db.from('admin_users').select('user_id, email').limit(1000),
+    db.rpc('admin_get_user_emails').then(r => r),
   ])
 
   if (bizRes.error) return { data: null, error: { message: bizRes.error.message } }
 
   const allBiz: AdminBusiness[] = (bizRes.data ?? []) as AdminBusiness[]
   const acctSubs = acctSubRes.data ?? []
-  const adminUsers = adminUsersRes.data ?? []
+  // Email RPC returns jsonb array — may fail if migration not yet applied, degrade gracefully
+  const emailRows: { user_id: string; email: string }[] = (() => {
+    if (emailRes.error || !emailRes.data) return []
+    if (Array.isArray(emailRes.data)) return emailRes.data as { user_id: string; email: string }[]
+    return []
+  })()
 
   // Build maps
   const bizByOwner: Record<string, AdminBusiness[]> = {}
@@ -511,7 +516,7 @@ export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | nu
   }
 
   const emailByOwner: Record<string, string> = {}
-  for (const u of adminUsers) {
+  for (const u of emailRows) {
     emailByOwner[u.user_id] = u.email ?? ''
   }
 
@@ -527,15 +532,23 @@ export async function getAllAdminUserRows(): Promise<{ data: AdminUserRow[] | nu
     const ownerBiz = bizByOwner[oid] ?? []
     const acctSub  = acctSubByOwner[oid]
 
+    // Use the first NON-personal business for name/phone — the personal workspace
+    // has phone='' and owner_name='User' which wipes out the real contact details.
+    // Fall back to any business (including personal) if the user has no non-personal one.
+    const nonPersonal = ownerBiz.filter(x => x.type !== 'personal')
+    const profileBiz  = nonPersonal.length > 0 ? nonPersonal[0] : b
+
     rows.push({
       user_id:        oid,
       email:          emailByOwner[oid] ?? '',
-      owner_name:     b.owner_name ?? '—',
-      phone:          b.phone ?? '—',
+      owner_name:     profileBiz.owner_name ?? '—',
+      phone:          profileBiz.phone && profileBiz.phone.trim().length > 0
+                        ? profileBiz.phone
+                        : '—',
       plan:           acctSub?.plan ?? 'standard',
       plan_status:    acctSub?.status ?? 'active',
-      business_count: ownerBiz.length,
-      business_types: [...new Set(ownerBiz.map(x => x.type))],
+      business_count: ownerBiz.filter(x => x.type !== 'personal').length,
+      business_types: [...new Set(ownerBiz.filter(x => x.type !== 'personal').map(x => x.type))],
       joined_at:      b.created_at,
       businesses:     ownerBiz,
     })

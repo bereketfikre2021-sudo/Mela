@@ -183,13 +183,18 @@ export function PosPage() {
     })
   }
 
-  /** For service items: open the price-override popover. For products: add directly. */
+  /** For service items: add at catalogue price if set, else open price popover. */
   function handleGridTap(product: typeof products[number]) {
     if (isServiceItem(product)) {
-      setOverrideProduct(product)
-      setOverrideInput('')
-      // Focus the input after render
-      setTimeout(() => overrideRef.current?.focus(), 50)
+      if (product.selling_price > 0) {
+        // Has a catalogue price — add directly. User can still edit via pencil icon in cart.
+        addToCart(product.id)
+      } else {
+        // No price set — must agree a price before adding
+        setOverrideProduct(product)
+        setOverrideInput('')
+        setTimeout(() => overrideRef.current?.focus(), 50)
+      }
     } else {
       addToCart(product.id)
     }
@@ -197,9 +202,12 @@ export function PosPage() {
 
   function confirmOverride(useCatalogue: boolean) {
     if (!overrideProduct) return
+    // useCatalogue = true  → keep the catalogue price (clear any override)
+    // useCatalogue = false → use the entered agreed price if valid, else catalogue
+    const agreedPrice = parseFloat(overrideInput)
     const price = useCatalogue
-      ? undefined
-      : (parseFloat(overrideInput) > 0 ? parseFloat(overrideInput) : undefined)
+      ? undefined                                              // no override — use catalogue
+      : (agreedPrice > 0 ? agreedPrice : undefined)           // override only if entered
     addToCart(overrideProduct.id, price)
     setOverrideProduct(null)
     setOverrideInput('')
@@ -629,7 +637,11 @@ export function PosPage() {
             {/* Body */}
             <div className="px-5 py-4 space-y-4">
               <div>
-                <p className="mb-2 text-xs font-medium text-secondary">{t('pos.agreedPrice')}</p>
+                <p className="mb-2 text-xs font-medium text-secondary">
+                  {overrideProduct.selling_price > 0
+                    ? t('pos.agreedPriceOptional', 'Override price (optional)')
+                    : t('pos.agreedPrice')}
+                </p>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-secondary pointer-events-none">
                     ETB

@@ -39,7 +39,7 @@
     "catalogue": "ካታሎግ",
     "income": "ገቢ",
     "budget": "ሪፖርቶች",
-    "menu": "ምናሌ",
+    "menu": "ሜኑ",
     "tasks": "ተግባሮች",
     "goals": "ግቦች"
   },
@@ -574,7 +574,8 @@
     "addAtPrice": "ጨምር",
     "agreedBadge": "የተስማሙ",
     "editPrice": "ዋጋ ቀይር",
-    "priceAtAgreement": "ዋጋ በስምምነት"
+    "priceAtAgreement": "ዋጋ በስምምነት",
+    "agreedPriceOptional": "ዋጋ ቀይር (አማራጭ)"
   },
   "sales": {
     "title": "የሽያጭ ታሪክ",
@@ -736,7 +737,8 @@
       "note": "ማስታወሻ",
       "noteHelper": "አማራጭ — ለምሳሌ 'ለአበበ ተከፈለ'",
       "notePlaceholder": "ማስታወሻ ጨምር…",
-      "add": "ወጪ ጨምር"
+      "add": "ወጪ ጨምር",
+      "pickCategoryError": "ምድብ ይምረጡ"
     },
     "empty": {
       "title": "ወጪ አልተጨመረም",
@@ -1311,7 +1313,8 @@
         "method": "ዓይነት",
         "note": "ማስታወሻ"
       }
-    }
+    },
+    "payNow": "አሁን ክፈል"
   },
   "home": {
     "todaySales": "የዛሬ ሽያጭ",
@@ -1341,10 +1344,10 @@
     "inventoryRetailValue": "ሊሸጥ የሚችለው ዋጋ",
     "inventoryRetailHint": "አሁን ያለ ዕቃ × አሁን ያለ የሽያጭ ዋጋ",
     "inventoryPartial": "አንዳንድ ምርቶች ወጪ ዋጋ የላቸውም",
-    "receivablesSection": "ተቀቢ / ተከፋይ",
-    "customersOwe": "ደንበኞች ሒሳብ አለባቸው",
+    "receivablesSection": "ብር ያለባቸው / ብር ያለብን",
+    "customersOwe": "ደንበኞች ብር ያለባቸው",
     "customersOweHint": "ጠቅላላ ያልተከፈለ የደንበኛ ሒሳብ",
-    "youOweSuppliers": "ለአቅራቢዎች ዕዳ አለ",
+    "youOweSuppliers": "ለአቅራቢዎች ብር ያለብን",
     "youOweSuppliersHint": "ጠቅላላ ያልተከፈለ የአቅራቢ ሒሳብ",
     "noneOutstanding": "ምንም ያልተከፈለ የለም",
     "pendingRevenue": "በመጠባበቅ ላይ ያሉ ክፍያዎች",
@@ -1554,8 +1557,8 @@
     "posSearchPlaceholder": {
       "retail": "ምርቶችን ይፈልጉ…",
       "cosmetics": "ምርቶችን ይፈልጉ…",
-      "fnb": "ምናሌ ይፈልጉ…",
-      "fastfood": "ምናሌ ይፈልጉ…",
+      "fnb": "ሜኑ ይፈልጉ…",
+      "fastfood": "ሜኑ ይፈልጉ…",
       "bakery": "ምርቶችን ይፈልጉ…",
       "service": "አገልግሎቶችን ይፈልጉ…",
       "salon": "አገልግሎቶችን ይፈልጉ…",
@@ -1582,9 +1585,9 @@
     "stockLabel": {
       "retail": "ምርቶች",
       "cosmetics": "ምርቶች",
-      "fnb": "የምናሌ ዕቃዎች",
-      "fastfood": "የምናሌ ዕቃዎች",
-      "bakery": "የጋገራ ምርቶች",
+      "fnb": "የሜኑ ዕቃዎች",
+      "fastfood": "የሜኑ ዕቃዎች",
+      "bakery": "የሜኑ ዕቃዎች",
       "service": "አገልግሎቶች",
       "salon": "አገልግሎቶች",
       "salon_mens": "አገልግሎቶች",
@@ -1596,9 +1599,9 @@
     "stockEmptyDesc": {
       "retail": "ምርቶች ጨምሩ።",
       "cosmetics": "የውበት ምርቶች ጨምሩ።",
-      "fnb": "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
-      "fastfood": "ትዕዛዞችን ለመቀበል ምናሌ ያስገቡ።",
-      "bakery": "ምርቶችዎን ያስገቡ።",
+      "fnb": "ትዕዛዞችን ለመቀበል ሜኑ ያስገቡ።",
+      "fastfood": "ትዕዛዞችን ለመቀበል ሜኑ ያስገቡ።",
+      "bakery": "ምርቶቻቸውን ወደ ሜኑ ያስገቡ።",
       "service": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
       "salon": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
       "salon_mens": "አገልግሎቶችዎን እና ዋጋ ያስገቡ።",
