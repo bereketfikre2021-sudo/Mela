@@ -47,12 +47,74 @@ import { SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
 import { getOutstandingBalances } from '../modules/retail/salesApi'
 import { getSupplierOutstanding } from '../modules/suppliers/api'
 import { getIncomeForPeriod } from '../modules/income/api'
+import { createIncomeEntry } from '../modules/income/api'
+import { INCOME_SOURCES, type IncomeSource } from '../modules/income/types'
+import { createExpense } from '../modules/expenses/api'
+import { QuickExpenseForm } from '../modules/expenses/QuickExpenseForm'
 import { useAppNotifications } from '../modules/notifications/NotificationContext'
 import { cacheGet, cacheSet } from '../lib/db'
 import { tasksGetAll, taskAdd, goalsGetAll, goalAdd } from '../modules/personal/db'
 import type { Task, TaskInput, TaskPriority, TaskRecurrence } from '../modules/personal/types'
 import type { Goal, GoalInput, GoalKind } from '../modules/personal/types'
 import { MoneyInput } from '../design-system/MoneyInput'
+import type { ExpenseInput } from '../modules/expenses/types'
+import type { IncomeInput } from '../modules/income/types'
+
+// ── Inline income quick-form (same UX as IncomePage add modal) ─────────────
+function IncomeQuickForm({ onSubmit, onCancel, submitting }: {
+  onSubmit:   (input: IncomeInput) => Promise<void>
+  onCancel:   () => void
+  submitting: boolean
+}) {
+  const { t }                       = useTranslation()
+  const [amount,      setAmount]    = useState('')
+  const [source,      setSource]    = useState<IncomeSource>('salary')
+  const [note,        setNote]      = useState('')
+  const [amountError, setAmountError] = useState('')
+  const sourceIcons: Record<IncomeSource, string> = {
+    salary:'💼', freelance:'💻', business:'🏪', rental:'🏠',
+    investment:'📈', gift:'🎁', business_transfer:'🔄', other:'💰',
+  }
+  async function submit() {
+    const n = parseFloat(amount)
+    if (!amount || isNaN(n) || n <= 0) { setAmountError(t('expenses.form.errors.invalidAmount')); return }
+    await onSubmit({ source, amount: parseFloat(n.toFixed(2)), note: note.trim() || null, received_at: new Date().toISOString() })
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <label className="mb-1.5 block text-sm font-medium text-text">
+          {t('income.amount')} <span className="ml-1 text-secondary">ETB</span>
+        </label>
+        <MoneyInput
+          value={amount} onChange={v => { setAmount(v); setAmountError('') }}
+          placeholder="0.00" autoFocus
+          className={['h-auto rounded-lg border bg-surface px-3 py-2.5 text-2xl font-semibold text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30', amountError ? 'border-danger' : 'border-border'].join(' ')}
+        />
+        {amountError && <p className="mt-1 text-xs text-danger">{amountError}</p>}
+      </div>
+      <Input label={`${t('expenses.quick.note')} (${t('common.optional', 'optional')})`}
+        value={note} onChange={e => setNote(e.target.value)} maxLength={200}
+        placeholder={t('income.notePlaceholder')} />
+      <div>
+        <p className="mb-2 text-sm font-medium text-text">{t('income.pickSource')}</p>
+        <div className="flex flex-wrap gap-2">
+          {INCOME_SOURCES.map(s => (
+            <button key={s} type="button" onClick={() => setSource(s)}
+              className={['flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all', source === s ? 'border-primary bg-primary text-white shadow-sm' : 'border-border bg-background text-secondary hover:border-primary/50 hover:text-text'].join(' ')}>
+              <span>{sourceIcons[s]}</span>
+              {t(`income.sources.${s}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex gap-2 pt-1">
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={submitting} fullWidth>{t('common.cancel')}</Button>
+        <Button loading={submitting} onClick={() => void submit()} fullWidth>{t('income.addIncome')}</Button>
+      </div>
+    </div>
+  )
+}
 
 // ── Formatting helpers ─────────────────────────────────────────────────────
 
@@ -265,6 +327,36 @@ export function OverviewPage() {
   const latestSummary   = notifications.find(n => n.kind === 'daily_summary')
   const lowStockNotif   = notifications.find(n => n.kind === 'low_stock'       && !n.read)
   const pendingPayNotif = notifications.find(n => n.kind === 'pending_payment' && !n.read)
+
+  // ── Quick-add income dialog state (personal workspace) ──────────────────
+  const [incomeDialogOpen, setIncomeDialogOpen] = useState(false)
+  const [incomeSubmitting, setIncomeSubmitting] = useState(false)
+
+  async function handleQuickAddIncome(input: IncomeInput) {
+    if (!user) return
+    setIncomeSubmitting(true)
+    const { error } = await createIncomeEntry(input, user.id, activeBusiness?.id)
+    setIncomeSubmitting(false)
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title') }); return }
+    notify({ tone: 'success', title: t('income.notifications.added') })
+    setIncomeDialogOpen(false)
+    void loadFinancials()
+  }
+
+  // ── Quick-add expense dialog state (personal workspace) ──────────────────
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false)
+  const [expenseSubmitting, setExpenseSubmitting] = useState(false)
+
+  async function handleQuickAddExpense(input: ExpenseInput) {
+    if (!user) return
+    setExpenseSubmitting(true)
+    const { error } = await createExpense(input, user.id, activeBusiness?.id)
+    setExpenseSubmitting(false)
+    if (error) { notify({ tone: 'danger', title: t('notification.error.title') }); return }
+    notify({ tone: 'success', title: t('expenses.notifications.added') })
+    setExpenseDialogOpen(false)
+    void loadFinancials()
+  }
 
   // ── Quick-add task dialog state ───────────────────────────────────────────
   const EMPTY_TASK: TaskInput = { title: '', notes: null, priority: 'medium', due_date: null, recurrence: 'none', reminder_at: null }
@@ -561,13 +653,13 @@ export function OverviewPage() {
             icon={<TrendingUp className="h-5 w-5" aria-hidden="true" />}
             label={t('home.addIncome')}
             sublabel="Tap to record"
-            onClick={() => navigate('/app/income')}
+            onClick={() => setIncomeDialogOpen(true)}
           />
           <HeroCTA
             icon={<TrendingDown className="h-5 w-5" aria-hidden="true" />}
             label={t('home.addExpense')}
             sublabel="Tap to record"
-            onClick={() => navigate('/app/expenses')}
+            onClick={() => setExpenseDialogOpen(true)}
           />
         </div>
       )}
@@ -1188,6 +1280,35 @@ export function OverviewPage() {
           onChange={e => setGoalForm(f => ({ ...f, target_date: e.target.value || null }))}
         />
       </div>
+    </Dialog>
+
+    {/* ── Quick-add income dialog ──────────────────────────────────────────── */}
+    <Dialog
+      open={incomeDialogOpen}
+      onOpenChange={o => { if (!o) setIncomeDialogOpen(false) }}
+      title={t('income.addIncome')}
+      closeLabel={t('common.close')}
+    >
+      <IncomeQuickForm
+        onSubmit={async (input) => { await handleQuickAddIncome(input) }}
+        onCancel={() => setIncomeDialogOpen(false)}
+        submitting={incomeSubmitting}
+      />
+    </Dialog>
+
+    {/* ── Quick-add expense dialog ─────────────────────────────────────────── */}
+    <Dialog
+      open={expenseDialogOpen}
+      onOpenChange={o => { if (!o) setExpenseDialogOpen(false) }}
+      title={t('home.addExpense')}
+      closeLabel={t('common.close')}
+    >
+      <QuickExpenseForm
+        onSubmit={async (input) => { await handleQuickAddExpense(input) }}
+        onCancel={() => setExpenseDialogOpen(false)}
+        submitting={expenseSubmitting}
+        personalMode
+      />
     </Dialog>
   </>
   )
