@@ -56,7 +56,7 @@
       "ለኢትዮጵያ ብቻ የተሠራ"
     ],
     "featuresEyebrow": "ሁሉም በአንድ ቦታ",
-    "featuresTitle": "ለኢትዮጵያ ፕሪሚየም ፋይናንስ አስተዳደር",
+    "featuresTitle": "ለኢትዮጵያ የተሠራ የፋይናንስ አስተዳደር",
     "ctaTitle": "ገንዘብዎን ትክክለኛ ማስተዳደር ይጀምሩ",
     "ctaSubtitle": "ነፃ ጀምር። ከ5 ደቂቃ ባነሰ ጊዜ ይዋቀሩ።",
     "features": {
@@ -75,7 +75,21 @@
       "insights": {
         "title": "ሪፖርቶች እና ግል ፋይናንስ",
         "desc": "ዕለታዊ ሪፖርት፣ ወርሃዊ ሒሳብ፣ ሰራተኛ አፈጻጸም — እና ግል ቦታ ለገቢ፣ ቁጠባ እና ግቦች።"
+      },
+      "personal": {
+        "title": "ግል ፋይናንስ ቦታ",
+        "desc": "ገቢ፣ ቁጠባ ግቦች እና ወጪ ከንግድዎ ለየት አድርገው ይከታተሉ — በአንድ ሒሳብ።"
+      },
+      "staff": {
+        "title": "ብዙ ንግዶች እና ሰራተኞች",
+        "desc": "እስከ 3 ንግዶችን ከአንድ ሒሳብ ያስተዳድሩ። ሰራተኞችን በሚናና 4-አሃዝ PIN ይጨምሩ።"
       }
+    },
+    "bentoCells": {
+      "sales": "ሽያጭ ወዲያው ይመዝግቡ፣ ጥሬ ገንዘብ፣ ቴሌብርና ባንክ ያስተናግዱ።",
+      "offline": "ያለ ኢንተርኔት ይሠራል።",
+      "reports": "ዕለታዊ ሪፖርት እና ወርሃዊ ትንተና።",
+      "language": "እንግሊዝኛ እና አማርኛ።"
     }
   },
   "auth": {
@@ -184,7 +198,7 @@
       "ownerName": "ሙሉ ስም",
       "ownerNameHelper": "የባለቤቱ ወይም ዋና ሓላፊ ስም።",
       "phone": "ስልክ ቁጥር",
-      "phoneHelper": "ምሳሌ፦ 0923988838",
+      "phoneHelper": "ምሳሌ፦ 0912345678",
       "language": "ቋንቋ",
       "languageHelper": "በ MELA ውስጥ ጥቅም ላይ የሚውለው ቋንቋ።",
       "submitCreate": "ንግድ ፍጠር",
@@ -1028,7 +1042,9 @@
       "hours": "የሥራ ሰዓት",
       "hoursValue": "ሰኞ – ዓርብ፣ ከጥዋቱ 3 ሰዓት – ከሰዓቱ 12 ሰዓት (UTC+3)",
       "address": "አድራሻ",
-      "addressValue": "MELA Business Software፣ አዲስ አበባ፣ ኢትዮጵያ"
+      "addressValue": "MELA Business Software፣ አዲስ አበባ፣ ኢትዮጵያ",
+      "telegram": "ቴሌግራም",
+      "phone": "ስልክ"
     }
   },
   "contacts": {
@@ -1046,7 +1062,7 @@
     "form": {
       "name": "ስም",
       "phone": "ስልክ ቁጥር",
-      "phoneHelper": "ምሳሌ፦ 0923988838",
+      "phoneHelper": "ምሳሌ፦ 0912345678",
       "email": "ኢሜይል",
       "address": "አድራሻ",
       "notes": "ማስታወሻ",
