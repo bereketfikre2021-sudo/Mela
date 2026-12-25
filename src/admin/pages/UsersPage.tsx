@@ -29,7 +29,7 @@ type SortDir    = 'asc' | 'desc'
 
 function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
   const initials = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('')
-  const dim = size === 'sm' ? 'h-7 w-7 text-[10px]' : 'h-9 w-9 text-xs'
+  const dim = size === 'sm' ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-xs'
   return (
     <div className={`${dim} shrink-0 flex items-center justify-center rounded-full font-bold`}
       style={{ backgroundColor: C.primarySoft, color: C.primary }}>
@@ -126,7 +126,7 @@ export function UsersPage() {
         ].map(s => (
           <div key={s.label} className="rounded-xl px-4 py-3"
             style={{ backgroundColor: s.bg, border: `1px solid ${C.border}` }}>
-            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: C.muted }}>{s.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: C.muted }}>{s.label}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums" style={{ color: s.color }}>{s.value}</p>
           </div>
         ))}
@@ -181,7 +181,7 @@ export function UsersPage() {
       {loading ? (
         <div className="space-y-2">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-20 rounded-2xl animate-pulse" style={{ backgroundColor: C.border }} />
+            <div key={i} className="h-20 rounded-xl animate-pulse" style={{ backgroundColor: C.border }} />
           ))}
         </div>
       ) : error ? (
@@ -190,9 +190,9 @@ export function UsersPage() {
           {error}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-16 rounded-2xl"
+        <div className="flex flex-col items-center gap-3 py-16 rounded-xl"
           style={{ backgroundColor: '#fff', border: `1px solid ${C.border}` }}>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl"
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl"
             style={{ backgroundColor: C.primarySoft, color: C.primaryHover }}>
             <Users className="h-6 w-6" />
           </div>
@@ -200,7 +200,7 @@ export function UsersPage() {
           <p className="text-xs" style={{ color: C.muted }}>Try adjusting your filters.</p>
         </div>
       ) : (
-        <div className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${C.border}` }}>
+        <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${C.border}` }}>
           {filtered.map((u, i) => {
             const nonPersonal = u.businesses.filter(b => b.type !== 'personal')
             return (
@@ -249,7 +249,7 @@ export function UsersPage() {
 
                 {/* Joined */}
                 <div className="hidden lg:flex flex-col items-end shrink-0 w-24">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: C.muted }}>Joined</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: C.muted }}>Joined</span>
                   <span className="text-xs font-medium mt-0.5" style={{ color: C.secondary }}>
                     {fmtDate(u.joined_at)}
                   </span>

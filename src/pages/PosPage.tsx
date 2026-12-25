@@ -381,13 +381,13 @@ export function PosPage() {
           <div className="flex-1 min-w-0">
             {/* Tab bar — only shown when both types exist */}
             {(allServices.length > 0 && allPhysical.length > 0) && (
-              <div className="mb-3 flex rounded-xl border border-border overflow-hidden">
+              <div className="mb-3 flex gap-1 rounded-xl border border-border bg-background p-1">
                 <button
                   type="button"
                   onClick={() => setActiveTab('primary')}
                   className={[
-                    'flex-1 py-2 text-sm font-medium transition-colors',
-                    activeTab === 'primary' ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+                    'flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors',
+                    activeTab === 'primary' ? 'bg-surface text-text shadow-sm border border-border' : 'text-secondary hover:text-text',
                   ].join(' ')}
                 >
                   {isService ? t('pos.tab.services') : t('pos.tab.products')}
@@ -396,8 +396,8 @@ export function PosPage() {
                   type="button"
                   onClick={() => setActiveTab('secondary')}
                   className={[
-                    'flex-1 py-2 text-sm font-medium transition-colors',
-                    activeTab === 'secondary' ? 'bg-primary text-white' : 'bg-surface text-secondary hover:bg-background',
+                    'flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors',
+                    activeTab === 'secondary' ? 'bg-surface text-text shadow-sm border border-border' : 'text-secondary hover:text-text',
                   ].join(' ')}
                 >
                   {isService ? t('pos.tab.products') : t('pos.tab.services')}
@@ -434,7 +434,7 @@ export function PosPage() {
                       disabled={outOfStock}
                       onClick={() => handleGridTap(p)}
                       className={[
-                        'flex flex-col rounded-lg border p-3 text-left transition-colors',
+                        'flex flex-col rounded-xl border p-3 text-left transition-colors',
                         outOfStock
                           ? 'cursor-not-allowed border-border bg-background opacity-50'
                           : inCart > 0

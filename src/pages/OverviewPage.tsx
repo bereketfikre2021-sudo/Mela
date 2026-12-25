@@ -1,19 +1,28 @@
 /**
- * OverviewPage — Home dashboard (redesigned 2026).
+ * OverviewPage — the daybook home screen.
  *
- * Key layout changes:
- *  - Hero CTA strip (Record Sale / Record Service) pinned at the top — always visible
- *  - Gradient accent stat cards with visual hierarchy
- *  - Color-coded quick-action tiles
- *  - Frosted daily-report banner
- *  - Cleaner section spacing throughout
+ * Composition (business + personal share one structure):
+ *   1. Headline  — business/person name, closing countdown, and ONE hero
+ *                 figure: today's net result, set large with tabular figures.
+ *                 A single glance line (sales/income · expenses) sits beneath
+ *                 it, so revenue and expenses never need duplicate tiles.
+ *   2. Actions   — exactly one primary action (record the day's trade) and
+ *                 one secondary (record an expense). No other CTAs compete.
+ *   3. Attention — every alert consolidated into one severity-ordered stack
+ *                 with a single banner geometry (danger > warning > info).
+ *   4. Ledger    — money facts as labelled rows in flat panels: money in/out,
+ *                 inventory value, personal tasks/goals, business transfers.
+ *   5. Activity  — recent sales for the day.
+ *
+ * All financial figures come from modules/overview/financials.ts and the page's
+ * existing hooks/handlers — unchanged. Presentational primitives live in
+ * modules/overview/OverviewUi.tsx.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
-  ArrowRight,
   ArrowRightLeft,
   BarChart2,
   Briefcase,
@@ -22,15 +31,14 @@ import {
   Clock,
   Coins,
   Gift,
-  HelpCircle,
   Home,
   Receipt,
   ShoppingBag,
   ShoppingCart,
   Target,
-  TrendingDown,
   TrendingUp,
   Truck,
+  UserCog,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -49,6 +57,15 @@ import type { FundTransfer } from '../modules/subscriptions/types'
 import { getBusinessConfig, getEffectiveType } from '../modules/auth/businessConfig'
 import { type FinancialSummary, getFinancialSummary } from '../modules/overview/financials'
 import { periodRange } from '../modules/overview/dateRange'
+import {
+  AttentionBanner,
+  HeaderLink,
+  LedgerPanel,
+  Panel,
+  PanelHeader,
+  SectionLabel,
+  ShortcutButton,
+} from '../modules/overview/OverviewUi'
 import { useProducts } from '../modules/retail/useProducts'
 import { SERVICE_STOCK_SENTINEL } from '../modules/retail/types'
 import { getOutstandingBalances } from '../modules/retail/salesApi'
@@ -67,18 +84,17 @@ import { MoneyInput } from '../design-system/MoneyInput'
 import type { ExpenseInput } from '../modules/expenses/types'
 import type { IncomeInput } from '../modules/income/types'
 
-// ── Income source icon map (Lucide, no emoji) ───────────────────────────
-import type React from 'react'
+// ── Income source icon map (Lucide, no emoji, token colours only) ──────────
 type IncIconType = React.ComponentType<React.SVGProps<SVGSVGElement> & { strokeWidth?: string | number }>
-const INCOME_SOURCE_ICONS: Record<IncomeSource, { icon: IncIconType; colour: string }> = {
-  salary:            { icon: Briefcase as IncIconType,      colour: 'text-blue-600'   },
-  freelance:         { icon: Wallet as IncIconType,         colour: 'text-purple-600' },
-  business:          { icon: Building2 as IncIconType,      colour: 'text-indigo-600' },
-  rental:            { icon: Home as IncIconType,           colour: 'text-green-600'  },
-  investment:        { icon: TrendingUp as IncIconType,     colour: 'text-teal-600'   },
-  gift:              { icon: Gift as IncIconType,           colour: 'text-pink-600'   },
-  business_transfer: { icon: ArrowRightLeft as IncIconType, colour: 'text-primary'    },
-  other:             { icon: Coins as IncIconType,          colour: 'text-gray-600'   },
+const INCOME_SOURCE_ICONS: Record<IncomeSource, IncIconType> = {
+  salary:            Briefcase,
+  freelance:         Wallet,
+  business:          Building2,
+  rental:            Home,
+  investment:        TrendingUp,
+  gift:              Gift,
+  business_transfer:  ArrowRightLeft,
+  other:             Coins,
 }
 
 function IncomeQuickForm({ onSubmit, onCancel, submitting }: {
@@ -126,15 +142,18 @@ function IncomeQuickForm({ onSubmit, onCancel, submitting }: {
         <p className="mb-2 text-sm font-medium text-text">{t('income.pickSource')}</p>
         <div className="flex flex-wrap gap-2">
           {INCOME_SOURCES.map(s => {
-            const { icon: Icon, colour } = INCOME_SOURCE_ICONS[s]
+            const Icon = INCOME_SOURCE_ICONS[s]
             const active = source === s
             return (
               <button key={s} type="button" onClick={() => setSource(s)}
+                aria-pressed={active}
                 className={[
-                  'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all',
-                  active ? 'border-primary bg-primary text-white shadow-sm' : 'border-border bg-background text-secondary hover:border-primary/50 hover:text-text',
+                  'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                  active
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border bg-background text-secondary hover:border-primary/40 hover:text-text',
                 ].join(' ')}>
-                <Icon className={`h-3.5 w-3.5 ${active ? 'text-white' : colour}`} strokeWidth={2} aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 {t(`income.sources.${s}`)}
               </button>
             )
@@ -168,179 +187,11 @@ function fmtETBCompact(n: number, lang = 'en') {
   return `ETB ${n.toFixed(0)}`
 }
 
-function fmtSaleDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-ET', {
+/** Locale-aware recent-sale timestamp; Amharic users get Amharic months. */
+function fmtSaleDate(iso: string, lang = 'en') {
+  return new Date(iso).toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', {
     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   })
-}
-
-// ── Sub-components ─────────────────────────────────────────────────────────
-
-/**
- * Hero CTA button — large, pill-shaped, high-contrast.
- * Used for the two primary actions at the top of the dashboard.
- */
-function HeroCTA({
-  icon,
-  label,
-  sublabel,
-  onClick,
-  accent = false,
-}: {
-  icon: React.ReactNode
-  label: string
-  sublabel: string
-  onClick: () => void
-  accent?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={[
-        'flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-4',
-        'transition-all duration-150 active:scale-[0.97] select-none',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
-        accent
-          ? 'bg-primary text-white shadow-md hover:bg-primary-interactive'
-          : 'bg-primary-soft text-primary border border-primary/15 hover:bg-primary-soft/70',
-      ].join(' ')}
-    >
-      <span className={[
-        'flex h-10 w-10 items-center justify-center rounded-xl',
-        accent ? 'bg-white/15' : 'bg-primary/10',
-      ].join(' ')}>
-        {icon}
-      </span>
-      <span className="text-sm font-bold leading-tight text-center">{label}</span>
-      <span className={['text-[10px] font-medium leading-tight text-center', accent ? 'text-white/70' : 'text-primary/60'].join(' ')}>
-        {sublabel}
-      </span>
-    </button>
-  )
-}
-
-/**
- * Stat card — redesigned with accent bar + cleaner typography.
- */
-function StatCard({
-  icon,
-  accentClass,
-  label,
-  value,
-  hint,
-  sub,
-  subTone,
-  onClick,
-}: {
-  icon: React.ReactNode
-  accentClass: string
-  label: string
-  value: string
-  hint?: string
-  sub?: string
-  subTone?: 'warning' | 'muted'
-  onClick?: () => void
-}) {
-  const Tag = onClick ? 'button' : 'div'
-  return (
-    <Tag
-      {...(onClick ? { type: 'button' as const, onClick } : {})}
-      className={[
-        'group relative flex flex-col rounded-2xl border border-border/70 bg-surface p-4 shadow-sm w-full text-left overflow-hidden',
-        onClick ? 'transition-all hover:shadow-md hover:border-primary/20 active:scale-[0.98] cursor-pointer' : '',
-      ].join(' ')}
-    >
-      {/* Subtle radial gradient glow in top-right */}
-      <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-[0.07] blur-xl bg-current" aria-hidden="true" />
-
-      <div className="flex items-start justify-between gap-2 mb-3">
-        {/* Icon in a tonal pill */}
-        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${accentClass} ring-1 ring-inset ring-current/10`}>
-          {icon}
-        </span>
-        {hint && (
-          <div className="group/hint relative shrink-0 mt-0.5">
-            <HelpCircle className="h-3.5 w-3.5 text-muted cursor-help" aria-label={hint} />
-            <div className="pointer-events-none invisible absolute right-0 top-5 z-10 w-44 rounded-xl border border-border bg-surface p-2.5 text-xs text-secondary shadow-lg group-hover/hint:visible">
-              {hint}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-secondary/80 truncate">{label}</p>
-      <p className="mt-1 text-[1.35rem] font-bold tabular-nums leading-tight text-text truncate">{value}</p>
-      {sub && (
-        <p className={`mt-0.5 text-[10px] font-medium ${subTone === 'warning' ? 'text-warning' : 'text-muted'}`}>{sub}</p>
-      )}
-    </Tag>
-  )
-}
-
-/** Two-column info row for inventory / receivables sections. */
-function InfoRow({
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  label: string
-  value: string | null
-  hint?: string
-  tone?: 'default' | 'warning' | 'success'
-}) {
-  const valueColor =
-    tone === 'warning' ? 'text-warning' :
-    tone === 'success' ? 'text-success' :
-    'text-text'
-
-  return (
-    <div className="flex items-center justify-between gap-2 py-2.5">
-      <div className="flex items-center gap-1.5 min-w-0">
-        <span className="text-sm text-secondary truncate">{label}</span>
-        {hint && (
-          <div className="group relative shrink-0">
-            <HelpCircle className="h-3 w-3 text-muted cursor-help" aria-label={hint} />
-            <div className="pointer-events-none invisible absolute left-0 top-5 z-10 w-44 rounded-xl border border-border bg-surface p-2.5 text-xs text-secondary shadow-lg group-hover:visible">
-              {hint}
-            </div>
-          </div>
-        )}
-      </div>
-      <span className={`shrink-0 text-sm font-bold tabular-nums ${value === null ? 'text-muted' : valueColor}`}>
-        {value ?? '—'}
-      </span>
-    </div>
-  )
-}
-
-/** Quick-action tile — icon card for secondary navigation. */
-function QuickTile({
-  icon,
-  label,
-  iconBg,
-  iconColor,
-  onClick,
-}: {
-  icon: React.ReactNode
-  label: string
-  iconBg: string
-  iconColor: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex flex-col items-center gap-2.5 rounded-2xl border border-border bg-surface py-4 px-2 text-center transition-all duration-150 active:scale-[0.97] hover:border-primary/20 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-    >
-      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconBg}`}>
-        <span className={iconColor}>{icon}</span>
-      </span>
-      <span className="text-xs font-semibold leading-tight text-text">{label}</span>
-    </button>
-  )
 }
 
 // ── Page ───────────────────────────────────────────────────────────────────
@@ -354,7 +205,8 @@ export function OverviewPage() {
   const { products } = useProducts()
   const isPersonal = effType === 'personal'
   // Language-aware compact formatter — threads through to all fmtETBCompact calls
-  const fmt = (n: number) => fmtETBCompact(n, i18n.resolvedLanguage ?? 'en')
+  const lang = i18n.resolvedLanguage ?? 'en'
+  const fmt = (n: number) => fmtETBCompact(n, lang)
 
   const [summary,    setSummary]    = useState<FinancialSummary | null>(null)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
@@ -572,19 +424,27 @@ export function OverviewPage() {
     return localDateFromISO(p.expiry_date) < today
   })
 
-  // ── Loading ────────────────────────────────────────────────────────────
+  /** Localised "+N more" tail for truncated banner item lists. */
+  const moreTail = (n: number) => `+${n} ${t('home.moreItems')}`
+
+  // ── Loading — mirrors the final layout (headline, actions, panels, list) ──
   if (loadStatus === 'loading') {
     return (
-      <div className="py-4 space-y-4">
-        <Skeleton className="h-20 w-full rounded-2xl" />
-        <div className="grid grid-cols-2 gap-3">
-          {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-2xl" />)}
+      <div className="space-y-4 pb-6">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-9 w-56" />
+          <Skeleton className="h-4 w-72" />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+          <Skeleton className="h-12 rounded-xl" />
+          <Skeleton className="h-12 rounded-xl" />
         </div>
-        <Skeleton className="h-14 w-full rounded-2xl" />
-        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-14 rounded-xl" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Skeleton className="h-44 rounded-xl" />
+          <Skeleton className="h-44 rounded-xl" />
+        </div>
       </div>
     )
   }
@@ -611,563 +471,462 @@ export function OverviewPage() {
   const costValueStr    = s.inventoryCostValue !== null ? fmt(s.inventoryCostValue) : null
   const retailValueStr  = s.inventoryRetailValue !== null ? fmt(s.inventoryRetailValue) : null
   const customerBalance = Math.max(customerOwing, s.pendingRevenue)
-  const showReceivables = customerBalance > 0 || supplierOwing > 0
+
+  // Net-result caption: how the headline figure is derived. Always visible —
+  // the old hover-only tooltip was unreachable on touch devices.
+  const netCaption = isPersonal
+    ? t('home.personalSummary', { income: fmt(personalIncome), expenses: fmt(s.totalExpenses) })
+    : t('home.todaySummary',    { sales:    fmt(displayRevenue), expenses: fmt(s.totalExpenses) })
+  const profitPartial =
+    (!isPersonal && s.cogsIncomplete && s.grossProfit !== null) ||
+    (!isPersonal && s.grossProfit === null && s.sales.length > 0)
+
+  // Closing-time countdown (businesses that set a closing hour)
+  const closingLabel: ReactNode | null = (() => {
+    if (isPersonal || !profile?.closing_time) return null
+    const [hh, mm] = profile.closing_time.split(':').map(Number)
+    const now = new Date()
+    const closing = new Date(now)
+    closing.setHours(hh, mm, 0, 0)
+    if (closing <= now) closing.setDate(closing.getDate() + 1)
+    const diffMs = closing.getTime() - now.getTime()
+    const diffH  = Math.floor(diffMs / 3_600_000)
+    const diffM  = Math.floor((diffMs % 3_600_000) / 60_000)
+    const label  = diffH > 0 ? `${diffH}h ${diffM}m` : `${diffM}m`
+    return (
+      <p className="mt-1 flex items-center gap-1.5 text-xs text-secondary">
+        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+        {t('home.closingIn', { time: label, closing: profile.closing_time })}
+      </p>
+    )
+  })()
+
+  // ── Ledger groups ────────────────────────────────────────────────────────
+  const moneyGroupRows = [
+    customerBalance > 0 && {
+      label: t('home.customersOwe'),
+      value: fmt(customerBalance),
+      tone: 'warning' as const,
+      onClick: () => navigate(isPersonal ? '/app/income' : '/app/sales'),
+    },
+    s.pendingRevenue > 0 && !isPersonal && {
+      label: t('home.pendingRevenue'),
+      value: fmt(s.pendingRevenue),
+      tone: 'warning' as const,
+      caption: t('home.pendingRevenueHint'),
+      onClick: () => navigate('/app/sales'),
+    },
+    supplierOwing > 0 && {
+      label: t('home.youOweSuppliers'),
+      value: fmt(supplierOwing),
+      tone: 'danger' as const,
+      onClick: () => navigate('/app/purchases'),
+    },
+  ].filter(Boolean) as { label: string; value: string; tone: 'warning' | 'danger'; onClick: () => void; caption?: string }[]
+
+  const inventoryGroupRows = showInventory
+    ? ([
+        costValueStr !== null && {
+          label: t('home.inventoryCostValue'),
+          value: costValueStr,
+          caption: s.inventoryCostIncomplete ? t('home.inventoryPartial') : undefined,
+        },
+        retailValueStr !== null && {
+          label: t('home.inventoryRetailValue'),
+          value: retailValueStr,
+          tone: 'success' as const,
+        },
+      ].filter(Boolean) as { label: string; value: string; tone?: 'text' | 'success'; caption?: string }[])
+    : []
+
+  const hasLedgerContent = moneyGroupRows.length > 0 || inventoryGroupRows.length > 0
+
+  const shortcuts = !isPersonal
+    ? [
+        { icon: <Users className="h-4 w-4" aria-hidden="true" />,       label: bizConfig.isServiceBased ? t('nav.clients') : t('nav.customers'), route: '/app/customers' },
+        { icon: <UserCog className="h-4 w-4" aria-hidden="true" />,     label: t('nav.staff'),              route: '/app/staff'     },
+        { icon: <Truck className="h-4 w-4" aria-hidden="true" />,       label: t('home.quickSuppliers'),    route: '/app/suppliers' },
+        { icon: <ShoppingBag className="h-4 w-4" aria-hidden="true" />, label: t('home.quickReceiveStock'), route: '/app/purchases' },
+      ]
+    : []
+
+  const connectedBusinesses = isPersonal ? businesses.filter(b => b.type !== 'personal') : []
 
   return (
     <>
-    <div className="py-4 md:py-8 space-y-4">
+    <div className="space-y-4 pb-4">
 
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="heading text-xl truncate">{profile?.name ?? ''}</h1>
-          {isPersonal ? (
-            <p className="mt-0.5 text-xs text-secondary">
-              {t('home.personalSummary', {
-                income:   fmt(personalIncome),
-                expenses: fmt(s.totalExpenses),
-              })}
-            </p>
-          ) : (
-            <p className="mt-0.5 text-xs text-secondary">
-              {t('home.todaySummary', {
-                sales:    fmt(displayRevenue),
-                expenses: fmt(s.totalExpenses),
-              })}
-            </p>
+      {/* ── Headline: name, closing time, today's net result ─────────────── */}
+      <header>
+        <h1 className="heading text-xl truncate">{profile?.name ?? ''}</h1>
+        {closingLabel}
+        <div className="mt-4">
+          <p className="text-sm text-secondary">
+            {isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
+          </p>
+          <p className={[
+            'text-figures mt-1 truncate',
+            isLoss ? 'text-3xl text-danger' : 'text-3xl text-text',
+          ].join(' ')}>
+            {fmt(Math.abs(displayNetProfit))}
+          </p>
+          <p className="mt-1.5 text-sm text-secondary">{netCaption}</p>
+          {profitPartial && (
+            <p className="mt-1 text-xs text-warning">{t('overview.metric.partial')}</p>
           )}
-          {/* Closing time countdown */}
-          {!isPersonal && profile?.closing_time && (() => {
-            const [hh, mm] = profile.closing_time.split(':').map(Number)
-            const now = new Date()
-            const closing = new Date(now)
-            closing.setHours(hh, mm, 0, 0)
-            if (closing <= now) closing.setDate(closing.getDate() + 1)
-            const diffMs = closing.getTime() - now.getTime()
-            const diffH  = Math.floor(diffMs / 3_600_000)
-            const diffM  = Math.floor((diffMs % 3_600_000) / 60_000)
-            const label  = diffH > 0 ? `${diffH}h ${diffM}m` : `${diffM}m`
-            return (
-              <p className="mt-1 text-xs text-muted flex items-center gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                {t('home.closingIn', { time: label, closing: profile.closing_time })}
-              </p>
-            )
-          })()}
         </div>
+      </header>
 
-        {/* Transfer to Personal button */}
-        {!isPersonal && (
-          <button
-            type="button"
-            onClick={() => navigate('/app/transfers')}
-            className="shrink-0 text-xs font-semibold text-primary border border-primary/25 rounded-xl px-3 py-1.5 hover:bg-primary-soft transition-colors"
-          >
-            {t('transfers.initiateShort')}
-          </button>
-        )}
-      </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          HERO CTA STRIP — always visible, no scroll needed
-          Business: Record Sale  |  Record Service Payment
-          Personal: Add Income   |  Add Expense
-      ══════════════════════════════════════════════════════════════════ */}
-      {!isPersonal ? (
-        <div className="grid grid-cols-2 gap-3">
-          <HeroCTA
-            accent
-            icon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
-            label={t(`businessTypes.newSaleLabel.${effType}`)}
-            sublabel={bizConfig.isServiceBased ? t('home.newServiceSale') : t('home.newSale')}
-            onClick={() => navigate('/app/pos')}
-          />
-          <HeroCTA
-            icon={<TrendingDown className="h-5 w-5" aria-hidden="true" />}
-            label={t('home.addExpense')}
-            sublabel={t('home.addExpenseSubLabel', 'Tap to record')}
-            onClick={() => setExpenseDialogOpen(true)}
-          />
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-3">
-          <HeroCTA
-            accent
-            icon={<TrendingUp className="h-5 w-5" aria-hidden="true" />}
-            label={t('home.addIncome')}
-            sublabel="Tap to record"
-            onClick={() => setIncomeDialogOpen(true)}
-          />
-          <HeroCTA
-            icon={<TrendingDown className="h-5 w-5" aria-hidden="true" />}
-            label={t('home.addExpense')}
-            sublabel="Tap to record"
-            onClick={() => setExpenseDialogOpen(true)}
-          />
-        </div>
-      )}
-
-      {/* ── Stat cards 2×2 ──────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3">
-
-        {/* 1. Revenue / Income */}
-        <StatCard
-          icon={isPersonal
-            ? <Wallet className="h-4 w-4" aria-hidden="true" />
-            : <ShoppingCart className="h-4 w-4" aria-hidden="true" />}
-          accentClass="bg-primary-soft text-primary"
-          label={isPersonal ? t('home.todayIncome') : t('home.todaySales')}
-          value={fmt(displayRevenue)}
-          onClick={() => navigate(isPersonal ? '/app/income' : '/app/sales')}
-        />
-
-        {/* 2. Expenses */}
-        <StatCard
-          icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-          accentClass="bg-danger-soft text-danger"
-          label={t('home.todayExpenses')}
-          value={fmt(s.totalExpenses)}
-          onClick={() => navigate('/app/expenses')}
-        />
-
-        {/* Personal card 3+4 */}
-        {isPersonal && (
+      {/* ── Actions: one primary, one secondary ───────────────────────────── */}
+      {/* gap-2 on mobile prevents "Add expense" clipping at 375px; gap-3 on sm+ restores rhythm. */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        {!isPersonal ? (
           <>
-            <StatCard
-              icon={isLoss
-                ? <TrendingDown className="h-4 w-4" aria-hidden="true" />
-                : <TrendingUp className="h-4 w-4" aria-hidden="true" />}
-              accentClass={isLoss ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}
-              label={isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
-              value={fmt(Math.abs(displayNetProfit))}
-            />            <StatCard
-              icon={<CheckSquare className="h-4 w-4" aria-hidden="true" />}
-              accentClass={todayTasks.length > 0 ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success'}
-              label={t('personal.overview.tasksDueToday')}
-              value={String(todayTasks.length)}
-              hint={t('personal.overview.tasksDueTodayHint')}
-            />
+            <Button
+              size="lg" fullWidth
+              leadingIcon={<ShoppingCart className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => navigate('/app/pos')}
+            >
+              {t(`businessTypes.newSaleLabel.${effType}`)}
+            </Button>
+            <Button
+              size="lg" fullWidth variant="secondary"
+              leadingIcon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => setExpenseDialogOpen(true)}
+            >
+              {t('home.addExpense')}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              size="lg" fullWidth
+              leadingIcon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => setIncomeDialogOpen(true)}
+            >
+              {t('home.addIncome')}
+            </Button>
+            <Button
+              size="lg" fullWidth variant="secondary"
+              leadingIcon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => setExpenseDialogOpen(true)}
+            >
+              {t('home.addExpense')}
+            </Button>
           </>
         )}
-
-        {/* Business card 3: Gross Profit | Pending Revenue */}
-        {!isPersonal && !bizConfig.isServiceBased ? (
-          s.grossProfit !== null ? (
-            <StatCard
-              icon={<BarChart2 className="h-4 w-4" aria-hidden="true" />}
-              accentClass={s.grossProfit < 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}
-              label={t('overview.metric.grossProfit')}
-              value={fmt(s.grossProfit)}
-              hint={t('home.grossProfitHint')}
-              sub={s.cogsIncomplete ? t('overview.metric.partial') : undefined}
-              subTone="warning"
-            />
-          ) : (
-            <StatCard
-              icon={<Clock className="h-4 w-4" aria-hidden="true" />}
-              accentClass="bg-warning-soft text-warning"
-              label={t('home.pendingRevenue')}
-              value={s.pendingRevenue > 0 ? fmt(s.pendingRevenue) : t('home.noneOutstanding')}
-              hint={t('home.pendingRevenueHint')}
-            />
-          )
-        ) : null}
-
-        {/* Business card 4: Net Profit / Net Loss */}
-        {!isPersonal && (
-          <StatCard
-            icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            accentClass={isLoss ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}
-            label={isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
-            value={fmt(Math.abs(displayNetProfit))}
-            hint={t('home.netProfitHint')}
-            sub={!bizConfig.isServiceBased && s.cogsIncomplete && s.grossProfit === null ? t('overview.metric.partial') : undefined}
-            subTone="warning"
-          />
-        )}
-
-        {/* Service card 5: Customers owe */}
-        {!isPersonal && bizConfig.isServiceBased && (
-          <StatCard
-            icon={<Users className="h-4 w-4" aria-hidden="true" />}
-            accentClass="bg-warning-soft text-warning"
-            label={t('home.customersOwe')}
-            value={customerOwing > 0 ? fmt(customerOwing) : t('home.noneOutstanding')}
-            hint={t('home.customersOweHint')}
-          />
-        )}
       </div>
 
-      {/* ── Personal quick actions (extra) ──────────────────────────────── */}
-      {isPersonal && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button size="lg" fullWidth variant="secondary"
-            leadingIcon={<CheckSquare className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => { setTaskForm(EMPTY_TASK); setTaskTitleError(''); setTaskDialogOpen(true) }}>
-            {t('personal.tasks.add')}
-          </Button>
-          <Button size="lg" fullWidth variant="secondary"
-            leadingIcon={<Target className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => { setGoalForm(EMPTY_GOAL); setGoalTitleError(''); setGoalTargetError(''); setGoalDialogOpen(true) }}>
-            {t('personal.goals.add')}
-          </Button>
-        </div>
-      )}
-
-      {/* ── Daily Report card (frosted) ──────────────────────────────────── */}
-      {!isPersonal && latestSummary && (
-        <button
-          type="button"
-          onClick={() => navigate('/app/daily-report')}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary-soft to-surface px-4 py-3.5 text-left shadow-sm hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-              <BarChart2 className="h-4 w-4 text-primary" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-primary truncate">{latestSummary.title}</p>
-              <p className="mt-0.5 text-xs text-secondary truncate">{latestSummary.body}</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        </button>
-      )}
-
-      {/* ── Alert banners ────────────────────────────────────────────────── */}
-
-      {/* Low-stock notification */}
-      {lowStockNotif && (
-        <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-text truncate">{lowStockNotif.title}</p>
-              <p className="text-xs text-secondary truncate">{lowStockNotif.body}</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
-        </button>
-      )}
-
-      {/* ── Money in / out: customer receivables + supplier payables ──────── */}
-      {showReceivables && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-1 shadow-sm">
-          <p className="pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-secondary">
-            {t('home.receivablesSection')}
-          </p>
-          <div className="divide-y divide-border">
-            {customerBalance > 0 && (
-              <button type="button" onClick={() => navigate('/app/sales')}
-                className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-sm text-secondary truncate">{t('home.customersOwe')}</span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-sm font-bold text-warning tabular-nums">{fmt(customerBalance)}</span>
-                  <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
-                </div>
-              </button>
-            )}
-            {supplierOwing > 0 && (
-              <button type="button" onClick={() => navigate('/app/purchases')}
-                className="flex w-full items-center justify-between gap-2 py-2.5 text-left hover:opacity-80 transition-opacity">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-sm text-secondary truncate">{t('home.youOweSuppliers')}</span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-sm font-bold text-danger tabular-nums">{fmt(supplierOwing)}</span>
-                  <ArrowRight className="h-3 w-3 text-secondary" aria-hidden="true" />
-                </div>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* COGS incomplete banner */}
-      {!isPersonal && !bizConfig.isServiceBased && s.sales.length > 0 &&
-        products.some(p => !p.is_service && p.stock_quantity !== SERVICE_STOCK_SENTINEL && (p.cost_price === null || p.cost_price === undefined)) && (
-        <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-start justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-text">{t('home.cogsMissingTitle')}</p>
-              <p className="text-xs text-secondary">{t('home.cogsMissingDesc')}</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
-        </button>
-      )}
-
-      {/* ── Inventory valuation (product businesses only) ────────────────── */}
-      {showInventory && (retailValueStr !== null || costValueStr !== null) && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-1 shadow-sm">
-          <p className="pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-secondary">
-            {t('home.inventorySection')}
-          </p>
-          <div className="divide-y divide-border">
-            <InfoRow
-              label={t('home.inventoryCostValue')}
-              value={costValueStr}
-              hint={t('home.inventoryCostHint')}
+      {/* ── Attention: severity-ordered alert stack ───────────────────────── */}
+      {!isPersonal && (
+        <div className="space-y-2">
+          {expiredItems.length > 0 && (
+            <AttentionBanner
+              tone="danger" onClick={() => navigate('/app/stock')}
+              icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+              title={t('home.expiredBanner', { count: expiredItems.length })}
+              desc={
+                expiredItems.slice(0, 3).map(p => p.name).join(', ')
+                + (expiredItems.length > 3 ? ` ${moreTail(expiredItems.length - 3)}` : '')
+              }
             />
-            <InfoRow
-              label={t('home.inventoryRetailValue')}
-              value={retailValueStr}
-              hint={t('home.inventoryRetailHint')}
-              tone="success"
+          )}
+          {!bizConfig.isServiceBased && lowStockItems.length > 0 && (
+            <AttentionBanner
+              tone="danger" onClick={() => navigate('/app/stock')}
+              icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+              title={t('home.lowStockBanner', { count: lowStockItems.length })}
             />
-          </div>
-          {s.inventoryCostIncomplete && (
-            <p className="pb-2 text-[11px] text-warning">{t('home.inventoryPartial')}</p>
+          )}
+          {/* Notification-driven low-stock alert only when the richer stock-derived
+              banner is absent — same destination, no duplicated banners. */}
+          {lowStockNotif && lowStockItems.length === 0 && (
+            <AttentionBanner
+              tone="warning" onClick={() => navigate('/app/stock')}
+              icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+              title={lowStockNotif.title}
+              desc={lowStockNotif.body}
+            />
+          )}
+          {expiredItems.length === 0 && expiringItems.length > 0 && (
+            <AttentionBanner
+              tone="warning" onClick={() => navigate('/app/stock')}
+              icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+              title={t('home.expiringBanner', { count: expiringItems.length })}
+              desc={
+                expiringItems.slice(0, 3).map(p => p.name).join(', ')
+                + (expiringItems.length > 3 ? ` ${moreTail(expiringItems.length - 3)}` : '')
+              }
+            />
+          )}
+          {!bizConfig.isServiceBased && s.sales.length > 0 &&
+            products.some(p => !p.is_service && p.stock_quantity !== SERVICE_STOCK_SENTINEL && (p.cost_price === null || p.cost_price === undefined)) && (
+            <AttentionBanner
+              tone="warning" onClick={() => navigate('/app/stock')}
+              icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+              title={t('home.cogsMissingTitle')}
+              desc={t('home.cogsMissingDesc')}
+            />
+          )}
+          {latestSummary && (
+            <AttentionBanner
+              tone="info" onClick={() => navigate('/app/daily-report')}
+              icon={<BarChart2 className="h-4 w-4" aria-hidden="true" />}
+              title={latestSummary.title}
+              desc={latestSummary.body}
+            />
           )}
         </div>
       )}
 
-      {/* ── Quick-action tiles (business only) ───────────────────────────── */}
-      {!isPersonal && (
-        <div className="space-y-2">
-          <h2 className="text-[10px] font-bold uppercase tracking-widest text-secondary px-0.5">
-            {t('home.otherOptions')}
-          </h2>
-          <div className="grid grid-cols-4 gap-2">
-            {[
-              { icon: <Users className="h-5 w-5" />,       label: bizConfig.isServiceBased ? t('nav.clients') : t('nav.customers'), route: '/app/customers', iconBg: 'bg-success-soft', iconColor: 'text-success'  },
-              { icon: <Users className="h-5 w-5" />,       label: t('nav.staff'),              route: '/app/staff',     iconBg: 'bg-warning-soft', iconColor: 'text-warning'  },
-              { icon: <Truck className="h-5 w-5" />,       label: t('home.quickSuppliers'),    route: '/app/suppliers', iconBg: 'bg-info-soft',    iconColor: 'text-info'     },
-              { icon: <ShoppingBag className="h-5 w-5" />, label: t('home.quickReceiveStock'), route: '/app/purchases', iconBg: 'bg-primary-soft', iconColor: 'text-primary'  },
-            ].map(a => (
-              <QuickTile
-                key={a.route}
-                icon={a.icon}
-                label={a.label}
-                iconBg={a.iconBg}
-                iconColor={a.iconColor}
-                onClick={() => navigate(a.route)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      {/* ── Ledger + activity: single column on mobile, paired panels ≥ lg ── */}
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
 
-      {/* ── Expired / expiring banners ───────────────────────────────────── */}
-      {expiredItems.length > 0 && (
-        <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-start justify-between gap-3 rounded-2xl border border-danger bg-danger-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-danger shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-danger">
-                {t('home.expiredBanner', { count: expiredItems.length })}
-              </p>
-              <p className="mt-0.5 text-xs text-secondary truncate">
-                {expiredItems.slice(0,3).map(p => p.name).join(', ')}
-                {expiredItems.length > 3 && ` +${expiredItems.length - 3} more`}
-              </p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-danger shrink-0 mt-0.5" aria-hidden="true" />
-        </button>
-      )}
+        <div className="space-y-4">
 
-      {expiredItems.length === 0 && expiringItems.length > 0 && (
-        <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-start justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-text">
-                {t('home.expiringBanner', { count: expiringItems.length })}
-              </p>
-              <p className="mt-0.5 text-xs text-secondary truncate">
-                {expiringItems.slice(0,3).map(p => p.name).join(', ')}
-                {expiringItems.length > 3 && ` +${expiringItems.length - 3} more`}
-              </p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
-        </button>
-      )}
+          {/* Money in / out + inventory value — one ledger panel */}
+          {!isPersonal && hasLedgerContent && (
+            <LedgerPanel
+              groups={[
+                ...(moneyGroupRows.length > 0
+                  ? [{ label: t('home.receivablesSection'), rows: moneyGroupRows }]
+                  : []),
+                ...(inventoryGroupRows.length > 0
+                  ? [{ label: t('home.inventorySection'), rows: inventoryGroupRows }]
+                  : []),
+              ]}
+            />
+          )}
 
-      {/* ── Low-stock banner (product businesses only) ───────────────────── */}
-      {!bizConfig.isServiceBased && lowStockItems.length > 0 && (
-        <button type="button" onClick={() => navigate('/app/stock')}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-left hover:shadow-sm transition-shadow">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium text-text truncate">
-              {t('home.lowStockBanner', { count: lowStockItems.length })}
-            </span>
-          </div>
-          <ArrowRight className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
-        </button>
-      )}
-
-      {/* ── Personal: today's tasks ──────────────────────────────────────── */}
-      {isPersonal && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-bold text-text">{t('personal.overview.todayTasks', { count: todayTasks.length })}</p>
-            <button type="button" onClick={() => navigate('/app/tasks')}
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
-              {t('overview.viewAll')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-          {todayTasks.length === 0 ? (
-            <p className="text-sm text-muted text-center py-2">{t('personal.overview.noTasksToday')}</p>
-          ) : (
+          {/* Secondary navigation shortcuts */}
+          {!isPersonal && shortcuts.length > 0 && (
             <div className="space-y-2">
-              {todayTasks.slice(0, 4).map(task => (
-                <div key={task.id} className="flex items-center gap-2.5">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${task.priority === 'high' ? 'bg-danger' : task.priority === 'medium' ? 'bg-warning' : 'bg-muted'}`} aria-hidden="true" />
-                  <span className="text-sm text-text truncate flex-1">{task.title}</span>
-                  <span className="text-xs text-muted shrink-0">{t(`personal.tasks.priority.${task.priority}`)}</span>
+              <SectionLabel>{t('home.otherOptions')}</SectionLabel>
+              <div className="grid grid-cols-2 gap-2">
+                {shortcuts.map(a => (
+                  <ShortcutButton
+                    key={a.route}
+                    icon={a.icon}
+                    label={a.label}
+                    onClick={() => navigate(a.route)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Personal: today's tasks */}
+          {isPersonal && (
+            <div>
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-text">
+                  {t('personal.overview.todayTasks', { count: todayTasks.length })}
+                </p>
+                <HeaderLink onClick={() => navigate('/app/tasks')}>{t('overview.viewAll')}</HeaderLink>
+              </div>
+              <Panel>
+                <div className="flex items-center justify-between py-2">
+                  <p className="text-xs text-secondary">{t('personal.overview.tasksDueToday')}</p>
+                  <button
+                    type="button"
+                    onClick={() => { setTaskForm(EMPTY_TASK); setTaskTitleError(''); setTaskDialogOpen(true) }}
+                    className="inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  >
+                    <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('personal.tasks.add')}
+                  </button>
                 </div>
-              ))}
+                {todayTasks.length === 0 ? (
+                  <p className="border-t border-border py-3 text-sm text-secondary">
+                    {t('personal.overview.noTasksToday')}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {todayTasks.slice(0, 4).map(task => (
+                      <li key={task.id} className="flex items-center gap-2.5 py-2.5">
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            task.priority === 'high' ? 'bg-danger' : task.priority === 'medium' ? 'bg-warning' : 'bg-muted'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1 truncate text-sm text-text">{task.title}</span>
+                        <span className="shrink-0 text-xs text-secondary">{t(`personal.tasks.priority.${task.priority}`)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
               {todayTasks.length > 4 && (
-                <p className="text-xs text-muted">+{todayTasks.length - 4} {t('personal.overview.more')}</p>
+                <p className="mt-1.5 px-0.5 text-xs text-secondary">
+                  {moreTail(todayTasks.length - 4)}
+                </p>
               )}
             </div>
           )}
-        </div>
-      )}
 
-      {/* ── Personal: active goals ───────────────────────────────────────── */}
-      {isPersonal && activeGoals.length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-bold text-text">{t('personal.overview.activeGoals', { count: activeGoals.length })}</p>
-            <button type="button" onClick={() => navigate('/app/goals')}
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
-              {t('overview.viewAll')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="space-y-3">
-            {activeGoals.slice(0, 3).map(goal => {
-              const p = goal.target_value > 0 ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100)) : 0
-              return (
-                <div key={goal.id}>
-                  <div className="flex justify-between text-xs mb-1.5">
-                    <span className="font-semibold text-text truncate">{goal.title}</span>
-                    <span className="shrink-0 ml-2 text-secondary">{p}%</span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-primary-soft">
-                    <div className={`h-full rounded-full transition-all duration-500 ${p >= 100 ? 'bg-success' : 'bg-primary'}`} style={{ width: `${p}%` }} />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ── Connected businesses (personal) ─────────────────────────────── */}
-      {isPersonal && businesses.filter(b => b.type !== 'personal').length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
+          {/* Personal: active goals */}
+          {isPersonal && activeGoals.length > 0 && (
             <div>
-              <p className="text-sm font-bold text-text">{t('personal.overview.businessMoney')}</p>
-              <p className="text-xs text-secondary mt-0.5">{t('personal.overview.businessMoneyDesc')}</p>
-            </div>
-            <button onClick={() => navigate('/app/transfers')} className="text-xs font-semibold text-primary hover:underline">
-              {t('personal.overview.transfer')}
-            </button>
-          </div>
-          <div className="space-y-2">
-            {businesses.filter(b => b.type !== 'personal').map(biz => (
-              <div key={biz.id} className="flex items-center justify-between gap-3 py-2 border-t border-border first:border-t-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <BusinessAvatar business={biz} size="sm" />
-                  <span className="text-sm text-text truncate">{biz.name}</span>
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-text">
+                  {t('personal.overview.activeGoals', { count: activeGoals.length })}
+                </p>
+                <HeaderLink onClick={() => navigate('/app/goals')}>{t('overview.viewAll')}</HeaderLink>
+              </div>
+              <Panel className="py-3">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-xs text-secondary">{t('personal.goals.title')}</p>
+                  <button
+                    type="button"
+                    onClick={() => { setGoalForm(EMPTY_GOAL); setGoalTitleError(''); setGoalTargetError(''); setGoalDialogOpen(true) }}
+                    className="inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  >
+                    <Target className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('personal.goals.add')}
+                  </button>
                 </div>
+                <div className="space-y-3">
+                  {activeGoals.slice(0, 3).map(goal => {
+                    const p = goal.target_value > 0 ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100)) : 0
+                    return (
+                      <div key={goal.id}>
+                        <div className="flex justify-between gap-2 text-xs mb-1.5">
+                          <span className="min-w-0 truncate font-medium text-text">{goal.title}</span>
+                          <span className="shrink-0 text-secondary tabular-nums">{p}%</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-soft">
+                          <div
+                            className={`h-full rounded-full ${p >= 100 ? 'bg-success' : 'bg-primary'}`}
+                            style={{ width: `${p}%` }}
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </Panel>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-4">
+
+          {/* Business: recent sales for the day */}
+          {!isPersonal && (
+            <section>
+              <PanelHeader
+                title={<span className="text-xs font-medium text-secondary">{t('overview.recentSales')}</span>}
+                action={<HeaderLink onClick={() => navigate('/app/sales')}>{t('overview.viewAll')}</HeaderLink>}
+              />
+              {s.sales.length === 0 ? (
+                <Panel className="py-6 text-center">
+                  <p className="text-sm text-secondary">{t('overview.noSales')}</p>
+                  <Button variant="secondary" size="sm" className="mt-3" onClick={() => navigate('/app/pos')}>
+                    {t('home.newSale')}
+                  </Button>
+                </Panel>
+              ) : (
+                <Panel>
+                  <ul className="divide-y divide-border">
+                    {s.sales.slice(0, 5).map(sale => (
+                      <li key={sale.id} className="grid py-2.5 [grid-template-columns:1fr_auto_auto] items-center gap-x-2">
+                        <div className="min-w-0 overflow-hidden">
+                          <p className="truncate text-sm font-medium text-text">{sale.sale_number}</p>
+                          <p className="text-xs text-secondary">{fmtSaleDate(sale.sold_at, lang)}</p>
+                        </div>
+                        <StatusBadge tone={sale.payment_status === 'paid' ? 'success' : 'warning'} dot>
+                          {t(`sales.status.${sale.payment_status}`)}
+                        </StatusBadge>
+                        <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-text">
+                          <span className="sm:hidden">{fmt(sale.total)}</span>
+                          <span className="hidden sm:inline">{fmtETB(sale.total)}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              )}
+              <Button
+                variant="secondary" fullWidth className="mt-3"
+                leadingIcon={<BarChart2 className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => navigate('/app/reports')}
+              >
+                {t('home.viewFullReport')}
+              </Button>
+            </section>
+          )}
+
+          {/* Personal: business money + recent transfers — one panel */}
+          {isPersonal && connectedBusinesses.length > 0 && (
+            <div>
+              <PanelHeader title={t('personal.overview.businessMoney')} />
+              <Panel className="py-3">
+                <p className="mb-2 text-xs text-secondary">{t('personal.overview.businessMoneyDesc')}</p>
+                <ul className="divide-y divide-border">
+                  {connectedBusinesses.map(biz => (
+                    <li key={biz.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <BusinessAvatar business={biz} size="sm" />
+                        <span className="min-w-0 truncate text-sm text-text">{biz.name}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/app/transfers')}
+                        className="shrink-0 rounded-md text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                      >
+                        {t('personal.overview.receive')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {incomingTransfers.length > 0 && (
+                  <div className="mt-3 border-t border-border pt-2">
+                    <p className="py-2 text-xs font-medium text-secondary">{t('personal.overview.recentTransfers')}</p>
+                    <ul className="divide-y divide-border">
+                      {incomingTransfers.slice(0, 3).map(tx => (
+                        <li key={tx.id} className="flex items-center justify-between gap-2 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm text-text">
+                              {t('personal.overview.fromBusiness', { name: tx.business_name })}
+                            </p>
+                            <p className="text-xs text-secondary">{tx.transfer_date}</p>
+                          </div>
+                          <span className="shrink-0 text-sm font-semibold text-success tabular-nums">
+                            +{fmt(tx.amount)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/app/transfers')}
+                      className="mt-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    >
+                      {t('overview.viewAll')}
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => navigate('/app/transfers')}
-                  className="shrink-0 text-xs font-semibold text-primary border border-primary/25 rounded-xl px-2.5 py-1 hover:bg-primary-soft transition-colors"
+                  className="mt-3 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 >
-                  {t('personal.overview.receive')}
+                  {t('personal.overview.transfer')}
                 </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── Personal: incoming transfers ─────────────────────────────────── */}
-      {isPersonal && incomingTransfers.length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-bold text-text">{t('personal.overview.recentTransfers')}</p>
-            <button onClick={() => navigate('/app/transfers')} className="text-xs font-semibold text-primary hover:underline">
-              {t('overview.viewAll')}
-            </button>
-          </div>
-          <div className="space-y-2">
-            {incomingTransfers.slice(0, 3).map(tx => (
-              <div key={tx.id} className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm text-text truncate">{t('personal.overview.fromBusiness', { name: tx.business_name })}</p>
-                  <p className="text-xs text-secondary">{tx.transfer_date}</p>
-                </div>
-                <span className="shrink-0 text-sm font-bold text-success tabular-nums">+ETB {tx.amount.toLocaleString('en-ET')}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── Recent sales ─────────────────────────────────────────────────── */}
-      {!isPersonal && (
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-              {t('overview.recentSales')}
-            </h2>
-            <button type="button" onClick={() => navigate('/app/sales')}
-              className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-              {t('overview.viewAll')}
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-          {s.sales.length === 0 ? (
-            <div className="rounded-2xl border border-border px-4 py-8 text-center bg-surface">
-              <p className="text-sm text-secondary">{t('overview.noSales')}</p>
-              <Button variant="secondary" size="sm" className="mt-3" onClick={() => navigate('/app/pos')}>
-                {t('home.newSale')}
-              </Button>
-            </div>
-          ) : (
-            <div className="divide-y divide-border rounded-2xl border border-border overflow-hidden shadow-sm">
-              {s.sales.slice(0, 5).map(sale => (
-                <div key={sale.id} className="flex items-center gap-3 bg-surface px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-text">{sale.sale_number}</p>
-                    <p className="text-xs text-secondary">{fmtSaleDate(sale.sold_at)}</p>
-                  </div>
-                  <StatusBadge tone={sale.payment_status === 'paid' ? 'success' : 'warning'} dot>
-                    {t(`sales.status.${sale.payment_status}`)}
-                  </StatusBadge>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-text">{fmtETB(sale.total)}</span>
-                </div>
-              ))}
+              </Panel>
             </div>
           )}
-        </section>
-      )}
 
-      {/* ── View full report ─────────────────────────────────────────────── */}
-      {!isPersonal && (
-        <Button
-          variant="secondary"
-          fullWidth
-          leadingIcon={<BarChart2 className="h-4 w-4" aria-hidden="true" />}
-          onClick={() => navigate('/app/reports')}>
-          {t('home.viewFullReport')}
-        </Button>
-      )}
+          {/* Personal fallback when there are no business panels at all: keep
+              the right column meaningful on desktop without inventing content. */}
+          {isPersonal && connectedBusinesses.length === 0 && incomingTransfers.length === 0 && (
+            <Panel className="py-4">
+              <p className="text-xs text-secondary">{t('personal.overview.businessMoneyDesc')}</p>
+            </Panel>
+          )}
+        </div>
+      </div>
 
     </div>
 
@@ -1313,7 +1072,7 @@ export function OverviewPage() {
       />
     </Dialog>
 
-    {/* ── Quick-add expense dialog ─────────────────────────────────────────── */}
+    {/* ── Quick-add expense dialog ──────────────────────────────────────────── */}
     <Dialog
       open={expenseDialogOpen}
       onOpenChange={o => { if (!o) setExpenseDialogOpen(false) }}

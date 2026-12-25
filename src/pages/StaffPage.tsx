@@ -81,6 +81,12 @@ export function StaffPage() {
   const [pinError,   setPinError]   = useState('')
   const [nameError,  setNameError]  = useState('')
 
+  // Business picker — only relevant when the active workspace is Personal
+  // and the account has more than one real business.
+  const nonPersonalBusinesses = businesses.filter(b => b.type !== 'personal')
+  const [targetBusinessId, setTargetBusinessId] = useState<string>('')
+  const [bizError, setBizError] = useState('')
+
   // Stable ID so the PIN input is never remounted when state changes
   const pinInputId = useId()
 
@@ -149,6 +155,12 @@ export function StaffPage() {
     setShowPin(false)
     setPinError('')
     setNameError('')
+    setBizError('')
+    // Pre-select the active business when possible; fall back to first non-personal.
+    const defaultBiz = profile?.type !== 'personal'
+      ? (profile?.id ?? nonPersonalBusinesses[0]?.id ?? '')
+      : (nonPersonalBusinesses[0]?.id ?? '')
+    setTargetBusinessId(defaultBiz)
     setDialogMode('add')
   }
 
@@ -184,15 +196,21 @@ export function StaffPage() {
 
   async function handleAdd() {
     if (!user || !profile) return
-    // Staff belong to a real business workspace — never to Personal.
-    // If the active workspace is Personal, find the first non-personal business.
-    const targetBusiness = profile.type === 'personal'
-      ? (businesses.find(b => b.type !== 'personal') ?? null)
-      : profile
-    if (!targetBusiness) {
-      notify({ title: t('notification.error.title'), description: 'No business workspace found. Add a business first.', tone: 'danger' })
-      return
+    // Resolve the target business:
+    //  - Non-personal active workspace → always that workspace.
+    //  - Personal active workspace with one business → that business.
+    //  - Personal active workspace with multiple businesses → user-selected.
+    let resolvedBusinessId: string
+    if (profile.type !== 'personal') {
+      resolvedBusinessId = profile.id
+    } else {
+      if (!targetBusinessId) {
+        setBizError(t('validation.required'))
+        return
+      }
+      resolvedBusinessId = targetBusinessId
     }
+
     let valid = true
 
     if (newName.trim().length < 1) {
@@ -213,7 +231,7 @@ export function StaffPage() {
 
     setSubmitting(true)
     const pin_hash = await hashPin(newPin)
-    const { error } = await createStaffMember(user.id, targetBusiness.id, {
+    const { error } = await createStaffMember(user.id, resolvedBusinessId, {
       name:        newName.trim(),
       role:        newRole,
       pin_hash,
@@ -430,6 +448,20 @@ export function StaffPage() {
         title={t('staff.form.titleAdd')}
       >
         <div className="space-y-4">
+
+          {/* Business picker — only shown for Personal workspace users with multiple businesses */}
+          {profile?.type === 'personal' && nonPersonalBusinesses.length > 1 && (
+            <Select
+              label={t('staff.form.business')}
+              value={targetBusinessId}
+              onChange={e => { setTargetBusinessId(e.target.value); setBizError('') }}
+              options={nonPersonalBusinesses.map(b => ({ value: b.id, label: b.name }))}
+              error={bizError}
+            />
+          )}
+          {profile?.type === 'personal' && nonPersonalBusinesses.length === 0 && (
+            <p className="text-sm text-warning">{t('staff.form.noBusinesses')}</p>
+          )}
 
           {/* Name — first so it's at the top */}
           <Input

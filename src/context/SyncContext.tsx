@@ -45,8 +45,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const syncLock = useRef(false)
 
   const refreshCount = useCallback(async () => {
-    const n = await queueCountPending()
-    setPendingCount(n)
+    try {
+      const n = await queueCountPending()
+      setPendingCount(n)
+    } catch (err) {
+      console.error('[mela] queue count failed:', err)
+    }
   }, [])
 
   const triggerSync = useCallback(async () => {
@@ -65,6 +69,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         const firstFailed = items.find(i => i.status === 'failed' && i.error)
         if (firstFailed?.error) setLastSyncError(firstFailed.error)
       }
+    } catch (err) {
+      // Storage/sync failures must never blank the app — log and expose the message.
+      console.error('[mela] sync flush failed:', err)
+      setLastSyncError(err instanceof Error ? err.message : 'Sync failed. Will retry automatically.')
     } finally {
       syncLock.current = false
       setIsSyncing(false)
@@ -94,10 +102,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         await queueUpdate({ ...item, status: 'pending' })
       }
     }
-    void resetSyncing().then(async () => {
-      await refreshCount()
-      if (navigator.onLine) void triggerSync()
-    })
+    void resetSyncing()
+      .then(async () => {
+        await refreshCount()
+        if (navigator.onLine) void triggerSync()
+      })
+      .catch((err: unknown) => console.error('[mela] initial queue reset failed:', err))
   }, [refreshCount, triggerSync])
 
   // ── Periodic sync every 30 s when online ──────────────────────────────────

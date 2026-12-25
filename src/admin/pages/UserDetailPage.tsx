@@ -373,7 +373,7 @@ export function UserDetailPage() {
                       ['Name', b.name], ['Type', b.type], ['Owner', b.owner_name],
                       ['Phone', b.phone], ['Language', b.language?.toUpperCase()], ['Closing', b.closing_time ?? '—'],
                     ].map(([k, v]) => (
-                      <div key={k}><p className="text-[10px] text-gray-400 uppercase">{k}</p><p className="font-medium text-gray-900">{v}</p></div>
+                      <div key={k}><p className="text-xs text-gray-400 uppercase">{k}</p><p className="font-medium text-gray-900">{v}</p></div>
                     ))}
                   </div>
                   <button type="button" onClick={() => setEditBiz({ ...b })}

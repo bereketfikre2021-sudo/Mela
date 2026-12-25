@@ -121,12 +121,19 @@ export async function createBusiness(
   // Spreading the full BusinessInput can include fields like
   // show_product_images or avatar_url that don't exist as columns yet,
   // causing a 400 Bad Request from the DB.
+  // Coerce empty-string phone to null so the DB check constraint
+  // (phone is null OR char_length between 7 and 20) is satisfied for
+  // personal workspaces and "adding new" flows that skip the phone field.
+  const phoneValue = input.phone && input.phone.trim().length >= 7
+    ? input.phone.trim()
+    : null
+
   const row: Record<string, unknown> = {
     name:         input.name,
     type:         input.type,
     owner_id:     userId,
     owner_name:   input.owner_name,
-    phone:        input.phone,
+    phone:        phoneValue,
     language:     input.language,
     closing_time: input.closing_time ?? null,
   }

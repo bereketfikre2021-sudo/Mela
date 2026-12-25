@@ -84,8 +84,10 @@ export default defineConfig({
           /\/sw\.js$/,
           /\/workbox-.*\.js$/,
         ],
-        skipWaiting: true,     // new worker activates immediately on deploy
-        clientsClaim: true,    // new worker takes control of all open tabs
+        skipWaiting: true,            // new worker activates immediately on deploy
+        clientsClaim: true,           // new worker takes control of all open tabs
+        cleanupOutdatedCaches: true,  // delete precaches from previous deploys so a stale index.html
+                                       // can never reference deleted hashed assets
         runtimeCaching: [
           {
             urlPattern: /\/fonts\/Google_Sans\/.*\.ttf$/,

@@ -95,8 +95,8 @@ function Tile({ icon, label, value, tone }: {
   }
   const t = tone ?? 'primary'
   return (
-    <div className={`rounded-2xl p-4 ${bg[t]}`}>
-      <p className={`text-xs font-semibold uppercase tracking-wide ${textColor[t]}`}>{label}</p>
+    <div className={`rounded-xl p-4 ${bg[t]}`}>
+      <p className={`text-xs font-medium ${textColor[t]}`}>{label}</p>
       <p className={`mt-1 text-2xl font-bold ${valueColor[t]}`}>{value}</p>
       <div className={`mt-2 ${textColor[t]}`}>{icon}</div>
     </div>
@@ -149,7 +149,7 @@ export function DailyReportPage() {
     <div className="py-6 space-y-4 max-w-2xl mx-auto px-4">
       <Skeleton className="h-8 w-48" />
       <div className="grid grid-cols-2 gap-3">
-        {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}
+        {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
       </div>
       {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
     </div>
@@ -238,7 +238,7 @@ export function DailyReportPage() {
         return (
           <section>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary flex items-center gap-2">
+              <h2 className="text-sm font-medium text-secondary flex items-center gap-2">
                 <Wallet className="h-4 w-4" aria-hidden="true" />
                 {t('dailyReport.cashDrawer')}
               </h2>
@@ -250,7 +250,7 @@ export function DailyReportPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+            <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
               {/* Opening balance row */}
               <div className="px-4 py-3">
                 {drawer && !drawerEditing ? (
@@ -346,7 +346,7 @@ export function DailyReportPage() {
       {/* ── Payment method breakdown ── */}
       {Object.keys(pmMap).length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+          <h2 className="mb-3 text-xs font-medium text-secondary">
             {t('dailyReport.byPaymentMethod')}
           </h2>
           <div className="divide-y divide-border rounded-xl border border-border bg-surface">
@@ -365,7 +365,7 @@ export function DailyReportPage() {
 
       {/* ── Sales list ── */}
       <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+        <h2 className="mb-3 text-xs font-medium text-secondary">
           {t('dailyReport.sales')} ({s.sales.length})
         </h2>
         {s.sales.length === 0 ? (
@@ -418,7 +418,7 @@ export function DailyReportPage() {
       {/* ── Expenses list ── */}
       {s.expenses.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+          <h2 className="mb-3 text-xs font-medium text-secondary">
             {t('dailyReport.expenses')} ({s.expenses.length})
           </h2>
           <div className="divide-y divide-border rounded-xl border border-border bg-surface">

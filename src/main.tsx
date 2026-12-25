@@ -21,6 +21,54 @@ if (typeof crypto !== 'undefined' && typeof crypto.randomUUID !== 'function') {
   }
 }
 
+// ── Intl / locale guards ─────────────────────────────────────────────────────
+// Older iOS Safari builds can throw RangeError inside Intl for less-common
+// locale tags ('am', 'am-ET', 'en-ET') when formatting ETB amounts or dates.
+// Every toLocale* call site in the app routes through these guards, which retry
+// with plain 'en' and finally fall back to a non-Intl string.
+;(function installIntlGuards(): void {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  try {
+    const dateProto = Date.prototype as any
+    for (const name of ['toLocaleDateString', 'toLocaleTimeString'] as const) {
+      const orig = dateProto[name] as (this: Date, ...a: any[]) => string
+      dateProto[name] = function (this: Date, ...args: any[]): string {
+        try { return orig.apply(this, args) } catch {
+          try { return orig.call(this, 'en', ...args.slice(1)) } catch {
+            return name === 'toLocaleDateString' ? this.toDateString() : this.toTimeString()
+          }
+        }
+      }
+    }
+    const numProto = Number.prototype as any
+    const origNum = numProto.toLocaleString as (this: number, ...a: any[]) => string
+    numProto.toLocaleString = function (this: number, ...args: any[]): string {
+      try { return origNum.apply(this, args) } catch {
+        try { return origNum.call(this, 'en', ...args.slice(1)) } catch { return String(this) }
+      }
+    }
+    // Direct Intl.DateTimeFormat / Intl.NumberFormat construction (deps, future code)
+    for (const key of ['DateTimeFormat', 'NumberFormat'] as const) {
+      const Orig = (Intl as any)[key]
+      if (typeof Orig !== 'function') continue
+      const Patched = function (this: any, locale?: any, opts?: any): any {
+        try { return new Orig(locale, opts) } catch { return new Orig('en', opts) }
+      } as any
+      Patched.prototype = Orig.prototype
+      if (typeof Orig.supportedLocalesOf === 'function') {
+        Patched.supportedLocalesOf = Orig.supportedLocalesOf.bind(Orig)
+      }
+      ;(Intl as any)[key] = Patched
+    }
+  } catch { /* Intl unavailable — app formats raw strings instead */ }
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+})()
+
+// ── Supabase env sanity check (build-time vars are baked by Vite) ─────────────
+if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY) {
+  console.error('[mela] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY missing from the build.')
+}
+
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')
 
@@ -58,41 +106,57 @@ function startMountWatchdog() {
   }, 8000)
 }
 
+/** Append a startup failure to the on-screen #ios-err overlay (same element the
+ *  head script uses), then replace #root with the plain-HTML crash screen. */
+function showStartupError(err: unknown, context: string): void {
+  const detail = err instanceof Error ? `${err.name}: ${err.message}\n${err.stack ?? ''}` : String(err)
+  const el = document.getElementById('ios-err')
+  if (el) el.textContent += `${el.textContent ? '\n---\n' : ''}STARTUP ${context}: ${detail}`
+  console.error(`[mela] ${context} failed:`, err)
+  renderCrashScreen(`${context} failed: ${err instanceof Error ? err.message : String(err)}`)
+}
+
 // Route admin panel separately — zero shared state with the customer app.
 // The admin app needs BrowserRouter here; the customer App provides its own.
 if (window.location.pathname.startsWith('/admin')) {
   startMountWatchdog()
   import('./admin/AdminApp')
     .then(({ AdminApp }) => {
-      createRoot(rootElement).render(
-        <StrictMode>
-          <BrowserRouter>
-            <AdminApp />
-          </BrowserRouter>
-        </StrictMode>
-      )
-      appMounted = true
+      try {
+        createRoot(rootElement).render(
+          <StrictMode>
+            <BrowserRouter>
+              <AdminApp />
+            </BrowserRouter>
+          </StrictMode>
+        )
+        appMounted = true
+      } catch (err: unknown) {
+        showStartupError(err, 'Admin panel render')
+      }
     })
     .catch((err: unknown) => {
-      console.error('[mela] Failed to load AdminApp chunk:', err)
-      renderCrashScreen('Could not load the admin panel. Please check your connection and reload.')
+      showStartupError(err, 'Admin panel chunk load')
     })
 } else {
   startMountWatchdog()
   import('./App')
     .then(({ App }) => {
-      createRoot(rootElement).render(
-        <StrictMode>
-          <App />
-        </StrictMode>
-      )
-      appMounted = true
-      // Remove the iOS diagnostic "waiting for React" banner
-      const diag = document.getElementById('ios-diag')
-      if (diag) diag.remove()
+      try {
+        createRoot(rootElement).render(
+          <StrictMode>
+            <App />
+          </StrictMode>
+        )
+        appMounted = true
+        // Remove the iOS diagnostic "waiting for React" banner
+        const diag = document.getElementById('ios-diag')
+        if (diag) diag.remove()
+      } catch (err: unknown) {
+        showStartupError(err, 'App render')
+      }
     })
     .catch((err: unknown) => {
-      console.error('[mela] Failed to load App chunk:', err)
-      renderCrashScreen('Could not load MELA. Please check your connection and reload.')
+      showStartupError(err, 'App chunk load')
     })
 }

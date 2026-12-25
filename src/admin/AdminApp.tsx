@@ -18,7 +18,7 @@ import { BillingOptionsPage } from './pages/BillingOptionsPage'
 
 function AdminCallbackPage() {
   const { status } = useAdminAuth()
-  if (status === 'loading') return <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white text-sm">Signing in…</div>
+  if (status === 'loading') return <div className="flex min-h-dvh items-center justify-center bg-gray-900 text-white text-sm">Signing in…</div>
   if (status === 'admin')   return <Navigate to="/admin/dashboard" replace />
   return <Navigate to="/admin/login" replace />
 }
@@ -27,7 +27,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
   const { status } = useAdminAuth()
   if (status === 'loading') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100">
+      <div className="flex min-h-dvh items-center justify-center bg-gray-100">
         <div className="text-sm text-gray-500">Checking admin access…</div>
       </div>
     )

@@ -95,12 +95,12 @@ export function DashboardPage() {
       <div className="space-y-5">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl animate-pulse" style={{ backgroundColor: C.border }} />
+            <div key={i} className="h-28 rounded-xl animate-pulse" style={{ backgroundColor: C.border }} />
           ))}
         </div>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="lg:col-span-2 h-64 rounded-2xl animate-pulse" style={{ backgroundColor: C.border }} />
-          <div className="h-64 rounded-2xl animate-pulse" style={{ backgroundColor: C.border }} />
+          <div className="lg:col-span-2 h-64 rounded-xl animate-pulse" style={{ backgroundColor: C.border }} />
+          <div className="h-64 rounded-xl animate-pulse" style={{ backgroundColor: C.border }} />
         </div>
       </div>
     )
@@ -110,7 +110,7 @@ export function DashboardPage() {
     <div className="space-y-6">
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl overflow-hidden"
+      <div className="rounded-xl overflow-hidden"
         style={{ background: `linear-gradient(135deg, ${C.primary} 0%, ${C.primaryHover} 100%)` }}>
         <div className="flex items-center justify-between px-6 py-5">
           <div>
@@ -125,7 +125,7 @@ export function DashboardPage() {
               <AdminBtn onClick={() => navigate('/admin/payments?status=pending')}>
                 Review Payments
                 {stats.pendingPayments > 0 && (
-                  <span className="ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold bg-white/20">
+                  <span className="ml-1 rounded-full px-1.5 py-0.5 text-xs font-semibold bg-white/20">
                     {stats.pendingPayments}
                   </span>
                 )}
@@ -137,7 +137,7 @@ export function DashboardPage() {
               </button>
             </div>
           </div>
-          <div className="hidden md:flex items-center justify-center rounded-2xl p-5"
+          <div className="hidden md:flex items-center justify-center rounded-xl p-5"
             style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
             <img src="/Logo.svg" alt="" className="h-16 w-16 opacity-90" aria-hidden="true" />
           </div>
@@ -194,7 +194,7 @@ export function DashboardPage() {
               action={
                 <div className="flex items-center gap-2">
                   {stats.pendingPayments > 0 && (
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                    <span className="rounded-full px-2 py-0.5 text-xs font-semibold"
                       style={{ backgroundColor: C.warningSoft, color: C.warning }}>
                       {stats.pendingPayments}
                     </span>
@@ -205,7 +205,7 @@ export function DashboardPage() {
             />
             {pending.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-14">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl"
                   style={{ backgroundColor: C.primarySoft }}>
                   <CheckCircle2 className="h-6 w-6" style={{ color: C.primaryHover }} />
                 </div>
@@ -229,7 +229,7 @@ export function DashboardPage() {
                     <ATr key={p.id} onClick={() => navigate(`/admin/payments/${p.id}`)}>
                       <ATd>
                         <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
                             style={{ backgroundColor: C.primarySoft, color: C.primaryHover }}>
                             {(p.owner_id ?? '?').slice(0, 2).toUpperCase()}
                           </div>
@@ -298,7 +298,7 @@ export function DashboardPage() {
                             {Object.values(entry.details).filter(Boolean).slice(0, 2).join(' · ')}
                           </p>
                         )}
-                        <p className="mt-0.5 text-[10px]" style={{ color: C.border }}>{fmtAgo(entry.created_at)}</p>
+                        <p className="mt-0.5 text-xs" style={{ color: C.border }}>{fmtAgo(entry.created_at)}</p>
                       </div>
                     </li>
                   ))}

@@ -14,7 +14,7 @@ export interface Business {
   /** Specific business choice within the parent category */
   subtype: string | null
   owner_name: string
-  phone: string
+  phone: string | null
   language: 'en' | 'am'
   closing_time: string | null
   avatar_url: string | null
@@ -29,7 +29,8 @@ export interface BusinessInput {
   type: ParentBusinessType
   subtype?: string | null
   owner_name: string
-  phone: string
+  /** null for personal workspaces and flows that skip the phone step */
+  phone: string | null
   language: 'en' | 'am'
   closing_time: string | null
   avatar_url?: string | null

@@ -16,12 +16,12 @@ export function LoginPage() {
     <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-4">
 
       {/* ── Full-page gradient background ─────────────────────────────── */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#0a2419] via-[#123D35] to-[#0d2f26]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/90" />
 
       {/* ── Soft radial glow spots ─────────────────────────────────────── */}
-      <div className="absolute left-[-10%] top-[-10%] h-[55vh] w-[55vh] rounded-full bg-[#1c6b53]/30 blur-[80px]" />
-      <div className="absolute right-[-5%] bottom-[-5%] h-[45vh] w-[45vh] rounded-full bg-[#28b589]/20 blur-[80px]" />
-      <div className="absolute left-[40%] top-[55%] h-[30vh] w-[30vh] rounded-full bg-[#1a5c45]/25 blur-[60px]" />
+      <div className="absolute left-[-10%] top-[-10%] h-[55vh] w-[55vh] rounded-full bg-primary-interactive/30 blur-[80px]" />
+      <div className="absolute right-[-5%] bottom-[-5%] h-[45vh] w-[45vh] rounded-full bg-primary-interactive/20 blur-[80px]" />
+      <div className="absolute left-[40%] top-[55%] h-[30vh] w-[30vh] rounded-full bg-primary-interactive/25 blur-[60px]" />
 
       {/* ── Decorative SVG finance motif ──────────────────────────────── */}
       <svg

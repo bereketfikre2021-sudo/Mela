@@ -1354,7 +1354,8 @@
     "noneOutstanding": "None outstanding",
     "pendingRevenue": "Pending payments",
     "pendingRevenueHint": "Sales recorded but payment not yet collected",
-    "addExpenseSubLabel": "Tap to record"
+    "addExpenseSubLabel": "Tap to record",
+    "moreItems": "more"
   },
   "stock": {
     "title": "Stock",
@@ -1779,14 +1780,20 @@
       "pending_payment": "Pending",
       "free": "Active",
       "unknown": "Unknown",
-      "trial": "Trial"
+      "trial": "Trial",
+      "trialDaysLeft": "Trial · {{days}}d left"
     },
     "currentPlan": {
       "heading": "Your plan",
       "periodEnd": "Renews",
       "graceNotice": "Subscription in grace period. Renew now.",
       "pendingPaymentNotice": "Payment submitted — awaiting approval.",
-      "periodEndSeeHistory": "see payment history"
+      "periodEndSeeHistory": "see payment history",
+      "slots": "Personal + {{count}} business workspace",
+      "slots_plural": "Personal + {{count}} business workspaces",
+      "slotsUsed": "{{used}} of {{max}} business slot used",
+      "slotsUsed_plural": "{{used}} of {{max}} business slots used",
+      "trialLimit": "Trial limit: 1 business"
     },
     "pricing": {
       "heading": "Plans"
@@ -1890,6 +1897,10 @@
       "quarterly": "3 Months",
       "biannual": "6 Months",
       "yearly": "Yearly"
+    },
+    "trial": {
+      "activeTitle": "Free trial active.",
+      "activeDesc": "Full features unlocked · 1 business workspace · Choose Premium below to keep full access and unlock 3 slots after the trial."
     },
     "billingCycleName": {
       "1": "Monthly",
@@ -1996,7 +2007,9 @@
       "pinError": "PIN must be exactly 4 digits.",
       "showPin": "Show PIN",
       "hidePin": "Hide PIN",
-      "submit": "Add staff member"
+      "submit": "Add staff member",
+      "business": "Assign to business",
+      "noBusinesses": "No business workspaces found. Create a business first."
     },
     "delete": {
       "title": "Remove staff member",

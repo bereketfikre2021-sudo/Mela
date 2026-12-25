@@ -33,16 +33,17 @@ function fmtAmount(n: number) {
   return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-function fmtDate(iso: string) {
+function fmtDate(iso: string, lang = 'en') {
   // expense_date is YYYY-MM-DD; format for display without timezone shift
   const [y, m, d] = iso.slice(0, 10).split('-')
   return new Date(Number(y), Number(m) - 1, Number(d))
-    .toLocaleDateString('en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
+    .toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 /** Expense management page — Phase 3.1. */
 export function ExpensesPage() {
-  const { t }             = useTranslation()
+  const { t, i18n }       = useTranslation()
+  const lang              = i18n.resolvedLanguage ?? 'en'
   const { user, profile, activeBusiness } = useAuth()
   const { currentStaffMember } = useStaff()
   const { expenses, status, errorMessage, reload } = useExpenses()
@@ -312,7 +313,7 @@ export function ExpensesPage() {
 
         {/* ── Recurring expenses due today ───────────────────────────────── */}
         {dueToday.length > 0 && (
-          <div className="mb-4 rounded-2xl border border-primary/20 bg-primary-soft p-4 space-y-3">
+          <div className="mb-4 rounded-xl border border-primary/20 bg-primary-soft p-4 space-y-3">
             <div className="flex items-center gap-2">
               <RefreshCw className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
               <p className="text-sm font-bold text-primary">
@@ -371,7 +372,7 @@ export function ExpensesPage() {
                       <span className="inline-flex items-center rounded-md bg-background border border-border px-1.5 py-0.5 text-xs font-medium text-text">
                         {t(`expenses.categories.${exp.category}`)}
                       </span>
-                      <span>{fmtDate(exp.expense_date)}</span>
+                      <span>{fmtDate(exp.expense_date, lang)}</span>
                     </div>
                     {exp.recurrence !== 'none' && (
                       <span className="mt-1 inline-flex items-center gap-1 rounded-lg bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">
@@ -464,7 +465,7 @@ export function ExpensesPage() {
 
           {/* Current budgets */}
           {Object.keys(budgets).length > 0 && (
-            <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+            <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
               {(Object.entries(budgets) as [ExpenseCategory, number][]).map(([cat, limit]) => {
                 const thisMonth = (() => {
                   const d = new Date()

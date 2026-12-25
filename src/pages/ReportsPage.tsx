@@ -55,15 +55,15 @@ function fmtETBCompact(n: number) {
 function fmtQty(n: number) {
   return n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)
 }
-function fmtMonth(yyyyMM: string) {
+function fmtMonth(yyyyMM: string, lang = 'en') {
   const [y, m] = yyyyMM.split('-')
   return new Date(Number(y), Number(m) - 1, 1)
-    .toLocaleDateString('en-ET', { year: 'numeric', month: 'long' })
+    .toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', { year: 'numeric', month: 'long' })
 }
-function fmtDate(yyyyMMDD: string) {
+function fmtDate(yyyyMMDD: string, lang = 'en') {
   const [y, m, d] = yyyyMMDD.split('-')
   return new Date(Number(y), Number(m) - 1, Number(d))
-    .toLocaleDateString('en-ET', { month: 'short', day: 'numeric' })
+    .toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', { month: 'short', day: 'numeric' })
 }
 
 // ── Shared primitives ──────────────────────────────────────────────────────
@@ -132,9 +132,9 @@ function KpiTile({
     warning:  'text-warning/60',
   }
   return (
-    <div className={`rounded-2xl p-4 ${styles[variant]}`}>
+    <div className={`rounded-xl p-4 ${styles[variant]}`}>
       {icon && <div className="mb-2">{icon}</div>}
-      <p className={`text-[10px] font-bold uppercase tracking-widest ${labelColor[variant]}`}>{label}</p>
+      <p className={`text-xs font-medium ${labelColor[variant]}`}>{label}</p>
       <p className={`mt-1 text-2xl font-bold tabular-nums leading-tight ${valueColor[variant]}`}>{value}</p>
       {sub && <p className={`mt-0.5 text-xs ${subColor[variant]}`}>{sub}</p>}
     </div>
@@ -165,7 +165,7 @@ function Section({ title, children, action }: { title?: string; children: React.
     <div className="space-y-2">
       {title && (
         <div className="flex items-center justify-between gap-2 px-0.5">
-          <h2 className="text-[10px] font-bold uppercase tracking-widest text-secondary">{title}</h2>
+          <h2 className="text-xs font-medium text-secondary">{title}</h2>
           {action}
         </div>
       )}
@@ -229,7 +229,7 @@ function TabStrip<T extends string>({
   onChange: (id: T) => void
 }) {
   return (
-    <div className="flex gap-1 overflow-x-auto scrollbar-none rounded-2xl border border-border bg-background p-1">
+    <div className="flex gap-1 overflow-x-auto scrollbar-none rounded-xl border border-border bg-background p-1">
       {tabs.map(tab => (
         <button
           key={tab.id}
@@ -280,7 +280,8 @@ function PersonalReports({
   tasks: Task[]
   goals: Goal[]
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'en'
   const [tab, setTab] = useState<PersonalTab>('overview')
 
   const totalIncome   = r.paidRevenue
@@ -348,7 +349,7 @@ function PersonalReports({
           {/* Income vs expenses visual balance */}
           {(totalIncome > 0 || totalExpenses > 0) && (
             <Section title={t('reports.section.incomeVsExpenses')}>
-              <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
+              <div className="rounded-xl border border-border bg-surface p-4 space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs text-secondary mb-1">
                     <span>{t('reports.tab.income')}</span>
@@ -375,7 +376,7 @@ function PersonalReports({
           {/* Top income sources */}
           {r.incomeBySource.length > 0 && (
             <Section title={t('reports.section.incomeSources')}>
-              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {r.incomeBySource.slice(0, 5).map(src => (
                   <div key={src.source} className="px-4 py-3 space-y-2">
                     <div className="flex items-center justify-between gap-3">
@@ -404,7 +405,7 @@ function PersonalReports({
                 { label: t('reports.tasks.completed'),   value: String(doneTasks.length),     variant: 'success' as const },
               ].map(item => (
                 <div key={item.label} className={[
-                  'rounded-2xl p-3 text-center',
+                  'rounded-xl p-3 text-center',
                   item.variant === 'warning' ? 'bg-warning-soft border border-warning/20' :
                   item.variant === 'danger'  ? 'bg-danger-soft border border-danger/20' :
                   item.variant === 'success' ? 'bg-success-soft border border-success/20' :
@@ -417,14 +418,14 @@ function PersonalReports({
                     item.variant === 'success' ? 'text-success' :
                     'text-text',
                   ].join(' ')}>{item.value}</p>
-                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary">{item.label}</p>
+                  <p className="mt-0.5 text-xs font-medium text-secondary">{item.label}</p>
                 </div>
               ))}
             </div>
           </Section>
 
           {totalIncome === 0 && totalExpenses === 0 && (
-            <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+            <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
               <p className="text-sm font-semibold text-text">{t('reports.personal.noData')}</p>
               <p className="mt-1 text-sm text-secondary">{t('reports.personal.noDataDesc')}</p>
               <div className="mt-4 flex justify-center gap-2">
@@ -448,7 +449,7 @@ function PersonalReports({
               {/* Daily breakdown */}
               {(r.dailyIncome.length > 0 || r.dailySales.length > 0) && (
                 <Section title={t('reports.section.dayByDay')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {/* Merge daily income + daily expenses by date */}
                     {(() => {
                       // Build a unified day map
@@ -475,7 +476,7 @@ function PersonalReports({
                         return (
                           <div key={date} className="flex items-center gap-3 px-4 py-3">
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-text">{fmtDate(date)}</p>
+                              <p className="text-sm font-medium text-text">{fmtDate(date, lang)}</p>
                               <div className="mt-1 flex gap-3 text-xs text-secondary">
                                 {income > 0 && <span className="text-success">+{fmtETBCompact(income)}</span>}
                                 {expenses > 0 && <span className="text-danger">−{fmtETBCompact(expenses)}</span>}
@@ -494,14 +495,14 @@ function PersonalReports({
 
               {r.monthlyIncome.length > 0 && (
                 <Section title={t('reports.section.monthly')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.monthlyIncome.map(mo => {
                       const monthExpenses = r.monthlyExpenses.find(e => e.month === mo.month)?.totalAmount ?? 0
                       const net = mo.totalAmount - monthExpenses
                       return (
                         <div key={mo.month} className="px-4 py-3">
                           <div className="flex items-center justify-between gap-3 mb-2">
-                            <span className="text-sm font-semibold text-text">{fmtMonth(mo.month)}</span>
+                            <span className="text-sm font-semibold text-text">{fmtMonth(mo.month, lang)}</span>
                             <span className={`text-sm font-bold tabular-nums ${net >= 0 ? 'text-success' : 'text-danger'}`}>
                               {net >= 0 ? '+' : ''}{fmtETBCompact(net)}
                             </span>
@@ -519,7 +520,7 @@ function PersonalReports({
               )}
 
               {r.dailyIncome.length === 0 && r.monthlyIncome.length === 0 && (
-                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
                   <p className="text-sm text-secondary">{t('reports.personal.noCashFlow')}</p>
                 </div>
               )}
@@ -539,7 +540,7 @@ function PersonalReports({
               { label: t('reports.goals.done'),     value: String(completedGoals.length), variant: completedGoals.length > 0 ? 'success' as const : 'default' as const },
             ].map(item => (
               <div key={item.label} className={[
-                'rounded-2xl p-3 text-center',
+                'rounded-xl p-3 text-center',
                 item.variant === 'warning' ? 'bg-warning-soft border border-warning/20' :
                 item.variant === 'success' ? 'bg-success-soft border border-success/20' :
                 'bg-surface border border-border',
@@ -549,14 +550,14 @@ function PersonalReports({
                   item.variant === 'warning' ? 'text-warning' :
                   item.variant === 'success' ? 'text-success' : 'text-text',
                 ].join(' ')}>{item.value}</p>
-                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary">{item.label}</p>
+                <p className="mt-0.5 text-xs font-medium text-secondary">{item.label}</p>
               </div>
             ))}
           </div>
 
           {activeGoals.length > 0 && (
             <Section title={t('reports.section.activeGoals')}>
-              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {activeGoals.map(goal => {
                   const pct = goal.target_value > 0
                     ? Math.min(100, Math.round((goal.current_value / goal.target_value) * 100))
@@ -601,7 +602,7 @@ function PersonalReports({
           {/* Completed goals */}
           {completedGoals.length > 0 && (
             <Section title={t('reports.section.completedGoals')}>
-              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {completedGoals.slice(0, 5).map(goal => (
                   <div key={goal.id} className="flex items-center gap-3 px-4 py-3">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success-soft">
@@ -618,7 +619,7 @@ function PersonalReports({
           )}
 
           {activeGoals.length === 0 && completedGoals.length === 0 && (
-            <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+            <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
               <Target className="mx-auto h-8 w-8 text-muted mb-3" />
               <p className="text-sm font-semibold text-text">{t('reports.personal.noGoals')}</p>
               <p className="mt-1 text-sm text-secondary">{t('reports.personal.noGoalsDesc')}</p>
@@ -639,7 +640,7 @@ function PersonalReports({
                 </button>
               }
             >
-              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 {pendingTasks.slice(0, 5).map(task => (
                   <div key={task.id} className="flex items-center gap-3 px-4 py-3">
                     <span className={`h-2 w-2 shrink-0 rounded-full ${
@@ -648,9 +649,9 @@ function PersonalReports({
                     }`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-text truncate">{task.title}</p>
-                      {task.due_date && <p className="text-xs text-secondary">{fmtDate(task.due_date)}</p>}
+                      {task.due_date && <p className="text-xs text-secondary">{fmtDate(task.due_date, lang)}</p>}
                     </div>
-                    <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[10px] font-semibold ${
+                    <span className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-semibold ${
                       task.priority === 'high' ? 'bg-danger-soft text-danger' :
                       task.priority === 'medium' ? 'bg-warning-soft text-warning' :
                       'bg-background text-muted'
@@ -673,7 +674,7 @@ function PersonalReports({
               {r.expensesByCategory.length > 0 ? (
                 <>
                   <Section title={t('reports.section.byCategory')}>
-                    <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                       {r.expensesByCategory.map(cat => (
                         <div key={cat.category} className="px-4 py-3 space-y-2">
                           <div className="flex items-center justify-between gap-3">
@@ -694,16 +695,16 @@ function PersonalReports({
                   {/* Monthly */}
                   {r.monthlyExpenses.length > 0 && (
                     <Section title="Monthly">
-                      <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                      <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                         {r.monthlyExpenses.map(mo => (
-                          <DataRow key={mo.month} label={fmtMonth(mo.month)} value={fmtETB(mo.totalAmount)} />
+                          <DataRow key={mo.month} label={fmtMonth(mo.month, lang)} value={fmtETB(mo.totalAmount)} />
                         ))}
                       </div>
                     </Section>
                   )}
                 </>
               ) : (
-                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
                   <p className="text-sm text-secondary">{t('reports.personal.noExpenses')}</p>
                   <Button size="sm" className="mt-4" variant="secondary" onClick={() => navigate('/app/expenses')}>
                     {t('reports.personal.addExpense')}
@@ -739,7 +740,8 @@ function BusinessReports({
   activeBusiness: { id: string } | null
   user: { id: string } | null
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'en'
   const [tab, setTab] = useState<BusinessTab>('summary')
 
   const maxProductQty = r.topProductsByQuantity[0]?.totalQuantity ?? 1
@@ -793,7 +795,7 @@ function BusinessReports({
 
           {!isService && (r.cogs !== null || r.grossProfit !== null) && (
             <Section title={t('reports.section.profitBreakdown')}>
-              <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+              <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                 <DataRow label={t('overview.metric.cogs')}
                   value={r.cogs !== null ? fmtETB(r.cogs) : '—'}
                   tone={r.cogs === null ? 'muted' : undefined}
@@ -815,7 +817,7 @@ function BusinessReports({
           )}
 
           {r.totalSaleTransactions === 0 && r.totalExpenses === 0 && (
-            <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+            <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
               <p className="text-sm font-semibold text-text">{t('reports.empty.title')}</p>
               <p className="mt-1 text-sm text-secondary">{t('reports.empty.desc')}</p>
             </div>
@@ -831,7 +833,7 @@ function BusinessReports({
               {/* Payment method split */}
               {r.salesByPaymentMethod.length > 0 && (
                 <Section title={t('reports.section.byPaymentMethod')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.salesByPaymentMethod.map(pm => (
                       <div key={pm.method} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div>
@@ -848,11 +850,11 @@ function BusinessReports({
               {/* Daily */}
               {r.dailySales.length > 0 && (
                 <Section title={isService ? t('reports.section.dailyServices') : t('reports.section.dailySales')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.dailySales.map(day => (
                       <div key={day.date} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div>
-                          <p className="text-sm font-medium text-text">{fmtDate(day.date)}</p>
+                          <p className="text-sm font-medium text-text">{fmtDate(day.date, lang)}</p>
                           <p className="text-xs text-secondary">{day.transactionCount} {t('reports.transactions')}</p>
                         </div>
                         <div className="text-right">
@@ -868,11 +870,11 @@ function BusinessReports({
               {/* Monthly */}
               {r.monthlySales.length > 0 && (
                 <Section title={isService ? t('reports.section.monthlyServices') : t('reports.section.monthlySales')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.monthlySales.map(mo => (
                       <div key={mo.month} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div>
-                          <p className="text-sm font-medium text-text">{fmtMonth(mo.month)}</p>
+                          <p className="text-sm font-medium text-text">{fmtMonth(mo.month, lang)}</p>
                           <p className="text-xs text-secondary">{mo.transactionCount} {t('reports.transactions')}</p>
                         </div>
                         <span className="text-sm font-bold tabular-nums text-text">{fmtETBCompact(mo.revenue)}</span>
@@ -883,7 +885,7 @@ function BusinessReports({
               )}
 
               {r.dailySales.length === 0 && r.monthlySales.length === 0 && (
-                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
                   <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
                 </div>
               )}
@@ -899,7 +901,7 @@ function BusinessReports({
             <>
               {r.topProductsByQuantity.length > 0 && (
                 <Section title={isService ? t('reports.section.topServicesByQty') : t('reports.section.topProductsByQty')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.topProductsByQuantity.map((p, i) => (
                       <div key={p.productName} className="px-4 py-3 space-y-2">
                         <div className="flex items-center justify-between gap-3">
@@ -921,7 +923,7 @@ function BusinessReports({
 
               {r.topProductsByRevenue.length > 0 && (
                 <Section title={isService ? t('reports.section.topServicesByRevenue') : t('reports.section.topProductsByRevenue')}>
-                  <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                  <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                     {r.topProductsByRevenue.map((p, i) => (
                       <div key={p.productName} className="px-4 py-3 space-y-2">
                         <div className="flex items-center justify-between gap-3">
@@ -939,7 +941,7 @@ function BusinessReports({
               )}
 
               {r.topProductsByQuantity.length === 0 && (
-                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
                   <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
                 </div>
               )}
@@ -956,7 +958,7 @@ function BusinessReports({
               {r.expensesByCategory.length > 0 ? (
                 <>
                   <Section title={t('reports.section.expensesByCategory')}>
-                    <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                    <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                       {r.expensesByCategory.map(cat => (
                         <div key={cat.category} className="px-4 py-3 space-y-2">
                           <div className="flex items-center justify-between gap-3">
@@ -974,16 +976,16 @@ function BusinessReports({
 
                   {r.monthlyExpenses.length > 0 && (
                     <Section title={t('reports.section.monthlyExpenses')}>
-                      <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+                      <div className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden">
                         {r.monthlyExpenses.map(mo => (
-                          <DataRow key={mo.month} label={fmtMonth(mo.month)} value={fmtETB(mo.totalAmount)} />
+                          <DataRow key={mo.month} label={fmtMonth(mo.month, lang)} value={fmtETB(mo.totalAmount)} />
                         ))}
                       </div>
                     </Section>
                   )}
                 </>
               ) : (
-                <div className="rounded-2xl border border-border px-6 py-10 text-center bg-surface">
+                <div className="rounded-xl border border-border px-6 py-10 text-center bg-surface">
                   <p className="text-sm text-secondary">{t('reports.empty.desc')}</p>
                 </div>
               )}
@@ -1045,14 +1047,14 @@ function StaffPerformanceTab({
   if (loading) {
     return (
       <div className="space-y-3">
-        {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+        {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
       </div>
     )
   }
 
   if (!rows.length) {
     return (
-      <div className="rounded-2xl border border-border bg-surface px-6 py-10 text-center">
+      <div className="rounded-xl border border-border bg-surface px-6 py-10 text-center">
         <p className="text-sm font-medium text-text">{t('reports.staff.noData')}</p>
         <p className="mt-1 text-xs text-secondary">{t('reports.staff.noDataDesc')}</p>
       </div>
@@ -1064,7 +1066,7 @@ function StaffPerformanceTab({
   return (
     <div className="space-y-3">
       {rows.map(row => (
-        <div key={row.staff_id ?? 'owner'} className="rounded-2xl border border-border bg-surface p-4">
+        <div key={row.staff_id ?? 'owner'} className="rounded-xl border border-border bg-surface p-4">
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex items-center gap-3">
               <div className={[
@@ -1100,7 +1102,7 @@ function StaffPerformanceTab({
               <p className="text-xs text-secondary">{t('reports.staff.expensesRecorded')}</p>
               <div className="text-right">
                 <p className="text-xs font-semibold text-danger">{fmtETB2(row.total_expenses)}</p>
-                <p className="text-[10px] text-muted">{row.expenses_count} {t('reports.entries')}</p>
+                <p className="text-xs text-muted">{row.expenses_count} {t('reports.entries')}</p>
               </div>
             </div>
           )}
@@ -1167,9 +1169,9 @@ export function ReportsPage() {
           {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-9 w-20 rounded-xl" />)}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
         </div>
-        {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
+        {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-xl" />)}
       </div>
     )
   }
@@ -1297,7 +1299,7 @@ export function ReportsPage() {
 
       {/* Custom date pickers */}
       {period === 'custom' && (
-        <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-border bg-surface px-4 py-3">
+        <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface px-4 py-3">
           <DatePicker value={customFrom} onChange={setCustomFrom} />
           <DatePicker value={customTo}   onChange={setCustomTo}   />
           <Button size="sm" onClick={applyCustom} disabled={!customFrom || !customTo}>
@@ -1308,7 +1310,7 @@ export function ReportsPage() {
 
       {/* COGS notice — business only */}
       {!isPersonal && !isService && r.cogsIncomplete && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3">
+        <div className="flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
           <span className="text-sm text-warning">{t('overview.cogsIncompleteNote')}</span>
         </div>

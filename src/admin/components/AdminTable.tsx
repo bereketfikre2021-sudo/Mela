@@ -28,7 +28,7 @@ export function Card({ children, className = '', noPad = false }: {
 }) {
   return (
     <div
-      className={`rounded-2xl bg-white overflow-hidden ${noPad ? '' : ''} ${className}`}
+      className={`rounded-xl bg-white overflow-hidden ${noPad ? '' : ''} ${className}`}
       style={{ border: `1px solid ${C.border}`, boxShadow: '0 1px 6px rgba(18,61,53,0.06)' }}
     >
       {children}
@@ -68,15 +68,15 @@ export function StatCard({ label, value, sub, icon, color = 'green', onClick }: 
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl bg-white p-5 ${onClick ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
+      className={`relative overflow-hidden rounded-xl bg-white p-5 ${onClick ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
       style={{ border: `1px solid ${C.border}`, boxShadow: '0 1px 6px rgba(18,61,53,0.06)' }}
       onClick={onClick}
     >
       {/* Left accent bar */}
-      <div className="absolute inset-y-0 left-0 w-1 rounded-l-2xl" style={{ backgroundColor: palette.bar }} />
+      <div className="absolute inset-y-0 left-0 w-1 rounded-l-xl" style={{ backgroundColor: palette.bar }} />
       <div className="pl-2 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: C.secondary }}>{label}</p>
+          <p className="text-xs font-medium" style={{ color: C.secondary }}>{label}</p>
           <p className="mt-1.5 text-3xl font-bold tabular-nums leading-none" style={{ color: palette.valText }}>{value}</p>
           {sub && <p className="mt-1.5 text-xs" style={{ color: C.muted }}>{sub}</p>}
         </div>
@@ -113,7 +113,7 @@ export function AThead({ children }: { children: ReactNode }) {
 
 export function ATh({ children, right }: { children?: ReactNode; right?: boolean }) {
   return (
-    <th className={`px-4 py-3 text-[10px] font-bold uppercase tracking-widest ${right ? 'text-right' : 'text-left'}`}
+    <th className={`px-4 py-3 text-xs font-semibold ${right ? 'text-right' : 'text-left'}`}
       style={{ color: C.secondary }}>
       {children}
     </th>
@@ -276,7 +276,7 @@ export function AdminSelect({
 export function AdminEmpty({ icon, title, sub }: { icon: ReactNode; title: string; sub?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl"
+      <div className="flex h-14 w-14 items-center justify-center rounded-xl"
         style={{ backgroundColor: C.primarySoft, color: C.primaryHover }}>
         {icon}
       </div>
@@ -307,7 +307,7 @@ export function ViewAllLink({ onClick, label = 'View all' }: { onClick: () => vo
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[10px] font-bold uppercase tracking-widest px-0.5"
+    <p className="text-xs font-medium px-0.5"
       style={{ color: C.muted }}>{children}</p>
   )
 }

@@ -13,7 +13,7 @@ function Section({ icon, title, sub, children }: {
   icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl overflow-hidden bg-white"
+    <div className="rounded-xl overflow-hidden bg-white"
       style={{ border: `1px solid ${C.border}`, boxShadow: '0 1px 6px rgba(18,61,53,0.06)' }}>
       <div className="flex items-center gap-3 px-5 py-4" style={{ borderBottom: `1px solid ${C.border}` }}>
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
@@ -76,7 +76,7 @@ export function SubscriptionsPage() {
     return (
       <div className="space-y-4 max-w-2xl">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-24 rounded-2xl animate-pulse" style={{ backgroundColor: C.border }} />
+          <div key={i} className="h-24 rounded-xl animate-pulse" style={{ backgroundColor: C.border }} />
         ))}
       </div>
     )
@@ -95,7 +95,7 @@ export function SubscriptionsPage() {
       <button
         type="button"
         onClick={() => navigate('/admin/billing')}
-        className="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left transition-all hover:opacity-90 active:scale-[0.99]"
+        className="flex w-full items-center gap-4 rounded-xl px-5 py-4 text-left transition-all hover:opacity-90 active:scale-[0.99]"
         style={{
           background: `linear-gradient(135deg, ${C.primary} 0%, ${C.primaryHover} 100%)`,
         }}

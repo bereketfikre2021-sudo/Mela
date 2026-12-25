@@ -54,13 +54,13 @@ function MethodLogo({ method, size = 'md' }: { method: PaymentMethod; size?: 'sm
       <img
         src={method.imageUrl}
         alt={method.label}
-        className={`${dim} rounded-2xl object-cover border border-gray-100 bg-white`}
+        className={`${dim} rounded-xl object-cover border border-gray-100 bg-white`}
         style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.08)' }}
       />
     )
   }
   return (
-    <div className={`${dim} ${txt} rounded-2xl flex items-center justify-center font-bold text-white bg-gray-400`}>
+    <div className={`${dim} ${txt} rounded-xl flex items-center justify-center font-bold text-white bg-gray-400`}>
       {method.label.slice(0, 1).toUpperCase()}
     </div>
   )
@@ -76,7 +76,7 @@ function MethodCard({
 }) {
   return (
     <div
-      className={`rounded-2xl p-5 transition-all ${method.enabled ? 'bg-white' : 'bg-gray-50 opacity-60'}`}
+      className={`rounded-xl p-5 transition-all ${method.enabled ? 'bg-white' : 'bg-gray-50 opacity-60'}`}
       style={{ boxShadow: method.enabled ? '0 1px 8px rgba(0,0,0,0.07)' : 'none', border: method.enabled ? '1px solid #f0f0f0' : '2px dashed #e5e7eb' }}
     >
       <div className="flex items-start gap-4">
@@ -85,8 +85,8 @@ function MethodCard({
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-semibold text-gray-900">{method.label}</p>
             {method.enabled
-              ? <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: '#D9F0E4', color: '#1C6B53' }}>Active</span>
-              : <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-500">Disabled</span>
+              ? <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ backgroundColor: '#D9F0E4', color: '#1C6B53' }}>Active</span>
+              : <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-500">Disabled</span>
             }
           </div>
           <p className="mt-0.5 text-sm text-gray-500">{method.holder || '—'}</p>
@@ -233,7 +233,7 @@ export function PaymentMethodsPage() {
       {/* Edit modal */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}>
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
             <h2 className="mb-5 text-lg font-bold text-gray-900">
               {editing.label || 'New payment method'}
             </h2>
@@ -244,7 +244,7 @@ export function PaymentMethodsPage() {
                 <p className="mb-2 text-sm font-medium text-gray-700">Logo image</p>
                 <div className="flex items-center gap-4">
                   {/* Preview */}
-                  <div className="h-16 w-16 rounded-2xl overflow-hidden border-2 border-dashed border-gray-200 flex items-center justify-center bg-gray-50">
+                  <div className="h-16 w-16 rounded-xl overflow-hidden border-2 border-dashed border-gray-200 flex items-center justify-center bg-gray-50">
                     {(preview || editing.imageUrl) ? (
                       <img src={preview || editing.imageUrl} alt="Logo" className="h-full w-full object-cover" />
                     ) : (

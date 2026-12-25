@@ -27,15 +27,15 @@ function fmtPrice(n: number) {
   return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-ET', {
+function fmtDate(iso: string, lang = 'en') {
+  return new Date(iso).toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
 }
 
-function fmtShortDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
+function fmtShortDate(iso: string, lang = 'en') {
+  return new Date(iso).toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` }
@@ -56,13 +56,15 @@ function startOf(period: Period): Date | null {
 }
 
 export function SalesPage() {
-  const { t }       = useTranslation()
+  const { t, i18n }       = useTranslation()
   const navigate    = useNavigate()
   const { user, profile, activeBusiness }    = useAuth()
   const { notify }  = useNotification()
   const { sales, status, errorMessage, reload } = useSales()
   const [period,    setPeriod]    = useState<Period>('today')
   const [selected,  setSelected]  = useState<SaleWithItems | null>(null)
+
+  const lang = i18n.resolvedLanguage ?? 'en'
 
   // ── Payment history state ──────────────────────────────────────────────────
   const [payHistory,        setPayHistory]        = useState<SalePayment[]>([])
@@ -236,7 +238,7 @@ export function SalesPage() {
                     {sale.customer_name
                       ? <><span className="font-medium text-text">{sale.customer_name}</span> · </>
                       : null}
-                    {fmtDate(sale.sold_at)}
+                    {fmtDate(sale.sold_at, lang)}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -314,7 +316,7 @@ export function SalesPage() {
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
                 <dt className="text-secondary">{t('sales.col.date')}</dt>
-                <dd className="font-medium">{fmtDate(selected.sold_at)}</dd>
+                <dd className="font-medium">{fmtDate(selected.sold_at, lang)}</dd>
               </div>
               <div>
                 <dt className="text-secondary">{t('sales.col.payment')}</dt>
@@ -401,7 +403,7 @@ export function SalesPage() {
                   {payHistory.map(pay => (
                     <div key={pay.id} className="flex items-center justify-between gap-3 bg-surface px-4 py-2.5">
                       <div>
-                        <p className="text-sm font-medium text-text">{fmtShortDate(pay.payment_date)}</p>
+                        <p className="text-sm font-medium text-text">{fmtShortDate(pay.payment_date, lang)}</p>
                         <p className="text-xs text-secondary">
                           {t(`pos.payment.${pay.payment_method}`)}
                           {pay.note ? ` · ${pay.note}` : ''}

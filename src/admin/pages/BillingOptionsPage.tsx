@@ -363,12 +363,12 @@ export function BillingOptionsPage() {
                           <span className="text-sm font-bold text-gray-900">{fmtETB(opt.price_etb)}</span>
                           <span className="text-xs text-gray-400">ETB {monthlyRate(opt)}/mo</span>
                           {savings > 0 && (
-                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
                               Save {savings}%
                             </span>
                           )}
                           {opt.badge_text && (
-                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-600">
+                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-600">
                               {opt.badge_text}
                             </span>
                           )}
@@ -454,7 +454,7 @@ export function BillingOptionsPage() {
       {/* ── Edit / Create modal ─────────────────────────────────────────── */}
       {mode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl">
+          <div className="w-full max-w-sm rounded-xl bg-white shadow-xl">
 
             {/* Modal header */}
             <div className="flex items-center justify-between gap-4 border-b border-gray-100 px-6 py-4">
@@ -599,7 +599,7 @@ export function BillingOptionsPage() {
       {/* ── Delete confirm dialog ───────────────────────────────────────── */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-xs rounded-2xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-xs rounded-xl bg-white p-6 shadow-xl">
             <h3 className="text-base font-bold text-gray-900">Delete plan row?</h3>
             <p className="mt-2 text-sm text-gray-500">
               This removes <span className="font-semibold">{PLAN_LABEL[deleteTarget.plan] ?? deleteTarget.plan} · {CYCLE_LABEL[deleteTarget.billing_cycle] ?? deleteTarget.billing_cycle}</span> ({fmtETB(deleteTarget.price_etb)}) permanently. Users already subscribed are not affected.

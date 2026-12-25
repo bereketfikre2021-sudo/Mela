@@ -50,15 +50,22 @@ export function TourOverlay() {
   useEffect(() => {
     // Only show if the user explicitly triggered it via resetTour()
     // We detect this by checking a separate "tour_triggered" flag.
-    if (localStorage.getItem('mela_tour_triggered') === '1') {
+    // Storage access is guarded — iOS private mode throws on localStorage.
+    let triggered = false
+    try {
+      triggered = localStorage.getItem('mela_tour_triggered') === '1'
       localStorage.removeItem('mela_tour_triggered')
+    } catch { /* storage unavailable — never auto-show the tour */ }
+    if (triggered) {
       const id = setTimeout(() => setVisible(true), 400)
       return () => clearTimeout(id)
     }
   }, [])
 
   function dismiss() {
-    localStorage.setItem(STORAGE_KEY, '1')
+    try {
+      localStorage.setItem(STORAGE_KEY, '1')
+    } catch { /* private mode — tour may reappear, harmless */ }
     setVisible(false)
   }
 
@@ -179,6 +186,8 @@ export function TourOverlay() {
 
 /** Re-trigger the tour — call from a "Take the tour" help button */
 export function resetTour() {
-  localStorage.setItem('mela_tour_triggered', '1')
-  localStorage.removeItem(STORAGE_KEY)
+  try {
+    localStorage.setItem('mela_tour_triggered', '1')
+    localStorage.removeItem(STORAGE_KEY)
+  } catch { /* private mode — tour cannot be re-triggered there */ }
 }

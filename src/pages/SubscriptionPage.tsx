@@ -252,11 +252,11 @@ export function SubscriptionPage() {
       </div>
 
       {/* ── Current plan card ────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-border bg-surface overflow-hidden">
+      <div className="rounded-xl border border-border bg-surface overflow-hidden">
         {/* coloured top bar */}
         <div className={`h-1 w-full ${accountPlan === 'premium' ? 'bg-warning' : 'bg-border'}`} />
         <div className="p-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-secondary">
+          <p className="mb-3 text-xs font-medium text-secondary">
             {t('subscription.currentPlan.heading', 'Your plan')}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -265,16 +265,16 @@ export function SubscriptionPage() {
                 <span className="text-2xl font-bold text-text">{accountPlanLabel}</span>
                 <StatusBadge tone={statusTone(accountStatus)} dot>
                   {accountIsInTrial
-                    ? `Trial · ${accountTrialDaysLeft}d left`
+                    ? t('subscription.status.trialDaysLeft', { days: accountTrialDaysLeft })
                     : (accountStatus ?? 'active')}
                 </StatusBadge>
               </div>
               <p className="mt-1 text-sm text-secondary">
-                Personal + {PLAN_SLOTS[accountPlan] ?? 1} business workspace{PLAN_SLOTS[accountPlan] !== 1 ? 'es' : ''}
+                {t('subscription.currentPlan.slots', { count: PLAN_SLOTS[accountPlan] ?? 1 })}
               </p>
               <p className="mt-0.5 text-xs text-muted">
-                {activeBusinessCount} of {maxBusinesses} business slot{maxBusinesses !== 1 ? 's' : ''} used
-                {accountIsInTrial && ' · Trial limit: 1 business'}
+                {t('subscription.currentPlan.slotsUsed', { used: activeBusinessCount, max: maxBusinesses, count: maxBusinesses })}
+                {accountIsInTrial && ` · ${t('subscription.currentPlan.trialLimit')}`}
               </p>
             </div>
             {periodEnd && (
@@ -290,8 +290,8 @@ export function SubscriptionPage() {
             <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary-soft/50 px-3 py-2.5">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <p className="text-xs text-primary">
-                <span className="font-semibold">Free trial active.</span>{' '}
-                Full features unlocked · 1 business workspace · Choose Premium below to keep full access and unlock 3 slots after the trial.
+                <span className="font-semibold">{t('subscription.trial.activeTitle')}</span>{' '}
+                {t('subscription.trial.activeDesc')}
               </p>
             </div>
           )}
@@ -332,7 +332,7 @@ export function SubscriptionPage() {
                 >
                   {CYCLE_LABELS[cycle]}
                   {savings > 0 && (
-                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-success/15 text-success'}`}>
+                    <span className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${isSelected ? 'bg-white/20 text-white' : 'bg-success/15 text-success'}`}>
                       -{savings}%
                     </span>
                   )}
@@ -344,7 +344,7 @@ export function SubscriptionPage() {
 
         {/* Single plan card — Premium (the only purchasable plan) */}
         {premiumOptions.length === 0 && subLoading ? (
-          <Skeleton className="h-56 w-full max-w-sm rounded-2xl" />
+          <Skeleton className="h-56 w-full max-w-sm rounded-xl" />
         ) : premiumOptions.length === 0 ? null : (
         <div className="grid gap-4 max-w-sm">
           {(() => {
@@ -356,14 +356,14 @@ export function SubscriptionPage() {
             return (
               <div
                 className={[
-                  'relative flex flex-col rounded-2xl border-2 overflow-hidden transition-all',
+                  'relative flex flex-col rounded-xl border-2 overflow-hidden transition-all',
                   isCurrent
                     ? 'border-primary bg-primary-soft/30'
                     : 'border-primary/40 bg-surface',
                 ].join(' ')}
               >
                 <div className="bg-primary px-4 py-1 text-center">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-white">
+                  <span className="text-xs font-semibold text-white">
                     {t('subscription.billingBadge.popular', 'Most popular')}
                   </span>
                 </div>
@@ -381,7 +381,7 @@ export function SubscriptionPage() {
                       </div>
                     </div>
                     {accountIsInTrial && (
-                      <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                         {t('subscription.status.trial', 'Trial')}
                       </span>
                     )}
@@ -401,12 +401,12 @@ export function SubscriptionPage() {
                       </span>
                     </div>
                     {savings > 0 && (
-                      <span className="mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
+                      <span className="mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
                         {t('subscription.billingBadge.save_17', 'Save {{pct}}%').replace('{{pct}}', String(savings))}
                       </span>
                     )}
                     {selectedCycle !== 'monthly' && (
-                      <p className="mt-0.5 text-[10px] text-muted">
+                      <p className="mt-0.5 text-xs text-muted">
                         ≈ ETB {Math.round(price / (selectedCycle === 'quarterly' ? 3 : selectedCycle === 'biannual' ? 6 : 12)).toLocaleString('en-ET')}/mo
                       </p>
                     )}
@@ -439,7 +439,7 @@ export function SubscriptionPage() {
 
       {/* ── Payment form ──────────────────────────────────────────────── */}
       {upgradingPlan && (
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div className="rounded-xl border border-border bg-surface p-5">
           <h3 className="mb-4 text-base font-semibold text-text">{t('subscription.form.heading')}</h3>
           <div className="flex flex-col gap-5 max-w-md">
             {/* Summary */}
@@ -463,7 +463,7 @@ export function SubscriptionPage() {
                 {paymentMethods.filter(m => m.enabled).map(m => (
                   <button key={m.id} type="button" onClick={() => setPaymentMethod(m.id as typeof paymentMethod)}
                     className={[
-                      'relative flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition-all',
+                      'relative flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition-all',
                       paymentMethod === m.id ? 'border-primary bg-primary-soft shadow-sm' : 'border-border bg-surface hover:border-primary/40',
                     ].join(' ')}>
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden border border-border bg-white">
@@ -487,7 +487,7 @@ export function SubscriptionPage() {
               const sel = paymentMethods.find(m => m.id === paymentMethod)
               if (!sel) return null
               return (
-                <div className="rounded-2xl border border-border bg-background overflow-hidden">
+                <div className="rounded-xl border border-border bg-background overflow-hidden">
                   <div className="flex items-center gap-3 border-b border-border px-4 py-3 bg-primary-soft/30">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-border bg-white">
                       {sel.imageUrl ? <img src={sel.imageUrl} alt={sel.label} className="h-full w-full object-contain" /> : <span className="font-bold text-secondary">{sel.label.slice(0, 1)}</span>}

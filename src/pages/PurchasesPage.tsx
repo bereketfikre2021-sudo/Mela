@@ -39,17 +39,17 @@ function fmtETB(n: number) {
   return `ETB ${n.toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-function fmtDate(iso: string) {
+function fmtDate(iso: string, lang = 'en') {
   const [y, m, d] = iso.slice(0, 10).split('-')
   return new Date(Number(y), Number(m) - 1, Number(d))
-    .toLocaleDateString('en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
+    .toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-ET', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` }
 
 /** Purchases page — Phase 6.3 + F2. */
 export function PurchasesPage() {
-  const { t }    = useTranslation()
+  const { t, i18n }    = useTranslation()
   const { user, activeBusiness } = useAuth()
   const navigate = useNavigate()
   const { isOnline, refreshCount } = useSyncContext()
@@ -58,6 +58,8 @@ export function PurchasesPage() {
   const { suppliers } = useSuppliers()
   const { notify } = useNotification()
   const { canAddPurchaseThisMonth } = useSubscription()
+
+  const lang = i18n.resolvedLanguage ?? 'en'
 
   // ── Create dialog state ────────────────────────────────────────────────────
   const [createOpen,  setCreateOpen]  = useState(false)
@@ -396,7 +398,7 @@ export function PurchasesPage() {
                       return (
                         <div key={p.id} className="flex items-center justify-between text-xs">
                           <span className="text-text">
-                            {p.supplier_name} · due {fmtDate(p.payment_due_date!)}
+                            {p.supplier_name} · due {fmtDate(p.payment_due_date!, lang)}
                             <span className="ml-1 text-danger">({daysLate}d late)</span>
                           </span>
                           <span className="font-bold text-danger tabular-nums">{fmtETB(balance)}</span>
@@ -420,7 +422,7 @@ export function PurchasesPage() {
                     <p className="text-sm font-semibold text-text truncate">
                       {p.supplier_name ?? t('purchases.col.supplier')}
                     </p>
-                    <p className="mt-0.5 text-xs text-secondary">{fmtDate(p.purchase_date)}</p>
+                    <p className="mt-0.5 text-xs text-secondary">{fmtDate(p.purchase_date, lang)}</p>
                     {p.notes && <p className="mt-0.5 truncate text-xs text-muted">{p.notes}</p>}
                   </div>
                   <div className="shrink-0 text-right space-y-0.5">
@@ -436,8 +438,8 @@ export function PurchasesPage() {
                       </p>
                     )}
                     {isOverdue && (
-                      <p className="text-[10px] font-bold text-danger">
-                        Overdue {fmtDate(p.payment_due_date!)}
+                      <p className="text-xs font-semibold text-danger">
+                        Overdue {fmtDate(p.payment_due_date!, lang)}
                       </p>
                     )}
                     {/* Pay now — quick access without opening detail */}
@@ -560,7 +562,7 @@ export function PurchasesPage() {
 
       {/* ── Detail dialog ─────────────────────────────────────────────────── */}
       <Dialog open={detailOpen} onOpenChange={o => { if (!o) { setDetailOpen(false); setDetailData(null); setPayHistory([]) } }}
-        title={detailData ? `${t('purchases.detail.title')} · ${fmtDate(detailData.purchase_date)}` : t('purchases.detail.title')}
+        title={detailData ? `${t('purchases.detail.title')} · ${fmtDate(detailData.purchase_date, lang)}` : t('purchases.detail.title')}
         closeLabel={t('common.close')}>
         {detailLoading ? (
           <div className="space-y-2">
@@ -576,7 +578,7 @@ export function PurchasesPage() {
               </div>
               <div>
                 <dt className="text-secondary">{t('purchases.col.date')}</dt>
-                <dd className="font-medium text-text">{fmtDate(detailData.purchase_date)}</dd>
+                <dd className="font-medium text-text">{fmtDate(detailData.purchase_date, lang)}</dd>
               </div>
               {detailData.notes && (
                 <div className="col-span-2">
@@ -669,7 +671,7 @@ export function PurchasesPage() {
                   {payHistory.map(pay => (
                     <div key={pay.id} className="flex items-center justify-between gap-3 bg-surface px-4 py-2.5">
                       <div>
-                        <p className="text-sm font-medium text-text">{fmtDate(pay.payment_date)}</p>
+                        <p className="text-sm font-medium text-text">{fmtDate(pay.payment_date, lang)}</p>
                         <p className="text-xs text-secondary">
                           {t(`pos.payment.${pay.payment_method}`)}
                           {pay.note ? ` · ${pay.note}` : ''}

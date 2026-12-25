@@ -95,7 +95,7 @@ export function PaymentsPage() {
               ].map(s => (
                 <div key={s.label} className="rounded-xl px-4 py-3"
                   style={{ backgroundColor: s.bg, border: `1px solid ${C.border}` }}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: C.muted }}>{s.label}</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: C.muted }}>{s.label}</p>
                   <p className="mt-1 text-xl font-bold tabular-nums" style={{ color: s.color }}>{s.value}</p>
                 </div>
               ))}
@@ -123,13 +123,13 @@ export function PaymentsPage() {
           {loading ? (
             <div className="space-y-2">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-16 rounded-2xl animate-pulse" style={{ backgroundColor: C.border }} />
+                <div key={i} className="h-16 rounded-xl animate-pulse" style={{ backgroundColor: C.border }} />
               ))}
             </div>
           ) : payments.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-16 rounded-2xl"
+            <div className="flex flex-col items-center gap-3 py-16 rounded-xl"
               style={{ backgroundColor: '#fff', border: `1px solid ${C.border}` }}>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl"
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl"
                 style={{ backgroundColor: C.primarySoft, color: C.primaryHover }}>
                 <CheckCircle2 className="h-6 w-6" />
               </div>
@@ -137,7 +137,7 @@ export function PaymentsPage() {
               <p className="text-xs" style={{ color: C.muted }}>Try a different filter.</p>
             </div>
           ) : (
-            <div className="rounded-2xl overflow-hidden bg-white"
+            <div className="rounded-xl overflow-hidden bg-white"
               style={{ border: `1px solid ${C.border}`, boxShadow: '0 1px 6px rgba(18,61,53,0.06)' }}>
               <AdminTable>
                 <AThead>
@@ -157,7 +157,7 @@ export function PaymentsPage() {
                       <ATr key={p.id} onClick={() => navigate(`/admin/payments/${p.id}`)}>
                         <ATd>
                           <div className="flex items-center gap-2">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
                               style={{ backgroundColor: C.primarySoft, color: C.primary }}>
                               {(p.owner_id ?? '?').slice(0, 2).toUpperCase()}
                             </div>

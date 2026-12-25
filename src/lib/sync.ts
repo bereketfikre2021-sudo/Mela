@@ -175,6 +175,10 @@ export async function flushQueue(
       remaining--
       onProgress?.(remaining)
     }
+  } catch (err) {
+    // Storage unavailable mid-flush: rethrow nothing — the caller logs it and
+    // the queue keeps its recorded statuses for the next attempt.
+    console.error('[mela] flushQueue aborted:', err)
   } finally {
     _syncing = false
   }

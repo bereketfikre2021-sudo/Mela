@@ -26,11 +26,24 @@ export interface QueueItem {
 
 let _db: IDBDatabase | null = null
 
+/** Storage unavailable (iOS private mode / restricted WebView) marker error. */
+class StorageUnavailableError extends Error {
+  constructor() { super('IndexedDB is unavailable on this device/session.') }
+}
+
 export function openDB(): Promise<IDBDatabase> {
   if (_db && _db.version >= DB_VERSION) return Promise.resolve(_db)
   _db = null
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION)
+    // iOS Safari private mode can throw synchronously on indexedDB access/open.
+    if (typeof indexedDB === 'undefined') { reject(new StorageUnavailableError()); return }
+    let req: IDBOpenDBRequest
+    try {
+      req = indexedDB.open(DB_NAME, DB_VERSION)
+    } catch (err) {
+      reject(err instanceof Error ? err : new StorageUnavailableError())
+      return
+    }
     req.onupgradeneeded = e => {
       const db = (e.target as IDBOpenDBRequest).result
       // v1 stores
@@ -75,8 +88,12 @@ export function openDB(): Promise<IDBDatabase> {
 
 // ── Cache helpers ─────────────────────────────────────────────────────────────
 
+// Read-cache helpers degrade silently when storage is unavailable — a missing
+// cache entry only costs one network fetch, never data.
+
 export async function cacheSet(key: string, value: unknown): Promise<void> {
-  const db = await openDB()
+  const db = await openDB().catch(() => null)
+  if (!db) return
   return new Promise((resolve, reject) => {
     const tx = db.transaction('cache', 'readwrite')
     tx.objectStore('cache').put(value, key)
@@ -86,7 +103,8 @@ export async function cacheSet(key: string, value: unknown): Promise<void> {
 }
 
 export async function cacheGet<T>(key: string): Promise<T | null> {
-  const db = await openDB()
+  const db = await openDB().catch(() => null)
+  if (!db) return null
   return new Promise((resolve, reject) => {
     const tx  = db.transaction('cache', 'readonly')
     const req = tx.objectStore('cache').get(key)
@@ -108,7 +126,9 @@ export async function queueAdd(item: QueueItem): Promise<void> {
 }
 
 export async function queueGetAll(): Promise<QueueItem[]> {
-  const db = await openDB()
+  // With storage unavailable there is simply nothing queued to drain.
+  const db = await openDB().catch(() => null)
+  if (!db) return []
   return new Promise((resolve, reject) => {
     const tx  = db.transaction('queue', 'readonly')
     const req = tx.objectStore('queue').getAll()
@@ -138,6 +158,9 @@ export async function queueDelete(id: string): Promise<void> {
 }
 
 export async function queueCountPending(): Promise<number> {
-  const items = await queueGetAll()
-  return items.filter(i => i.status === 'pending' || i.status === 'failed').length
+  // Badge count only — storage failures must never break startup.
+  try {
+    const items = await queueGetAll()
+    return items.filter(i => i.status === 'pending' || i.status === 'failed').length
+  } catch { return 0 }
 }

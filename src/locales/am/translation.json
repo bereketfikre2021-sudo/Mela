@@ -1360,7 +1360,8 @@
     "addIncome": "ገቢ ጨምር",
     "addExpense": "ወጪ ጨምር",
     "closingIn": "ዕለታዊ ሪፖርት በ{{time}} ውስጥ (ዝጊያ {{closing}})",
-    "addExpenseSubLabel": "ለመዝገብ ጠቅ ያድርጉ"
+    "addExpenseSubLabel": "ለመዝገብ ጠቅ ያድርጉ",
+    "moreItems": "ተጨማሪ"
   },
   "stock": {
     "title": "ክምችት",
@@ -1785,14 +1786,19 @@
       "pending_payment": "በጥበቃ ላይ",
       "free": "ንቁ",
       "unknown": "ያልታወቀ",
-      "trial": "ሙከራ"
+      "trial": "ሙከራ",
+      "trialDaysLeft": "ሙከራ · {{days}} ቀን ቀርቷል"
     },
     "currentPlan": {
       "heading": "የእርስዎ ፕላን",
       "periodEnd": "ያድሳል",
       "graceNotice": "ደንበኝነትዎ ጊዜያዊ ምህረት ወቅት ላይ ነው። አሁን ያድሱ።",
       "pendingPaymentNotice": "ክፍያ ቀርቧል — ፈቃድ ይጠበቃል።",
-      "periodEndSeeHistory": "የክፍያ ታሪክ ይመልከቱ"
+      "periodEndSeeHistory": "የክፍያ ታሪክ ይመልከቱ",
+      "slots": "ግላዊ + {{count}} የንግድ ቦታ",
+      "slots_plural": "ግላዊ + {{count}} የንግድ ቦታዎች",
+      "slotsUsed": "{{used}} ከ {{max}} የንግድ ቦታ ጥቅም ላይ ዋሏል",
+      "trialLimit": "የሙከራ ገደብ፡ 1 ንግድ"
     },
     "pricing": {
       "heading": "ፕላኖች"
@@ -1912,6 +1918,10 @@
       "biannual": "6 ወር",
       "yearly": "ዓመታዊ"
     },
+    "trial": {
+      "activeTitle": "ነፃ ሙከራ ንቁ ነው።",
+      "activeDesc": "ሁሉም ባህሪያት ተከፍተዋል · 1 የንግድ ቦታ · ሙከራው ካለቀ በኋላ ሙሉ መዳረሻ ለማቆየት ከዚህ በታች ፕሪሚየምን ይምረጡ።"
+    },
     "reportsUpgradeDesc": "የላቀ ሪፖርቶች በPremium ዕቅድ ይገኛሉ። ዝርዝር የሽያጭ ትንታኔ፣ የወጪ ክፍፍል እና ተጨማሪ ለማግኘት ያሻሽሉ።",
     "upgradeButton": "ወደ Premium አሳድጉ",
     "productLimitReached": "የምርት ገደቡ ደርሷል። ተጨማሪ ምርቶች ለማከል ያሻሽሉ።",
@@ -2003,7 +2013,9 @@
       "pinError": "PIN ትክክለኛ 4 አሃዞች መሆን አለበት።",
       "showPin": "PIN አሳይ",
       "hidePin": "PIN ደብቅ",
-      "submit": "ሠራተኛ ጨምር"
+      "submit": "ሠራተኛ ጨምር",
+      "business": "ለምን ንግድ ይመድቡ",
+      "noBusinesses": "የንግድ ቦታዎች አልተገኙም። መጀመሪያ ንግድ ይፍጠሩ።"
     },
     "delete": {
       "title": "ሠራተኛ አስወግድ",

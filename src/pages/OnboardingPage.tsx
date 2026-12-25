@@ -82,15 +82,24 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const { notify }  = useNotification()
   const { user, businesses, refreshProfile, switchBusiness } = useAuth()
 
-  // Pre-fill owner details from the first existing business (if adding a new one)
-  const existingBusiness = businesses[0] ?? null
+  // Pre-fill owner details from the first *non-personal* existing business.
+  // Personal workspaces store phone = null / '' and must not seed a new
+  // business workspace with an invalid phone value.
+  const existingBusiness =
+    businesses.find(b => b.type !== 'personal') ?? businesses[0] ?? null
+
+  // A phone is only worth pre-filling when it passes the DB constraint (≥7 chars).
+  const existingPhone =
+    existingBusiness?.phone && existingBusiness.phone.trim().length >= 7
+      ? existingBusiness.phone.trim()
+      : ''
 
   // addingNew skips step 0 and goes straight to the business type picker (step 1)
   const [step,        setStep]       = useState<Step>(addingNew ? 1 : 0)
   const [bizType,     setBizType]    = useState<ParentBusinessType>('retail')
   const [bizName,     setBizName]    = useState('')
   const [ownerName,   setOwnerName]  = useState(addingNew ? (existingBusiness?.owner_name ?? '') : '')
-  const [phone,       setPhone]      = useState(addingNew ? (existingBusiness?.phone ?? '') : '')
+  const [phone,       setPhone]      = useState(addingNew ? existingPhone : '')
   const [language,    setLanguage]   = useState<'en' | 'am'>(
     addingNew
       ? (existingBusiness?.language ?? (i18n.resolvedLanguage === 'am' ? 'am' : 'en'))
@@ -221,7 +230,7 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
       type:         'personal',
       subtype:      null,
       owner_name:   personalName.trim(),
-      phone:        '',
+      phone:        null,   // personal workspaces don't require a phone number
       language,
       closing_time: null,
     }
