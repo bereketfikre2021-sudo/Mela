@@ -151,9 +151,6 @@ export function WelcomePage() {
             <h2 className="text-xl font-bold text-white md:text-2xl">
               {t('welcome.ctaTitle')}
             </h2>
-            <p className="mt-1 text-sm text-white/60">
-              {t('welcome.ctaSubtitle')}
-            </p>
           </div>
           <Button
             size="lg"
