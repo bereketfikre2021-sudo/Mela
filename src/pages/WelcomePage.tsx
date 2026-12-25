@@ -122,24 +122,26 @@ export function WelcomePage() {
         </div>
 
         {/*
-          Definition-list layout: feature name left, description right.
-          Dividers only — no cards, no icon containers, no background fills.
-          Typography and spacing carry the hierarchy.
+          Index list — feature name + icon only.
+          No descriptions, no cards. A thin divider and a step number
+          on the right are the only decoration.
         */}
-        <dl className="divide-y divide-border">
-          {features.map((f) => {
+        <ul className="divide-y divide-border">
+          {features.map((f, i) => {
             const Icon = f.icon
             return (
-              <div key={f.title} className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8 sm:py-6">
-                <dt className="flex items-center gap-2.5">
+              <li key={f.title} className="flex items-center justify-between gap-4 py-4 sm:py-5">
+                <div className="flex items-center gap-3">
                   <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="text-sm font-semibold text-text">{f.title}</span>
-                </dt>
-                <dd className="text-sm leading-relaxed text-secondary">{f.desc}</dd>
-              </div>
+                  <span className="text-sm font-medium text-text">{f.title}</span>
+                </div>
+                <span className="shrink-0 text-xs text-muted tabular-nums">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+              </li>
             )
           })}
-        </dl>
+        </ul>
       </section>
 
       {/* ── CTA STRIP ─────────────────────────────────────────────────── */}
@@ -194,17 +196,33 @@ export function WelcomePage() {
             </div>
             <div>
               <p className="mb-3 text-xs font-medium text-secondary">{t('footer.support')}</p>
-              <ul className="space-y-2 text-sm text-secondary">
+              <ul className="space-y-2.5">
                 <li>
-                  <a href="https://t.me/noc2021" target="_blank" rel="noopener noreferrer" className="hover:text-primary">
-                    Telegram: @noc2021
+                  <a href="https://t.me/noc2021" target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary transition-colors">
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.93 6.77-1.9 8.96c-.14.63-.51.78-.99.49l-2.74-2.02-1.32 1.27c-.15.14-.27.26-.54.26l.19-2.74 4.98-4.5c.22-.19-.05-.3-.33-.11L8.1 14.56l-2.68-.84c-.58-.18-.59-.58.12-.86l10.47-4.04c.49-.18.91.12.72.95z"/>
+                    </svg>
+                    Telegram
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+251965621828" className="hover:text-primary">0965621828</a>
+                  <a href="tel:+251965621828"
+                    className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary transition-colors">
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2z"/>
+                    </svg>
+                    {t('legal.contact.phone')}
+                  </a>
                 </li>
                 <li>
-                  <a href="mailto:support@solution.pro.et" className="hover:text-primary">support@solution.pro.et</a>
+                  <a href="mailto:support@solution.pro.et"
+                    className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary transition-colors">
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    {t('legal.contact.email')}
+                  </a>
                 </li>
               </ul>
             </div>
