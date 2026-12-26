@@ -22,6 +22,7 @@ import { AppNotificationProvider } from './modules/notifications/NotificationCon
 import { getBusinessConfig, getEffectiveType } from './modules/auth/businessConfig'
 import { TourOverlay } from './components/TourOverlay'
 import { StaffBar } from './components/StaffBar'
+import { PwaInstallBanner } from './components/PwaInstallBanner'
 import { StaffGuard } from './components/StaffGuard'
 
 import { lazy, Suspense } from 'react'
@@ -148,6 +149,7 @@ export function App() {
                       </Suspense>
                     </PaywallGate>
                     <TourOverlay />
+                    <PwaInstallBanner />
                   </AppNotificationProvider>
                 </StaffProvider>
               </SubscriptionProvider>

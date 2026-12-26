@@ -41,23 +41,21 @@ export function TourOverlay() {
   const [visible, setVisible] = useState(false)
   const [step,    setStep]    = useState(0)
 
-  // Tour is no longer shown automatically on first visit.
-  // It is triggered manually via "Take the tour" in the profile menu,
-  // which calls resetTour() then reloads. We detect that reload by checking
-  // if localStorage does NOT have the key set — but only if the user
-  // explicitly removed it (manual trigger), not on a fresh first load.
-  // The auto-start is intentionally removed to prevent iOS layout issues.
+  // Show on first visit (mela_tour_done not set) OR when explicitly
+  // triggered via resetTour() (mela_tour_triggered = '1').
+  // Auto-show is delayed 1.2 s to let the app shell finish painting —
+  // this prevents the iOS bottom-safe-area layout shift that was the
+  // original reason it was disabled.
   useEffect(() => {
-    // Only show if the user explicitly triggered it via resetTour()
-    // We detect this by checking a separate "tour_triggered" flag.
-    // Storage access is guarded — iOS private mode throws on localStorage.
     let triggered = false
+    let firstVisit = false
     try {
-      triggered = localStorage.getItem('mela_tour_triggered') === '1'
-      localStorage.removeItem('mela_tour_triggered')
-    } catch { /* storage unavailable — never auto-show the tour */ }
-    if (triggered) {
-      const id = setTimeout(() => setVisible(true), 400)
+      triggered  = localStorage.getItem('mela_tour_triggered') === '1'
+      firstVisit = !localStorage.getItem(STORAGE_KEY) && !triggered
+      if (triggered) localStorage.removeItem('mela_tour_triggered')
+    } catch { /* private mode — don't show the tour */ }
+    if (triggered || firstVisit) {
+      const id = setTimeout(() => setVisible(true), firstVisit ? 1200 : 400)
       return () => clearTimeout(id)
     }
   }, [])

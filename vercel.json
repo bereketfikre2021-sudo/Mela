@@ -13,7 +13,7 @@
       "destination": "/api/:path*"
     },
     {
-      "source": "/((?!assets|favicon|fonts|manifest|og-image|Logo\\.svg|registerSW\\.js|sw\\.js|workbox-.*).*)",
+      "source": "/((?!assets|favicon|fonts|manifest|og-image|Logo\\.svg|registerSW\\.js|sw\\.js|workbox-.*|google.*).*)",
       "destination": "/index.html"
     }
   ],

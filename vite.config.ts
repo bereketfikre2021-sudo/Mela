@@ -19,6 +19,8 @@ export default defineConfig({
         'Logo.svg',
         'og-image.jpg',
         'robots.txt',
+        'sitemap.xml',
+        'googlecec3914eb272e0dd.html',
         'favicon/favicon.svg',
         'favicon/favicon.ico',
         'favicon/apple-touch-icon.png',

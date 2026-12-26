@@ -2250,9 +2250,12 @@
     }
   },
   "pwa": {
-    "installTitle": "MELA ጫን",
-    "installDesc": "ለተሻለ ልምድ ወደ ቤት ማያ ፈጣን መዳረሻ ያክሉ።",
-    "install": "ጫን"
+    "install": {
+      "ariaLabel": "MELA አፕ ይጫኑ",
+      "title": "MELA ይጫኑ",
+      "desc": "ለፈጣን መዳረሻ ወደ ቤት ማያ ይጨምሩ",
+      "button": "ጫን"
+    }
   },
   "trial": {
     "bannerDays": "ከ30 ቀን ሙከራ {{count}} ቀን ቀርቷል — ሙሉ አገልግሎት ለማስቀጠል ያሻሽሉ",

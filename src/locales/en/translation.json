@@ -2244,9 +2244,12 @@
     }
   },
   "pwa": {
-    "installTitle": "Install MELA",
-    "installDesc": "Add to your home screen for the best experience.",
-    "install": "Install"
+    "install": {
+      "ariaLabel": "Install MELA app",
+      "title": "Install MELA",
+      "desc": "Add to your home screen for quick access",
+      "button": "Install"
+    }
   },
   "trial": {
     "bannerDays": "{{count}} day left in your 30-day free trial — upgrade to keep access",
