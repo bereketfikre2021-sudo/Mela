@@ -24,7 +24,6 @@ export function WelcomePage() {
 
   const problems = t('welcome.problems', { returnObjects: true }) as string[]
   const checks   = t('welcome.checks',   { returnObjects: true }) as string[]
-  const trust    = t('welcome.trust',    { returnObjects: true }) as string[]
 
   return (
     <div className="overflow-x-hidden">
@@ -65,7 +64,7 @@ export function WelcomePage() {
                   {t('welcome.subheading')}
                 </p>
               </div>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-8">
                 <Button
                   size="lg"
                   onClick={() => navigate('/login')}
@@ -73,7 +72,6 @@ export function WelcomePage() {
                 >
                   {t('welcome.cta')}
                 </Button>
-                <p className="text-xs text-white/35">{t('welcome.ctaNote')}</p>
               </div>
             </div>
 
@@ -174,20 +172,6 @@ export function WelcomePage() {
             )
           })}
         </ul>
-      </section>
-
-      {/* ── TRUST ────────────────────────────────────────────────────────── */}
-      <section className="border-y border-border bg-surface">
-        <div className="mx-auto max-w-5xl px-5 py-12 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {trust.map((item, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <span className="mt-0.5 text-xs font-semibold tabular-nums text-primary">{String(i + 1).padStart(2, '0')}</span>
-                <p className="text-sm leading-relaxed text-secondary">{item}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* ── CTA ──────────────────────────────────────────────────────────── */}
