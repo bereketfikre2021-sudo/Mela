@@ -57,9 +57,11 @@ export function WelcomePage() {
                 <h1 className="text-[1.75rem] font-bold leading-[1.15] tracking-tight text-white md:text-[2.2rem] lg:text-[2.5rem]">
                   {t('welcome.title')}
                 </h1>
-                <p className="mt-1.5 text-sm font-normal text-white/35">
-                  {t('welcome.titleSub')}
-                </p>
+                {t('welcome.titleSub') && (
+                  <p className="mt-1.5 text-sm font-normal text-white/35">
+                    {t('welcome.titleSub')}
+                  </p>
+                )}
                 <p className="mt-5 max-w-[26rem] text-sm leading-relaxed text-white/55">
                   {t('welcome.subheading')}
                 </p>
