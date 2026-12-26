@@ -21,6 +21,7 @@ export default defineConfig({
         'robots.txt',
         'sitemap.xml',
         'googlecec3914eb272e0dd.html',
+        'BingSiteAuth.xml',
         'favicon/favicon.svg',
         'favicon/favicon.ico',
         'favicon/apple-touch-icon.png',
