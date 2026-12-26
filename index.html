@@ -61,30 +61,31 @@
     </script>
 
     <!-- Primary -->
-    <title>MELA &mdash; Personal &amp; Business Finance Management in Ethiopia</title>
-    <meta name="description" content="MELA is Ethiopia's premium finance app for personal and business management. Track sales, expenses, inventory, personal income and goals — all in one offline-ready PWA. Available in English and Amharic." />
+    <title>MELA — Business Management Software for Ethiopian Small Businesses</title>
+    <meta name="description" content="MELA is a simple business management app built for Ethiopian small businesses. Record sales, track stock, manage expenses, monitor purchases, and understand your profit — offline-ready, in English and Amharic." />
+    <meta name="keywords" content="business management software Ethiopia, small business software Ethiopia, POS software Ethiopia, inventory management software Ethiopia, shop management software, sales tracking software, expense tracking software, stock management software, retail management Ethiopia, cashbook software Ethiopia" />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="MELA Business Software" />
-    <link rel="canonical" href="https://solution.pro.et/" />
+    <link rel="canonical" href="https://solution.et/" />
 
     <!-- Open Graph -->
     <meta property="og:type"         content="website" />
-    <meta property="og:url"          content="https://solution.pro.et/" />
+    <meta property="og:url"          content="https://solution.et/" />
     <meta property="og:site_name"    content="MELA" />
-    <meta property="og:title"        content="MELA &mdash; Personal &amp; Business Finance Management in Ethiopia" />
-    <meta property="og:description"  content="Track sales, expenses, inventory, personal income and goals. Built for Ethiopian individuals and businesses. Works offline. Available in English and Amharic." />
-    <meta property="og:image"        content="https://solution.pro.et/og-image.jpg" />
+    <meta property="og:title"        content="MELA — Business Management Software for Ethiopian Small Businesses" />
+    <meta property="og:description"  content="Record sales, track stock, manage expenses, and understand your profit. Built for Ethiopian small business owners. Works offline. Available in English and Amharic." />
+    <meta property="og:image"        content="https://solution.et/og-image.jpg" />
     <meta property="og:image:type"   content="image/jpeg" />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt"    content="MELA business management app" />
+    <meta property="og:image:alt"    content="MELA business management app for Ethiopian small businesses" />
     <meta property="og:locale"       content="en_ET" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card"        content="summary_large_image" />
-    <meta name="twitter:title"       content="MELA &mdash; Personal &amp; Business Finance Management in Ethiopia" />
-    <meta name="twitter:description" content="Track sales, expenses, inventory, personal income and goals. Built for Ethiopian individuals and businesses." />
-    <meta name="twitter:image"       content="https://solution.pro.et/og-image.jpg" />
+    <meta name="twitter:title"       content="MELA — Business Management Software for Ethiopian Small Businesses" />
+    <meta name="twitter:description" content="Record sales, track stock, manage expenses, and understand your profit. Built for Ethiopian small businesses. Works offline." />
+    <meta name="twitter:image"       content="https://solution.et/og-image.jpg" />
 
     <!-- PWA / App -->
     <meta name="theme-color"                        content="#123D35" />
@@ -104,15 +105,58 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "MELA",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web, Android, iOS",
-      "description": "Ethiopia's premium personal and business finance app. Sales, inventory, expenses, personal income tracking and goals.",
-      "url": "https://solution.pro.et",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ETB" },
-      "inLanguage": ["en", "am"],
-      "publisher": { "@type": "Organization", "name": "MELA Business Software", "url": "https://solution.pro.et" }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": "MELA Business Software",
+          "url": "https://solution.et",
+          "logo": "https://solution.et/Logo.svg",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "availableLanguage": ["English", "Amharic"],
+            "url": "https://solution.et/contact"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "name": "MELA",
+          "url": "https://solution.et",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://solution.et/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "MELA",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "Small Business Management Software",
+          "operatingSystem": "Web, Android, iOS",
+          "description": "MELA is a business management app for Ethiopian small businesses. It helps shop owners record sales, track inventory, manage expenses, monitor purchases from suppliers, and understand daily and monthly profit. Available in English and Amharic.",
+          "url": "https://solution.et",
+          "inLanguage": ["en", "am"],
+          "featureList": [
+            "Point of Sale (POS)",
+            "Inventory and stock management",
+            "Expense tracking",
+            "Purchase and supplier management",
+            "Business reports and profit calculation",
+            "Staff management with PIN access",
+            "Customer credit tracking",
+            "Personal finance management",
+            "Offline functionality",
+            "Amharic language support"
+          ],
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ETB" },
+          "publisher": {
+            "@type": "Organization",
+            "name": "MELA Business Software",
+            "url": "https://solution.et"
+          }
+        }
+      ]
     }
     </script>
 

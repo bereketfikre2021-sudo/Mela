@@ -23,7 +23,7 @@ export function TermsPage() {
             ) : (
               <p className="mt-2">
                 Questions? Email{' '}
-                <a href="mailto:support@solution.pro.et" className="text-primary hover:underline">support@solution.pro.et</a>.
+                <a href="mailto:support@solution.et" className="text-primary hover:underline">support@solution.et</a>.
               </p>
             )}
           </section>

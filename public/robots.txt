@@ -1,8 +1,12 @@
 ﻿User-agent: *
 Allow: /
+Allow: /login
+Allow: /register
+Allow: /privacy
+Allow: /terms
+Allow: /contact
 Disallow: /admin/
 Disallow: /app/
 Disallow: /auth/
-
-Sitemap: https://solution.pro.et/sitemap.xml
-
+Disallow: /api/
+Sitemap: https://solution.et/sitemap.xml

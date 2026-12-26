@@ -30,7 +30,7 @@ export default defineConfig({
       manifest: {
         name: 'MELA — Business Management',
         short_name: 'MELA',
-        description: 'Ethiopian-first small business management. Sales, inventory, expenses and insights.',
+        description: 'Simple business management for Ethiopian small businesses. Sales, inventory, expenses and insights — offline-ready, in English and Amharic.',
         theme_color: '#123D35',
         background_color: '#F7F7F2',
         display: 'standalone',

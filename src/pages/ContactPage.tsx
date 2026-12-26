@@ -16,7 +16,7 @@ export function ContactPage() {
     },
     {
       label: t('legal.contact.email'),
-      href: 'mailto:support@solution.pro.et',
+      href: 'mailto:support@solution.et',
       external: false,
     },
   ]
