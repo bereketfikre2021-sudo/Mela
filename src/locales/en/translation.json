@@ -44,53 +44,82 @@
     "goals": "Goals"
   },
   "welcome": {
-    "eyebrow": "PERSONAL & BUSINESS FINANCE",
-    "title": "One app for your money",
-    "subheading": "MELA gives you a complete picture of your finances, whether you run a business or manage your personal income and goals.",
-    "description": "Sales, expenses, inventory, staff, customer balances, personal income tracking and goals — all in one offline-ready app, in English and Amharic.",
+    "eyebrow": "Ethiopian Business Management",
+    "title": "Run your business. Control your money.",
+    "titleSub": "Know where you stand.",
+    "subheading": "MELA helps Ethiopian shop owners record sales, track stock, manage expenses, and understand their profit — without an accountant.",
     "cta": "Get Started Free",
+    "ctaNote": "No credit card required.",
+    "ctaTitle": "Ready to take control of your business?",
+    "ctaDesc": "Sign up and be ready to record your first sale in minutes.",
     "checks": [
-      "Manage up to 3 businesses + personal workspace",
-      "Works offline on any device",
-      "English and Amharic interface",
-      "Built exclusively for Ethiopia"
+      "Works offline on any phone",
+      "English and Amharic",
+      "Up to 3 businesses in one account",
+      "Built for Ethiopia"
     ],
-    "featuresEyebrow": "Everything in one place",
-    "featuresTitle": "Finance management, made for Ethiopia",
-    "ctaTitle": "Start managing your money properly",
+    "problemsEyebrow": "Sound familiar?",
+    "problems": [
+      "You sell all day but don't know if you actually made a profit.",
+      "You forget who owes you money and how much.",
+      "You have no idea what your stock is worth right now.",
+      "At the end of the month, your numbers don't add up."
+    ],
+    "featuresEyebrow": "What MELA does",
+    "featuresTitle": "Everything you need, nothing you don't.",
     "features": {
       "sales": {
-        "title": "Sales & POS",
-        "desc": "Record sales instantly, accept cash, Telebirr and bank transfers, and track every customer's outstanding balance."
+        "title": "Point of Sale",
+        "desc": "Record sales instantly, accept cash, Telebirr and bank transfers, and track every customer's outstanding balance.",
+        "line": "Record every sale in seconds."
       },
       "inventory": {
-        "title": "Products, Stock & Services",
-        "desc": "Manage physical products with real-time stock tracking or service menus — both in the same app, in the same sale."
+        "title": "Stock & Products",
+        "desc": "Track product quantities in real time. Get alerted when stock runs low.",
+        "line": "Always know what you have in stock."
+      },
+      "purchases": {
+        "title": "Purchases & Suppliers",
+        "desc": "Log supplier purchases, track what you owe, and keep cost records for accurate profit calculation.",
+        "line": "Track supplier costs and balances."
       },
       "expenses": {
         "title": "Expenses & Profit",
-        "desc": "Track every expense, set budgets and see your real net profit after costs — not just revenue."
+        "desc": "Record all business costs and see your real net profit after every expense is deducted.",
+        "line": "See real profit, not just revenue."
       },
-      "insights": {
-        "title": "Reports & Personal Finance",
-        "desc": "Daily reports, monthly trends, staff performance — and a personal workspace to track your own income, savings and goals."
-      },
-      "personal": {
-        "title": "Personal Finance Workspace",
-        "desc": "Track income, savings goals and expenses separately from your business — in one account."
+      "reports": {
+        "title": "Reports & Insights",
+        "desc": "Daily summaries, monthly breakdowns, and payment method totals — always ready, no setup needed.",
+        "line": "Understand your numbers at a glance."
       },
       "staff": {
-        "title": "Multi-Business & Staff",
-        "desc": "Manage up to 3 businesses from one account. Add staff with custom roles and 4-digit PIN access."
+        "title": "Staff Management",
+        "desc": "Add staff with specific roles and permissions. Each signs in with a 4-digit PIN — no extra accounts.",
+        "line": "Control who does what in your business."
+      },
+      "personal": {
+        "title": "Personal Finance",
+        "desc": "Separate your personal income and goals from the business. Manage both from the same account.",
+        "line": "Your personal money, alongside your business."
+      },
+      "customers": {
+        "title": "Customers & Credit",
+        "desc": "Build a customer list, track credit balances, and see who owes you at a glance.",
+        "line": "Track customer balances and credit."
       }
     },
     "bentoCells": {
-      "sales": "Record sales instantly, accept cash, Telebirr and bank.",
-      "offline": "Works offline. No internet required.",
-      "reports": "Daily reports and monthly insights.",
+      "sales": "Cash, Telebirr, bank — record it all instantly.",
+      "offline": "No internet? Still works.",
+      "reports": "Daily profit summary, every evening.",
       "language": "English and Amharic."
     },
-    "titleSub": "Business and personal"
+    "trust": [
+      "Works offline. No internet connection needed to record a sale or expense. Your data syncs when you reconnect.",
+      "Built for Ethiopia. Designed around how Ethiopian shops actually work — Telebirr, credit sales, local business types.",
+      "Your data is yours. Stored securely on your device and backed up to the cloud when online."
+    ]
   },
   "auth": {
     "login": {

@@ -1,6 +1,10 @@
 ﻿import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Receipt, Package, Wallet, BarChart2, ArrowRight, Users, Target, CheckCircle2 } from 'lucide-react'
+import {
+  Package, Wallet, BarChart2,
+  Users, Target, ArrowRight, ShoppingCart,
+  Truck, FileText, Wifi,
+} from 'lucide-react'
 import { Button } from '../design-system/Button'
 
 export function WelcomePage() {
@@ -8,104 +12,112 @@ export function WelcomePage() {
   const navigate = useNavigate()
 
   const features = [
-    { icon: Receipt,   title: t('welcome.features.sales.title'),     desc: t('welcome.features.sales.desc') },
-    { icon: Package,   title: t('welcome.features.inventory.title'), desc: t('welcome.features.inventory.desc') },
-    { icon: Wallet,    title: t('welcome.features.expenses.title'),  desc: t('welcome.features.expenses.desc') },
-    { icon: BarChart2, title: t('welcome.features.insights.title'),  desc: t('welcome.features.insights.desc') },
-    { icon: Target,    title: t('welcome.features.personal.title'),  desc: t('welcome.features.personal.desc') },
-    { icon: Users,     title: t('welcome.features.staff.title'),     desc: t('welcome.features.staff.desc') },
+    { icon: ShoppingCart, title: t('welcome.features.sales.title'),     line: t('welcome.features.sales.line') },
+    { icon: Package,      title: t('welcome.features.inventory.title'), line: t('welcome.features.inventory.line') },
+    { icon: Truck,        title: t('welcome.features.purchases.title'), line: t('welcome.features.purchases.line') },
+    { icon: Wallet,       title: t('welcome.features.expenses.title'),  line: t('welcome.features.expenses.line') },
+    { icon: BarChart2,    title: t('welcome.features.reports.title'),   line: t('welcome.features.reports.line') },
+    { icon: Users,        title: t('welcome.features.staff.title'),     line: t('welcome.features.staff.line') },
+    { icon: Target,       title: t('welcome.features.personal.title'),  line: t('welcome.features.personal.line') },
+    { icon: FileText,     title: t('welcome.features.customers.title'), line: t('welcome.features.customers.line') },
   ]
+
+  const problems = t('welcome.problems', { returnObjects: true }) as string[]
+  const checks   = t('welcome.checks',   { returnObjects: true }) as string[]
+  const trust    = t('welcome.trust',    { returnObjects: true }) as string[]
 
   return (
     <div className="overflow-x-hidden">
 
-      {/* ── HERO — Bento grid, dark surface ───────────────────────────── */}
+      {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section className="relative bg-primary overflow-hidden">
-        {/* Subtle grid texture */}
+        {/* Grid texture */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
           aria-hidden="true"
           style={{
-            backgroundImage: 'linear-gradient(rgb(255 255 255) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
+            backgroundImage:
+              'linear-gradient(rgb(255 255 255) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
           }}
         />
 
         <div className="relative mx-auto max-w-5xl px-5 py-14 md:py-20 lg:px-8">
+
           {/* Eyebrow */}
-          <p className="text-xs font-medium tracking-widest text-white/40 uppercase mb-6">
+          <p className="mb-5 text-[11px] font-medium uppercase tracking-widest text-white/35">
             {t('welcome.eyebrow')}
           </p>
 
           {/* Bento grid */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:grid-rows-2">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:grid-rows-2">
 
-            {/* [A] Hero cell — large headline */}
-            <div className="col-span-2 row-span-2 sm:col-span-2 lg:col-span-3 flex flex-col justify-between rounded-2xl bg-white/[0.06] border border-white/10 p-6 md:p-8">
+            {/* [A] Hero cell */}
+            <div className="col-span-2 row-span-2 flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.06] p-6 md:p-8 sm:col-span-2 lg:col-span-3">
               <div>
-                <h1 className="text-3xl font-bold leading-tight tracking-tight text-white md:text-4xl lg:text-[2.6rem]">
+                <h1 className="text-[1.75rem] font-bold leading-[1.15] tracking-tight text-white md:text-[2.2rem] lg:text-[2.5rem]">
                   {t('welcome.title')}
                 </h1>
-                <p className="mt-1 text-base font-normal text-white/40">
+                <p className="mt-1.5 text-sm font-normal text-white/35">
                   {t('welcome.titleSub')}
                 </p>
-                <p className="mt-4 text-sm leading-relaxed text-white/60 max-w-xs">
+                <p className="mt-5 max-w-[26rem] text-sm leading-relaxed text-white/55">
                   {t('welcome.subheading')}
                 </p>
               </div>
-              <div className="mt-8">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Button
                   size="lg"
                   onClick={() => navigate('/login')}
-                  trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                  className="rounded-xl bg-white font-semibold text-primary shadow-none hover:bg-primary-soft"
+                  className="rounded-xl bg-white font-semibold text-primary shadow-none hover:bg-primary-soft w-full sm:w-auto"
                 >
                   {t('welcome.cta')}
                 </Button>
+                <p className="text-xs text-white/35">{t('welcome.ctaNote')}</p>
               </div>
             </div>
 
-            {/* [B] Sales card */}
-            <div className="col-span-1 rounded-2xl bg-white/[0.06] border border-white/10 p-5 flex flex-col gap-3 lg:col-span-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
-                <Receipt className="h-4 w-4 text-white" aria-hidden="true" />
+            {/* [B] POS / Sales */}
+            <div className="col-span-1 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-5 lg:col-span-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
+                <ShoppingCart className="h-4 w-4 text-white" aria-hidden="true" />
               </span>
               <div>
                 <p className="text-sm font-semibold text-white">{t('welcome.features.sales.title')}</p>
-                <p className="mt-1 text-xs text-white/50 leading-relaxed">{t('welcome.bentoCells.sales')}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-white/45">{t('welcome.bentoCells.sales')}</p>
               </div>
             </div>
 
-            {/* [C] Offline badge */}
-            <div className="col-span-1 rounded-2xl bg-primary-soft/20 border border-white/10 p-5 flex flex-col justify-between lg:col-span-1">
-              <span className="text-2xl font-black text-white/10 select-none" aria-hidden="true">01</span>
-              <p className="text-xs font-medium text-white/60 leading-snug">{t('welcome.bentoCells.offline')}</p>
+            {/* [C] Offline */}
+            <div className="col-span-1 flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-1">
+              <Wifi className="h-5 w-5 text-white/20" aria-hidden="true" />
+              <p className="text-xs font-medium leading-snug text-white/50">{t('welcome.bentoCells.offline')}</p>
             </div>
 
-            {/* [D] Reports card */}
-            <div className="col-span-1 rounded-2xl bg-white/[0.06] border border-white/10 p-5 flex flex-col gap-3 lg:col-span-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
+            {/* [D] Reports */}
+            <div className="col-span-1 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-5 lg:col-span-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
                 <BarChart2 className="h-4 w-4 text-white" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-white">{t('welcome.features.insights.title')}</p>
-                <p className="mt-1 text-xs text-white/50 leading-relaxed">{t('welcome.bentoCells.reports')}</p>
+                <p className="text-sm font-semibold text-white">{t('welcome.features.reports.title')}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-white/45">{t('welcome.bentoCells.reports')}</p>
               </div>
             </div>
 
-            {/* [E] Language badge */}
-            <div className="col-span-1 rounded-2xl bg-white/[0.04] border border-white/10 p-5 flex flex-col justify-between lg:col-span-1">
-              <span className="text-2xl font-black text-white/10 select-none" aria-hidden="true">02</span>
-              <p className="text-xs font-medium text-white/60 leading-snug">{t('welcome.bentoCells.language')}</p>
+            {/* [E] Language */}
+            <div className="col-span-1 flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-1">
+              <span className="text-lg font-black leading-none text-white/10 select-none" aria-hidden="true">አማ</span>
+              <p className="text-xs font-medium leading-snug text-white/50">{t('welcome.bentoCells.language')}</p>
             </div>
 
           </div>
 
-          {/* Trust checks below grid */}
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-            {(t('welcome.checks', { returnObjects: true }) as string[]).map(c => (
-              <li key={c} className="flex items-center gap-2 text-xs text-white/50">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-white/30" aria-hidden="true" />
+          {/* Trust checks */}
+          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2">
+            {checks.map(c => (
+              <li key={c} className="flex items-center gap-1.5 text-xs text-white/40">
+                <span className="h-1 w-1 rounded-full bg-white/25 shrink-0" aria-hidden="true" />
                 {c}
               </li>
             ))}
@@ -113,10 +125,29 @@ export function WelcomePage() {
         </div>
       </section>
 
-      {/* ── FEATURES ──────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-5 py-16 md:py-24 lg:px-8">
+      {/* ── PROBLEMS ─────────────────────────────────────────────────────── */}
+      <section className="border-b border-border bg-background">
+        <div className="mx-auto max-w-5xl px-5 py-12 lg:px-8">
+          <p className="mb-6 text-xs font-medium uppercase tracking-widest text-secondary">
+            {t('welcome.problemsEyebrow')}
+          </p>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {problems.map((p, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span className="mt-0.5 shrink-0 text-xs font-semibold tabular-nums text-muted">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="text-sm leading-relaxed text-secondary">{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── FEATURES ─────────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-5xl px-5 py-16 md:py-20 lg:px-8">
         <div className="mb-10">
-          <p className="text-xs font-medium tracking-widest text-primary uppercase">
+          <p className="text-xs font-medium uppercase tracking-widest text-primary">
             {t('welcome.featuresEyebrow')}
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-text md:text-3xl">
@@ -124,11 +155,6 @@ export function WelcomePage() {
           </h2>
         </div>
 
-        {/*
-          Index list — feature name + icon only.
-          No descriptions, no cards. A thin divider and a step number
-          on the right are the only decoration.
-        */}
         <ul className="divide-y divide-border">
           {features.map((f, i) => {
             const Icon = f.icon
@@ -136,9 +162,12 @@ export function WelcomePage() {
               <li key={f.title} className="flex items-center justify-between gap-4 py-4 sm:py-5">
                 <div className="flex items-center gap-3">
                   <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="text-sm font-medium text-text">{f.title}</span>
+                  <div>
+                    <span className="text-sm font-medium text-text">{f.title}</span>
+                    <span className="ml-2 text-sm text-secondary hidden sm:inline">{f.line}</span>
+                  </div>
                 </div>
-                <span className="shrink-0 text-xs text-muted tabular-nums">
+                <span className="shrink-0 text-xs tabular-nums text-muted">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </li>
@@ -147,13 +176,28 @@ export function WelcomePage() {
         </ul>
       </section>
 
-      {/* ── CTA STRIP ─────────────────────────────────────────────────── */}
+      {/* ── TRUST ────────────────────────────────────────────────────────── */}
+      <section className="border-y border-border bg-surface">
+        <div className="mx-auto max-w-5xl px-5 py-12 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {trust.map((item, i) => (
+              <div key={i} className="flex items-start gap-3">
+                <span className="mt-0.5 text-xs font-semibold tabular-nums text-primary">{String(i + 1).padStart(2, '0')}</span>
+                <p className="text-sm leading-relaxed text-secondary">{item}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ──────────────────────────────────────────────────────────── */}
       <section className="bg-primary">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-5 py-14 text-center md:flex-row md:justify-between md:text-left lg:px-8">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 px-5 py-14 text-center md:flex-row md:justify-between md:text-left lg:px-8">
           <div>
             <h2 className="text-xl font-bold text-white md:text-2xl">
               {t('welcome.ctaTitle')}
             </h2>
+            <p className="mt-1 text-sm text-white/50">{t('welcome.ctaDesc')}</p>
           </div>
           <Button
             size="lg"
@@ -166,7 +210,7 @@ export function WelcomePage() {
         </div>
       </section>
 
-      {/* ── FOOTER ────────────────────────────────────────────────────── */}
+      {/* ── FOOTER ───────────────────────────────────────────────────────── */}
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto max-w-5xl px-5 py-10 lg:px-8">
 
