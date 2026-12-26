@@ -39,14 +39,18 @@ export interface StaffPerformanceRow {
   expenses_count: number
   total_expenses: number
 }
-export async function listStaff(ownerId: string): Result<StaffMember[]> {
+export async function listStaff(ownerId: string, businessId?: string): Result<StaffMember[]> {
   if (!supabase) return noClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from('staff_members')
     .select('*')
     .eq('owner_id', ownerId)
     .order('created_at', { ascending: true })
     .limit(200)
+  // When a businessId is supplied, scope to that business only so staff
+  // from other businesses do not bleed through on multi-business accounts.
+  if (businessId) query = query.eq('business_id', businessId)
+  const { data, error } = await query
   if (error) return { data: null, error: { message: error.message } }
   return { data: (data as StaffMember[]) ?? [], error: null }
 }
@@ -126,18 +130,21 @@ export async function deleteStaff(ownerId: string, staffId: string): Result<void
   return { data: undefined, error: null }
 }
 
-/** Fetch the last N activity log entries for the owner. */
+/** Fetch the last N activity log entries for the owner, optionally scoped to a business. */
 export async function getActivityLog(
   ownerId: string,
-  limit = 50
+  limit = 50,
+  businessId?: string
 ): Result<ActivityLogEntry[]> {
   if (!supabase) return noClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from('activity_log')
     .select('*')
     .eq('owner_id', ownerId)
     .order('created_at', { ascending: false })
     .limit(limit)
+  if (businessId) query = query.eq('business_id', businessId)
+  const { data, error } = await query
   if (error) return { data: null, error: { message: error.message } }
   return { data: (data as ActivityLogEntry[]) ?? [], error: null }
 }

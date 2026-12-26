@@ -617,6 +617,86 @@ export function OverviewPage() {
         )}
       </div>
 
+      {/* ── Stat cards 2×2 ────────────────────────────────────────────────── */}
+      {!isPersonal && (
+        <div className="grid grid-cols-2 gap-2">
+          {/* Revenue */}
+          <button
+            type="button"
+            onClick={() => navigate('/app/sales')}
+            className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/30 active:scale-[0.98]"
+          >
+            <span className="text-xs text-secondary">{t('home.todaySales')}</span>
+            <span className="mt-1 text-figures text-lg font-bold text-text truncate">{fmt(displayRevenue)}</span>
+          </button>
+          {/* Expenses */}
+          <button
+            type="button"
+            onClick={() => navigate('/app/expenses')}
+            className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/30 active:scale-[0.98]"
+          >
+            <span className="text-xs text-secondary">{t('home.todayExpenses')}</span>
+            <span className="mt-1 text-figures text-lg font-bold text-text truncate">{fmt(s.totalExpenses)}</span>
+          </button>
+          {/* Gross profit — only when COGS data exists */}
+          {s.grossProfit !== null ? (
+            <div className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3">
+              <span className="text-xs text-secondary">{t('overview.metric.grossProfit')}</span>
+              <span className={`mt-1 text-figures text-lg font-bold truncate ${s.grossProfit < 0 ? 'text-danger' : 'text-text'}`}>
+                {fmt(s.grossProfit)}
+              </span>
+              {s.cogsIncomplete && <span className="mt-0.5 text-[10px] text-warning">{t('overview.metric.partial')}</span>}
+            </div>
+          ) : (
+            <div className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3">
+              <span className="text-xs text-secondary">{t('home.pendingRevenue')}</span>
+              <span className="mt-1 text-figures text-lg font-bold text-text truncate">
+                {s.pendingRevenue > 0 ? fmt(s.pendingRevenue) : '—'}
+              </span>
+            </div>
+          )}
+          {/* Net profit / loss */}
+          <div className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3">
+            <span className="text-xs text-secondary">
+              {isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
+            </span>
+            <span className={`mt-1 text-figures text-lg font-bold truncate ${isLoss ? 'text-danger' : 'text-success'}`}>
+              {fmt(Math.abs(displayNetProfit))}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Personal stat cards */}
+      {isPersonal && (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => navigate('/app/income')}
+            className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/30 active:scale-[0.98]"
+          >
+            <span className="text-xs text-secondary">{t('home.todayIncome')}</span>
+            <span className="mt-1 text-figures text-lg font-bold text-text truncate">{fmt(personalIncome)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/app/expenses')}
+            className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/30 active:scale-[0.98]"
+          >
+            <span className="text-xs text-secondary">{t('home.todayExpenses')}</span>
+            <span className="mt-1 text-figures text-lg font-bold text-text truncate">{fmt(s.totalExpenses)}</span>
+          </button>
+          <div className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3">
+            <span className="text-xs text-secondary">
+              {isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
+            </span>
+            <span className={`mt-1 text-figures text-lg font-bold truncate ${isLoss ? 'text-danger' : 'text-success'}`}>
+              {fmt(Math.abs(displayNetProfit))}
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* ── Attention: severity-ordered alert stack ───────────────────────── */}
       {!isPersonal && (
         <div className="space-y-2">

@@ -58,7 +58,7 @@ function formatDate(iso: string) {
 export function StaffPage() {
   const { t }             = useTranslation()
   const navigate          = useNavigate()
-  const { user, profile, businesses } = useAuth()
+  const { user, profile, businesses, activeBusiness } = useAuth()
   const { isActive, accountPlan, accountStatus, accountIsInTrial } = useSubscription()
   const { canDo }         = useStaff()
   const { notify }        = useNotification()
@@ -104,14 +104,17 @@ export function StaffPage() {
   const load = useCallback(async () => {
     if (!user) return
     setLoading(true)
+    // Scope both queries to the active business so staff from other
+    // businesses never appear in this workspace.
+    const bizId = activeBusiness?.id
     const [staffRes, logRes] = await Promise.all([
-      listStaff(user.id),
-      getActivityLog(user.id, 50),
+      listStaff(user.id, bizId),
+      getActivityLog(user.id, 50, bizId),
     ])
     if (staffRes.data)  setStaffList(staffRes.data)
     if (logRes.data)    setActivityLog(logRes.data)
     setLoading(false)
-  }, [user])
+  }, [user, activeBusiness?.id])
 
   useEffect(() => { void load() }, [load])
 

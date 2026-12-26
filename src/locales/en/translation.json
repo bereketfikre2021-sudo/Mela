@@ -45,7 +45,7 @@
   },
   "welcome": {
     "eyebrow": "PERSONAL & BUSINESS FINANCE",
-    "title": "One app for your money — business and personal",
+    "title": "One app for your money",
     "subheading": "MELA gives you a complete picture of your finances, whether you run a business or manage your personal income and goals.",
     "description": "Sales, expenses, inventory, staff, customer balances, personal income tracking and goals — all in one offline-ready app, in English and Amharic.",
     "cta": "Get Started Free",
@@ -89,7 +89,8 @@
       "offline": "Works offline. No internet required.",
       "reports": "Daily reports and monthly insights.",
       "language": "English and Amharic."
-    }
+    },
+    "titleSub": "Business and personal"
   },
   "auth": {
     "login": {

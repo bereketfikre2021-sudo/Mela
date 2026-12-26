@@ -54,11 +54,13 @@ function DesktopNavItem({
           onClick={() => onNavigate(item.id)}
           aria-current={isActive ? 'page' : undefined}
           className={cn(
-            'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-            isActive ? 'bg-primary-soft text-primary' : 'text-secondary hover:bg-background hover:text-text'
+            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+            isActive
+              ? 'bg-primary text-white'
+              : 'text-secondary hover:bg-background hover:text-text'
           )}
         >
-          <Icon className="h-4 w-4" aria-hidden="true" />
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
           {item.label}
         </button>
       </li>
@@ -74,11 +76,11 @@ function DesktopNavItem({
         aria-haspopup="true"
         aria-expanded={open}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-          isActive ? 'bg-primary-soft text-primary' : 'text-secondary hover:bg-background hover:text-text'
+          'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+          isActive ? 'bg-primary text-white' : 'text-secondary hover:bg-background hover:text-text'
         )}
       >
-        <Icon className="h-4 w-4" aria-hidden="true" />
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         {item.label}
         <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>

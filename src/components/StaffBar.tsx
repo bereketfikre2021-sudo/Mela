@@ -32,7 +32,7 @@ export function StaffBar() {
   // Load active staff list so the switcher has data
   useEffect(() => {
     if (isActive && user) {
-      void listStaff(user.id).then(({ data }) => {
+      void listStaff(user.id, activeBusiness?.id).then(({ data }) => {
         if (data) setStaffList(data.filter(s => s.status === 'active'))
       })
     }
