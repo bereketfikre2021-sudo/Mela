@@ -667,35 +667,7 @@ export function OverviewPage() {
         </div>
       )}
 
-      {/* Personal stat cards */}
-      {isPersonal && (
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => navigate('/app/income')}
-            className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/30 active:scale-[0.98]"
-          >
-            <span className="text-xs text-secondary">{t('home.todayIncome')}</span>
-            <span className="mt-1 text-figures text-lg font-bold text-text truncate">{fmt(personalIncome)}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/app/expenses')}
-            className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/30 active:scale-[0.98]"
-          >
-            <span className="text-xs text-secondary">{t('home.todayExpenses')}</span>
-            <span className="mt-1 text-figures text-lg font-bold text-text truncate">{fmt(s.totalExpenses)}</span>
-          </button>
-          <div className="flex flex-col rounded-xl border border-border bg-surface px-4 py-3">
-            <span className="text-xs text-secondary">
-              {isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
-            </span>
-            <span className={`mt-1 text-figures text-lg font-bold truncate ${isLoss ? 'text-danger' : 'text-success'}`}>
-              {fmt(Math.abs(displayNetProfit))}
-            </span>
-          </div>
-        </div>
-      )}
+
 
       {/* ── Attention: severity-ordered alert stack ───────────────────────── */}
       {!isPersonal && (
