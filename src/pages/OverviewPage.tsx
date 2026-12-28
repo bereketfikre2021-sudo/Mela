@@ -767,6 +767,22 @@ export function OverviewPage() {
             </div>
           )}
 
+          {/* Personal: quick navigation to Expenses and Income history */}
+          {isPersonal && (
+            <div className="grid grid-cols-2 gap-2">
+              <ShortcutButton
+                icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
+                label={t('nav.income')}
+                onClick={() => navigate('/app/income')}
+              />
+              <ShortcutButton
+                icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+                label={t('nav.expenses')}
+                onClick={() => navigate('/app/expenses')}
+              />
+            </div>
+          )}
+
           {/* Personal: today's tasks */}
           {isPersonal && (
             <div>
