@@ -1401,7 +1401,8 @@
     "pendingRevenue": "Pending payments",
     "pendingRevenueHint": "Sales recorded but payment not yet collected",
     "addExpenseSubLabel": "Tap to record",
-    "moreItems": "more"
+    "moreItems": "more",
+    "manageExpenses": "Manage expenses"
   },
   "stock": {
     "title": "Stock",

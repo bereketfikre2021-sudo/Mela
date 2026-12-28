@@ -18,7 +18,7 @@
  * existing hooks/handlers — unchanged. Presentational primitives live in
  * modules/overview/OverviewUi.tsx.
  */
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -28,6 +28,7 @@ import {
   Briefcase,
   Building2,
   CheckSquare,
+  ChevronDown,
   Clock,
   Coins,
   Gift,
@@ -244,6 +245,9 @@ export function OverviewPage() {
   // ── Quick-add expense dialog state (personal workspace) ──────────────────
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false)
   const [expenseSubmitting, setExpenseSubmitting] = useState(false)
+  // Expense split-button popover (personal workspace only)
+  const [expenseMenuOpen, setExpenseMenuOpen] = useState(false)
+  const expenseMenuRef = useRef<HTMLDivElement>(null)
 
   async function handleQuickAddExpense(input: ExpenseInput) {
     if (!user) return
@@ -255,6 +259,18 @@ export function OverviewPage() {
     setExpenseDialogOpen(false)
     void loadFinancials()
   }
+
+  // Close expense menu on outside click
+  useEffect(() => {
+    if (!expenseMenuOpen) return
+    function handler(e: MouseEvent) {
+      if (expenseMenuRef.current && !expenseMenuRef.current.contains(e.target as Node)) {
+        setExpenseMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [expenseMenuOpen])
 
   // ── Quick-add task dialog state ───────────────────────────────────────────
   const EMPTY_TASK: TaskInput = { title: '', notes: null, priority: 'medium', due_date: null, recurrence: 'none', reminder_at: null }
@@ -606,13 +622,45 @@ export function OverviewPage() {
             >
               {t('home.addIncome')}
             </Button>
-            <Button
-              size="lg" fullWidth variant="secondary"
-              leadingIcon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-              onClick={() => setExpenseDialogOpen(true)}
-            >
-              {t('home.addExpense')}
-            </Button>
+            {/* Expense split button — personal workspace */}
+            <div ref={expenseMenuRef} className="relative">
+              <Button
+                size="lg" fullWidth variant="secondary"
+                leadingIcon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+                trailingIcon={<ChevronDown className={`h-4 w-4 transition-transform duration-150 ${expenseMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />}
+                onClick={() => setExpenseMenuOpen(v => !v)}
+                aria-haspopup="true"
+                aria-expanded={expenseMenuOpen}
+              >
+                {t('nav.expenses')}
+              </Button>
+              {expenseMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-xl border border-border bg-surface shadow-layer"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setExpenseMenuOpen(false); setExpenseDialogOpen(true) }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-sm text-text transition-colors hover:bg-background focus-visible:outline-none focus-visible:bg-background"
+                  >
+                    <Receipt className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
+                    {t('home.addExpense')}
+                  </button>
+                  <div className="border-t border-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setExpenseMenuOpen(false); navigate('/app/expenses') }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-sm text-text transition-colors hover:bg-background focus-visible:outline-none focus-visible:bg-background"
+                  >
+                    <BarChart2 className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
+                    {t('home.manageExpenses')}
+                  </button>
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>
@@ -764,22 +812,6 @@ export function OverviewPage() {
                   />
                 ))}
               </div>
-            </div>
-          )}
-
-          {/* Personal: quick navigation to Expenses and Income history */}
-          {isPersonal && (
-            <div className="grid grid-cols-2 gap-2">
-              <ShortcutButton
-                icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
-                label={t('nav.income')}
-                onClick={() => navigate('/app/income')}
-              />
-              <ShortcutButton
-                icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-                label={t('nav.expenses')}
-                onClick={() => navigate('/app/expenses')}
-              />
             </div>
           )}
 
