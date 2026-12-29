@@ -6,7 +6,8 @@ import { AdminTable, AThead, ATh, ATbody, ATr, ATd, Badge, C } from '../componen
 import type { AdminPaymentSubmission } from '../lib/types'
 import { PaymentMethodsPage } from './PaymentMethodsPage'
 
-function fmtDate(s: string) {
+function fmtDate(s: string | null | undefined) {
+  if (!s) return '—'
   return new Date(s).toLocaleDateString('en-ET', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit',
@@ -183,7 +184,7 @@ export function PaymentsPage() {
                         <ATd>
                           {sc ? <Badge color={sc.badge} dot>{sc.label}</Badge> : null}
                         </ATd>
-                        <ATd muted>{fmtDate(p.submitted_at)}</ATd>
+                        <ATd muted>{fmtDate(p.submitted_at ?? p.created_at)}</ATd>
                         <ATd>
                           <button type="button"
                             onClick={e => { e.stopPropagation(); navigate(`/admin/payments/${p.id}`) }}

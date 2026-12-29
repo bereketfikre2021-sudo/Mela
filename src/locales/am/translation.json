@@ -41,7 +41,8 @@
     "budget": "ሪፖርቶች",
     "menu": "ሜኑ",
     "tasks": "ተግባሮች",
-    "goals": "ግቦች"
+    "goals": "ግቦች",
+    "cashbook": "ገቢ / ወጪ"
   },
   "welcome": {
     "eyebrow": "ለኢትዮጵያ የንግድ አስተዳደር",
@@ -1927,7 +1928,10 @@
       "uploadScreenshot": "ስክሪንሾት ስቀል",
       "submit": "ክፍያ አስገባ",
       "submitError": "ማስገባት አልተሳካም",
-      "submitSuccess": "ክፍያ ቀርቧል — ፈቃድ ይጠበቃል።"
+      "submitSuccess": "ክፍያ ቀርቧል — ፈቃድ ይጠበቃል።",
+      "pendingExists": "ቀድሞ ያስገቡት ክፍያ ገና ሳይጸድቅ ሌላ ማስገባት አይቻልም። እባክዎ ይጠብቁ።",
+      "pendingExistsShort": "ክፍያ በጥበቃ ላይ ነው",
+      "pendingExistsDesc": "ክፍያዎ ደርሷል። ሲጸድቅ ደንበኝነቱ ይነቃል።"
     },
     "usage": {
       "heading": "የነፃ ዕቅድ አጠቃቀም",

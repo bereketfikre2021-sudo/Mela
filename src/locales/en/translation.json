@@ -41,7 +41,8 @@
     "budget": "Reports",
     "menu": "Menu",
     "tasks": "Tasks",
-    "goals": "Goals"
+    "goals": "Goals",
+    "cashbook": "Income / Expense"
   },
   "welcome": {
     "eyebrow": "Ethiopian Business Management",
@@ -1908,7 +1909,10 @@
       "uploadScreenshot": "Upload screenshot",
       "submit": "Submit payment",
       "submitError": "Submission failed",
-      "submitSuccess": "Payment submitted — awaiting approval."
+      "submitSuccess": "Payment submitted — awaiting approval.",
+      "pendingExists": "You already have a pending payment. Please wait for it to be reviewed before submitting another.",
+      "pendingExistsShort": "Payment pending review",
+      "pendingExistsDesc": "Your payment has been received. We'll activate your subscription once approved."
     },
     "usage": {
       "heading": "Free plan usage",

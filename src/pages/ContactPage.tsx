@@ -1,22 +1,60 @@
-﻿import { useTranslation } from 'react-i18next'
+﻿import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getSiteSettingsPublic } from '../modules/subscriptions/api'
+
+// Fallback values used while settings load or if not configured in admin
+const FALLBACK = {
+  support_telegram: 'https://t.me/noc2021',
+  support_phone:    'tel:+251965621828',
+  support_email:    'mailto:support@solution.et',
+}
 
 export function ContactPage() {
   const { t } = useTranslation()
+  const [settings, setSettings] = useState<Record<string, string>>(FALLBACK)
+
+  useEffect(() => {
+    getSiteSettingsPublic().then(s => {
+      setSettings(prev => ({
+        ...prev,
+        ...(s.support_telegram ? { support_telegram: s.support_telegram } : {}),
+        ...(s.support_phone    ? { support_phone:    s.support_phone    } : {}),
+        ...(s.support_email    ? { support_email:    s.support_email    } : {}),
+      }))
+    }).catch(() => { /* use fallbacks */ })
+  }, [])
+
+  // Normalise: if admin saved a bare handle like "@noc2021" or "0965621828",
+  // convert to a proper href.
+  function telegramHref(val: string) {
+    if (val.startsWith('http')) return val
+    const handle = val.replace(/^@/, '')
+    return `https://t.me/${handle}`
+  }
+  function phoneHref(val: string) {
+    if (val.startsWith('tel:')) return val
+    const digits = val.replace(/\s/g, '')
+    return `tel:${digits.startsWith('+') ? digits : '+251' + digits.replace(/^0/, '')}`
+  }
+  function emailHref(val: string) {
+    if (val.startsWith('mailto:')) return val
+    return `mailto:${val}`
+  }
 
   const contacts = [
     {
       label: t('legal.contact.telegram'),
-      href: 'https://t.me/noc2021',
+      href:  telegramHref(settings.support_telegram),
       external: true,
     },
     {
       label: t('legal.contact.phone'),
-      href: 'tel:+251965621828',
+      href:  phoneHref(settings.support_phone),
       external: false,
     },
     {
       label: t('legal.contact.email'),
-      href: 'mailto:support@solution.et',
+      href:  emailHref(settings.support_email),
       external: false,
     },
   ]

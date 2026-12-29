@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Pencil, Plus, Receipt, RefreshCw, Trash2 } from 'lucide-react'
 import { useDebounce } from '../lib/useDebounce'
 import { useTranslation } from 'react-i18next'
@@ -44,6 +45,7 @@ function fmtDate(iso: string, lang = 'en') {
 export function ExpensesPage() {
   const { t, i18n }       = useTranslation()
   const lang              = i18n.resolvedLanguage ?? 'en'
+  const navigate          = useNavigate()
   const { user, profile, activeBusiness } = useAuth()
   const { currentStaffMember } = useStaff()
   const { expenses, status, errorMessage, reload } = useExpenses()
@@ -204,6 +206,25 @@ export function ExpensesPage() {
   // ── Header + filters ───────────────────────────────────────────────────────
   const header = (
     <div className="mb-6">
+      {/* Income / Expense tab strip — personal workspace only */}
+      {isPersonal && (
+        <div className="mb-5 flex gap-1 rounded-xl border border-border bg-background p-1">
+          <button
+            type="button"
+            onClick={() => navigate('/app/income')}
+            className="flex-1 rounded-lg py-1.5 text-sm font-semibold text-secondary transition-colors hover:text-text"
+          >
+            {t('nav.income')}
+          </button>
+          <button
+            type="button"
+            className="flex-1 rounded-lg py-1.5 text-sm font-semibold text-white bg-primary transition-colors"
+          >
+            {t('nav.expenses')}
+          </button>
+        </div>
+      )}
+
       <div className="page-header">
         <div>
           <Breadcrumb items={[{ label: t('expenses.title') }]} />

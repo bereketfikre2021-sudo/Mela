@@ -159,6 +159,12 @@ export function SubscriptionPage() {
   }, [premiumOptions, selectedCycle])
 
   function handleClickUpgrade() {
+    // Block if a pending payment already exists — prevents duplicate submissions
+    const hasPending = history.some(h => h.status === 'pending')
+    if (hasPending) {
+      notify({ tone: 'warning', title: t('subscription.form.pendingExists', 'You already have a pending payment. Please wait for it to be reviewed before submitting another.') })
+      return
+    }
     setUpgradingPlan('premium')
     setScreenshot(null); setScreenshotPreview(null); setScreenshotError('')
   }
@@ -417,6 +423,11 @@ export function SubscriptionPage() {
                     {isCurrent ? (
                       <div className="flex items-center justify-center gap-1.5 rounded-xl bg-primary/10 py-2 text-xs font-semibold text-primary">
                         <Check className="h-3.5 w-3.5" /> {t('subscription.currentPlanLabel', 'Current plan')}
+                      </div>
+                    ) : history.some(h => h.status === 'pending') ? (
+                      <div className="rounded-xl bg-warning-soft px-3 py-2 text-center">
+                        <p className="text-xs font-semibold text-warning">{t('subscription.form.pendingExistsShort', 'Payment pending review')}</p>
+                        <p className="mt-0.5 text-xs text-secondary">{t('subscription.form.pendingExistsDesc', 'Your payment has been received. We\'ll activate your subscription once approved.')}</p>
                       </div>
                     ) : (
                       <Button

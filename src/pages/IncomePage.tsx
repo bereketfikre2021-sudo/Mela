@@ -7,6 +7,7 @@
  *  3. Submit
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Banknote,
   Briefcase,
@@ -60,6 +61,7 @@ type DialogMode = 'add' | 'delete' | null
 
 export function IncomePage() {
   const { t }                            = useTranslation()
+  const navigate                         = useNavigate()
   const { user, activeBusiness }         = useAuth()
   const { notify }                       = useNotification()
   const { entries, status, errorMessage, reload } = useIncome()
@@ -159,6 +161,23 @@ export function IncomePage() {
   return (
     <>
       <div className="py-4 md:py-8">
+        {/* Income / Expense tab strip */}
+        <div className="mb-5 flex gap-1 rounded-xl border border-border bg-background p-1">
+          <button
+            type="button"
+            className="flex-1 rounded-lg py-1.5 text-sm font-semibold text-white bg-primary transition-colors"
+          >
+            {t('nav.income')}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/app/expenses')}
+            className="flex-1 rounded-lg py-1.5 text-sm font-semibold text-secondary transition-colors hover:text-text"
+          >
+            {t('nav.expenses')}
+          </button>
+        </div>
+
         {/* Header */}
         <div className="page-header">
           <div>

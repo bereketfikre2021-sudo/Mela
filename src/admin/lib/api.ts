@@ -272,7 +272,7 @@ export async function getAllPaymentSubmissions(
   status?: 'pending' | 'approved' | 'rejected'
 ): Result<AdminPaymentSubmission[]> {
   if (!db) return noClient()
-  let q = db.from('payment_submissions').select('*').order('submitted_at', { ascending: false }).limit(200)
+  let q = db.from('payment_submissions').select('*').order('created_at', { ascending: false }).limit(200)
   if (status) q = q.eq('status', status)
   const { data, error } = await q
   if (error) return { data: null, error: { message: error.message } }

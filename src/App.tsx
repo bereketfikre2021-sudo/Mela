@@ -188,7 +188,7 @@ function AppRoutes() {
   const appNav: NavItem[] = isPersonal ? [
     { id: '/app',          label: t('nav.home'),     icon: User        },
     { id: '/app/tasks',    label: t('nav.tasks'),    icon: CheckSquare },
-    { id: '/app/income',   label: t('nav.income'),   icon: TrendingUp  },
+    { id: '/app/income',   label: t('nav.cashbook'), icon: TrendingUp  },
     { id: '/app/goals',    label: t('nav.goals'),    icon: Target      },
     { id: '/app/reports',  label: t('nav.reports'),  icon: BarChart2   },
   ] : [

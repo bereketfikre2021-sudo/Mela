@@ -19,6 +19,11 @@ const GROUPS: { label: string; desc?: string; keys: string[] }[] = [
     desc: 'Optional banner shown to all logged-in users. Leave blank to hide.',
     keys: ['app_announcement'],
   },
+  {
+    label: 'Support Contact',
+    desc: 'Shown on the Contact page and in the footer. Update anytime.',
+    keys: ['support_telegram', 'support_phone', 'support_email'],
+  },
 ]
 
 const TELEGRAM_TOGGLE_KEYS = [
