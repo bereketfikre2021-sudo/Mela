@@ -471,11 +471,18 @@ export function SubscriptionPage() {
             <div>
               <p className="mb-3 text-sm font-medium text-text">{t('subscription.form.paymentMethod')}</p>
               <div className="grid grid-cols-3 gap-2">
-                {paymentMethods.filter(m => m.enabled).map(m => (
-                  <button key={m.id} type="button" onClick={() => setPaymentMethod(m.id as typeof paymentMethod)}
+                {paymentMethods.filter(m => m.enabled).map(m => {
+                    const id = m.id.toLowerCase()
+                    const normalised: typeof paymentMethod =
+                      id.includes('telebirr') ? 'telebirr' :
+                      id.includes('cbe') ? 'cbe_birr' :
+                      'bank_transfer'
+                    const isActive = paymentMethod === normalised
+                    return (
+                  <button key={m.id} type="button" onClick={() => setPaymentMethod(normalised)}
                     className={[
                       'relative flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition-all',
-                      paymentMethod === m.id ? 'border-primary bg-primary-soft shadow-sm' : 'border-border bg-surface hover:border-primary/40',
+                      isActive ? 'border-primary bg-primary-soft shadow-sm' : 'border-border bg-surface hover:border-primary/40',
                     ].join(' ')}>
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden border border-border bg-white">
                       {m.imageUrl
@@ -483,19 +490,24 @@ export function SubscriptionPage() {
                         : <span className="text-base font-bold text-secondary">{m.label.slice(0, 1)}</span>}
                     </div>
                     <span className="text-xs font-semibold text-text leading-tight">{m.label}</span>
-                    {paymentMethod === m.id && (
+                    {isActive && (
                       <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
                         <Check className="h-2.5 w-2.5 text-white" />
                       </span>
                     )}
                   </button>
-                ))}
+                    )
+                  })}
               </div>
             </div>
 
             {/* Account details */}
             {(() => {
-              const sel = paymentMethods.find(m => m.id === paymentMethod)
+              const sel = paymentMethods.find(m => {
+                const id = m.id.toLowerCase()
+                const norm = id.includes('telebirr') ? 'telebirr' : id.includes('cbe') ? 'cbe_birr' : 'bank_transfer'
+                return norm === paymentMethod
+              })
               if (!sel) return null
               return (
                 <div className="rounded-xl border border-border bg-background overflow-hidden">
@@ -542,7 +554,7 @@ export function SubscriptionPage() {
             <div>
               <p className="mb-1 text-sm font-medium text-text">{t('subscription.form.screenshot')}</p>
               <p className="mb-2.5 text-xs text-secondary">{t('subscription.form.screenshotHelper')}</p>
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden"
+              <input ref={fileInputRef} type="file" accept="image/*,image/heic,image/heif,.heic,.heif,.jpg,.jpeg,.png,.gif,.webp,.bmp,.tiff" className="hidden"
                 onChange={e => {
                   const f = e.target.files?.[0] ?? null
                   setScreenshot(f); setScreenshotError('')

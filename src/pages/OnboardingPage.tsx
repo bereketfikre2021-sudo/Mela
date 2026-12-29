@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Building2, Check, User } from 'lucide-react'
@@ -82,6 +82,11 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const { notify }  = useNotification()
   const { user, businesses, refreshProfile, switchBusiness } = useAuth()
 
+  // When arriving from "Enable personal finance" in the workspace switcher,
+  // skip step 0 and immediately create the personal workspace on mount.
+  const searchParams = new URLSearchParams(window.location.search)
+  const autoPersonal = searchParams.get('personal') === '1'
+
   // Pre-fill owner details from the first *non-personal* existing business.
   // Personal workspaces store phone = null / '' and must not seed a new
   // business workspace with an invalid phone value.
@@ -113,9 +118,19 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
   const defaultPersonalName =
     user?.user_metadata?.full_name as string | undefined ??
     user?.email?.split('@')[0] ?? ''
-  const [personalName, setPersonalName] = useState(defaultPersonalName)
+  const [personalName] = useState(defaultPersonalName)
 
   const languageOptions = supportedLanguages.map(l => ({ value: l.code, label: l.label }))
+
+  // Auto-create personal workspace when arriving from the workspace switcher
+  // "Enable personal finance" button (?personal=1 query param).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!autoPersonal || !user || submitting) return
+    void handleCreatePersonal()
+  // Only run on mount — handleCreatePersonal is stable after first render
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPersonal, user])
 
   function validateStep2() {
     const next: Record<string, string> = {}
@@ -297,11 +312,11 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
 
           <div className="mt-8 flex flex-col gap-4">
 
-            {/* ── Option B — Add a Business (shown first so it mirrors the screenshot order) */}
+            {/* ── Option B — Set up Business (primary, default path) */}
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="group relative flex items-start gap-4 rounded-2xl border-2 border-border bg-surface p-5 text-left transition-all hover:border-primary/60 hover:shadow-sm active:scale-[0.99]"
+              className="group relative flex items-start gap-4 rounded-2xl border-2 border-primary bg-surface p-5 text-left transition-all hover:border-primary hover:shadow-sm active:scale-[0.99]"
             >
               <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
                 <Building2 className="h-5 w-5" />
@@ -309,57 +324,34 @@ export function OnboardingPage({ addingNew = false }: { addingNew?: boolean }) {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-semibold text-text">
-                    {t('onboarding.welcome.optionB.title', 'Business')}
+                    {t('onboarding.welcome.optionB.title', 'Set up my business')}
                   </h2>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                    Retail · F&B · Services
-                  </span>
                 </div>
                 <p className="mt-1 text-sm text-secondary leading-snug">
                   {t('onboarding.welcome.optionB.desc', 'Manage sales, inventory, expenses and customers for your business.')}
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                  {t('onboarding.welcome.optionB.cta', 'Set up business')}
+                  {t('onboarding.welcome.optionB.cta', 'Get started')}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>
             </button>
 
-            {/* ── Option A — Personal Finance */}
-            <div className="rounded-2xl border-2 border-border bg-surface p-5 transition-all hover:border-primary/60 hover:shadow-sm">
-              <div className="flex items-start gap-4">
-                <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <User className="h-5 w-5" />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <h2 className="text-base font-semibold text-text">
-                    {t('onboarding.welcome.optionA.title', 'Personal Finance')}
-                  </h2>
-                  <p className="mt-1 text-sm text-secondary leading-snug">
-                    {t('onboarding.welcome.optionA.desc', 'Track income, savings and expenses. No business needed.')}
-                  </p>
-                  <div className="mt-4 flex flex-col gap-2.5">
-                    <Input
-                      label={t('onboarding.welcome.optionA.nameLabel', 'Your name')}
-                      value={personalName}
-                      onChange={e => setPersonalName(e.target.value)}
-                      error={errors.personalName}
-                      autoComplete="name"
-                      maxLength={100}
-                      placeholder={t('onboarding.welcome.optionA.namePlaceholder', 'e.g. Bereket Fikre')}
-                    />
-                    <Button
-                      size="lg"
-                      fullWidth
-                      loading={submitting}
-                      onClick={() => void handleCreatePersonal()}
-                    >
-                      {t('onboarding.welcome.optionA.cta', 'Start with Personal')}
-                    </Button>
-                  </div>
-                </div>
+            {/* ── Option A — Personal Finance (secondary, explicit opt-in) */}
+            <button
+              type="button"
+              onClick={() => void handleCreatePersonal()}
+              disabled={submitting}
+              className="group flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-left text-sm text-secondary transition-colors hover:border-primary/40 hover:bg-surface hover:text-text disabled:opacity-50"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background border border-border text-secondary group-hover:border-primary/30 group-hover:text-primary">
+                <User className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <span className="block font-medium">{t('onboarding.welcome.optionA.title', 'Personal finance only')}</span>
+                <span className="block text-xs text-muted">{t('onboarding.welcome.optionA.desc', 'No business — just track income, savings and goals.')}</span>
               </div>
-            </div>
+            </button>
 
           </div>
 

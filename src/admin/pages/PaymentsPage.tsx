@@ -4,7 +4,6 @@ import { ArrowUpRight, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { getAllPaymentSubmissions } from '../lib/api'
 import { AdminTable, AThead, ATh, ATbody, ATr, ATd, Badge, C } from '../components/AdminTable'
 import type { AdminPaymentSubmission } from '../lib/types'
-import { PaymentMethodsPage } from './PaymentMethodsPage'
 
 function fmtDate(s: string | null | undefined) {
   if (!s) return '—'
@@ -19,7 +18,7 @@ function fmtETB(n: number) {
 
 const STATUS_FILTERS = ['all', 'pending', 'approved', 'rejected'] as const
 type Filter = typeof STATUS_FILTERS[number]
-type Tab    = 'submissions' | 'methods'
+
 
 const STATUS_CONFIG = {
   pending:  { icon: <Clock className="h-3.5 w-3.5" />,        badge: 'yellow' as const, label: 'Pending'  },
@@ -31,21 +30,18 @@ export function PaymentsPage() {
   const navigate     = useNavigate()
   const [params]     = useSearchParams()
   const initStatus   = (params.get('status') as Filter) ?? 'pending'
-  const initTab: Tab = params.get('tab') === 'methods' ? 'methods' : 'submissions'
 
-  const [tab,      setTab]      = useState<Tab>(initTab)
   const [filter,   setFilter]   = useState<Filter>(initStatus)
   const [payments, setPayments] = useState<AdminPaymentSubmission[]>([])
   const [loading,  setLoading]  = useState(true)
 
   useEffect(() => {
-    if (tab !== 'submissions') return
     setLoading(true)
     getAllPaymentSubmissions(filter === 'all' ? undefined : filter).then(({ data }) => {
       if (data) setPayments(data)
       setLoading(false)
     })
-  }, [filter, tab])
+  }, [filter])
 
   // Summary counts
   const pendingTotal  = payments.filter(p => p.status === 'pending').length
@@ -66,24 +62,8 @@ export function PaymentsPage() {
         </p>
       </div>
 
-      {/* ── Tabs ────────────────────────────────────────────────── */}
-      <div className="flex gap-1 p-1 rounded-xl w-fit"
-        style={{ backgroundColor: C.bg, border: `1px solid ${C.border}` }}>
-        {(['submissions', 'methods'] as Tab[]).map(t => (
-          <button key={t} type="button" onClick={() => setTab(t)}
-            className="rounded-lg px-4 py-2 text-sm font-semibold capitalize transition-all"
-            style={tab === t
-              ? { backgroundColor: '#fff', color: C.text, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }
-              : { color: C.muted }
-            }>
-            {t === 'submissions' ? 'Submissions' : 'Payment Methods'}
-          </button>
-        ))}
-      </div>
-
       {/* ── Submissions ─────────────────────────────────────────── */}
-      {tab === 'submissions' && (
-        <div className="space-y-4">
+      <div className="space-y-4">
 
           {/* Stats strip */}
           {filter === 'all' && (
@@ -201,10 +181,6 @@ export function PaymentsPage() {
             </div>
           )}
         </div>
-      )}
-
-      {/* ── Payment Methods ──────────────────────────────────────── */}
-      {tab === 'methods' && <PaymentMethodsPage />}
     </div>
   )
 }

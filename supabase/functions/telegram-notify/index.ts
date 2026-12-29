@@ -190,7 +190,7 @@ function buildMessage(payload: EventPayload): string {
         `🆔 <code>${payload.submission_id.slice(0, 8)}…</code>`,
         `🕐 ${timestamp()}`,
         ``,
-        `👉 Review at /admin/payments`,
+        `👉 <a href="https://solution.et/admin/payments">Review payment →</a>`,
       ].join('\n')
     }
 

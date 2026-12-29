@@ -85,9 +85,9 @@ export function SubscriptionsPage() {
   return (
     <div className="max-w-2xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold" style={{ color: C.text }}>Subscriptions</h1>
+        <h1 className="text-2xl font-bold" style={{ color: C.text }}>App Config</h1>
         <p className="mt-0.5 text-sm" style={{ color: C.muted }}>
-          Feature flags, billing plans, and app-wide announcements.
+          Feature flags and in-app announcements.
         </p>
       </div>
 

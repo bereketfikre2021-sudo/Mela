@@ -63,7 +63,7 @@ export function SelectBusinessPage() {
       </div>
 
       {/* ── PERSONAL section ──────────────────────────────────────────────── */}
-      {personalWorkspace && (
+      {personalWorkspace ? (
         <div className="mb-6">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
             Personal
@@ -111,6 +111,24 @@ export function SelectBusinessPage() {
                   </span>
                 ) : null}
               </span>
+            </div>
+          </button>
+        </div>
+      ) : (
+        /* No personal workspace — offer to enable it */
+        <div className="mb-6">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted">Personal</p>
+          <button
+            type="button"
+            onClick={() => navigate('/onboarding?personal=1')}
+            className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-background px-4 py-3 text-left text-sm text-secondary transition-colors hover:border-primary/40 hover:text-text"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted">
+              <Plus className="h-4 w-4" />
+            </span>
+            <div>
+              <span className="block text-sm font-medium text-text">{t('workspaces.enablePersonal', 'Enable personal finance')}</span>
+              <span className="block text-xs text-secondary">{t('workspaces.enablePersonalDesc', 'Track your personal income, goals and expenses.')}</span>
             </div>
           </button>
         </div>

@@ -13,13 +13,14 @@ import { getAllPaymentSubmissions } from '../lib/api'
 import { C } from './AdminTable'
 
 const NAV = [
-  { href: '/admin/dashboard',     label: 'Dashboard',     icon: LayoutDashboard },
-  { href: '/admin/users',         label: 'Users',         icon: Users },
-  { href: '/admin/payments',      label: 'Payments',      icon: CreditCard },
-  { href: '/admin/subscriptions', label: 'Subscriptions', icon: Settings },
-  { href: '/admin/billing',       label: 'Billing Plans', icon: Tag },
-  { href: '/admin/staff',         label: 'Staff',         icon: Users },
-  { href: '/admin/activity',      label: 'Activity',      icon: Activity },
+  { href: '/admin/dashboard',     label: 'Dashboard',        icon: LayoutDashboard },
+  { href: '/admin/users',         label: 'Users',            icon: Users },
+  { href: '/admin/payments',      label: 'Payments',         icon: CreditCard },
+  { href: '/admin/billing',       label: 'Billing Plans',    icon: Tag },
+  { href: '/admin/subscriptions', label: 'App Config',       icon: Settings },
+  { href: '/admin/staff',         label: 'Staff',            icon: Users },
+  { href: '/admin/activity',      label: 'Activity',         icon: Activity },
+  { href: '/admin/settings',      label: 'Settings',         icon: Settings },
 ]
 
 const NAV_LABEL: Record<string, string> = {

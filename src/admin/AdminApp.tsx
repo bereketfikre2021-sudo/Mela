@@ -15,6 +15,7 @@ import { SubscriptionsPage } from './pages/SubscriptionsPage'
 import { StaffAdminPage }    from './pages/StaffAdminPage'
 import { ActivityPage }      from './pages/ActivityPage'
 import { BillingOptionsPage } from './pages/BillingOptionsPage'
+import { SiteSettingsPage }   from './pages/SiteSettingsPage'
 
 function AdminCallbackPage() {
   const { status } = useAdminAuth()
@@ -56,6 +57,7 @@ export function AdminApp() {
         <Route path="/admin/billing"        element={<AdminGuard><BillingOptionsPage /></AdminGuard>} />
         <Route path="/admin/staff"          element={<AdminGuard><StaffAdminPage /></AdminGuard>} />
         <Route path="/admin/activity"       element={<AdminGuard><ActivityPage /></AdminGuard>} />
+        <Route path="/admin/settings"       element={<AdminGuard><SiteSettingsPage /></AdminGuard>} />
 
         {/* Fallback */}
         <Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace />} />

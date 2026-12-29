@@ -49,7 +49,7 @@
     "title": "Your business, always within reach.",
     "titleSub": "",
     "subheading": "MELA helps Ethiopian shop owners record sales, track stock, manage expenses, and understand their profit in one place.",
-    "cta": "Get Started Free",
+    "cta": "Get started",
     "ctaTitle": "Ready to take control of your business?",
     "ctaDesc": "Sign up and be ready to record your first sale in minutes.",
     "checks": [
@@ -70,9 +70,9 @@
     "featuresTitle": "Everything you need, nothing you don't.",
     "features": {
       "sales": {
-        "title": "Point of Sale",
+        "title": "Sales & Receipts",
         "desc": "Record sales instantly, accept cash, Telebirr and bank transfers, and track every customer's outstanding balance.",
-        "line": "Record every sale in seconds."
+        "line": "Record a sale and generate a receipt instantly."
       },
       "inventory": {
         "title": "Stock & Products",
@@ -111,7 +111,7 @@
       }
     },
     "bentoCells": {
-      "sales": "Cash, Telebirr, bank — record it all instantly.",
+      "sales": "Record a sale, generate a receipt. Cash, Telebirr or bank.",
       "offline": "No internet? Still works.",
       "reports": "Daily profit summary, every evening.",
       "language": "English and Amharic."
@@ -1503,12 +1503,12 @@
   },
   "tour": {
     "label": "TOUR · {{current}} OF {{total}}",
-    "ariaLabel": "App tour",
+    "ariaLabel": "How MELA works",
     "skip": "Skip tour",
     "next": "Next",
     "finish": "Get started",
     "goTo": "Go to step",
-    "retake": "Take the tour again",
+    "retake": "How MELA works",
     "steps": {
       "home": {
         "title": "Your daily dashboard",

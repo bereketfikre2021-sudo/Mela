@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   Package, Wallet, BarChart2,
   Users, Target, ArrowRight, ShoppingCart,
-  Truck, FileText, Wifi,
+  Truck, FileText, Wifi, Globe,
 } from 'lucide-react'
 import { Button } from '../design-system/Button'
 
@@ -89,9 +89,11 @@ export function WelcomePage() {
             </div>
 
             {/* [C] Offline */}
-            <div className="col-span-1 flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-1">
-              <Wifi className="h-5 w-5 text-white/20" aria-hidden="true" />
-              <p className="text-xs font-medium leading-snug text-white/50">{t('welcome.bentoCells.offline')}</p>
+            <div className="col-span-1 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-5 lg:col-span-1">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
+                <Wifi className="h-4 w-4 text-white" aria-hidden="true" />
+              </span>
+              <p className="text-xs font-medium leading-snug text-white/60">{t('welcome.bentoCells.offline')}</p>
             </div>
 
             {/* [D] Reports */}
@@ -106,9 +108,11 @@ export function WelcomePage() {
             </div>
 
             {/* [E] Language */}
-            <div className="col-span-1 flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-1">
-              <span className="text-lg font-black leading-none text-white/10 select-none" aria-hidden="true">አማ</span>
-              <p className="text-xs font-medium leading-snug text-white/50">{t('welcome.bentoCells.language')}</p>
+            <div className="col-span-1 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-5 lg:col-span-1">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
+                <Globe className="h-4 w-4 text-white" aria-hidden="true" />
+              </span>
+              <p className="text-xs font-medium leading-snug text-white/60">{t('welcome.bentoCells.language')}</p>
             </div>
 
           </div>

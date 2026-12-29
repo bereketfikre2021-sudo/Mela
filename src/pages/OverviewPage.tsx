@@ -559,25 +559,28 @@ export function OverviewPage() {
     <>
     <div className="space-y-4 pb-4">
 
-      {/* ── Headline: name, closing time, today's net result ─────────────── */}
+      {/* ── Headline: name, closing time ─────────────────────────────────── */}
       <header>
         <h1 className="heading text-xl truncate">{profile?.name ?? ''}</h1>
         {closingLabel}
-        <div className="mt-4">
-          <p className="text-sm text-secondary">
-            {isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
-          </p>
-          <p className={[
-            'text-figures mt-1 truncate',
-            isLoss ? 'text-3xl text-danger' : 'text-3xl text-text',
-          ].join(' ')}>
-            {fmt(Math.abs(displayNetProfit))}
-          </p>
-          <p className="mt-1.5 text-sm text-secondary">{netCaption}</p>
-          {profitPartial && (
-            <p className="mt-1 text-xs text-warning">{t('overview.metric.partial')}</p>
-          )}
-        </div>
+        {/* Net result headline — personal workspace only; businesses use stat cards */}
+        {isPersonal && (
+          <div className="mt-4">
+            <p className="text-sm text-secondary">
+              {isLoss ? t('overview.metric.netLoss') : t('overview.metric.netProfit')}
+            </p>
+            <p className={[
+              'text-figures mt-1 truncate',
+              isLoss ? 'text-3xl text-danger' : 'text-3xl text-text',
+            ].join(' ')}>
+              {fmt(Math.abs(displayNetProfit))}
+            </p>
+            <p className="mt-1.5 text-sm text-secondary">{netCaption}</p>
+            {profitPartial && (
+              <p className="mt-1 text-xs text-warning">{t('overview.metric.partial')}</p>
+            )}
+          </div>
+        )}
       </header>
 
       {/* ── Actions: one primary, one secondary ───────────────────────────── */}

@@ -3,22 +3,10 @@ import { Send } from 'lucide-react'
 import { getSiteSettings, updateSiteSetting } from '../lib/api'
 import { adminSupabase as db } from '../lib/adminSupabase'
 import { AdminBtn, AdminInput } from '../components/AdminTable'
+import { PaymentMethodsPage } from './PaymentMethodsPage'
 import type { SiteSetting } from '../lib/types'
 
 const GROUPS: { label: string; desc?: string; keys: string[] }[] = [
-  {
-    label: 'Pricing (ETB)',
-    keys: ['plan_premium_monthly_etb', 'plan_premium_yearly_etb'],
-  },
-  {
-    label: 'Feature Flags',
-    keys: ['feature_flag_staff', 'feature_flag_pos'],
-  },
-  {
-    label: 'App Announcement',
-    desc: 'Optional banner shown to all logged-in users. Leave blank to hide.',
-    keys: ['app_announcement'],
-  },
   {
     label: 'Support Contact',
     desc: 'Shown on the Contact page and in the footer. Update anytime.',
@@ -94,15 +82,11 @@ export function SiteSettingsPage() {
 
   if (loading) return <div className="py-8 text-center text-sm text-gray-400">Loading…</div>
 
-  const telegramConfigured =
-    settings.telegram_webhook_url?.trim() !== '' &&
-    settings.telegram_webhook_url != null
-
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Site Settings</h1>
-        <p className="mt-1 text-sm text-gray-500">Configure payment accounts, pricing and feature flags.</p>
+        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <p className="mt-1 text-sm text-gray-500">Support contact info and Telegram notification configuration.</p>
       </div>
 
       {/* ── Standard setting groups ─────────────────────────────────────── */}
@@ -143,74 +127,44 @@ export function SiteSettingsPage() {
           <div>
             <h2 className="text-sm font-semibold text-gray-700">Telegram Notifications</h2>
             <p className="mt-0.5 text-xs text-gray-400">
-              Receive instant alerts in your Telegram chat for key MELA events.
+              Instant alerts sent to your Telegram chat for key MELA events.
             </p>
           </div>
-          <span className={`shrink-0 mt-0.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${telegramConfigured ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-            {telegramConfigured ? '● Active' : '○ Not configured'}
+          <span className="shrink-0 mt-0.5 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-green-100 text-green-700">
+            ● Active
           </span>
         </div>
 
-        {/* Setup instructions */}
-        {!telegramConfigured && (
-          <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-xs text-blue-800 space-y-1.5">
-            <p className="font-semibold">Setup — 3 steps:</p>
-            <ol className="list-decimal list-inside space-y-1 text-blue-700">
-              <li>Message <strong>@BotFather</strong> on Telegram → <code>/newbot</code> → copy the token.</li>
-              <li>Add your bot to your admin group/channel, then get the Chat ID by messaging
-                {' '}<strong>@userinfobot</strong> or using the Telegram API
-                {' '}<code>getUpdates</code> endpoint.</li>
-              <li>Deploy the Edge Function:
-                {' '}<code>supabase functions deploy telegram-notify</code>,
-                then set secrets in <strong>Supabase Dashboard → Edge Functions → telegram-notify → Secrets</strong>:
-                {' '}<code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code>, <code>WEBHOOK_SECRET</code>.</li>
-            </ol>
-          </div>
-        )}
-
-        {/* Webhook URL */}
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <AdminInput
-              label="Webhook URL (Edge Function URL)"
-              value={drafts['telegram_webhook_url'] ?? ''}
-              onChange={v => set('telegram_webhook_url', v)}
-              placeholder="https://<project-ref>.supabase.co/functions/v1/telegram-notify"
-            />
-          </div>
-          <div className="flex items-center gap-2 pb-0.5">
-            <AdminBtn size="sm" onClick={() => void saveKey('telegram_webhook_url')} disabled={saving === 'telegram_webhook_url'}>
-              {saving === 'telegram_webhook_url' ? '…' : 'Save'}
-            </AdminBtn>
-            {msgs['telegram_webhook_url'] && (
-              <span className={`text-xs ${msgs['telegram_webhook_url'].startsWith('Error') ? 'text-red-500' : 'text-emerald-600'}`}>
-                {msgs['telegram_webhook_url']}
-              </span>
-            )}
-          </div>
+        <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-3 text-xs text-gray-600">
+          Bot token and chat ID are configured via server environment variables (<code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code>).
+          The <b>Webhook URL</b> and <b>Secret</b> below must also be set so the database trigger can call the Edge Function.
         </div>
 
-        {/* Webhook Secret */}
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <AdminInput
-              label="Webhook Secret (must match WEBHOOK_SECRET env var)"
-              value={drafts['telegram_webhook_secret'] ?? ''}
-              onChange={v => set('telegram_webhook_secret', v)}
-              placeholder="e.g. a-long-random-secret"
-            />
+        {/* Webhook URL + Secret — required for DB trigger to fire */}
+        {(['telegram_webhook_url', 'telegram_webhook_secret'] as const).map(key => (
+          <div key={key} className="flex items-end gap-2">
+            <div className="flex-1">
+              <AdminInput
+                label={key === 'telegram_webhook_url' ? 'Edge Function URL (required for notifications)' : 'Webhook Secret (must match WEBHOOK_SECRET env var)'}
+                value={drafts[key] ?? ''}
+                onChange={v => set(key, v)}
+                placeholder={key === 'telegram_webhook_url'
+                  ? 'https://<project-ref>.supabase.co/functions/v1/telegram-notify'
+                  : 'e.g. mela-notify-2026'}
+              />
+            </div>
+            <div className="flex items-center gap-2 pb-0.5">
+              <AdminBtn size="sm" onClick={() => void saveKey(key)} disabled={saving === key}>
+                {saving === key ? '…' : 'Save'}
+              </AdminBtn>
+              {msgs[key] && (
+                <span className={`text-xs whitespace-nowrap ${msgs[key].startsWith('Error') ? 'text-red-500' : 'text-emerald-600'}`}>
+                  {msgs[key]}
+                </span>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-2 pb-0.5">
-            <AdminBtn size="sm" onClick={() => void saveKey('telegram_webhook_secret')} disabled={saving === 'telegram_webhook_secret'}>
-              {saving === 'telegram_webhook_secret' ? '…' : 'Save'}
-            </AdminBtn>
-            {msgs['telegram_webhook_secret'] && (
-              <span className={`text-xs ${msgs['telegram_webhook_secret'].startsWith('Error') ? 'text-red-500' : 'text-emerald-600'}`}>
-                {msgs['telegram_webhook_secret']}
-              </span>
-            )}
-          </div>
-        </div>
+        ))}
 
         {/* Event toggles */}
         <div>
@@ -249,21 +203,24 @@ export function SiteSettingsPage() {
           <button
             type="button"
             onClick={() => void sendTestPing()}
-            disabled={testing || !telegramConfigured}
+            disabled={testing}
             className="flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50 transition-colors"
           >
             <Send className="h-4 w-4" />
             {testing ? 'Sending…' : 'Send test ping'}
           </button>
-          {!telegramConfigured && (
-            <span className="text-xs text-gray-400">Configure the webhook URL first.</span>
-          )}
           {testMsg && (
             <span className={`text-sm font-medium ${testMsg.startsWith('Error') ? 'text-red-600' : 'text-green-700'}`}>
               {testMsg}
             </span>
           )}
         </div>
+      </div>
+
+      {/* ── Payment Methods ──────────────────────────────────────────────── */}
+      <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <h2 className="mb-4 text-sm font-semibold text-gray-700">Payment Methods</h2>
+        <PaymentMethodsPage />
       </div>
     </div>
   )
